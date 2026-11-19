@@ -76,7 +76,32 @@
       top: 0;
       height: 100vh;
       z-index: 30;
+      /* The bar itself never moves: it stays pinned while the page scrolls.
+         Its content is split into a head (brand), a scrollable middle and a
+         footer (guide card + user chip) so head and footer are always shown. */
+      overflow-x: auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
     }
+
+    /* Middle section: the only part that scrolls when space runs out */
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-x: auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      padding-bottom: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar,
+    .sidebar-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .sidebar::-webkit-scrollbar-thumb,
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #d5ddd7; border-radius: 8px; }
+    .sidebar::-webkit-scrollbar-track,
+    .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
 
     .brand {
       display: flex;
@@ -85,6 +110,8 @@
       padding: 0 10px 26px;
       text-decoration: none;
       color: var(--ink);
+      white-space: nowrap;
+      flex: 0 0 auto; /* the head stays full size and never gets squeezed */
     }
 
     .brand-mark {
@@ -110,6 +137,7 @@
       text-transform: uppercase;
       padding: 0 12px;
       margin: 8px 0 8px;
+      white-space: nowrap;
     }
 
     .nav-group { display: grid; gap: 4px; }
@@ -129,6 +157,9 @@
       font-size: 13.5px;
       font-weight: 600;
       transition: all 0.16s ease;
+      /* Keep every label on a single line: if it no longer fits, the sidebar
+         gets a horizontal scrollbar instead of wrapping the text. */
+      white-space: nowrap;
     }
 
     .nav-item:hover { background: #f4f6f2; color: var(--ink); }
@@ -147,7 +178,7 @@
       border: 1px solid #dce6df;
     }
 
-    .sidebar-bottom { margin-top: auto; padding-top: 12px; }
+    .sidebar-bottom { margin-top: 0; padding-top: 12px; flex: 0 0 auto; }
 
     .guide-card {
       margin: 0 2px 14px;
@@ -191,8 +222,8 @@
       font-weight: 700;
     }
     .avatar.sm { width: 34px; height: 34px; font-size: 12px; }
-    .user-name { font-size: 13px; font-weight: 700; }
-    .user-role { color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+    .user-name { font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .user-role { color: var(--muted); font-size: 11.5px; margin-top: 1px; white-space: nowrap; }
 
     /* Main Column & Topbar */
     .main-column { min-width: 0; flex: 1; display: flex; flex-direction: column; }
@@ -1261,6 +1292,10 @@
       .sidebar {
         position: fixed;
         inset: 0 auto 0 0;
+        /* Never wider than the screen: on very small devices the bar shrinks
+           and its own content becomes horizontally scrollable. */
+        width: min(230px, 82vw);
+        flex-basis: min(230px, 82vw);
         transform: translateX(-100%);
         transition: transform 0.22s ease;
         box-shadow: 10px 0 30px rgba(0, 0, 0, 0.14);
@@ -1299,6 +1334,10 @@
         </div>
       </a>
 
+      <!-- Scrollable middle: the brand (head) and the guide card / user chip
+           (footer) stay pinned above and below it -->
+      <div class="sidebar-scroll">
+
       <div class="nav-label">Workspace</div>
       <nav class="nav-group">
         <button class="nav-item active" data-nav="overview">
@@ -1333,6 +1372,8 @@
           Scoring Criteria
         </button>
       </nav>
+
+      </div><!-- /.sidebar-scroll -->
 
       <div class="sidebar-bottom">
         <div class="guide-card">
@@ -1804,7 +1845,7 @@
   </div>
 
   <!-- First-Run Guided Onboarding Wizard Modal -->
-  <div class="modal-backdrop" id="onboardingModal">
+  <div class="modal-backdrop hidden" id="onboardingModal">
     <div class="modal-card">
       <div class="modal-header">
         <div class="eyebrow">Welcome to UrbanScope Phnom Penh</div>
@@ -1902,7 +1943,7 @@
   </div>
 
   <!-- Sign Up Modal (toggle from Sign In) -->
-  <div class="modal-backdrop" id="signUpModal">
+  <div class="modal-backdrop hidden" id="signUpModal">
     <div class="auth-modal-card">
       <div class="auth-header">
         <div class="auth-close" id="signUpClose">&times;</div>
@@ -1980,6 +2021,10 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
   <script>
+    // Public API namespace used by the inline onclick handlers in rendered HTML.
+    // It must exist before any assignment, otherwise the whole script aborts.
+    window.UrbanScope = window.UrbanScope || {};
+
     // ==================== 1. PHNOM PENH DATASET ====================
     const RAW_SITES = [
       {
@@ -2427,7 +2472,7 @@
               <div class="result-right">
                 <div class="result-score">${s.score}</div>
                 <div class="card-quick-actions">
-                  <button class="icon-toggle ${isSaved ? "active-save" : ""}" onclick="UrbanScope.toggleSave('${s.id}", event)" title="Bookmark site">
+                  <button class="icon-toggle ${isSaved ? "active-save" : ""}" onclick="UrbanScope.toggleSave('${s.id}', event)" title="Bookmark site">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                   </button>
                   <button class="icon-toggle ${isCompared ? "active-compare" : ""}" onclick="toggleCompare('${s.id}', event)" title="Compare site">
@@ -2459,7 +2504,7 @@
               <button class="btn btn-sm ${isSaved ? "btn-soft" : ""}" onclick="toggleSave('${selected.id}', event)">
                 ${isSaved ? "★ Saved in Shortlist" : "☆ Save to Shortlist"}
               </button>
-              <button class="btn btn-sm ${isCompared ? "btn-soft" : ""}" onclick="UrbanScope.toggleCompare('${selected.id}", event)">
+              <button class="btn btn-sm ${isCompared ? "btn-soft" : ""}" onclick="UrbanScope.toggleCompare('${selected.id}', event)">
                 ${isCompared ? "✓ In Compare Queue" : "+ Add to Compare"}
               </button>
               <button class="btn btn-primary btn-sm" onclick="askCopilotAboutSite('${selected.id}')">
@@ -2643,7 +2688,7 @@
               onchange="updateSiteNote('${s.id}', this.value)">
             <div class="saved-card-footer">
               <button class="btn btn-soft btn-sm" onclick="UrbanScope.selectAndExplore('${s.id}')">View on Map</button>
-              <button class="btn btn-sm" onclick="UrbanScope.toggleSave('${s.id}", event)">Remove</button>
+              <button class="btn btn-sm" onclick="UrbanScope.toggleSave('${s.id}', event)">Remove</button>
             </div>
           </div>
         </div>
@@ -2806,6 +2851,32 @@
       renderChat(scored);
     }
 
+    // ---- Safe storage helpers ---------------------------------------------
+    // Some browsers block localStorage on file:// origins (throws SecurityError).
+    // Auth and the rest of the app must keep working even then.
+    function storeSet(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+    }
+    function storeGet(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val === null ? fallback : val;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function loadBusinesses() {
+      try {
+        const list = JSON.parse(storeGet("userBusinesses", "[]"));
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    function isEmail(value) {
+      return /^[^\s@]+@[^\s@]+$/.test(String(value).trim());
+    }
+
     function syncCriteriaControls() {
       const p = state.profile;
       document.getElementById("criteriaBudgetSlider").value = p.maxBudget;
@@ -2821,7 +2892,7 @@
       });
 
       // Save profile to localStorage
-      localStorage.setItem("urbanProfile", JSON.stringify(p));
+      storeSet("urbanProfile", JSON.stringify(p));
     }
 
     function renderAll() {
@@ -2833,18 +2904,27 @@
       renderSaved(scoredSites);
       renderChat(scoredSites);
       renderMapMarkers(scoredSites);
-      initCharts();
+      if (typeof initCharts === "function") initCharts();
     }
 
     // ==================== 8. INITIALIZATION & EVENT LISTENERS ====================
     window.addEventListener("DOMContentLoaded", () => {
-      initMaps();
+      // Maps are optional: if the Leaflet CDN fails, the rest of the app (incl. sign in) must still work
+      try { initMaps(); } catch (e) { console.warn("Map init skipped:", e); }
+
+      // These helpers are declared inside this init scope but are also used by
+      // inline onclick handlers in rendered HTML (and by renderAll), so they
+      // must be reachable from the global scope as well.
+      window.selectBusiness = selectBusiness;
+      window.removeBusiness = removeBusiness;
+      window.filterMapByConcept = filterMapByConcept;
+      window.initCharts = initCharts;
 
       // Load profile from localStorage on startup
-      const savedProfile = localStorage.getItem("urbanProfile");
-      if (savedProfile) {
-        Object.assign(state.profile, JSON.parse(savedProfile));
-      }
+      try {
+        const savedProfile = storeGet("urbanProfile", null);
+        if (savedProfile) Object.assign(state.profile, JSON.parse(savedProfile));
+      } catch (e) { /* ignore corrupt profile */ }
 
       syncCriteriaControls();
       renderAll();
@@ -3062,7 +3142,9 @@
         document.getElementById("globalSearchInput").value = "";
         syncCriteriaControls();
         renderAll();
-            
+        showToast("Reset to default Phnom Penh sample dataset");
+      });
+
     // Authentication modal functionality
     const authModal = document.getElementById("authModal");
     const signUpModal = document.getElementById("signUpModal");
@@ -3073,32 +3155,40 @@
     const signUpClose = document.getElementById("signUpClose");
     const signInSubmit = document.getElementById("signInSubmit");
     const signUpSubmit = document.getElementById("signUpSubmit");
+    const googleSignIn = document.getElementById("googleSignIn");
+    const googleSignUp = document.getElementById("googleSignUp");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
 
-    // Set initial modals hidden
-    if (authModal) authModal.classList.add("hidden");
+    function openSignIn() {
+      if (signUpModal) signUpModal.classList.add("hidden");
+      if (authModal) authModal.classList.remove("hidden");
+      setTimeout(() => { if (authEmail) authEmail.focus(); }, 60);
+    }
+
+    function openSignUp() {
+      if (authModal) authModal.classList.add("hidden");
+      if (signUpModal) signUpModal.classList.remove("hidden");
+    }
+
+    function closeAuth() {
+      if (authModal) authModal.classList.add("hidden");
+      if (signUpModal) signUpModal.classList.add("hidden");
+    }
+
+    // Sign In is the default screen
     if (signUpModal) signUpModal.classList.add("hidden");
+    openSignIn();
 
-    // Open auth modal
-    if (signInBtn) {
-      signInBtn.addEventListener("click", () => {
-        authModal.classList.remove("hidden");
-      });
-    }
-
-    // Close auth modal
-    if (authClose) {
-      authClose.addEventListener("click", () => {
-        authModal.classList.add("hidden");
-        signUpModal.classList.add("hidden");
-      });
-    }
+    if (signInBtn) signInBtn.addEventListener("click", openSignIn);
+    if (authClose) authClose.addEventListener("click", closeAuth);
+    if (signUpClose) signUpClose.addEventListener("click", closeAuth);
 
     // Open sign up from sign in
     if (showSignUp) {
       showSignUp.addEventListener("click", (e) => {
         e.preventDefault();
-        authModal.classList.add("hidden");
-        signUpModal.classList.remove("hidden");
+        openSignUp();
       });
     }
 
@@ -3106,60 +3196,34 @@
     if (showSignIn) {
       showSignIn.addEventListener("click", (e) => {
         e.preventDefault();
-        signUpModal.classList.add("hidden");
-        authModal.classList.remove("hidden");
+        openSignIn();
       });
     }
 
-    // Sign In submit
-    if (signInSubmit) {
-      signInSubmit.addEventListener("click", () => {
-        const email = document.getElementById("authEmail").value;
-        const name = email.split("@")[0];
-        localStorage.setItem("userEmail", email);
-        localStorage.setItem("userName", name);
-        state.isLoggedIn = true;
-        state.userEmail = email;
-        state.userName = name;
-        state.profile = { concept: "Specialty Café", maxBudget: 2500, trafficWeight: 4, lowCompWeight: 3, parkingNeed: "moderate" };
-        let businesses = JSON.parse(localStorage.getItem("userBusinesses") || "[]");
-        if (businesses.length === 0) {
-          businesses.push({
-            id: "biz-1",
-            name: name + "'s Business",
-            concept: "Specialty Café",
-            maxBudget: 2500,
-            trafficWeight: 4,
-            lowCompWeight: 3,
-            parkingNeed: "moderate",
-            createdAt: new Date().toISOString()
-          });
-          localStorage.setItem("userBusinesses", JSON.stringify(businesses));
-        }
-        state.activeBusinessId = "biz-1";
-        authModal.classList.add("hidden");
-        document.getElementById("welcomeScreen").classList.remove("hidden");
-        showToast("Welcome back, " + name + "!");
-        syncCriteriaControls();
-        renderAll();
-      });
+    // Shared completion helpers
+    function showWelcome(name) {
+      closeAuth();
+      const welcome = document.getElementById("welcomeScreen");
+      if (welcome) welcome.classList.remove("hidden");
+      showToast(name);
+      syncCriteriaControls();
+      renderAll();
     }
 
-    // Sign Up submit
-    if (signUpSubmit) {
-      signUpSubmit.addEventListener("click", () => {
-        const businessName = document.getElementById("signUpBusinessName").value;
-        const email = document.getElementById("signUpEmail").value;
-        localStorage.setItem("userEmail", email);
-        localStorage.setItem("userName", businessName || "UrbanScope User");
-        state.isLoggedIn = true;
-        state.userEmail = email;
-        state.userName = businessName || "UrbanScope User";
-        state.profile = { concept: "Specialty Café", maxBudget: 2500, trafficWeight: 4, lowCompWeight: 3, parkingNeed: "moderate" };
-        let businesses = JSON.parse(localStorage.getItem("userBusinesses") || "[]");
+    function completeSignIn(email, displayName) {
+      const name = (displayName || String(email).split("@")[0] || "UrbanScope User").trim() || "UrbanScope User";
+      storeSet("userEmail", email);
+      storeSet("userName", name);
+      state.isLoggedIn = true;
+      state.userEmail = email;
+      state.userName = name;
+      state.profile = { concept: "Specialty Café", maxBudget: 2500, trafficWeight: 4, lowCompWeight: 3, parkingNeed: "moderate" };
+
+      let businesses = loadBusinesses();
+      if (businesses.length === 0) {
         businesses.push({
           id: "biz-1",
-          name: businessName || "UrbanScope User",
+          name: name + "'s Business",
           concept: "Specialty Café",
           maxBudget: 2500,
           trafficWeight: 4,
@@ -3167,16 +3231,106 @@
           parkingNeed: "moderate",
           createdAt: new Date().toISOString()
         });
-        localStorage.setItem("userBusinesses", JSON.stringify(businesses));
-        state.activeBusinessId = "biz-1";
-        signUpModal.classList.add("hidden");
-        authModal.classList.add("hidden");
-        document.getElementById("welcomeScreen").classList.remove("hidden");
-        showToast("Account created for " + (businessName || "UrbanScope User"));
-        syncCriteriaControls();
-        renderAll();
+        storeSet("userBusinesses", JSON.stringify(businesses));
+      }
+      state.activeBusinessId = businesses[0].id;
+
+      showWelcome("Welcome back, " + name + "!");
+    }
+
+    function completeSignUp(businessName, email) {
+      const name = String(businessName || "").trim() || "UrbanScope User";
+      storeSet("userEmail", email);
+      storeSet("userName", name);
+      state.isLoggedIn = true;
+      state.userEmail = email;
+      state.userName = name;
+      state.profile = { concept: "Specialty Café", maxBudget: 2500, trafficWeight: 4, lowCompWeight: 3, parkingNeed: "moderate" };
+
+      let businesses = loadBusinesses();
+      if (!businesses.some(b => b.name === name)) {
+        businesses.push({
+          id: "biz-" + Date.now(),
+          name: name,
+          concept: "Specialty Café",
+          maxBudget: 2500,
+          trafficWeight: 4,
+          lowCompWeight: 3,
+          parkingNeed: "moderate",
+          createdAt: new Date().toISOString()
+        });
+        storeSet("userBusinesses", JSON.stringify(businesses));
+      }
+      state.activeBusinessId = businesses[0].id;
+
+      showWelcome("Account created for " + name);
+    }
+
+    // Sign In submit
+    if (signInSubmit) {
+      signInSubmit.addEventListener("click", () => {
+        const email = (authEmail ? authEmail.value : "").trim();
+        if (!email) {
+          showToast("Please enter your email to sign in.");
+          if (authEmail) authEmail.focus();
+          return;
+        }
+        if (!isEmail(email)) {
+          showToast("Please enter a valid email address.");
+          if (authEmail) authEmail.focus();
+          return;
+        }
+        completeSignIn(email, null);
       });
     }
+
+    // Sign Up submit
+    if (signUpSubmit) {
+      signUpSubmit.addEventListener("click", () => {
+        const businessName = document.getElementById("signUpBusinessName").value;
+        const email = document.getElementById("signUpEmail").value.trim();
+        if (!email) {
+          showToast("Please enter your email to create an account.");
+          document.getElementById("signUpEmail").focus();
+          return;
+        }
+        if (!isEmail(email)) {
+          showToast("Please enter a valid email address.");
+          document.getElementById("signUpEmail").focus();
+          return;
+        }
+        completeSignUp(businessName, email);
+      });
+    }
+
+    // Google buttons (demo sign-in, no external OAuth needed for the prototype)
+    if (googleSignIn) {
+      googleSignIn.addEventListener("click", () => completeSignIn("demo.google@gmail.com", "Google User"));
+    }
+    if (googleSignUp) {
+      googleSignUp.addEventListener("click", () => {
+        const businessName = document.getElementById("signUpBusinessName").value;
+        completeSignUp(businessName, "demo.google@gmail.com");
+      });
+    }
+
+    // Enter key submits the active form
+    function bindEnter(inputId, submitId) {
+      const input = document.getElementById(inputId);
+      const submit = document.getElementById(submitId);
+      if (!input || !submit) return;
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submit.click();
+        }
+      });
+    }
+    bindEnter("authEmail", "signInSubmit");
+    bindEnter("authPassword", "signInSubmit");
+    bindEnter("signUpBusinessName", "signUpSubmit");
+    bindEnter("signUpEmail", "signUpSubmit");
+    bindEnter("signUpPassword", "signUpSubmit");
 
     // Get Started button
     document.getElementById("getStartedBtn").addEventListener("click", () => {
@@ -3191,7 +3345,7 @@
       if (name) {
         const concept = prompt("Enter business type:", "Specialty Café");
         if (concept) {
-          let businesses = JSON.parse(localStorage.getItem("userBusinesses") || "[]");
+          let businesses = loadBusinesses();
           businesses.push({
             id: "biz-" + Date.now(),
             name: name,
@@ -3202,7 +3356,7 @@
             parkingNeed: "moderate",
             createdAt: new Date().toISOString()
           });
-          localStorage.setItem("userBusinesses", JSON.stringify(businesses));
+          storeSet("userBusinesses", JSON.stringify(businesses));
           state.activeBusinessId = businesses[businesses.length - 1].id;
           state.profile = {
             concept: concept || "Specialty Café",
@@ -3221,7 +3375,7 @@
 
     // Render businesses list
     function renderBusinessesList() {
-      let businesses = JSON.parse(localStorage.getItem("userBusinesses") || "[]");
+      let businesses = loadBusinesses();
       const listHTML = businesses.map(biz => `
         <div style="background: var(--paper); border-radius: 8px; padding: 12px; margin-bottom: 10px; border-left: 4px solid var(--green);">
           <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -3239,7 +3393,7 @@
     }
 
     function selectBusiness(bizId) {
-      let businesses = JSON.parse(localStorage.getItem("userBusinesses") || "[]");
+      let businesses = loadBusinesses();
       const biz = businesses.find(b => b.id === bizId);
       if (biz) {
         state.activeBusinessId = bizId;
@@ -3250,7 +3404,7 @@
           lowCompWeight: biz.lowCompWeight,
           parkingNeed: biz.parkingNeed
         };
-        localStorage.setItem("userBusinesses", JSON.stringify(businesses));
+        storeSet("userBusinesses", JSON.stringify(businesses));
         syncCriteriaControls();
         renderAll();
         document.getElementById("businessesScreen").classList.add("hidden");
@@ -3260,15 +3414,15 @@
 
     function removeBusiness(bizId) {
       if (confirm("Remove this business?")) {
-        let businesses = JSON.parse(localStorage.getItem("userBusinesses") || "[]");
+        let businesses = loadBusinesses();
         businesses = businesses.filter(b => b.id !== bizId);
-        localStorage.setItem("userBusinesses", JSON.stringify(businesses));
+        storeSet("userBusinesses", JSON.stringify(businesses));
         if (state.activeBusinessId === bizId && businesses.length > 0) {
           state.activeBusinessId = businesses[0].id;
         } else if (state.activeBusinessId === bizId && businesses.length === 0) {
           state.activeBusinessId = null;
         }
-        localStorage.setItem("userBusinesses", JSON.stringify(businesses));
+        storeSet("userBusinesses", JSON.stringify(businesses));
         renderBusinessesList();
         showToast("Business removed");
       }
@@ -3276,7 +3430,7 @@
 
     // Generate business report
     function generateReport() {
-      const businesses = JSON.parse(localStorage.getItem("userBusinesses") || "[]");
+      const businesses = loadBusinesses();
       const activeBizId = state.activeBusinessId;
       const activeBiz = businesses.find(b => b.id === activeBizId);
       const concept = state.profile.concept;
@@ -3427,50 +3581,30 @@
         
     // Initialize charts
     function initCharts() {
-      const businesses = JSON.parse(localStorage.getItem("userBusinesses") || "[]");
+      const businesses = loadBusinesses();
       if (businesses.length === 0) return;
       renderScoreDistributionChart();
       renderBusinessSummary();
     }
     
     function renderScoreDistributionChart() {
-      const RAW_SITES = [
-        {id: "bkk1-st282", name: "Street 282 & Pasteur Corner", district: "BKK1", score: 0},
-        {id: "ttp-st155", name: "Toulg Bat Pasteur", district: "Toul Kork", score: 0},
-        {id: "tk-st315", name: "Toul Kork St. 315 Avenue", district: "Toul Kork", score: 0},
-        {id: "riverside-st178", name: "Sisowath Quay & St. 178", district: "Daun Penh", score: 0},
-        {id: "kohpich-elysee", name: "Koh Pich Riviera Promenade", district: "Koh Pich", score: 0},
-        {id: "oton-278", name: "Okan Street 278", district: "Chamkarmon", score: 0},
-        {id: "sangkat-417", name: "Sangkat 417", district: "BKK1", score: 0},
-        {id: "btb-186", name: "Battey Boeung Tamok", district: "BKK1", score: 0}
-      ];
-      
-      function scoreSite(site) {
-        let score = 0;
-        const trafficWeight = state.profile.trafficWeight / 5;
-        const lowCompWeight = state.profile.lowCompWeight / 5;
-        const maxTraffic = 5200;
-        const trafficScore = Math.min(100, (site.footTraffic / maxTraffic) * 100);
-        score += trafficScore * trafficWeight;
-        const compScore = Math.max(0, 100 - (site.competitors / 6) * 100);
-        score += compScore * lowCompWeight;
-        score += site.parkingScore * 0.3;
-        const rentRatio = state.profile.maxBudget / site.rent;
-        const rentScore = Math.min(100, rentRatio * 20);
-        score += rentScore * 0.2;
-        return Math.round(score);
-      }
-      
-      scoredSites.forEach((s, i) => { if (i < RAW_SITES.length) RAW_SITES[i].score = s.score; });
-      
-      const maxScore = Math.max(...RAW_SITES.map(s => s.score));
+      const RAW_SITES = getScoredSites().slice(0, 8).map(s => ({
+        id: s.id,
+        name: s.name,
+        district: s.district,
+        score: s.score
+      }));
+
+      const maxScore = Math.max(...RAW_SITES.map(s => s.score)) || 1;
       
       let chartDiv = document.getElementById("scoreChart");
       if (!chartDiv) {
         chartDiv = document.createElement("div");
         chartDiv.id = "scoreChart";
         chartDiv.style = "max-width: 900px; margin: 20px auto; font-family: var(--font);";
-        document.body.appendChild(chartDiv);
+        // Keep the chart inside the app shell: appending it to <body> would end
+        // .app-shell early and leave an empty gap under the sticky sidebar.
+        (document.querySelector(".main-content") || document.body).appendChild(chartDiv);
       }
       
       let barHTML = '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">';
@@ -3489,7 +3623,7 @@
     }
     
     function renderBusinessSummary() {
-      const businesses = JSON.parse(localStorage.getItem("userBusinesses") || "[]");
+      const businesses = loadBusinesses();
       const concept = state.profile.concept;
       
       let chartDiv = document.getElementById("businessSummary");
@@ -3497,7 +3631,7 @@
         chartDiv = document.createElement("div");
         chartDiv.id = "businessSummary";
         chartDiv.style = "max-width: 900px; margin: 30px auto; font-family: var(--font);";
-        document.body.appendChild(chartDiv);
+        (document.querySelector(".main-content") || document.body).appendChild(chartDiv);
       }
       
       const conceptCounts = {};
@@ -3526,7 +3660,7 @@
     
     // Export CSV
     function exportCSV() {
-      const businesses = JSON.parse(localStorage.getItem("userBusinesses") || "[]");
+      const businesses = loadBusinesses();
       const profile = state.profile;
       
       let csv = "UrbanScope Business Data Export\n";
@@ -3557,9 +3691,6 @@
     }
     
     document.getElementById("exportCSVBtn").addEventListener("click", exportCSV);
-
-    showToast("Reset to default Phnom Penh sample dataset");
-      });
     });
   </script>
 </body>
