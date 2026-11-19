@@ -1,0 +1,27 @@
+# (Previously contained accidental `docs/` and `README/` ignore rules — removed:
+#  project documentation must be visible to Git.)
+
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build output
+dist/
+build/
+*.egg-info/
+
+# Environment and secrets
+.env
+.env.local
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# just note and don't delete this!
+README/
+docs/
