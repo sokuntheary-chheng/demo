@@ -243,7 +243,7 @@
       z-index: 20;
     }
 
-    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 0 1 auto; }
 
     .active-context-pill {
       display: inline-flex;
@@ -259,6 +259,9 @@
       cursor: pointer;
       transition: 0.16s ease;
       max-width: 100%;
+      min-width: 120px; /* never collapses into an unreadable stub */
+      flex: 0 1 auto; /* this pill is the header's shock absorber: it ellipsizes
+                         first so the filter row keeps its full width */
     }
     .active-context-pill:hover { background: #dfeee4; transform: translateY(-1px); }
     .active-context-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
@@ -271,9 +274,13 @@
       padding: 2px 7px;
       border-radius: 20px;
       margin-left: 2px;
+      white-space: nowrap;
     }
 
-    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    /* Auth CTA is pinned to the far right edge of the header */
+    .top-auth { display: flex; align-items: center; flex: 0 0 auto; margin-left: 2px; }
 
     .top-search { position: relative; width: 240px; }
     .top-search svg { position: absolute; width: 15px; height: 15px; left: 12px; top: 11px; color: #8c9690; pointer-events: none; }
@@ -561,7 +568,16 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
       border: 1px solid #e4e8e0;
       pointer-events: auto;
+      /* Labels stay on one line; if the row is too wide for the header it
+         scrolls horizontally instead of wrapping or pushing items off-screen */
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
     }
+    .map-filter-pills::-webkit-scrollbar { height: 5px; }
+    .map-filter-pills::-webkit-scrollbar-thumb { background: #d5ddd7; border-radius: 8px; }
+    .map-filter-pills::-webkit-scrollbar-track { background: transparent; }
     .map-filter-pills button {
       border: 0;
       background: transparent;
@@ -571,6 +587,8 @@
       font-weight: 600;
       color: var(--ink-soft);
       cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
     }
     .map-filter-pills button.active { background: var(--green); color: #fff; }
 
@@ -1282,13 +1300,22 @@
     .hidden { display: none !important; }
 
     /* Responsive Breakpoints */
+
+    /* Header: keep every label on a single line by giving the filter row room
+       first — the search box narrows, then disappears, then the context pill. */
+    @media (max-width: 1440px) {
+      .top-search { width: 176px; }
+    }
+
     @media (max-width: 1120px) {
+      .top-search { display: none; }
       .sidebar { width: 230px; flex-basis: 230px; }
       .dashboard-grid, .dashboard-bottom, .explore-grid, .detail-grid { grid-template-columns: 1fr; }
       .saved-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 820px) {
+      .active-context-pill { display: none; }
       .sidebar {
         position: fixed;
         inset: 0 auto 0 0;
@@ -1417,24 +1444,25 @@
             <input type="text" id="globalSearchInput" placeholder="Search BKK1, Toul Kork, street...">
           </div>
 
-          <!-- Sign in CTA -->
-          <div style="margin-left:auto;">
-            <button class="btn btn-sm" id="signInBtn" style="background:var(--green); color:var(--ink);">Sign In</button>
-          </div>
-
           <button class="btn btn-primary btn-sm" data-nav="explore">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
             Open Live Map
           </button>
+
+          <!-- Map Business Type Filter -->
+          <div class="map-filter-pills" id="mapFilterPills">
+            <button class="active all" onclick="filterMapByConcept('all')">All</button>
+            <button onclick="filterMapByConcept('Specialty Café')">Specialty Café</button>
+            <button onclick="filterMapByConcept('Fast-Casual Dining')">Fast-Casual</button>
+            <button onclick="filterMapByConcept('Boutique Retail')">Boutique</button>
+            <button onclick="filterMapByConcept('Co-working & Studio')">Co-working</button>
+          </div>
+
+          <!-- Sign in CTA: always the LAST item so it sits on the far right -->
+          <div class="top-auth">
+            <button class="btn btn-sm" id="signInBtn" style="background:var(--green); color:var(--ink);">Sign In</button>
+          </div>
         </div>
-      <!-- Map Business Type Filter -->
-    <div class="map-filter-pills" id="mapFilterPills">
-      <button class="active all" onclick="filterMapByConcept('all')">All</button>
-      <button onclick="filterMapByConcept('Specialty Café')">Specialty Café</button>
-      <button onclick="filterMapByConcept('Fast-Casual Dining')">Fast-Casual</button>
-      <button onclick="filterMapByConcept('Boutique Retail')">Boutique</button>
-      <button onclick="filterMapByConcept('Co-working & Studio')">Co-working</button>
-    </div>
 </header>
 
       <main class="main-content">
@@ -3203,6 +3231,8 @@
     // Shared completion helpers
     function showWelcome(name) {
       closeAuth();
+      // Signed in: the header no longer shows a Sign In button
+      if (signInBtn) signInBtn.classList.add("hidden");
       const welcome = document.getElementById("welcomeScreen");
       if (welcome) welcome.classList.remove("hidden");
       showToast(name);
