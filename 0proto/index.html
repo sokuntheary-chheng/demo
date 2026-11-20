@@ -510,8 +510,11 @@
     }
     .dashboard-bottom {
       display: grid;
-      grid-template-columns: 1.25fr 0.85fr;
+      grid-template-columns: 1fr 1.25fr 0.85fr;
       gap: 16px;
+    }
+    @media (max-width: 1100px) {
+      .dashboard-bottom { grid-template-columns: 1fr 1fr; }
     }
 
     .mini-row {
@@ -1427,6 +1430,11 @@
           Saved Shortlist
           <span class="nav-badge" id="navSavedCount">2</span>
         </button>
+        <button class="nav-item" data-nav="research">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          My Research
+          <span class="nav-badge" id="navProjectCount">0</span>
+        </button>
       </nav>
 
       <div class="nav-label" style="margin-top:18px;">Intelligence</div>
@@ -1438,6 +1446,18 @@
         <button class="nav-item" data-nav="criteria">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
           Scoring Criteria
+        </button>
+        <button class="nav-item" data-nav="analytics">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Analytics
+        </button>
+      </nav>
+
+      <div class="nav-label" style="margin-top:18px;">System</div>
+      <nav class="nav-group">
+        <button class="nav-item" data-nav="settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
         </button>
       </nav>
 
@@ -1489,7 +1509,6 @@
         <div class="top-actions">
           <button class="btn btn-primary btn-sm" data-nav="explore">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
-            Open Live Map
           </button>
 
           <!-- Map Business Type Filter -->
@@ -1507,17 +1526,38 @@
       <main class="main-content">
 
         <!-- Welcome Screen (shown after login) -->
-  <div id="welcomeScreen" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--canvas); z-index: 101; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-    <div style="text-align: center; max-width: 400px;">
-      <div style="width: 80px; height: 80px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+  <div id="welcomeScreen" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--canvas); z-index: 101; padding: 20px; overflow-y: auto;">
+    <div style="max-width: 640px; margin: 6vh auto; text-align: center;">
+      <div style="width: 72px; height: 72px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px;">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           <circle cx="12" cy="11" r="3"/>
         </svg>
       </div>
-      <h2 style="color: var(--green); margin-bottom: 10px;">Welcome to UrbanScope!</h2>
-      <p style="color: var(--muted); margin-bottom: 20px;">You're logged in and ready to explore Phnom Penh locations.</p>
-      <button id="getStartedBtn" style="background: var(--green); color: white; padding: 12px 24px; border: none; border-radius: 6px; font-size: 14px; cursor: pointer;">Get Started</button>
+      <h2 style="color: var(--green); margin-bottom: 8px;" id="welcomeTitle">Welcome to UrbanScope!</h2>
+      <p style="color: var(--muted); margin-bottom: 22px;">You're signed in. Follow the three steps below to get your first Phnom Penh site recommendation.</p>
+
+      <div style="text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 20px;">
+        <div style="font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px;">Getting Started</div>
+
+        <div class="wf-step done" id="gsStep1" style="cursor: pointer; margin-bottom: 10px;">
+          <span class="wf-num">1</span>
+          <span><strong>Create your business profile</strong><br><span style="font-size:12px; color:var(--muted);">Name, type, budget and customer priorities</span></span>
+        </div>
+        <div class="wf-step" id="gsStep2" style="cursor: pointer; margin-bottom: 10px;">
+          <span class="wf-num">2</span>
+          <span><strong>Explore the Phnom Penh map</strong><br><span style="font-size:12px; color:var(--muted);">Filter districts, compare rents, inspect scores</span></span>
+        </div>
+        <div class="wf-step" id="gsStep3" style="cursor: pointer;">
+          <span class="wf-num">3</span>
+          <span><strong>Save findings to a research project</strong><br><span style="font-size:12px; color:var(--muted);">Shortlist sites, add notes, download a report</span></span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button id="getStartedBtn" style="background: var(--green); color: white; padding: 12px 24px; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer;">Create Business Profile →</button>
+        <button id="welcomeExploreBtn" style="background: transparent; color: var(--green); padding: 12px 24px; border: 1px solid var(--green); border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer;">Skip — Explore the Map</button>
+      </div>
     </div>
   </div>
 
@@ -1638,6 +1678,19 @@
           </div>
 
           <div class="dashboard-bottom">
+            <!-- Recent Activity (retention) -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Recent Activity</h2>
+                  <p>Your latest saves, comparisons and profile edits</p>
+                </div>
+              </div>
+              <div class="card-body" id="recentActivityList">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
             <!-- Mini Interactive Map Preview -->
             <div class="card">
               <div class="card-head" style="margin-bottom:12px;">
@@ -1803,6 +1856,7 @@
                 <div class="chat-subtitle">Grounded in your live scoring weights &amp; 8 evaluated sites</div>
               </div>
               <div class="chat-context" id="chatContextBadge">Focus: Street 282 Corner, BKK1</div>
+              <button class="btn btn-soft btn-sm" id="chatModeToggle" style="margin-left:auto;" title="Switch between business-owner and pre-owner guidance">Mode: Business Owner</button>
             </div>
 
             <div class="chat-body" id="chatMessages">
@@ -1814,6 +1868,13 @@
               <button data-prompt="Compare BKK1 vs Toul Tom Poung for my budget and concept.">Compare BKK1 vs Toul Tom Poung</button>
               <button data-prompt="What are the main lease or parking risks at my selected site?">Analyze risks at selected site</button>
               <button data-prompt="Which site offers the best rent-to-foot-traffic value?">Best rent-to-traffic value?</button>
+            </div>
+
+            <div class="suggestions hidden" id="chatSuggestionsPreowner">
+              <button data-prompt="I don't have a business yet. Which Phnom Penh district should I consider first?">Which district should I start with?</button>
+              <button data-prompt="Suggest business types that fit a $1,500 to $2,500 monthly budget in Phnom Penh.">What business fits my budget?</button>
+              <button data-prompt="I have no business yet. Compare the cheapest three sites for a first-time founder.">Cheapest 3 sites for a beginner?</button>
+              <button data-prompt="What should I check before signing my first commercial lease in Phnom Penh?">First-lease checklist</button>
             </div>
 
             <div class="chat-compose">
@@ -1857,7 +1918,6 @@
                 <input type="text" id="customBusinessType" class="field-input" 
                        placeholder="e.g., Bakery, Co-working Space, Pharmacy, Bar">
               </div>
-              </div>
 
               <div class="field">
                 <label for="criteriaBudgetSlider">2. Maximum Monthly Lease Budget (USD)</label>
@@ -1894,6 +1954,211 @@
                   <option value="low">Walk-in Pedestrian Focus (Low Parking Need)</option>
                 </select>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 7: MY RESEARCH ==================== -->
+        <section id="view-research" class="app-view hidden">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">Research Workspace</div>
+              <h1>My Research</h1>
+              <p>Group saved locations, comparisons, and field notes into research projects you can revisit later.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-primary" id="newProjectBtn">+ New Research Project</button>
+            </div>
+          </div>
+
+          <div id="projectListView">
+            <div class="stats-grid" id="projectStatsGrid" style="margin-bottom:18px;"></div>
+            <div class="saved-grid" id="projectListGrid"></div>
+          </div>
+
+          <div id="projectDetailView" class="hidden">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+              <button class="btn btn-soft btn-sm" id="backToProjectsBtn">← All Projects</button>
+              <span class="pill green" id="projectDetailBadge">Project</span>
+              <span style="font-size:12.5px; color:var(--muted);" id="projectDetailMeta"></span>
+            </div>
+
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-head">
+                <div>
+                  <h2 id="projectDetailTitle">Project</h2>
+                  <p id="projectDetailDesc"></p>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-soft btn-sm" id="projectSaveSnapshotBtn">Save Current Selection</button>
+                  <button class="btn btn-primary btn-sm" id="projectReportBtn">Open Report</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="choice-row" id="projectTabs" style="margin-bottom:14px;">
+              <button type="button" class="choice active" data-ptab="overview">Overview</button>
+              <button type="button" class="choice" data-ptab="saved">Saved Locations</button>
+              <button type="button" class="choice" data-ptab="compare">Comparisons</button>
+              <button type="button" class="choice" data-ptab="notes">Notes</button>
+            </div>
+
+            <div id="projectTabContent"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 8: ANALYTICS ==================== -->
+        <section id="view-analytics" class="app-view hidden">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">Decision Support</div>
+              <h1>Analytics Dashboard</h1>
+              <p>Visual analysis of your evaluated Phnom Penh sites — score distribution, rent vs. foot traffic, and district averages.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn" id="analyticsExportBtn">Export CSV</button>
+              <button class="btn btn-primary" id="analyticsReportBtn">Download Report</button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="analyticsStats" style="margin-bottom:18px;"></div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Score Distribution</h2>
+                  <p>Match score across all evaluated sites</p>
+                </div>
+              </div>
+              <div class="card-body" id="analyticsScoreChart"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Rent vs. Foot Traffic</h2>
+                  <p>Monthly lease against daily pedestrians</p>
+                </div>
+              </div>
+              <div class="card-body" id="analyticsScatterChart"></div>
+            </div>
+          </div>
+
+          <div class="dashboard-bottom">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>District Averages</h2>
+                  <p>Mean score and rent by district</p>
+                </div>
+              </div>
+              <div class="card-body" id="analyticsDistrictChart"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Scoring Factor Breakdown</h2>
+                  <p>How each factor contributes to your top site</p>
+                </div>
+              </div>
+              <div class="card-body" id="analyticsFactorChart"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Budget Bands</h2>
+                  <p>Sites grouped by monthly rent vs your ceiling</p>
+                </div>
+              </div>
+              <div class="card-body" id="analyticsBudgetChart"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 9: SETTINGS ==================== -->
+        <section id="view-settings" class="app-view hidden">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">Platform</div>
+              <h1>Settings</h1>
+              <p>Manage your account, plan, and data source preferences.</p>
+            </div>
+          </div>
+
+          <div class="choice-row" id="settingsTabs" style="margin-bottom:16px;">
+            <button type="button" class="choice active" data-stab="account">Account</button>
+            <button type="button" class="choice" data-stab="plan">Plan &amp; Roles</button>
+            <button type="button" class="choice" data-stab="data">Data Sources</button>
+          </div>
+
+          <!-- Account tab -->
+          <div id="settings-account" class="settings-tab">
+            <div class="card card-body" style="max-width:760px; margin-bottom:16px;">
+              <h2 style="font-size:16px; margin-bottom:12px;">Account Details</h2>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="settingsName">Display Name</label>
+                  <input type="text" id="settingsName" class="field-input" placeholder="Your name">
+                </div>
+                <div class="field">
+                  <label for="settingsEmail">Email</label>
+                  <input type="email" id="settingsEmail" class="field-input" placeholder="you@example.com" readonly>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:14px;">
+                <button class="btn btn-primary btn-sm" id="saveAccountBtn">Save Changes</button>
+                <button class="btn btn-sm" id="settingsSignOutBtn">Sign Out</button>
+              </div>
+              <p style="font-size:11.5px; color:var(--muted); margin-top:12px;">
+                Demo authentication — account data is stored only in this browser via localStorage. No data is sent to a server.
+              </p>
+            </div>
+
+            <div class="card card-body" style="max-width:760px;">
+              <h2 style="font-size:16px; margin-bottom:12px;">Business Profiles</h2>
+              <div id="settingsBusinessList"></div>
+              <button class="btn btn-soft btn-sm" id="settingsAddBusinessBtn" style="margin-top:10px;">+ Add Business Profile</button>
+            </div>
+          </div>
+
+          <!-- Plan tab -->
+          <div id="settings-plan" class="settings-tab hidden">
+            <div class="stats-grid" id="planCards" style="margin-bottom:16px;"></div>
+            <div class="card card-body" style="max-width:760px;">
+              <h2 style="font-size:16px; margin-bottom:6px;">Role Simulator</h2>
+              <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+                Demo-only preview of how UrbanScope would present administrative roles. No privileged actions are performed and no permissions are enforced.
+              </p>
+              <div class="choice-row" id="roleChoices">
+                <button type="button" class="choice active" data-role="user">User</button>
+                <button type="button" class="choice" data-role="admin">Admin</button>
+                <button type="button" class="choice" data-role="super">Super Admin</button>
+              </div>
+              <div id="roleDescription" style="margin-top:12px; font-size:12.5px; color:var(--muted);"></div>
+            </div>
+          </div>
+
+          <!-- Data tab -->
+          <div id="settings-data" class="settings-tab hidden">
+            <div class="card card-body" style="max-width:760px; margin-bottom:16px;">
+              <h2 style="font-size:16px; margin-bottom:6px;">Data Sources</h2>
+              <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">
+                UrbanScope combines open geographic data with clearly-labelled demonstration records.
+              </p>
+              <div id="dataSourceList"></div>
+            </div>
+
+            <div class="card card-body" style="max-width:760px;">
+              <h2 style="font-size:16px; margin-bottom:6px;">Live OpenStreetMap Import</h2>
+              <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+                Optionally query the live Overpass API for real café and restaurant points of interest in Phnom Penh.
+                Imported POIs appear on the map as supplementary markers. Falls back to the built-in dataset if offline.
+              </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" id="fetchOsmBtn">Fetch Live OSM Data</button>
+                <button class="btn btn-soft btn-sm" id="clearOsmBtn">Clear Imported POIs</button>
+              </div>
+              <div id="osmStatus" style="margin-top:10px; font-size:12.5px; color:var(--muted);">No live data imported yet.</div>
             </div>
           </div>
         </section>
@@ -1970,6 +2235,136 @@
         <div style="display:flex; gap:8px;">
           <button class="btn btn-sm hidden" id="wizardBackBtn">← Back</button>
           <button class="btn btn-primary btn-sm" id="wizardNextBtn">Next Step →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Business Profile Wizard Modal (5-step, replaces browser prompts) -->
+  <div class="modal-backdrop hidden" id="profileWizardModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="eyebrow" id="pwEyebrow">Step 1 of 5 · Basic Information</div>
+        <h2>Create Business Profile</h2>
+        <p>Tell us about your business so UrbanScope can score Phnom Penh locations for you.</p>
+      </div>
+      <div class="modal-body">
+        <div class="wizard-tabs" id="pwTabs">
+          <div class="w-tab active" data-pwstep="1">1. Basics</div>
+          <div class="w-tab" data-pwstep="2">2. Customers</div>
+          <div class="w-tab" data-pwstep="3">3. Requirements</div>
+          <div class="w-tab" data-pwstep="4">4. Review</div>
+          <div class="w-tab" data-pwstep="5">5. Confirm</div>
+        </div>
+
+        <!-- Step 1: Basic Information -->
+        <div id="pwStep1">
+          <div class="field" style="margin-bottom:16px;">
+            <label for="pwName">Business Name</label>
+            <input type="text" id="pwName" class="field-input" placeholder="e.g., Lantern Coffee House">
+          </div>
+          <div class="field" style="margin-bottom:16px;">
+            <label for="pwType">Business Type</label>
+            <input type="text" id="pwType" class="field-input" list="pwTypeSuggestions" placeholder="Start typing, or enter your own…">
+            <datalist id="pwTypeSuggestions">
+              <option value="Specialty Café">
+              <option value="Fast-Casual Dining">
+              <option value="Boutique Retail">
+              <option value="Co-working & Studio">
+              <option value="Bakery">
+              <option value="Bar & Nightlife">
+              <option value="Pharmacy">
+              <option value="Fitness Studio">
+              <option value="Bookstore">
+              <option value="Grocery & Convenience">
+            </datalist>
+            <span class="field-hint">Free text — type any business type you like, or pick a suggestion.</span>
+          </div>
+          <div class="field">
+            <label for="pwDistrict">Preferred District (optional)</label>
+            <select id="pwDistrict" class="field-select">
+              <option value="">Any district</option>
+              <option value="BKK1">BKK1 (Chamkarmon)</option>
+              <option value="Daun Penh">Daun Penh / Riverside</option>
+              <option value="Toul Kork">Toul Kork</option>
+              <option value="Toul Tom Poung">Toul Tom Poung</option>
+              <option value="Koh Pich">Koh Pich</option>
+              <option value="Sen Sok">Sen Sok</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Step 2: Target Customers -->
+        <div id="pwStep2" class="hidden">
+          <div class="field" style="margin-bottom:16px;">
+            <label for="pwTrafficSlider">How critical is daily walk-in foot traffic?</label>
+            <div class="range-wrap">
+              <input type="range" id="pwTrafficSlider" min="1" max="5" step="1" value="4">
+              <span class="range-output" id="pwTrafficVal">High (4/5)</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pwCompSlider">Proven hubs or low-competition pockets?</label>
+            <div class="range-wrap">
+              <input type="range" id="pwCompSlider" min="1" max="5" step="1" value="3">
+              <span class="range-output" id="pwCompVal">Balanced (3/5)</span>
+            </div>
+            <span class="field-hint">1 = Proven busy clusters (e.g., BKK1) · 5 = Underserved neighborhoods (e.g., Sen Sok).</span>
+          </div>
+        </div>
+
+        <!-- Step 3: Business Requirements (budget: exact / range) -->
+        <div id="pwStep3" class="hidden">
+          <div class="field" style="margin-bottom:16px;">
+            <label>Monthly Lease Budget Mode</label>
+            <div class="choice-row" id="pwBudgetMode">
+              <button type="button" class="choice active" data-bmode="exact">Exact Amount</button>
+              <button type="button" class="choice" data-bmode="range">Budget Range</button>
+            </div>
+          </div>
+          <div class="field" id="pwExactField" style="margin-bottom:16px;">
+            <label for="pwBudgetExact">Maximum Monthly Lease (USD)</label>
+            <input type="number" id="pwBudgetExact" class="field-input" min="300" max="20000" step="50" value="2500">
+            <span class="field-hint">Exact ceiling. Sites above this receive a proportional budget penalty.</span>
+          </div>
+          <div class="field hidden" id="pwRangeField" style="margin-bottom:16px;">
+            <label>Budget Range (USD / month)</label>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <input type="number" id="pwBudgetMin" class="field-input" min="300" max="20000" step="50" value="1200" aria-label="Minimum budget">
+              <span style="color:var(--muted);">to</span>
+              <input type="number" id="pwBudgetMax" class="field-input" min="300" max="20000" step="50" value="3000" aria-label="Maximum budget">
+            </div>
+            <span class="field-hint">The upper bound becomes your scoring ceiling; the lower bound filters out sites below your quality bar.</span>
+          </div>
+          <div class="field">
+            <label for="pwParking">Parking Requirement</label>
+            <select id="pwParking" class="field-select">
+              <option value="moderate">Standard Street / Moto Parking</option>
+              <option value="high">Dedicated Car &amp; Moto Forecourt Required</option>
+              <option value="low">Walk-in Pedestrian Focus (Low Parking Need)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Step 4: Review -->
+        <div id="pwStep4" class="hidden">
+          <div id="pwReview" style="border:1px solid var(--line); border-radius:8px; padding:14px; background:var(--paper);"></div>
+        </div>
+
+        <!-- Step 5: Confirmation -->
+        <div id="pwStep5" class="hidden" style="text-align:center; padding:18px 6px;">
+          <div style="width:64px; height:64px; background:var(--green); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h3 id="pwConfirmTitle" style="color:var(--green); margin-bottom:8px;">Profile Ready</h3>
+          <p style="color:var(--muted); font-size:13.5px;" id="pwConfirmText"></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm" id="pwCancelBtn">Cancel</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm hidden" id="pwBackBtn">← Back</button>
+          <button class="btn btn-primary btn-sm" id="pwNextBtn">Next →</button>
         </div>
       </div>
     </div>
@@ -2254,7 +2649,16 @@
         mapLayer: "all"
       },
       wizardStep: 1,
-      chatHistory: []
+      chatHistory: [],
+      chatMode: "owner",          // "owner" | "preowner"
+      projects: [],               // research projects
+      activeProjectId: null,
+      projectTab: "overview",
+      settingsTab: "account",
+      role: "user",               // demo role simulator: user | admin | super
+      plan: "free",               // demo plan: free | pro | team
+      activity: [],               // recent activity feed (retention)
+      osmPois: []                 // live OSM POIs imported at runtime
     };
 
     // ==================== 3. DYNAMIC SCORING ENGINE ====================
@@ -2349,6 +2753,21 @@
 
       mainMarkersLayer.clearLayers();
       miniMarkersLayer.clearLayers();
+
+      // Imported live OSM POIs (supplementary grey markers)
+      if (state.osmPois && state.osmPois.length > 0 && typeof L !== "undefined") {
+        const osmIcon = L.divIcon({
+          html: `<div class="us-marker" style="width:14px;height:14px;background:#9aa5a0;border-color:#7d8a83;font-size:0;"></div>`,
+          className: "",
+          iconSize: [14, 14],
+          iconAnchor: [7, 7]
+        });
+        state.osmPois.forEach(p => {
+          L.marker([p.lat, p.lng], { icon: osmIcon, opacity: 0.75 })
+            .bindTooltip(`${p.name} (OSM)`, { direction: "top", offset: [0, -8] })
+            .addTo(mainMarkersLayer);
+        });
+      }
 
       scoredSites.forEach((site) => {
         // Apply map pill filter on main map
@@ -2578,6 +2997,23 @@
                 Ask AI Copilot →
               </button>
             </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <a class="btn btn-soft btn-sm" target="_blank" rel="noopener noreferrer"
+                 href="https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}"
+                 title="Open this location in Google Maps">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                Open in Google Maps
+              </a>
+              <a class="btn btn-soft btn-sm" target="_blank" rel="noopener noreferrer"
+                 href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${selected.lat},${selected.lng}"
+                 title="Open Street View at this location">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                Street View
+              </a>
+              <button class="btn btn-soft btn-sm" onclick="UrbanScope.copyAddress('${selected.id}')">
+                Copy Address
+              </button>
+            </div>
           </div>
 
           <div class="factor-list">
@@ -2762,15 +3198,546 @@
       `).join("");
     }
 
+    // ==================== 5b. PERSISTENCE: PROJECTS, ACTIVITY ====================
+    function loadProjects() {
+      try {
+        const list = JSON.parse(storeGet("userProjects", "[]"));
+        return Array.isArray(list) ? list : [];
+      } catch (e) { return []; }
+    }
+    function saveProjects() {
+      storeSet("userProjects", JSON.stringify(state.projects));
+    }
+    function loadActivity() {
+      try {
+        const list = JSON.parse(storeGet("userActivity", "[]"));
+        return Array.isArray(list) ? list : [];
+      } catch (e) { return []; }
+    }
+    function saveActivity() {
+      storeSet("userActivity", JSON.stringify(state.activity.slice(0, 30)));
+    }
+    function logActivity(kind, text) {
+      state.activity.unshift({ kind: kind, text: text, at: new Date().toISOString() });
+      if (state.activity.length > 30) state.activity.length = 30;
+      saveActivity();
+    }
+    function timeAgo(iso) {
+      const diff = Date.now() - new Date(iso).getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return "just now";
+      if (mins < 60) return mins + "m ago";
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return hrs + "h ago";
+      const days = Math.floor(hrs / 24);
+      if (days < 30) return days + "d ago";
+      return new Date(iso).toLocaleDateString();
+    }
+    function getActiveProject() {
+      return state.projects.find(p => p.id === state.activeProjectId) || null;
+    }
+    function createProject(name, desc) {
+      const p = {
+        id: "proj-" + Date.now(),
+        name: name || "Untitled Research",
+        description: desc || "",
+        createdAt: new Date().toISOString(),
+        savedIds: [],
+        compareIds: [],
+        notes: {},
+        reportSnapshot: null
+      };
+      state.projects.unshift(p);
+      state.activeProjectId = p.id;
+      saveProjects();
+      logActivity("project", "Created research project “" + p.name + "”");
+      return p;
+    }
+
+    // ==================== 5c. MY RESEARCH RENDER ====================
+    function renderResearch() {
+      const projCount = document.getElementById("navProjectCount");
+      if (projCount) projCount.textContent = state.projects.length;
+
+      const statsEl = document.getElementById("projectStatsGrid");
+      const gridEl = document.getElementById("projectListGrid");
+      if (!statsEl || !gridEl) return;
+
+      const listView = document.getElementById("projectListView");
+      const detailView = document.getElementById("projectDetailView");
+      if (state.activeProjectId && getActiveProject()) {
+        if (listView) listView.classList.add("hidden");
+        if (detailView) detailView.classList.remove("hidden");
+        renderProjectDetail();
+        return;
+      }
+      if (listView) listView.classList.remove("hidden");
+      if (detailView) detailView.classList.add("hidden");
+
+      const totalSaved = state.projects.reduce((a, p) => a + (p.savedIds ? p.savedIds.length : 0), 0);
+      statsEl.innerHTML = `
+        <div class="card stat-card">
+          <div class="stat-label">Research Projects</div>
+          <div class="stat-value">${state.projects.length}</div>
+          <div class="stat-note">Stored in this browser</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Sites Captured</div>
+          <div class="stat-value">${totalSaved}</div>
+          <div class="stat-note">Across all projects</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Active Shortlist</div>
+          <div class="stat-value">${state.savedIds.length}</div>
+          <div class="stat-note">Ready to snapshot into a project</div>
+        </div>`;
+
+      if (state.projects.length === 0) {
+        gridEl.innerHTML = `<div class="card card-body" style="grid-column:1/-1; text-align:center; padding:40px;">
+          <h3>No research projects yet</h3>
+          <p style="color:var(--muted); margin:8px 0 16px;">Create a project to group saved locations, comparisons and notes — for example “Q1 Café Launch — BKK1 vs Toul Kork”.</p>
+          <button class="btn btn-primary" onclick="document.getElementById('newProjectBtn').click()">Create Your First Project</button>
+        </div>`;
+        return;
+      }
+
+      gridEl.innerHTML = state.projects.map(p => {
+        const nSaved = (p.savedIds || []).length;
+        const nNotes = Object.keys(p.notes || {}).length;
+        return `
+          <div class="card saved-card" style="cursor:pointer;" onclick="UrbanScope.openProject('${p.id}')">
+            <div class="saved-card-top">
+              <span class="pill green">${nSaved} site${nSaved === 1 ? "" : "s"}</span>
+              <span style="font-size:12px; color:var(--muted);">${timeAgo(p.createdAt)}</span>
+            </div>
+            <div class="saved-card-body">
+              <h3>${htmlEscape(p.name)}</h3>
+              <p>${p.description ? htmlEscape(p.description) : "No description"}</p>
+              <div style="font-size:12px; color:var(--muted);">${(p.compareIds || []).length} comparison(s) · ${nNotes} note(s)</div>
+              <div class="saved-card-footer">
+                <button class="btn btn-soft btn-sm" onclick="event.stopPropagation(); UrbanScope.openProject('${p.id}')">Open →</button>
+                <button class="btn btn-sm" onclick="event.stopPropagation(); UrbanScope.deleteProject('${p.id}')">Delete</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderProjectDetail() {
+      const p = getActiveProject();
+      if (!p) return;
+      const badge = document.getElementById("projectDetailBadge");
+      const title = document.getElementById("projectDetailTitle");
+      const desc = document.getElementById("projectDetailDesc");
+      const meta = document.getElementById("projectDetailMeta");
+      if (badge) badge.textContent = "Project · " + p.name;
+      if (title) title.textContent = p.name;
+      if (desc) desc.textContent = p.description || "No description";
+      if (meta) meta.textContent = `Created ${new Date(p.createdAt).toLocaleDateString()} · ${(p.savedIds || []).length} saved · ${(p.compareIds || []).length} compared`;
+
+      document.querySelectorAll("#projectTabs .choice").forEach(b => {
+        b.classList.toggle("active", b.dataset.ptab === state.projectTab);
+      });
+
+      const scored = getScoredSites();
+      const content = document.getElementById("projectTabContent");
+      if (!content) return;
+
+      if (state.projectTab === "overview") {
+        const saved = (p.savedIds || []).map(id => scored.find(s => s.id === id)).filter(Boolean);
+        const best = saved.length ? saved.reduce((a, b) => a.score >= b.score ? a : b) : null;
+        const avgRent = saved.length ? Math.round(saved.reduce((a, s) => a + s.rent, 0) / saved.length) : 0;
+        content.innerHTML = `
+          <div class="stats-grid">
+            <div class="card stat-card"><div class="stat-label">Saved Sites</div><div class="stat-value">${saved.length}</div><div class="stat-note">In this project</div></div>
+            <div class="card stat-card"><div class="stat-label">Best Match</div><div class="stat-value">${best ? best.score + "/100" : "—"}</div><div class="stat-note">${best ? htmlEscape(best.name) : "Save sites to see this"}</div></div>
+            <div class="card stat-card"><div class="stat-label">Average Rent</div><div class="stat-value">${avgRent ? "$" + avgRent.toLocaleString() : "—"}</div><div class="stat-note">Per month</div></div>
+          </div>
+          <div class="card card-body">
+            <h3 style="font-size:14px; margin-bottom:8px;">Project Notes</h3>
+            <textarea id="projectNotesArea" rows="5" style="width:100%; border:1px solid var(--line); border-radius:6px; padding:10px; font:13px/1.5 var(--font); resize:vertical;" placeholder="Add overall research notes, landlord contacts, visit dates…">${htmlEscape(p.generalNotes || "")}</textarea>
+            <div style="margin-top:8px;"><button class="btn btn-primary btn-sm" id="saveProjectNotesBtn">Save Notes</button></div>
+          </div>`;
+        const saveBtn = document.getElementById("saveProjectNotesBtn");
+        if (saveBtn) saveBtn.addEventListener("click", () => {
+          const area = document.getElementById("projectNotesArea");
+          p.generalNotes = area ? area.value : "";
+          saveProjects();
+          showToast("Project notes saved");
+        });
+      } else if (state.projectTab === "saved") {
+        const saved = (p.savedIds || []).map(id => scored.find(s => s.id === id)).filter(Boolean);
+        if (saved.length === 0) {
+          content.innerHTML = `<div class="card card-body" style="text-align:center; padding:32px;">
+            <h3>No saved locations in this project</h3>
+            <p style="color:var(--muted); margin:8px 0 14px;">Bookmark sites on the map, then click “Save Current Selection” to snapshot them here.</p>
+            <button class="btn btn-primary" data-nav="explore">Explore the Map</button>
+          </div>`;
+        } else {
+          content.innerHTML = `<div class="saved-grid">` + saved.map(s => `
+            <div class="card saved-card">
+              <div class="saved-card-top">
+                <span class="pill green">Match ${s.score}/100</span>
+                <span style="font-weight:800; font-size:14px; color:var(--green-dark);">$${s.rent.toLocaleString()}/mo</span>
+              </div>
+              <div class="saved-card-body">
+                <h3>${htmlEscape(s.name)}</h3>
+                <p>${s.district} · ${s.sqm} sqm · ${s.footTraffic.toLocaleString()} daily footfall</p>
+                <label style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:4px;">Project Note</label>
+                <input type="text" class="saved-note-input" value="${(p.notes[s.id] || "").replace(/"/g, "&quot;")}"
+                  placeholder="Add a note for this site…"
+                  onchange="UrbanScope.setProjectNote('${s.id}', this.value)">
+                <div class="saved-card-footer">
+                  <button class="btn btn-soft btn-sm" onclick="UrbanScope.selectAndExplore('${s.id}')">View on Map</button>
+                  <button class="btn btn-sm" onclick="UrbanScope.removeFromProject('${s.id}')">Remove</button>
+                </div>
+              </div>
+            </div>`).join("") + `</div>`;
+        }
+      } else if (state.projectTab === "compare") {
+        const cmp = (p.compareIds || []).map(id => scored.find(s => s.id === id)).filter(Boolean);
+        if (cmp.length < 2) {
+          content.innerHTML = `<div class="card card-body" style="text-align:center; padding:32px;">
+            <h3>No comparison captured</h3>
+            <p style="color:var(--muted); margin:8px 0 14px;">Select 2–3 sites in the Compare view, then snapshot them into this project.</p>
+            <button class="btn btn-primary" data-nav="compare">Open Comparison</button>
+          </div>`;
+        } else {
+          content.innerHTML = `<div class="card card-body"><table class="data-table"><thead><tr><th>Metric</th>
+            ${cmp.map(s => `<th>${htmlEscape(s.name)}</th>`).join("")}</tr></thead><tbody>
+            <tr><td>Match Score</td>${cmp.map(s => `<td>${s.score}/100</td>`).join("")}</tr>
+            <tr><td>Monthly Rent</td>${cmp.map(s => `<td>$${s.rent.toLocaleString()}</td>`).join("")}</tr>
+            <tr><td>Daily Footfall</td>${cmp.map(s => `<td>${s.footTraffic.toLocaleString()}</td>`).join("")}</tr>
+            <tr><td>Competitors</td>${cmp.map(s => `<td>${s.competitors}</td>`).join("")}</tr>
+            <tr><td>Parking</td>${cmp.map(s => `<td>${s.parkingScore}/100</td>`).join("")}</tr>
+            </tbody></table></div>`;
+        }
+      } else { // notes tab
+        const saved = (p.savedIds || []).map(id => scored.find(s => s.id === id)).filter(Boolean);
+        content.innerHTML = `<div class="card card-body">
+          <h3 style="font-size:14px; margin-bottom:10px;">Site Notes</h3>
+          ${saved.length === 0 ? '<p style="color:var(--muted);">No saved sites yet — add sites to write per-site notes.</p>' :
+          saved.map(s => `
+            <div style="margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--line);">
+              <div style="font-weight:700; font-size:13.5px; margin-bottom:5px;">${htmlEscape(s.name)} <span style="color:var(--muted); font-weight:500;">· ${s.district}</span></div>
+              <textarea rows="2" style="width:100%; border:1px solid var(--line); border-radius:6px; padding:8px; font:13px/1.5 var(--font); resize:vertical;"
+                placeholder="Observations, landlord contact, lease terms…"
+                onchange="UrbanScope.setProjectNote('${s.id}', this.value)">${htmlEscape(p.notes[s.id] || "")}</textarea>
+            </div>`).join("")}
+        </div>`;
+      }
+
+      // Wire nav buttons rendered inside tabs
+      content.querySelectorAll("[data-nav]").forEach(el => {
+        el.addEventListener("click", (e) => { e.preventDefault(); switchView(el.dataset.nav); });
+      });
+    }
+
+    // ==================== 5d. ANALYTICS RENDER ====================
+    function renderAnalytics() {
+      const scored = getScoredSites();
+      const stats = document.getElementById("analyticsStats");
+      if (!stats) return;
+
+      const avg = Math.round(scored.reduce((a, s) => a + s.score, 0) / scored.length);
+      const within = scored.filter(s => s.withinBudget).length;
+      const avgRent = Math.round(scored.reduce((a, s) => a + s.rent, 0) / scored.length);
+      const best = scored[0];
+
+      stats.innerHTML = `
+        <div class="card stat-card"><div class="stat-label">Average Score</div><div class="stat-value">${avg}/100</div><div class="stat-note">Across ${scored.length} sites</div></div>
+        <div class="card stat-card"><div class="stat-label">Within Budget</div><div class="stat-value">${within}/${scored.length}</div><div class="stat-note">Under $${state.profile.maxBudget.toLocaleString()}/mo</div></div>
+        <div class="card stat-card"><div class="stat-label">Average Rent</div><div class="stat-value">$${avgRent.toLocaleString()}</div><div class="stat-note">Per month</div></div>
+        <div class="card stat-card"><div class="stat-label">Top Match</div><div class="stat-value">${best.score}/100</div><div class="stat-note">${htmlEscape(best.name)}</div></div>`;
+
+      // Score distribution (horizontal bars)
+      const maxScore = Math.max(...scored.map(s => s.score)) || 1;
+      const scoreEl = document.getElementById("analyticsScoreChart");
+      if (scoreEl) {
+        scoreEl.innerHTML = scored.map(s => `
+          <div style="margin-bottom:9px;">
+            <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:3px;">
+              <span>${htmlEscape(s.name)}</span><span style="color:var(--green);">${s.score}</span>
+            </div>
+            <div class="factor-track"><div class="factor-fill" style="width:${(s.score / maxScore) * 100}%; background:${s.score >= 80 ? "var(--green)" : s.score >= 65 ? "#e8a33d" : "#d46a4f"};"></div></div>
+          </div>`).join("");
+      }
+
+      // Rent vs foot traffic scatter (pure SVG, no deps)
+      const scatterEl = document.getElementById("analyticsScatterChart");
+      if (scatterEl) {
+        const W = 340, H = 210, PAD = 34;
+        const rents = scored.map(s => s.rent), flows = scored.map(s => s.footTraffic);
+        const rMin = Math.min(...rents) * 0.9, rMax = Math.max(...rents) * 1.08;
+        const fMin = Math.min(...flows) * 0.9, fMax = Math.max(...flows) * 1.08;
+        const x = v => PAD + ((v - rMin) / (rMax - rMin)) * (W - PAD * 2);
+        const y = v => H - PAD - ((v - fMin) / (fMax - fMin)) * (H - PAD * 2);
+        const dots = scored.map(s => `
+          <circle cx="${x(s.rent).toFixed(1)}" cy="${y(s.footTraffic).toFixed(1)}" r="${s.id === state.selectedSiteId ? 8 : 6}"
+            fill="${s.withinBudget ? "#2f7d5f" : "#d46a4f"}" fill-opacity="0.82" stroke="#fff" stroke-width="1.5">
+            <title>${htmlEscape(s.name)} — $${s.rent}/mo, ${s.footTraffic}/day</title>
+          </circle>`).join("");
+        scatterEl.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto;">
+            <line x1="${PAD}" y1="${H - PAD}" x2="${W - PAD}" y2="${H - PAD}" stroke="#d8ded9" stroke-width="1"/>
+            <line x1="${PAD}" y1="${PAD}" x2="${PAD}" y2="${H - PAD}" stroke="#d8ded9" stroke-width="1"/>
+            <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#7d8a83">Monthly rent (USD)</text>
+            <text x="11" y="${H / 2}" text-anchor="middle" font-size="10" fill="#7d8a83" transform="rotate(-90 11 ${H / 2})">Daily foot traffic</text>
+            <text x="${PAD}" y="${H - PAD + 13}" font-size="9" fill="#9aa5a0">$${Math.round(rMin)}</text>
+            <text x="${W - PAD}" y="${H - PAD + 13}" text-anchor="end" font-size="9" fill="#9aa5a0">$${Math.round(rMax)}</text>
+            ${dots}
+          </svg>
+          <div style="font-size:11px; color:var(--muted); margin-top:6px;">Green = within your budget · Red = over budget</div>`;
+      }
+
+      // District averages
+      const distEl = document.getElementById("analyticsDistrictChart");
+      if (distEl) {
+        const byDist = {};
+        scored.forEach(s => {
+          if (!byDist[s.district]) byDist[s.district] = { scores: [], rents: [] };
+          byDist[s.district].scores.push(s.score);
+          byDist[s.district].rents.push(s.rent);
+        });
+        const rows = Object.keys(byDist).map(d => ({
+          d: d,
+          score: Math.round(byDist[d].scores.reduce((a, b) => a + b, 0) / byDist[d].scores.length),
+          rent: Math.round(byDist[d].rents.reduce((a, b) => a + b, 0) / byDist[d].rents.length),
+          n: byDist[d].scores.length
+        })).sort((a, b) => b.score - a.score);
+        distEl.innerHTML = rows.map(r => `
+          <div style="margin-bottom:11px;">
+            <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:3px;">
+              <span>${htmlEscape(r.d)} <span style="color:var(--muted); font-weight:500;">(${r.n})</span></span>
+              <span>${r.score}/100 · $${r.rent.toLocaleString()}/mo</span>
+            </div>
+            <div class="factor-track"><div class="factor-fill" style="width:${r.score}%;"></div></div>
+          </div>`).join("");
+      }
+
+      // Factor breakdown for top site
+      const factorEl = document.getElementById("analyticsFactorChart");
+      if (factorEl) {
+        factorEl.innerHTML = best.breakdown.map(f => `
+          <div class="factor-row">
+            <div class="factor-name">${htmlEscape(f.label)}</div>
+            <div class="factor-track"><div class="factor-fill ${f.warn ? "warn" : ""}" style="width:${f.value}%;"></div></div>
+            <div class="factor-value">${f.value}%</div>
+          </div>`).join("") +
+          `<div style="font-size:11.5px; color:var(--muted); margin-top:10px;">Based on ${htmlEscape(best.name)} — your highest-scoring site under the current profile.</div>`;
+      }
+
+      // Budget bands: sites grouped by rent against your ceiling
+      const budgetEl = document.getElementById("analyticsBudgetChart");
+      if (budgetEl) {
+        const ceil = state.profile.maxBudget;
+        const bands = [
+          { label: "Well under ceiling", test: r => r <= ceil * 0.75, color: "var(--green)" },
+          { label: "Within budget", test: r => r > ceil * 0.75 && r <= ceil, color: "#7ba98f" },
+          { label: "Just over", test: r => r > ceil && r <= ceil * 1.15, color: "#e8a33d" },
+          { label: "Well over", test: r => r > ceil * 1.15, color: "#d46a4f" }
+        ];
+        budgetEl.innerHTML = bands.map(b => {
+          const hits = scored.filter(s => b.test(s.rent));
+          return `
+          <div style="margin-bottom:11px;">
+            <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:3px;">
+              <span>${b.label}</span><span style="color:${b.color};">${hits.length} site${hits.length === 1 ? "" : "s"}</span>
+            </div>
+            <div class="factor-track"><div class="factor-fill" style="width:${(hits.length / scored.length) * 100}%; background:${b.color};"></div></div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">${hits.length ? hits.map(s => htmlEscape(s.name)).join(", ") : "—"}</div>
+          </div>`;
+        }).join("") +
+          `<div style="font-size:11.5px; color:var(--muted); margin-top:6px;">Your ceiling: <strong>$${ceil.toLocaleString()}/mo</strong></div>`;
+      }
+    }
+
+    // ==================== 5e. SETTINGS RENDER ====================
+    const DATA_SOURCES = [
+      { name: "OpenStreetMap (OSM)", purpose: "Road network, POIs, building footprints", license: "ODbL 1.0 — attribution required", status: "Approved source" },
+      { name: "WorldPop", purpose: "Population density grids for catchment analysis", license: "CC BY 4.0", status: "Approved source" },
+      { name: "National Institute of Statistics (NIS), Cambodia", purpose: "Administrative boundaries and official statistics", license: "See NIS terms — review before redistribution", status: "Approved source" },
+      { name: "Ministry of Economy and Finance (MEF)", purpose: "Economic indicators and district-level reference data", license: "See MEF terms", status: "Approved source" },
+      { name: "UrbanScope demonstration dataset", purpose: "8 synthetic Phnom Penh commercial sites used for scoring demos", license: "Internal — clearly labelled as synthetic", status: "Synthetic — not real listings" }
+    ];
+
+    const ROLE_DESCRIPTIONS = {
+      user: "User — standard account. Can manage own business profiles, research projects and saved locations.",
+      admin: "Admin (demo preview) — would manage dataset records, business categories and moderate content. No admin actions exist in this prototype.",
+      super: "Super Admin (demo preview) — would manage users, roles and system configuration. No privileged actions exist in this prototype."
+    };
+
+    const PLANS = [
+      { id: "free", name: "Free", price: "$0", features: ["3 research projects", "8 evaluated sites", "CSV export", "AI Copilot (basic)"], current: true },
+      { id: "pro", name: "Pro", price: "$12/mo", features: ["Unlimited projects", "Live OSM imports", "Advanced analytics", "Report history"], current: false },
+      { id: "team", name: "Team", price: "$29/mo", features: ["Everything in Pro", "Shared projects", "Role-based access", "Priority support"], current: false }
+    ];
+
+    function renderSettings() {
+      const emailEl = document.getElementById("settingsEmail");
+      const nameEl = document.getElementById("settingsName");
+      if (emailEl) emailEl.value = state.userEmail || "";
+      if (nameEl && document.activeElement !== nameEl) nameEl.value = state.userName || "";
+
+      document.querySelectorAll("#settingsTabs .choice").forEach(b => {
+        b.classList.toggle("active", b.dataset.stab === state.settingsTab);
+      });
+      ["account", "plan", "data"].forEach(t => {
+        const el = document.getElementById("settings-" + t);
+        if (el) el.classList.toggle("hidden", state.settingsTab !== t);
+      });
+
+      // Business list in settings
+      const bizList = document.getElementById("settingsBusinessList");
+      if (bizList) {
+        const businesses = loadBusinesses();
+        bizList.innerHTML = businesses.length === 0
+          ? `<p style="font-size:13px; color:var(--muted);">No business profiles yet.</p>`
+          : businesses.map(b => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--line);">
+              <div>
+                <div style="font-weight:700; font-size:13.5px;">${htmlEscape(b.name)}</div>
+                <div style="font-size:12px; color:var(--muted);">${htmlEscape(b.concept)} · $${Number(b.maxBudget || 2500).toLocaleString()}/mo${b.id === state.activeBusinessId ? " · Active" : ""}</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-soft btn-sm" onclick="selectBusiness('${b.id}')">Activate</button>
+                <button class="btn btn-sm" onclick="removeBusiness('${b.id}')">Remove</button>
+              </div>
+            </div>`).join("");
+      }
+
+      // Plan cards
+      const planEl = document.getElementById("planCards");
+      if (planEl) {
+        planEl.innerHTML = PLANS.map(pl => {
+          const active = state.plan === pl.id;
+          return `
+          <div class="card stat-card" style="text-align:left; ${active ? "border:2px solid var(--green);" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="stat-label">${pl.name}</div>
+              ${active ? '<span class="pill green">Current</span>' : ""}
+            </div>
+            <div class="stat-value" style="margin:6px 0;">${pl.price}</div>
+            <ul style="font-size:12px; color:var(--muted); padding-left:16px; margin:8px 0 12px;">
+              ${pl.features.map(f => `<li style="margin-bottom:3px;">${f}</li>`).join("")}
+            </ul>
+            <button class="btn ${active ? "btn-soft" : "btn-primary"} btn-sm" style="width:100%;"
+              onclick="UrbanScope.choosePlan('${pl.id}')">${active ? "Current Plan" : "Switch (demo)"}</button>
+          </div>`;
+        }).join("") + `
+          <div class="card stat-card" style="text-align:left; display:flex; flex-direction:column; justify-content:center;">
+            <div class="stat-label">Note</div>
+            <p style="font-size:12px; color:var(--muted); margin-top:8px;">
+              Demo plans only — no billing, payment or subscription processing exists in this prototype.
+            </p>
+          </div>`;
+      }
+
+      // Role selector
+      document.querySelectorAll("#roleChoices .choice").forEach(b => {
+        b.classList.toggle("active", b.dataset.role === state.role);
+      });
+      const roleDesc = document.getElementById("roleDescription");
+      if (roleDesc) roleDesc.textContent = ROLE_DESCRIPTIONS[state.role] || "";
+
+      // Data sources
+      const dsEl = document.getElementById("dataSourceList");
+      if (dsEl) {
+        dsEl.innerHTML = DATA_SOURCES.map(d => `
+          <div style="padding:11px 0; border-bottom:1px solid var(--line);">
+            <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <strong style="font-size:13.5px;">${htmlEscape(d.name)}</strong>
+              <span class="pill ${d.status.indexOf("Synthetic") === 0 ? "amber" : "green"}" style="font-size:11px;">${htmlEscape(d.status)}</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:3px;">${htmlEscape(d.purpose)}</div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">License: ${htmlEscape(d.license)}</div>
+          </div>`).join("");
+      }
+    }
+
+    // ==================== 5f. ACTIVITY FEED ====================
+    function renderRecentActivity() {
+      const el = document.getElementById("recentActivityList");
+      if (!el) return;
+      if (state.activity.length === 0) {
+        el.innerHTML = `<p style="font-size:13px; color:var(--muted);">No activity yet — save a site or adjust your profile and it will show up here.</p>`;
+        return;
+      }
+      const icons = {
+        save: "★", compare: "⇄", project: "▤", profile: "⚙", chat: "💬", report: "⎙", osm: "◍"
+      };
+      el.innerHTML = state.activity.slice(0, 6).map(a => `
+        <div style="display:flex; gap:9px; align-items:flex-start; padding:7px 0; border-bottom:1px solid var(--line); font-size:13px;">
+          <span style="color:var(--green); font-weight:800; width:16px; flex:none; text-align:center;">${icons[a.kind] || "•"}</span>
+          <span style="flex:1;">${htmlEscape(a.text)}</span>
+          <span style="color:var(--muted); font-size:11.5px; flex:none;">${timeAgo(a.at)}</span>
+        </div>`).join("");
+    }
+
+
     // ==================== 6. AI COPILOT ENGINE ====================
     function initChatIfEmpty(scoredSites) {
       if (state.chatHistory.length > 0) return;
       const top = scoredSites[0];
+      if (state.chatMode === "preowner") {
+        const cheapest = [...scoredSites].sort((a, b) => a.rent - b.rent)[0];
+        state.chatHistory.push({
+          role: "ai",
+          text: `Welcome! You haven't set up a business profile yet, so here's where to start. The most affordable entry point in our Phnom Penh dataset is **${cheapest.name}** in **${cheapest.district}** at **$${cheapest.rent.toLocaleString()}/mo** (${cheapest.sqm} sqm). Ask me which districts to consider, what business types fit a given budget, or what to check before signing a lease.`,
+          chips: [`Lowest rent: $${cheapest.rent}/mo`, `${cheapest.district}`, "No profile needed"]
+        });
+        return;
+      }
       state.chatHistory.push({
         role: "ai",
         text: `Welcome! Based on your **${state.profile.concept}** profile (max rent **$${state.profile.maxBudget.toLocaleString()}/mo**), your #1 match in Phnom Penh is **${top.name}** in **${top.district}** with a score of **${top.score}/100**. Ask me to compare districts, inspect lease risks, or analyze any of the 8 evaluated sites.`,
         chips: [`Top Score: ${top.score}/100`, `Budget: $${state.profile.maxBudget}/mo`, "8 Phnom Penh Sites"]
       });
+    }
+
+    // Pre-owner guidance: never assumes the user has a business or claims outcomes.
+    function generatePreownerReply(promptText, scoredSites) {
+      const q = promptText.toLowerCase();
+      const byRent = [...scoredSites].sort((a, b) => a.rent - b.rent);
+      const byScore = [...scoredSites].sort((a, b) => b.score - a.score);
+
+      if (q.includes("district") || q.includes("start") || q.includes("consider")) {
+        const districts = [];
+        byScore.forEach(s => { if (!districts.includes(s.district)) districts.push(s.district); });
+        return {
+          text: `For a first-time founder with no business yet, I'd shortlist in this order:\n• **${districts[0]}** — strongest overall match scores, but higher rents.\n• **${districts[1]}** — good balance of traffic and cost.\n• **${byRent[0].district}** — lowest entry cost (${byRent[0].district === districts[0] ? byRent[1] : byRent[0]} at $${(byRent[0].district === districts[0] ? byRent[1] : byRent[0]).rent.toLocaleString()}/mo).\nVisit each in person at morning and evening peaks before deciding — our scores are decision support, not a guarantee.`,
+          chips: [`Top district: ${districts[0]}`, `Cheapest: ${byRent[0].district}`, "Verify on foot"]
+        };
+      }
+
+      if (q.includes("budget") || q.includes("1500") || q.includes("2500") || q.includes("business type") || q.includes("fit my")) {
+        const inBudget = byRent.filter(s => s.rent <= 2500 && s.rent >= 1200);
+        return {
+          text: `With a **$1,200–$2,500/mo** budget in Phnom Penh, ${inBudget.length} of the ${scoredSites.length} evaluated sites are reachable: ${inBudget.map(s => `**${s.name}** ($${s.rent.toLocaleString()})`).join(", ")}.\nBusiness types that typically work at this level: **specialty café, bakery, small retail, pharmacy, or a co-working studio** — each has different foot-traffic needs, so tell me which direction interests you and I'll narrow it.`,
+          chips: [`${inBudget.length} sites in range`, "$1,200–$2,500/mo", "4 candidate types"]
+        };
+      }
+
+      if (q.includes("cheapest") || q.includes("beginner") || q.includes("first-time") || q.includes("three")) {
+        const three = byRent.slice(0, 3);
+        return {
+          text: `The three most affordable sites for a first-time founder:\n${three.map((s, i) => `${i + 1}. **${s.name}** (${s.district}) — **$${s.rent.toLocaleString()}/mo**, ${s.sqm} sqm, ${s.competitors} direct rivals, score ${s.score}/100`).join("\n")}\nLower rent usually means lower footfall, so weigh the trade-off against your customer acquisition plan.`,
+          chips: three.map(s => `${s.district}: $${s.rent}/mo`)
+        };
+      }
+
+      if (q.includes("lease") || q.includes("check") || q.includes("sign") || q.includes("first commercial")) {
+        return {
+          text: `Before signing your first commercial lease in Phnom Penh, verify:\n• **Lease term & escalation** — annual rent increase clause and deposit (typically 1–2 months).\n• **Fit-out permission** — who pays for electrical/plumbing changes, and is subletting allowed?\n• **Actual foot traffic** — count pedestrians yourself at 8 AM, 12 PM and 6 PM on a weekday and a weekend.\n• **Parking reality** — moto/car capacity as it actually exists, not as advertised.\n• **Neighbour mix** — direct competitors within 350m can make or break a café.\nI can pull the competitor and footfall numbers for any site in the dataset.`,
+          chips: ["Lease terms", "Fit-out costs", "Count traffic yourself"]
+        };
+      }
+
+      const top = byScore[0];
+      return {
+        text: `Since you don't have a business profile yet, here's a neutral starting point: **${top.name}** in **${top.district}** scores highest (${top.score}/100) under default weights at **$${top.rent.toLocaleString()}/mo**. Tell me your rough budget and the kind of business you're considering, and I'll give you a grounded shortlist — no success predictions, just the data.`,
+        chips: [`#1 ${top.name} (${top.score})`, `$${top.rent}/mo`, "Tell me your budget"]
+      };
     }
 
     function generateCopilotReply(promptText, scoredSites) {
@@ -2869,12 +3836,15 @@
 
     UrbanScope.toggleSave = function(id, e) {
       if (e) e.stopPropagation();
+      const s = RAW_SITES.find(x => x.id === id);
       const idx = state.savedIds.indexOf(id);
       if (idx > -1) {
         state.savedIds.splice(idx, 1);
+        logActivity("save", `Removed ${s ? s.name : id} from shortlist`);
         showToast("Removed from saved shortlist");
       } else {
         state.savedIds.push(id);
+        logActivity("save", `Saved ${s ? s.name : id} to shortlist`);
         showToast("Saved to your shortlist");
       }
       renderAll();
@@ -2882,15 +3852,18 @@
 
     UrbanScope.toggleCompare = function(id, e) {
       if (e) e.stopPropagation();
+      const s = RAW_SITES.find(x => x.id === id);
       const idx = state.compareIds.indexOf(id);
       if (idx > -1) {
         state.compareIds.splice(idx, 1);
+        logActivity("compare", `Removed ${s ? s.name : id} from comparison`);
       } else {
         if (state.compareIds.length >= 3) {
           showToast("Maximum 3 sites can be compared at once");
           return;
         }
         state.compareIds.push(id);
+        logActivity("compare", `Added ${s ? s.name : id} to comparison`);
         showToast("Added to side-by-side comparison");
       }
       renderAll();
@@ -2899,6 +3872,64 @@
     UrbanScope.updateSiteNote = function(id, val) {
       state.savedNotes[id] = val;
       showToast("Field note saved");
+    };
+
+    UrbanScope.openProject = function(id) {
+      state.activeProjectId = id;
+      state.projectTab = "overview";
+      switchView("research");
+    };
+
+    UrbanScope.deleteProject = function(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      if (!window.confirm(`Delete research project “${p.name}”? This cannot be undone.`)) return;
+      state.projects = state.projects.filter(x => x.id !== id);
+      if (state.activeProjectId === id) state.activeProjectId = null;
+      saveProjects();
+      logActivity("project", `Deleted research project “${p.name}”`);
+      renderAll();
+      showToast("Project deleted");
+    };
+
+    UrbanScope.setProjectNote = function(siteId, val) {
+      const p = getActiveProject();
+      if (!p) return;
+      if (!p.notes) p.notes = {};
+      p.notes[siteId] = val;
+      saveProjects();
+    };
+
+    UrbanScope.removeFromProject = function(siteId) {
+      const p = getActiveProject();
+      if (!p) return;
+      p.savedIds = (p.savedIds || []).filter(x => x !== siteId);
+      saveProjects();
+      renderAll();
+      showToast("Site removed from project");
+    };
+
+    UrbanScope.copyAddress = function(id) {
+      const s = RAW_SITES.find(x => x.id === id);
+      if (!s) return;
+      const text = `${s.name} — ${s.address} (${s.lat}, ${s.lng})`;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("Address copied"); }
+      catch (e) { showToast("Copy not supported in this browser"); }
+      document.body.removeChild(ta);
+    };
+
+    UrbanScope.choosePlan = function(planId) {
+      state.plan = planId;
+      storeSet("userPlan", planId);
+      renderSettings();
+      const names = { free: "Free", pro: "Pro", team: "Team" };
+      showToast(`Plan switched to ${names[planId] || planId} (demo — no billing)`);
+      logActivity("profile", `Switched demo plan to ${names[planId] || planId}`);
+      renderRecentActivity();
     };
 
     UrbanScope.askCopilotAboutSite = function(id) {
@@ -2913,9 +3944,26 @@
       if (!trimmed) return;
       const scored = getScoredSites();
       state.chatHistory.push({ role: "user", text: trimmed });
-      const reply = generateCopilotReply(trimmed, scored);
+      const reply = state.chatMode === "preowner"
+        ? generatePreownerReply(trimmed, scored)
+        : generateCopilotReply(trimmed, scored);
       state.chatHistory.push({ role: "ai", text: reply.text, chips: reply.chips });
+      storeSet("urbanChat", JSON.stringify({ mode: state.chatMode, history: state.chatHistory }));
       renderChat(scored);
+    }
+
+    function setChatMode(mode) {
+      state.chatMode = mode;
+      state.chatHistory = [];
+      const toggle = document.getElementById("chatModeToggle");
+      if (toggle) toggle.textContent = mode === "preowner" ? "Mode: Pre-Owner" : "Mode: Business Owner";
+      const ownerSug = document.getElementById("chatSuggestions");
+      const preSug = document.getElementById("chatSuggestionsPreowner");
+      if (ownerSug) ownerSug.classList.toggle("hidden", mode === "preowner");
+      if (preSug) preSug.classList.toggle("hidden", mode !== "preowner");
+      storeSet("urbanChat", JSON.stringify({ mode: mode, history: [] }));
+      renderChat(getScoredSites());
+      showToast(mode === "preowner" ? "Copilot switched to pre-owner guidance" : "Copilot switched to business-owner mode");
     }
 
     // ---- Safe storage helpers ---------------------------------------------
@@ -2974,6 +4022,10 @@
       renderSaved(scoredSites);
       renderChat(scoredSites);
       renderMapMarkers(scoredSites);
+      renderResearch();
+      renderAnalytics();
+      renderSettings();
+      renderRecentActivity();
       if (typeof initCharts === "function") initCharts();
     }
 
@@ -3444,46 +4496,12 @@
     bindEnter("signUpEmail", "signUpSubmit");
     bindEnter("signUpPassword", "signUpSubmit");
 
-    // Get Started button
-    document.getElementById("getStartedBtn").addEventListener("click", () => {
-      document.getElementById("welcomeScreen").classList.add("hidden");
-      document.getElementById("businessesScreen").classList.remove("hidden");
-      renderBusinessesList();
-    });
+    // Get Started button — now opens the 5-step Profile Wizard.
+    // (Previous handler showed the raw businesses screen; that screen remains
+    // reachable from Settings → Account → Business Profiles.)
 
-    // Add Business button
-    document.getElementById("addBusinessBtn").addEventListener("click", () => {
-      const name = prompt("Enter your business name:", "New Café");
-      if (name) {
-        const concept = prompt("Enter business type:", "Specialty Café");
-        if (concept) {
-          let businesses = loadBusinesses();
-          businesses.push({
-            id: "biz-" + Date.now(),
-            name: name,
-            concept: concept || "Specialty Café",
-            maxBudget: 2500,
-            trafficWeight: 4,
-            lowCompWeight: 3,
-            parkingNeed: "moderate",
-            createdAt: new Date().toISOString()
-          });
-          storeSet("userBusinesses", JSON.stringify(businesses));
-          state.activeBusinessId = businesses[businesses.length - 1].id;
-          state.profile = {
-            concept: concept || "Specialty Café",
-            maxBudget: 2500,
-            trafficWeight: 4,
-            lowCompWeight: 3,
-            parkingNeed: "moderate"
-          };
-          syncCriteriaControls();
-          renderAll();
-          renderBusinessesList();
-          showToast("Business added: " + name);
-        }
-      }
-    });
+    // Add Business — now opens the 5-step Profile Wizard (prompt() removed)
+    // See "NEW FEATURE WIRING" below for the openProfileWizard listener.
 
     // Render businesses list
     function renderBusinessesList() {
@@ -3803,6 +4821,453 @@
     }
     
     document.getElementById("exportCSVBtn").addEventListener("click", exportCSV);
+
+    // ==================== NEW FEATURE WIRING ====================
+
+    // --- Tier A: 5-step Business Profile Wizard (replaces browser prompt()) ---
+    const pwState = { step: 1, budgetMode: "exact" };
+
+    function openProfileWizard() {
+      pwState.step = 1;
+      pwState.budgetMode = "exact";
+      document.getElementById("pwName").value = state.userName || "";
+      document.getElementById("pwType").value = state.profile.concept || "";
+      document.getElementById("pwDistrict").value = "";
+      document.getElementById("pwTrafficSlider").value = state.profile.trafficWeight;
+      document.getElementById("pwTrafficVal").textContent = `${state.profile.trafficWeight}/5`;
+      document.getElementById("pwCompSlider").value = state.profile.lowCompWeight;
+      document.getElementById("pwCompVal").textContent = `${state.profile.lowCompWeight}/5`;
+      document.getElementById("pwBudgetExact").value = state.profile.maxBudget;
+      document.getElementById("pwBudgetMin").value = Math.max(300, Math.round(state.profile.maxBudget * 0.5 / 50) * 50);
+      document.getElementById("pwBudgetMax").value = state.profile.maxBudget;
+      document.getElementById("pwParking").value = state.profile.parkingNeed;
+      setBudgetMode("exact");
+      showPwStep(1);
+      document.getElementById("profileWizardModal").classList.remove("hidden");
+    }
+
+    function closeProfileWizard() {
+      document.getElementById("profileWizardModal").classList.add("hidden");
+    }
+
+    function setBudgetMode(mode) {
+      pwState.budgetMode = mode;
+      document.querySelectorAll("#pwBudgetMode .choice").forEach(b => {
+        b.classList.toggle("active", b.dataset.bmode === mode);
+      });
+      document.getElementById("pwExactField").classList.toggle("hidden", mode !== "exact");
+      document.getElementById("pwRangeField").classList.toggle("hidden", mode !== "range");
+    }
+
+    function showPwStep(n) {
+      pwState.step = n;
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById("pwStep" + i);
+        if (el) el.classList.toggle("hidden", i !== n);
+      }
+      document.querySelectorAll("#pwTabs .w-tab").forEach(t => {
+        t.classList.toggle("active", Number(t.dataset.pwstep) === n);
+      });
+      const eyebrows = [
+        "Step 1 of 5 · Basic Information",
+        "Step 2 of 5 · Target Customers",
+        "Step 3 of 5 · Business Requirements",
+        "Step 4 of 5 · Review",
+        "Step 5 of 5 · Confirmation"
+      ];
+      document.getElementById("pwEyebrow").textContent = eyebrows[n - 1];
+      document.getElementById("pwBackBtn").classList.toggle("hidden", n === 1 || n === 5);
+      const next = document.getElementById("pwNextBtn");
+      if (n === 4) next.textContent = "Create Profile →";
+      else if (n === 5) next.textContent = "Start Exploring →";
+      else next.textContent = "Next →";
+      if (n === 4) renderPwReview();
+    }
+
+    function renderPwReview() {
+      const name = document.getElementById("pwName").value.trim() || "(unnamed)";
+      const type = document.getElementById("pwType").value.trim() || "Specialty Café";
+      const district = document.getElementById("pwDistrict").value || "Any district";
+      const budget = pwState.budgetMode === "exact"
+        ? `$${Number(document.getElementById("pwBudgetExact").value || 0).toLocaleString()}/mo (exact ceiling)`
+        : `$${Number(document.getElementById("pwBudgetMin").value || 0).toLocaleString()} – $${Number(document.getElementById("pwBudgetMax").value || 0).toLocaleString()}/mo (range)`;
+      const parkingSel = document.getElementById("pwParking");
+      const rows = [
+        ["Business name", name],
+        ["Business type", type],
+        ["Preferred district", district],
+        ["Monthly budget", budget],
+        ["Foot traffic priority", document.getElementById("pwTrafficSlider").value + "/5"],
+        ["Competition preference", document.getElementById("pwCompSlider").value + "/5"],
+        ["Parking requirement", parkingSel.options[parkingSel.selectedIndex].text]
+      ];
+      document.getElementById("pwReview").innerHTML = rows.map(r => `
+        <div style="display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px;">
+          <span style="color:var(--muted);">${r[0]}</span>
+          <strong style="text-align:right;">${htmlEscape(String(r[1]))}</strong>
+        </div>`).join("");
+    }
+
+    function pwValidateStep(n) {
+      if (n === 1) {
+        const name = document.getElementById("pwName").value.trim();
+        const type = document.getElementById("pwType").value.trim();
+        if (!name) { showToast("Please enter your business name."); document.getElementById("pwName").focus(); return false; }
+        if (!type) { showToast("Please enter a business type (any text works)."); document.getElementById("pwType").focus(); return false; }
+      }
+      if (n === 3) {
+        if (pwState.budgetMode === "exact") {
+          const v = Number(document.getElementById("pwBudgetExact").value);
+          if (!v || v < 300) { showToast("Enter a monthly budget of at least $300."); document.getElementById("pwBudgetExact").focus(); return false; }
+        } else {
+          const lo = Number(document.getElementById("pwBudgetMin").value);
+          const hi = Number(document.getElementById("pwBudgetMax").value);
+          if (!lo || !hi || lo < 300) { showToast("Enter a valid budget range (min. $300)."); return false; }
+          if (lo >= hi) { showToast("Minimum budget must be lower than maximum."); return false; }
+        }
+      }
+      return true;
+    }
+
+    function pwCommit() {
+      const name = document.getElementById("pwName").value.trim();
+      const type = document.getElementById("pwType").value.trim();
+      const district = document.getElementById("pwDistrict").value;
+      const traffic = Number(document.getElementById("pwTrafficSlider").value);
+      const comp = Number(document.getElementById("pwCompSlider").value);
+      const parking = document.getElementById("pwParking").value;
+
+      let maxBudget, budgetMin = null;
+      if (pwState.budgetMode === "exact") {
+        maxBudget = Number(document.getElementById("pwBudgetExact").value);
+      } else {
+        budgetMin = Number(document.getElementById("pwBudgetMin").value);
+        maxBudget = Number(document.getElementById("pwBudgetMax").value);
+      }
+
+      const businesses = loadBusinesses();
+      const biz = {
+        id: "biz-" + Date.now(),
+        name: name,
+        concept: type,
+        district: district,
+        maxBudget: maxBudget,
+        budgetMin: budgetMin,
+        budgetMode: pwState.budgetMode,
+        trafficWeight: traffic,
+        lowCompWeight: comp,
+        parkingNeed: parking,
+        createdAt: new Date().toISOString()
+      };
+      businesses.push(biz);
+      storeSet("userBusinesses", JSON.stringify(businesses));
+      state.activeBusinessId = biz.id;
+      state.profile = {
+        concept: type,
+        maxBudget: maxBudget,
+        trafficWeight: traffic,
+        lowCompWeight: comp,
+        parkingNeed: parking
+      };
+      if (district) {
+        // Pre-filter the explore list to the chosen district
+        state.filters.district = district;
+        const df = document.getElementById("districtFilter");
+        if (df) df.value = district;
+      }
+      storeSet("urbanProfile", JSON.stringify(state.profile));
+      state.chatHistory = [];
+      syncCriteriaControls();
+      logActivity("profile", `Created business profile “${name}” (${type})`);
+      renderAll();
+      document.getElementById("pwConfirmTitle").textContent = "Profile “" + name + "” is ready";
+      document.getElementById("pwConfirmText").textContent =
+        `All 8 Phnom Penh sites have been re-scored for ${type} at ${budgetMin ? `$${budgetMin.toLocaleString()}–$${maxBudget.toLocaleString()}` : `$${maxBudget.toLocaleString()}`}/mo.`;
+      showToast("Business profile created: " + name);
+    }
+
+    // Profile wizard listeners
+    const pwNextBtn = document.getElementById("pwNextBtn");
+    if (pwNextBtn) pwNextBtn.addEventListener("click", () => {
+      const n = pwState.step;
+      if (n <= 3 && !pwValidateStep(n)) return;
+      if (n === 4) {
+        pwCommit();
+        showPwStep(5);
+        return;
+      }
+      if (n === 5) {
+        closeProfileWizard();
+        const welcome = document.getElementById("welcomeScreen");
+        if (welcome) welcome.classList.add("hidden");
+        switchView("explore");
+        return;
+      }
+      showPwStep(n + 1);
+    });
+
+    const pwBackBtn = document.getElementById("pwBackBtn");
+    if (pwBackBtn) pwBackBtn.addEventListener("click", () => {
+      if (pwState.step > 1) showPwStep(pwState.step - 1);
+    });
+    const pwCancelBtn = document.getElementById("pwCancelBtn");
+    if (pwCancelBtn) pwCancelBtn.addEventListener("click", closeProfileWizard);
+
+    document.querySelectorAll("#pwBudgetMode .choice").forEach(b => {
+      b.addEventListener("click", () => setBudgetMode(b.dataset.bmode));
+    });
+    document.getElementById("pwTrafficSlider").addEventListener("input", (e) => {
+      document.getElementById("pwTrafficVal").textContent = `${e.target.value}/5`;
+    });
+    document.getElementById("pwCompSlider").addEventListener("input", (e) => {
+      document.getElementById("pwCompVal").textContent = `${e.target.value}/5`;
+    });
+
+    // Welcome screen flow
+    document.getElementById("getStartedBtn").addEventListener("click", openProfileWizard);
+    const welcomeExploreBtn = document.getElementById("welcomeExploreBtn");
+    if (welcomeExploreBtn) welcomeExploreBtn.addEventListener("click", () => {
+      document.getElementById("welcomeScreen").classList.add("hidden");
+      switchView("explore");
+    });
+    ["gsStep1", "gsStep2", "gsStep3"].forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", () => {
+        document.getElementById("welcomeScreen").classList.add("hidden");
+        if (i === 0) openProfileWizard();
+        else if (i === 1) switchView("explore");
+        else switchView("research");
+      });
+    });
+
+    // Replace prompt()-based Add Business with the wizard
+    const addBusinessBtn = document.getElementById("addBusinessBtn");
+    if (addBusinessBtn) addBusinessBtn.addEventListener("click", openProfileWizard);
+    const settingsAddBusinessBtn = document.getElementById("settingsAddBusinessBtn");
+    if (settingsAddBusinessBtn) settingsAddBusinessBtn.addEventListener("click", openProfileWizard);
+
+    // --- Tier A: Research Projects ---
+    function showNewProjectDialog() {
+      const wrap = document.getElementById("projectListView");
+      if (!wrap || document.getElementById("newProjectInlineForm")) {
+        const existing = document.getElementById("newProjectInlineForm");
+        if (existing) existing.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      const form = document.createElement("div");
+      form.id = "newProjectInlineForm";
+      form.className = "card card-body";
+      form.style.cssText = "max-width:640px; margin-bottom:16px;";
+      form.innerHTML = `
+        <div class="field" style="margin-bottom:12px;">
+          <label for="npName">Project Name</label>
+          <input type="text" id="npName" class="field-input" placeholder="e.g., Q1 Café Launch — BKK1 vs Toul Kork">
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="npDesc">Description (optional)</label>
+          <input type="text" id="npDesc" class="field-input" placeholder="What question is this research trying to answer?">
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary btn-sm" id="npCreateBtn">Create Project</button>
+          <button class="btn btn-sm" id="npCancelBtn">Cancel</button>
+        </div>`;
+      wrap.insertBefore(form, wrap.firstChild);
+      document.getElementById("npName").focus();
+      document.getElementById("npCancelBtn").addEventListener("click", () => form.remove());
+      document.getElementById("npCreateBtn").addEventListener("click", () => {
+        const name = document.getElementById("npName").value.trim();
+        if (!name) { showToast("Please enter a project name."); document.getElementById("npName").focus(); return; }
+        const desc = document.getElementById("npDesc").value.trim();
+        createProject(name, desc);
+        form.remove();
+        renderAll();
+        showToast("Research project created");
+      });
+      document.getElementById("npName").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("npCreateBtn").click();
+      });
+    }
+
+    const newProjectBtn = document.getElementById("newProjectBtn");
+    if (newProjectBtn) newProjectBtn.addEventListener("click", showNewProjectDialog);
+
+    const backToProjectsBtn = document.getElementById("backToProjectsBtn");
+    if (backToProjectsBtn) backToProjectsBtn.addEventListener("click", () => {
+      state.activeProjectId = null;
+      renderAll();
+    });
+
+    document.querySelectorAll("#projectTabs .choice").forEach(b => {
+      b.addEventListener("click", () => {
+        state.projectTab = b.dataset.ptab;
+        renderResearch();
+      });
+    });
+
+    const projectSaveSnapshotBtn = document.getElementById("projectSaveSnapshotBtn");
+    if (projectSaveSnapshotBtn) projectSaveSnapshotBtn.addEventListener("click", () => {
+      const p = getActiveProject();
+      if (!p) return;
+      state.savedIds.forEach(id => { if (!p.savedIds.includes(id)) p.savedIds.push(id); });
+      state.compareIds.forEach(id => { if (!p.compareIds.includes(id)) p.compareIds.push(id); });
+      saveProjects();
+      logActivity("project", `Snapshotted ${state.savedIds.length} saved site(s) into “${p.name}”`);
+      renderAll();
+      showToast("Current selection saved to project");
+    });
+
+    const projectReportBtn = document.getElementById("projectReportBtn");
+    if (projectReportBtn) projectReportBtn.addEventListener("click", () => {
+      const p = getActiveProject();
+      if (p) {
+        // Pull project sites into the shortlist so the report reflects them
+        p.savedIds.forEach(id => { if (!state.savedIds.includes(id)) state.savedIds.push(id); });
+        logActivity("report", `Opened report for project “${p.name}”`);
+      }
+      openReportModal();
+    });
+
+    const saveAccountBtn = document.getElementById("saveAccountBtn");
+    if (saveAccountBtn) saveAccountBtn.addEventListener("click", () => {
+      const nameEl = document.getElementById("settingsName");
+      const newName = nameEl ? nameEl.value.trim() : "";
+      if (!newName) { showToast("Please enter a display name."); return; }
+      state.userName = newName;
+      storeSet("userName", newName);
+      const chipName = document.querySelector(".user-chip .user-name");
+      if (chipName) chipName.textContent = newName;
+      logActivity("profile", "Updated account display name");
+      renderAll();
+      showToast("Account details saved");
+    });
+
+    const settingsSignOutBtn = document.getElementById("settingsSignOutBtn");
+    if (settingsSignOutBtn) settingsSignOutBtn.addEventListener("click", () => signOut());
+
+    document.querySelectorAll("#settingsTabs .choice").forEach(b => {
+      b.addEventListener("click", () => {
+        state.settingsTab = b.dataset.stab;
+        renderSettings();
+      });
+    });
+
+    document.querySelectorAll("#roleChoices .choice").forEach(b => {
+      b.addEventListener("click", () => {
+        state.role = b.dataset.role;
+        renderSettings();
+        showToast("Role preview: " + b.textContent + " (demo only)");
+      });
+    });
+
+    // --- Tier B: Chat pre-owner mode toggle ---
+    const chatModeToggle = document.getElementById("chatModeToggle");
+    if (chatModeToggle) chatModeToggle.addEventListener("click", () => {
+      setChatMode(state.chatMode === "owner" ? "preowner" : "owner");
+    });
+
+    // --- Tier C: Live OSM import ---
+    const fetchOsmBtn = document.getElementById("fetchOsmBtn");
+    if (fetchOsmBtn) fetchOsmBtn.addEventListener("click", async () => {
+      const status = document.getElementById("osmStatus");
+      if (status) status.textContent = "Querying OpenStreetMap Overpass API…";
+      try {
+        const query = `[out:json][timeout:25];
+(
+  node["amenity"~"cafe|restaurant|bar"](11.48,104.80,11.65,105.00);
+  way["amenity"~"cafe|restaurant|bar"](11.48,104.80,11.65,105.00);
+);
+out center 60;`;
+        const res = await fetch("https://overpass-api.de/api/interpreter", {
+          method: "POST",
+          body: "data=" + encodeURIComponent(query),
+          headers: { "Content-Type": "application/x-www-form-urlencoded" }
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const pois = (data.elements || []).filter(e => e.lat != null && e.lng != null).slice(0, 60).map(e => ({
+          id: "osm-" + e.id,
+          lat: e.lat,
+          lng: e.lng,
+          name: (e.tags && (e.tags.name || e.tags["name:en"])) || "Unnamed " + ((e.tags && e.tags.amenity) || "POI"),
+          amenity: (e.tags && e.tags.amenity) || "poi"
+        }));
+        state.osmPois = pois;
+        storeSet("urbanOsmPois", JSON.stringify(pois));
+        if (status) status.textContent = `Imported ${pois.length} live POIs from OpenStreetMap (shown as small grey markers on the map).`;
+        renderMapMarkers(getScoredSites());
+        logActivity("osm", `Imported ${pois.length} live POIs from OpenStreetMap`);
+        renderRecentActivity();
+        showToast(`Imported ${pois.length} live OSM points of interest`);
+      } catch (err) {
+        if (status) status.textContent = "Could not reach the Overpass API (" + err.message + "). The built-in dataset remains active.";
+        showToast("Live OSM import failed — using built-in data");
+      }
+    });
+
+    const clearOsmBtn = document.getElementById("clearOsmBtn");
+    if (clearOsmBtn) clearOsmBtn.addEventListener("click", () => {
+      state.osmPois = [];
+      storeRemove("urbanOsmPois");
+      const status = document.getElementById("osmStatus");
+      if (status) status.textContent = "Imported POIs cleared.";
+      renderMapMarkers(getScoredSites());
+      showToast("Imported POIs cleared");
+    });
+
+    // --- Analytics / report shortcuts ---
+    const analyticsExportBtn = document.getElementById("analyticsExportBtn");
+    if (analyticsExportBtn) analyticsExportBtn.addEventListener("click", exportCSV);
+    const analyticsReportBtn = document.getElementById("analyticsReportBtn");
+    if (analyticsReportBtn) analyticsReportBtn.addEventListener("click", () => {
+      logActivity("report", "Generated a business report from Analytics");
+      renderRecentActivity();
+      openReportModal();
+    });
+
+    // --- Load persisted projects, activity, chat on startup ---
+    state.projects = loadProjects();
+    state.activity = loadActivity();
+    try {
+      const savedChat = JSON.parse(storeGet("urbanChat", "null"));
+      if (savedChat && Array.isArray(savedChat.history) && savedChat.history.length > 0) {
+        state.chatHistory = savedChat.history;
+        state.chatMode = savedChat.mode === "preowner" ? "preowner" : "owner";
+        const toggle = document.getElementById("chatModeToggle");
+        if (toggle) toggle.textContent = state.chatMode === "preowner" ? "Mode: Pre-Owner" : "Mode: Business Owner";
+        const ownerSug = document.getElementById("chatSuggestions");
+        const preSug = document.getElementById("chatSuggestionsPreowner");
+        if (ownerSug) ownerSug.classList.toggle("hidden", state.chatMode === "preowner");
+        if (preSug) preSug.classList.toggle("hidden", state.chatMode !== "preowner");
+      }
+    } catch (e) { /* ignore corrupt chat */ }
+    try {
+      const osm = JSON.parse(storeGet("urbanOsmPois", "[]"));
+      if (Array.isArray(osm)) state.osmPois = osm;
+    } catch (e) { /* ignore */ }
+
+    // Restore signed-in session
+    try {
+      const savedEmail = storeGet("userEmail", null);
+      const savedName = storeGet("userName", null);
+      if (savedEmail) {
+        state.isLoggedIn = true;
+        state.userEmail = savedEmail;
+        state.userName = savedName || savedEmail.split("@")[0];
+        const authM = document.getElementById("authModal");
+        if (authM) authM.classList.add("hidden");
+        updateAccountActionLabel();
+        const chipName = document.querySelector(".user-chip .user-name");
+        if (chipName) chipName.textContent = state.userName;
+        const chipBtn = document.getElementById("signOutBtn");
+        if (chipBtn) { chipBtn.setAttribute("aria-label", "Sign out"); chipBtn.title = "Sign out"; }
+      }
+    } catch (e) { /* ignore */ }
+
+    // Recompute project badge
+    const navPc = document.getElementById("navProjectCount");
+    if (navPc) navPc.textContent = state.projects.length;
+    renderAll();
+
     });
   </script>
 </body>
