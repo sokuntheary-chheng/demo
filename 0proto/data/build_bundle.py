@@ -41,7 +41,7 @@ for sid in order:
     for r in RADII:
         ri = int(r)
         c = sum(1 for p in pois["points"] if p[2]==1 and haversine_m(lat,lng,p[0],p[1])<=ri)
-        f = sum(1 for p in pois["points"] if p[2]!=1 and haversine_m(lat,lng,p[0],p[1])<=ri)
+        f = sum(1 for p in pois["points"] if p[2]==0 and haversine_m(lat,lng,p[0],p[1])<=ri)
         p = pop_by_id[sid][r]
         pn = log_norm(p, 2000, 30000) if ri==500 else log_norm(p, 10000, 130000) if ri==1000 else log_norm(p, 60000, 400000)
         fc = log_norm(f, 10, 200) if ri==500 else log_norm(f, 40, 700) if ri==1000 else log_norm(f, 120, 2500)
@@ -56,7 +56,56 @@ bundle = {
     "sites": sites_rows,
     "weights": {"population": 0.25, "target": 0.25, "competition": 0.20,
                 "accessibility": 0.15, "facilities": 0.15},
-    "provenance": {},
+    "provenance": {
+        "population": {
+            "label": "WorldPop", "mode": "bundled", "data": "real",
+            "source": "WorldPop, University of Southampton",
+            "dataset": "khm_ppp_2020.tif (2020 vintage)",
+            "resolution": "3 arc-second (~100 m)",
+            "vintage": 2020,
+            "licence": "CC BY 4.0",
+            "attribution": "WorldPop (www.worldpop.org)",
+            "method": "Sum of valid cell values inside the selected analysis radius; nodata masked",
+            "normalisation": "log1p scaled on fixed documented bounds per radius",
+        },
+        "target": {
+            "label": "Target Customer Proximity", "mode": "synthetic", "data": "synthetic",
+            "source": "Prototype hand-written concept-fit percentages (demographics table)",
+            "licence": "n/a (synthetic demo value)",
+            "method": "Looked up by selected business concept; no matching key => factor MISSING",
+            "normalisation": "Already a 0-100 fit percentage",
+        },
+        "competition": {
+            "label": "Competition", "mode": "bundled", "data": "real",
+            "source": "OpenStreetMap contributors",
+            "endpoint": "Overpass API",
+            "licence": "ODbL 1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "method": ("Count of mapped food & drink outlets inside the selected radius; "
+                       "scored with an INVERTED-U interpretation (FR-SCORE-006): both near-zero "
+                       "competitors (no demand signal) and heavy saturation score lower"),
+            "normalisation": "Gaussian over log1p(count) centred on the documented reference density",
+        },
+        "accessibility": {
+            "label": "Accessibility", "mode": "synthetic", "data": "synthetic",
+            "source": "Hand-authored for prototype demonstration",
+            "licence": "n/a (synthetic demo value)",
+            "method": ("0-100 composite of road classification serving the frontage, junction "
+                       "connectivity, physical barriers, and pedestrian infrastructure"),
+            "normalisation": "Direct 0-100 rating per site",
+            "limitations": ("Synthetic demonstration value NOT derived from road geometry; "
+                           "must be replaced by a real OSM road derivation before production"),
+        },
+        "facilities": {
+            "label": "Commercial Facilities", "mode": "bundled", "data": "real",
+            "source": "OpenStreetMap contributors",
+            "endpoint": "Overpass API",
+            "licence": "ODbL 1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "method": "Count of shop/office/craft/marketplace elements inside the selected radius",
+            "normalisation": "log1p scaled on fixed documented bounds per radius",
+        },
+    },
     "osm": {"licence": "ODbL 1.0", "attribution": "(c) OpenStreetMap contributors"},
 }
 

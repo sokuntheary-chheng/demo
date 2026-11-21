@@ -2753,7 +2753,8 @@
         : (bundle && bundle.default_radius) || dataRadius[0];
       const row = bundle && Array.isArray(bundle.sites)
         ? bundle.sites.find(s => s.id === site.id) : null;
-      const r = row ? row.radius[String(radiusM)] : null;
+      const radiusData = row && row.radius && typeof row.radius === "object" ? row.radius : row;
+      const r = radiusData ? radiusData[String(radiusM)] : null;
       const concept = state.profile.concept;
       const target = site.demographics ? site.demographics[concept] : undefined;
       const hasBundle = !!(row && r);
@@ -2909,10 +2910,30 @@
       L.control.zoom({ position: "bottomright" }).addTo(mainMap);
       mainMarkersLayer = L.layerGroup().addTo(mainMap);
 
+      // Layer groups for overlay control
+      mainPopulationLayer = L.layerGroup().addTo(mainMap);
+      mainFacilitiesLayer = L.layerGroup().addTo(mainMap);
+      mainCompetitorLayer = L.layerGroup().addTo(mainMap);
+      mainRoadsLayer = L.layerGroup().addTo(mainMap);
+
       // Overview Mini Map
       miniMap = L.map("miniLeafletMap", { zoomControl: false, attributionControl: false }).setView(ppCenter, 12);
       L.tileLayer(tileUrl, { maxZoom: 18 }).addTo(miniMap);
       miniMarkersLayer = L.layerGroup().addTo(miniMap);
+
+      // Overlay control (must be created after layer groups exist)
+      mainMap.addControl(L.control.layers(
+        {"Base: Light Carto": null},  // base layers omitted for brevity
+        {
+          "Population Heat": mainPopulationLayer,
+          "Commercial Facilities": mainFacilitiesLayer,
+          "Competitors": mainCompetitorLayer,
+          "Road Network": mainRoadsLayer,
+          "Site Markers": mainMarkersLayer,
+          "OSM Grey Markers": L.layerGroup().addTo(mainMap)
+        },
+        { position: "bottomleft", collapsed: true, autoZIndex: false }
+      ));
     }
 
     function renderMapMarkers(scoredSites) {
