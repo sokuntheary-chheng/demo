@@ -18,24 +18,26 @@
   <style>
     :root {
       color-scheme: light;
-      --ink: #1d2925;
-      --ink-soft: #3a4a43;
-      --muted: #66736c;
-      --line: #e4e8e1;
+      --ink: #172554;
+      --ink-soft: #334155;
+      --muted: #64748B;
+      --line: #E2E8F0;
       --paper: #ffffff;
-      --canvas: #f5f6f2;
-      --green: #245c49;
-      --green-dark: #193f33;
-      --green-soft: #eaf3ed;
-      --lime: #d7ed8a;
+      --canvas: #F1F5F9;
+      --green: #2563EB;
+      --green-dark: #172554;
+      --green-soft: #E7EEFC;
+      --lime: #2DD4BF;      /* bright teal tint: on-dark use */
+      --teal: #0D9488;       /* approved teal accent, on light surfaces */
+      --teal-soft: #E6F6F4;
       --amber: #c98724;
       --amber-soft: #fbf3e4;
       --red: #c25949;
       --red-soft: #fceded;
-      --blue: #467396;
-      --blue-soft: #ebf3f8;
-      --shadow: 0 10px 30px rgba(34, 50, 42, 0.055);
-      --shadow-lg: 0 20px 50px rgba(22, 42, 33, 0.16);
+      --blue: #2563EB;
+      --blue-soft: #E7EEFC;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.055);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
       font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 14px;
       font-synthesis: none;
@@ -182,8 +184,8 @@
 
     .guide-card {
       margin: 0 2px 14px;
-      background: #f5f7f2;
-      border: 1px solid #e5eae1;
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
       border-radius: 12px;
       padding: 14px;
     }
@@ -258,7 +260,7 @@
       align-items: center;
       gap: 8px;
       background: var(--green-soft);
-      border: 1px solid #cde0d3;
+      border: 1px solid #C7D2FE;
       color: var(--green-dark);
       padding: 6px 12px;
       border-radius: 99px;
@@ -379,7 +381,7 @@
     .btn svg { width: 15px; height: 15px; }
     .btn-primary { background: var(--green); border-color: var(--green); color: #fff; }
     .btn-primary:hover { background: var(--green-dark); }
-    .btn-soft { background: var(--green-soft); border-color: #cfe0d4; color: var(--green-dark); }
+    .btn-soft { background: var(--green-soft); border-color: #C7D2FE; color: var(--green-dark); }
     .btn-soft:hover { background: #dfece3; }
     .btn-sm { height: 32px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
 
@@ -421,8 +423,8 @@
       transition: 0.15s ease;
     }
     .wf-step:hover { border-color: #d5dfd7; color: var(--ink); }
-    .wf-step.done { background: #f1f7f3; color: var(--green-dark); }
-    .wf-step.current { background: var(--green-soft); border-color: #b8d3c1; color: var(--green-dark); font-weight: 700; }
+    .wf-step.done { background: #EFF3FE; color: var(--green-dark); }
+    .wf-step.current { background: var(--green-soft); border-color: #93C5FD; color: var(--green-dark); font-weight: 700; }
 
     .wf-num {
       width: 22px;
@@ -470,7 +472,7 @@
       white-space: nowrap;
     }
     .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-    .pill.green { color: #246342; background: #eaf4ed; }
+    .pill.green { color: #1D4ED8; background: #E7EEFC; }
     .pill.amber { color: #9c6b19; background: var(--amber-soft); }
     .pill.blue { color: #3b698a; background: var(--blue-soft); }
     .pill.gray { color: #5c6660; background: #eff1ed; }
@@ -675,7 +677,7 @@
       color: #fff;
       font: 800 13px "Manrope", sans-serif;
       border: 3px solid #fff;
-      box-shadow: 0 4px 12px rgba(20, 48, 36, 0.32);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.32);
       transition: transform 0.16s ease, background 0.16s ease;
     }
     .us-marker.top-match { background: #c98724; }
@@ -730,7 +732,7 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .result-card:hover { border-color: #a9c2b1; transform: translateY(-1px); }
+    .result-card:hover { border-color: #93C5FD; transform: translateY(-1px); }
     .result-card.selected {
       border-color: var(--green);
       background: #f9fcf9;
@@ -764,7 +766,7 @@
       font-weight: 500;
     }
     .result-factors span { display: inline-flex; align-items: center; gap: 5px; }
-    .factor-dot { width: 7px; height: 7px; border-radius: 50%; background: #549469; }
+    .factor-dot { width: 7px; height: 7px; border-radius: 50%; background: #2563EB; }
     .factor-dot.warn { background: #d49635; }
 
     .result-right {
@@ -835,10 +837,10 @@
       text-align: center;
       font: 800 26px/1 "Manrope", sans-serif;
     }
-    .score-number small { display: block; font: 600 11px "DM Sans", sans-serif; color: #c4d5cc; margin-top: 3px; }
+    .score-number small { display: block; font: 600 11px "DM Sans", sans-serif; color: #A9B6D6; margin-top: 3px; }
 
     .score-summary h2 { font-size: 18px; color: #fff; margin-top: 8px; }
-    .score-summary p { color: #c6d6ce; font-size: 13px; line-height: 1.55; margin: 6px 0 0; }
+    .score-summary p { color: #B6C2DE; font-size: 13px; line-height: 1.55; margin: 6px 0 0; }
 
     .score-footer {
       display: flex;
@@ -847,7 +849,7 @@
       border-top: 1px solid rgba(255, 255, 255, 0.14);
       padding-top: 14px;
       margin-top: 16px;
-      color: #c6d6ce;
+      color: #B6C2DE;
       font-size: 12.5px;
       position: relative;
       z-index: 1;
@@ -863,8 +865,8 @@
     .factor-value { text-align: right; font-size: 13px; font-weight: 700; color: var(--ink); }
 
     .analysis-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
-    .insight { padding: 14px 16px; border-radius: 11px; background: #f7f9f5; border: 1px solid #e7ece4; }
-    .insight.good { background: #eff6f1; border-color: #d6e7dc; }
+    .insight { padding: 14px 16px; border-radius: 11px; background: #F8FAFC; border: 1px solid #E2E8F0; }
+    .insight.good { background: #EFF6FF; border-color: #BFDBFE; }
     .insight.caution { background: #fcf6ea; border-color: #f0e1c2; }
     .insight h3 { display: flex; align-items: center; gap: 7px; font-size: 13px; }
     .insight p { color: var(--ink-soft); font-size: 12.5px; line-height: 1.55; margin: 6px 0 0; }
@@ -902,7 +904,7 @@
     .dock-chip button {
       border: 0;
       background: transparent;
-      color: #d7ed8a;
+      color: #2DD4BF;
       cursor: pointer;
       font-weight: 800;
       padding: 0 2px;
@@ -919,7 +921,7 @@
       letter-spacing: 0.6px;
       text-align: left;
       padding: 13px 16px;
-      background: #f7f9f5;
+      background: #F8FAFC;
       border-bottom: 1px solid var(--line);
     }
     .data-table td {
@@ -1033,7 +1035,7 @@
     .saved-card { overflow: hidden; display: flex; flex-direction: column; }
     .saved-card-top {
       padding: 16px 18px;
-      background: linear-gradient(135deg, #eaf3ed, #f5f7f2);
+      background: linear-gradient(135deg, #E7EEFC, #F1F5F9);
       border-bottom: 1px solid #e4ebe5;
       display: flex;
       justify-content: space-between;
@@ -1083,7 +1085,7 @@
       cursor: pointer;
       transition: 0.14s ease;
     }
-    .choice:hover { border-color: #a9c1b0; }
+    .choice:hover { border-color: #93C5FD; }
     .choice.active {
       color: var(--green-dark);
       background: var(--green-soft);
@@ -1103,13 +1105,13 @@
       animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .auth-header {
-      background: linear-gradient(135deg, #1a3d2f 0%, #2d5a47 100%);
+      background: linear-gradient(135deg, #172554 0%, #2563EB 100%);
       color: #fff;
       padding: 32px 36px 24px;
       position: relative;
     }
     .auth-header .eyebrow {
-      color: #a8e6a1;
+      color: #2DD4BF;
       font-size: 13px;
       font-weight: 600;
       text-transform: uppercase;
@@ -1170,8 +1172,8 @@
     }
     .auth-field input:focus {
       outline: none;
-      border-color: #2d5a47;
-      box-shadow: 0 0 0 3px rgba(45, 90, 71, 0.1);
+      border-color: #2563EB;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
     .auth-field input::placeholder {
       color: #a0aec0;
@@ -1186,7 +1188,7 @@
       margin-bottom: 24px;
     }
     .auth-forgot a {
-      color: #2d5a47;
+      color: #2563EB;
       font-size: 14px;
       text-decoration: underline;
     }
@@ -1220,7 +1222,7 @@
     .btn-signin {
       width: 100%;
       padding: 16px;
-      background: #1a3d2f;
+      background: #2563EB;
       color: #fff;
       border: none;
       border-radius: 10px;
@@ -1230,7 +1232,7 @@
       transition: background 0.2s;
     }
     .btn-signin:hover {
-      background: #2d5a47;
+      background: #1D4ED8;
     }
     
     .auth-footer {
@@ -1240,7 +1242,7 @@
       color: #4a5568;
     }
     .auth-footer a {
-      color: #1a3d2f;
+      color: #2563EB;
       font-weight: 600;
       text-decoration: underline;
     }
@@ -1275,11 +1277,11 @@
     }
     .modal-header .eyebrow { color: var(--lime); }
     .modal-header h2 { font-size: 20px; color: #fff; margin-bottom: 6px; }
-    .modal-header p { color: #c4d5cc; font-size: 13px; margin: 0; }
+    .modal-header p { color: #A9B6D6; font-size: 13px; margin: 0; }
     .modal-body { padding: 22px 26px; }
     .modal-footer {
       padding: 16px 26px;
-      background: #f7f9f5;
+      background: #F8FAFC;
       border-top: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
@@ -1466,7 +1468,7 @@
       <div class="sidebar-bottom">
         <div class="guide-card">
           <strong>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#245c49" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             New to UrbanScope?
           </strong>
           <p>Run the 30-second Business Profile Wizard to tailor Phnom Penh scores to your concept.</p>
@@ -1784,8 +1786,8 @@
 
                 <div class="map-legend-box">
                   <span class="legend-dot-wrap"><span class="ldot" style="background:#c98724;"></span> Top Match (85+)</span>
-                  <span class="legend-dot-wrap"><span class="ldot" style="background:#245c49;"></span> Viable Fit (70–84)</span>
-                  <span class="legend-dot-wrap"><span class="ldot" style="background:#193f33; border:2px solid #d7ed8a;"></span> Active Selection</span>
+                  <span class="legend-dot-wrap"><span class="ldot" style="background:#2563EB;"></span> Viable Fit (70–84)</span>
+                  <span class="legend-dot-wrap"><span class="ldot" style="background:#172554; border:2px solid #2DD4BF;"></span> Active Selection</span>
                 </div>
               </div>
             </div>
@@ -2646,7 +2648,9 @@
         budget: "all",
         sort: "score",
         search: "",
-        mapLayer: "all"
+        mapLayer: "all",
+        mapConcept: "all",     // header pills: hide sites whose concept fit < 80
+        radius: 500            // FR-GEO-003 analysis radius: 500 | 1000 | 2000 m
       },
       wizardStep: 1,
       chatHistory: [],
@@ -2661,68 +2665,171 @@
       osmPois: []                 // live OSM POIs imported at runtime
     };
 
-    // ==================== 3. DYNAMIC SCORING ENGINE ====================
-    function evaluateSite(site) {
-      const p = state.profile;
+    // ==================== 3. FROZEN 5-FACTOR SCORING ENGINE ====================
+    // PROJECT_BRIEF 10.1 / FR-SCORE-001 -- FROZEN, never change these weights:
+    //     S = 0.25P + 0.25T + 0.20C + 0.15A + 0.15F
+    //   P  Population              WorldPop 2020 catchment sum      REAL (bundled)
+    //   T  Target Customer Proximity  prototype concept-fit table   SYNTHETIC
+    //   C  Competition             OSM mapped cafes in radius       REAL (bundled)
+    //   A  Accessibility           hand-authored site rating        SYNTHETIC
+    //   F  Commercial Facilities   OSM mapped premises in radius    REAL (bundled)
+    //
+    // FR-SCORE-005: a missing factor is NEVER zero-filled. It is excluded from
+    // the sum, the remaining base weights are renormalised into *effective*
+    // weights that are displayed, the confidence class drops, and the gap is
+    // stated in the UI. Nothing is redistributed silently.
+    // FR-SCORE-006: competition is scored as an inverted-U over mapped cafe
+    // counts -- both a weak demand signal and saturation score lower.
+    // FR-SCORE-008: the result is labelled a suitability score, never a
+    // probability or a chance of success.
+    const SCORE_MODEL = {
+      id: "urbanscope-5f-v1",
+      label: "UrbanScope 5-factor suitability",
+      formula: "S = 0.25P + 0.25T + 0.20C + 0.15A + 0.15F",
+      weights: { population: 0.25, target: 0.25, competition: 0.20, accessibility: 0.15, facilities: 0.15 }
+    };
 
-      // 1. Budget Fit (0-100)
-      let budgetFit = 100;
-      if (site.rent <= p.maxBudget) {
-        const savingsRatio = (p.maxBudget - site.rent) / p.maxBudget;
-        budgetFit = Math.min(100, Math.round(82 + savingsRatio * 35));
+    const FACTOR_META = [
+      { key: "population",    label: "Population",               data: "real",      badge: "WorldPop" },
+      { key: "target",        label: "Target Customer Proximity", data: "synthetic", badge: "Demo Only" },
+      { key: "competition",   label: "Competition",              data: "real",      badge: "OSM" },
+      { key: "accessibility", label: "Accessibility",            data: "synthetic", badge: "Demo Only" },
+      { key: "facilities",    label: "Commercial Facilities",    data: "real",      badge: "OSM" }
+    ];
+
+    // Raw evidence for the five factors at the currently selected radius.
+    function buildFactors(site) {
+      const bundle = window.FACTOR_BUNDLE;
+      const radiusM = state.filters.radius;
+      const row = bundle && Array.isArray(bundle.sites)
+        ? bundle.sites.find(s => s.id === site.id) : null;
+      const r = row ? row.radius[String(radiusM)] : null;
+      const concept = state.profile.concept;
+      const target = site.demographics ? site.demographics[concept] : undefined;
+      const hasBundle = !!(row && r);
+
+      const values = {
+        population: hasBundle
+          ? { value: r.p_score, status: "real",
+              evidence: `${Math.round(r.population).toLocaleString()} residents within ${radiusM} m`,
+              note: "WorldPop 2020, 3 arc-second grid, nodata masked" }
+          : { value: null, status: "missing", evidence: "Population raster not bundled",
+              note: "Factor excluded from the sum (FR-SCORE-005)" },
+        target: (typeof target === "number")
+          ? { value: target, status: "synthetic",
+              evidence: `Concept-fit table: ${concept} = ${target}%`,
+              note: "Prototype hand-written demo value, not measured demand" }
+          : { value: null, status: "missing", evidence: `No concept-fit entry for "${concept}"`,
+              note: "Factor excluded from the sum (FR-SCORE-005)" },
+        competition: hasBundle
+          ? { value: r.c_score, status: "real",
+              evidence: `${r.comp} mapped cafes within ${radiusM} m`,
+              note: "Inverted-U: weak demand signal and saturation both score lower" }
+          : { value: null, status: "missing", evidence: "OSM competitor points not bundled",
+              note: "Factor excluded from the sum (FR-SCORE-005)" },
+        accessibility: (row && typeof row.accessibility === "number")
+          ? { value: row.accessibility, status: "synthetic",
+              evidence: `${row.accessibility}/100 — ${row.accessibility_note}`,
+              note: "Hand-authored demonstration rating, not derived from road geometry" }
+          : { value: null, status: "missing", evidence: "No authored accessibility rating",
+              note: "Factor excluded from the sum (FR-SCORE-005)" },
+        facilities: hasBundle
+          ? { value: r.f_score, status: "real",
+              evidence: `${r.fac} mapped commercial premises within ${radiusM} m`,
+              note: "OSM shops, offices, crafts, marketplaces and food outlets" }
+          : { value: null, status: "missing", evidence: "OSM facility points not bundled",
+              note: "Factor excluded from the sum (FR-SCORE-005)" }
+      };
+
+      return FACTOR_META.map(m => Object.assign({
+        key: m.key, label: m.label, badge: m.badge,
+        weight: SCORE_MODEL.weights[m.key],
+        effWeight: 0, contribution: 0
+      }, values[m.key]));
+    }
+
+    function evaluateSite(site) {
+      const factors = buildFactors(site);
+      const present = factors.filter(f => f.status !== "missing");
+      const presentWeight = present.reduce((s, f) => s + f.weight, 0);
+      const missingCount = factors.length - present.length;
+      const redistributed = missingCount > 0 && presentWeight > 0;
+
+      // Effective weights are shown in the UI whenever they differ from base.
+      factors.forEach(f => {
+        if (f.status === "missing" || presentWeight === 0) {
+          f.effWeight = 0;
+          f.contribution = 0;
+        } else {
+          f.effWeight = f.weight / presentWeight;
+          f.contribution = f.effWeight * f.value;
+        }
+      });
+
+      const raw = factors.reduce((s, f) => s + f.contribution, 0);
+      const score = presentWeight > 0
+        ? Math.round(Math.max(0, Math.min(100, raw))) : null;
+
+      const realCount = factors.filter(f => f.status === "real").length;
+      const syntheticCount = factors.filter(f => f.status === "synthetic").length;
+
+      // Confidence class: real evidence present AND no factor missing.
+      let confidence, confidenceReason;
+      if (missingCount === 0 && realCount >= 4) {
+        confidence = "high";
+        confidenceReason = `All 5 factors present, ${realCount} backed by real data`;
+      } else if (missingCount === 0) {
+        confidence = "medium";
+        confidenceReason = `All 5 factors present, but ${syntheticCount} are synthetic demo values`;
+      } else if (missingCount === 1 && realCount >= 3) {
+        confidence = "medium";
+        confidenceReason = `${missingCount} factor missing — effective weights renormalised over the remaining 4`;
       } else {
-        const overRatio = (site.rent - p.maxBudget) / p.maxBudget;
-        budgetFit = Math.max(25, Math.round(78 - overRatio * 130));
+        confidence = "low";
+        confidenceReason = `${missingCount} factors missing — result rests on partial evidence`;
       }
 
-      // 2. Foot Traffic Score (0-100)
-      const trafficScore = Math.min(100, Math.round((site.footTraffic / 5000) * 100));
+      // FR-SCORE-003: which factors lifted and which dragged the result.
+      const positives = factors.filter(f => f.status !== "missing" && f.value >= 65).map(f => f.label);
+      const negatives = factors.filter(f => f.status !== "missing" && f.value < 50).map(f => f.label);
 
-      // 3. Competition Headroom (fewer competitors = higher score)
-      const compScore = Math.max(30, Math.min(100, Math.round(105 - site.competitors * 9)));
-
-      // 4. Demographic & Concept Fit
-      const demoScore = site.demographics[p.concept] || 85;
-
-      // 5. Parking & Access Fit
-      let parkingFit = site.parkingScore;
-      if (p.parkingNeed === "high" && site.parkingScore < 75) parkingFit -= 14;
-      if (p.parkingNeed === "low") parkingFit = Math.min(100, site.parkingScore + 15);
-
-      // Weighted Total Calculation
-      const wBudget = 0.28;
-      const wTraffic = 0.14 + (p.trafficWeight * 0.035);      // 0.175 to 0.315
-      const wComp = 0.08 + (p.lowCompWeight * 0.03);          // 0.11 to 0.23
-      const wDemo = 0.24;
-      const wPark = 0.12;
-      const totalWeight = wBudget + wTraffic + wComp + wDemo + wPark;
-
-      const rawScore = (
-        budgetFit * wBudget +
-        trafficScore * wTraffic +
-        compScore * wComp +
-        demoScore * wDemo +
-        parkingFit * wPark
-      ) / totalWeight;
-
-      const score = Math.round(Math.min(99, Math.max(35, rawScore)));
+      // Budget is a FILTER and a KPI, never an input to S (frozen model).
+      const budget = state.profile.maxBudget;
+      let budgetFit = 100;
+      if (site.rent <= budget) {
+        budgetFit = Math.min(100, Math.round(82 + ((budget - site.rent) / budget) * 35));
+      } else {
+        budgetFit = Math.max(25, Math.round(78 - ((site.rent - budget) / budget) * 130));
+      }
 
       return {
         ...site,
         score,
-        withinBudget: site.rent <= p.maxBudget,
-        breakdown: [
-          { label: "Lease Budget Fit", value: budgetFit, warn: budgetFit < 68 },
-          { label: "Foot Traffic Volume", value: trafficScore, warn: trafficScore < 65 },
-          { label: "Concept Demographic", value: demoScore, warn: demoScore < 75 },
-          { label: "Competition Space", value: compScore, warn: compScore < 60 },
-          { label: "Parking & Access", value: parkingFit, warn: parkingFit < 68 }
-        ]
+        scoreKind: "suitability",          // FR-SCORE-008 wording guard
+        configId: SCORE_MODEL.id,
+        radius: state.filters.radius,
+        factors,
+        confidence,
+        confidenceLabel: confidence.charAt(0).toUpperCase() + confidence.slice(1),
+        confidenceReason,
+        missingFactors: factors.filter(f => f.status === "missing").map(f => f.label),
+        dataMix: `${realCount} real · ${syntheticCount} synthetic · ${missingCount} missing`,
+        redistributed,
+        positives,
+        negatives,
+        withinBudget: site.rent <= budget,
+        budgetFit,                          // displayed as a KPI, excluded from S
+        breakdown: factors.map(f => ({
+          key: f.key, label: f.label, value: f.value, status: f.status,
+          weight: f.weight, effWeight: f.effWeight, contribution: f.contribution,
+          evidence: f.evidence, badge: f.badge,
+          warn: f.status !== "missing" && f.value < 60
+        }))
       };
     }
 
     function getScoredSites() {
-      return RAW_SITES.map(evaluateSite).sort((a, b) => b.score - a.score);
+      return RAW_SITES.map(evaluateSite).sort((a, b) => (b.score || 0) - (a.score || 0));
     }
 
     // ==================== 4. LEAFLET MAP MANAGEMENT ====================
@@ -2961,7 +3068,7 @@
                   <button class="icon-toggle ${isSaved ? "active-save" : ""}" onclick="UrbanScope.toggleSave('${s.id}', event)" title="Bookmark site">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                   </button>
-                  <button class="icon-toggle ${isCompared ? "active-compare" : ""}" onclick="toggleCompare('${s.id}', event)" title="Compare site">
+                  <button class="icon-toggle ${isCompared ? "active-compare" : ""}" onclick="UrbanScope.toggleCompare('${s.id}', event)" title="Compare site">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                   </button>
                 </div>
@@ -2987,13 +3094,13 @@
               <div style="color:var(--muted); font-size:13px; margin-top:2px;">${selected.address}</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-sm ${isSaved ? "btn-soft" : ""}" onclick="toggleSave('${selected.id}', event)">
+              <button class="btn btn-sm ${isSaved ? "btn-soft" : ""}" onclick="UrbanScope.toggleSave('${selected.id}', event)">
                 ${isSaved ? "★ Saved in Shortlist" : "☆ Save to Shortlist"}
               </button>
               <button class="btn btn-sm ${isCompared ? "btn-soft" : ""}" onclick="UrbanScope.toggleCompare('${selected.id}', event)">
                 ${isCompared ? "✓ In Compare Queue" : "+ Add to Compare"}
               </button>
-              <button class="btn btn-primary btn-sm" onclick="askCopilotAboutSite('${selected.id}')">
+              <button class="btn btn-primary btn-sm" onclick="UrbanScope.askCopilotAboutSite('${selected.id}')">
                 Ask AI Copilot →
               </button>
             </div>
@@ -3029,7 +3136,7 @@
           <div class="analysis-cards">
             <div class="insight good">
               <h3>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#245c49" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
                 Key Commercial Advantage
               </h3>
               <p>${htmlEscape(selected.strength)}</p>
@@ -3154,7 +3261,7 @@
               ${sites.map(s => `<td>
                 <div style="display:flex; gap:8px;">
                   <button class="btn btn-sm" onclick="UrbanScope.selectAndExplore('${s.id}')">Inspect</button>
-                  <button class="btn btn-sm" onclick="toggleCompare('${s.id}', event)">Remove</button>
+                  <button class="btn btn-sm" onclick="UrbanScope.toggleCompare('${s.id}', event)">Remove</button>
                 </div>
               </td>`).join("")}
             </tr>
@@ -3188,7 +3295,7 @@
             <label style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:4px;">Founder Field Notes</label>
             <input type="text" class="saved-note-input" value="${(state.savedNotes[s.id] || "").replace(/"/g, "&quot;")}"
               placeholder="Add landlord contact or visit notes..."
-              onchange="updateSiteNote('${s.id}', this.value)">
+              onchange="UrbanScope.updateSiteNote('${s.id}', this.value)">
             <div class="saved-card-footer">
               <button class="btn btn-soft btn-sm" onclick="UrbanScope.selectAndExplore('${s.id}')">View on Map</button>
               <button class="btn btn-sm" onclick="UrbanScope.toggleSave('${s.id}', event)">Remove</button>
@@ -3474,7 +3581,7 @@
         const y = v => H - PAD - ((v - fMin) / (fMax - fMin)) * (H - PAD * 2);
         const dots = scored.map(s => `
           <circle cx="${x(s.rent).toFixed(1)}" cy="${y(s.footTraffic).toFixed(1)}" r="${s.id === state.selectedSiteId ? 8 : 6}"
-            fill="${s.withinBudget ? "#2f7d5f" : "#d46a4f"}" fill-opacity="0.82" stroke="#fff" stroke-width="1.5">
+            fill="${s.withinBudget ? "#2563EB" : "#d46a4f"}" fill-opacity="0.82" stroke="#fff" stroke-width="1.5">
             <title>${htmlEscape(s.name)} — $${s.rent}/mo, ${s.footTraffic}/day</title>
           </circle>`).join("");
         scatterEl.innerHTML = `
@@ -3533,7 +3640,7 @@
         const ceil = state.profile.maxBudget;
         const bands = [
           { label: "Well under ceiling", test: r => r <= ceil * 0.75, color: "var(--green)" },
-          { label: "Within budget", test: r => r > ceil * 0.75 && r <= ceil, color: "#7ba98f" },
+          { label: "Within budget", test: r => r > ceil * 0.75 && r <= ceil, color: "#60A5FA" },
           { label: "Just over", test: r => r > ceil && r <= ceil * 1.15, color: "#e8a33d" },
           { label: "Well over", test: r => r > ceil * 1.15, color: "#d46a4f" }
         ];
@@ -3673,7 +3780,6 @@
           <span style="color:var(--muted); font-size:11.5px; flex:none;">${timeAgo(a.at)}</span>
         </div>`).join("");
     }
-
 
     // ==================== 6. AI COPILOT ENGINE ====================
     function initChatIfEmpty(scoredSites) {
@@ -4561,54 +4667,27 @@
     // Generate business report
     function generateReport() {
       const businesses = loadBusinesses();
-      const activeBizId = state.activeBusinessId;
-      const activeBiz = businesses.find(b => b.id === activeBizId);
+      const activeBiz = businesses.find(b => b.id === state.activeBusinessId);
       const concept = state.profile.concept;
       const maxBudget = state.profile.maxBudget;
-      const trafficWeight = state.profile.trafficWeight;
-      const lowCompWeight = state.profile.lowCompWeight;
-      const parkingNeed = state.profile.parkingNeed;
-      
-      const RAW_SITES = [
-        {id: "bkk1-st282", name: "Street 282 & Pasteur Corner", district: "BKK1", rent: 3200, footTraffic: 4200, competitors: 2, parkingScore: 85},
-        {id: "ttp-st155", name: "Toulg Bat Pasteur", district: "Toul Kork", rent: 2800, footTraffic: 3100, competitors: 3, parkingScore: 78},
-        {id: "tk-st315", name: "Toul Kork St. 315 Avenue", district: "Toul Kork", rent: 2100, footTraffic: 3490, competitors: 3, parkingScore: 94},
-        {id: "riverside-st178", name: "Sisowath Quay & St. 178", district: "Daun Penh", rent: 2600, footTraffic: 4850, competitors: 6, parkingScore: 58},
-        {id: "kohpich-elysee", name: "Koh Pich Riviera Promenade", district: "Koh Pich", rent: 1950, footTraffic: 2950, competitors: 2, parkingScore: 96},
-        {id: "oton-278", name: "Okan Street 278", district: "Chamkarmon", rent: 2400, footTraffic: 2800, competitors: 4, parkingScore: 80},
-        {id: "sangkat-417", name: "Sangkat 417", district: "BKK1", rent: 2900, footTraffic: 3650, competitors: 3, parkingScore: 72},
-        {id: "btb-186", name: "Battey Boeung Tamok", district: "BKK1", rent: 3500, footTraffic: 5200, competitors: 1, parkingScore: 65}
-      ];
-      
-      function scoreSite(site) {
-        let score = 0;
-        const trafficWeightVal = trafficWeight / 5;
-        const lowCompWeightVal = lowCompWeight / 5;
-        const maxTraffic = 5200;
-        const trafficScore = Math.min(100, (site.footTraffic / maxTraffic) * 100);
-        score += trafficScore * trafficWeightVal;
-        const compScore = Math.max(0, 100 - (site.competitors / 6) * 100);
-        score += compScore * lowCompWeightVal;
-        score += site.parkingScore * 0.3;
-        const rentRatio = maxBudget / site.rent;
-        const rentScore = Math.min(100, rentRatio * 20);
-        score += rentScore * 0.2;
-        return Math.round(score);
-      }
-      
-      const scoredSites = RAW_SITES.map(s => ({...s, score: scoreSite(s)}));
-      scoredSites.sort((a, b) => b.score - a.score);
-      
+      // Single source of truth: the same frozen-model evaluation used by the
+      // map, the explore list and the compare view (no duplicate scoring).
+      const scoredSites = getScoredSites();
+      const radius = state.filters.radius;
+
       let report = 'UrbanScope Business Report\n';
       report += '========================\n';
       report += 'Generated: ' + new Date().toLocaleDateString() + '\n\n';
+      report += 'Scoring configuration: ' + SCORE_MODEL.id + ' (' + SCORE_MODEL.formula + ')\n';
+      report += 'Analysis radius: ' + radius + ' m\n';
+      report += 'Suitability score only - not a probability of success.\n\n';
       report += 'Active Business: ' + (activeBiz ? activeBiz.name : 'None') + '\n';
       report += 'Profile Concept: ' + concept + '\n';
-      report += 'Max Monthly Budget: $' + maxBudget.toLocaleString() + '/mo\n';
-      report += 'Traffic Preference: ' + trafficWeight + '/5\n';
-      report += 'Competition Preference: ' + lowCompWeight + '/5\n';
-      report += 'Parking Need: ' + parkingNeed + '\n\n';
-      
+      report += 'Max Monthly Budget: $' + maxBudget.toLocaleString() + '/mo (filter + KPI, not a scoring factor)\n';
+      report += 'Profile preferences: traffic ' + state.profile.trafficWeight + '/5, competition ' +
+                state.profile.lowCompWeight + '/5, parking ' + state.profile.parkingNeed +
+                ' (narrative only - scoring weights are frozen)\n\n';
+
       report += 'Your Businesses:\n';
       if (businesses.length > 0) {
         businesses.forEach(biz => {
@@ -4618,19 +4697,30 @@
         report += '  (No businesses yet)\n';
       }
       report += '\n';
-      
-      report += 'Site Score Summary (Top 8 Phnom Penh Locations):\n';
+
+      report += 'Suitability Score Summary (Top 8 Phnom Penh Locations):\n';
       report += '------------------------------------------------\n';
       scoredSites.forEach((site, i) => {
-        report += (i+1) + '. ' + site.name + ' (' + site.district + ') - Score: ' + site.score + '/100\n';
-        report += '   Rent: $' + site.rent.toLocaleString() + '/mo | Foot Traffic: ' + site.footTraffic + ' | Parking: ' + site.parkingScore + '/100\n';
+        report += (i + 1) + '. ' + site.name + ' (' + site.district + ') - Score: ' + site.score + '/100\n';
+        report += '   Confidence: ' + site.confidenceLabel + ' (' + site.dataMix + ') - ' + site.confidenceReason + '\n';
+        report += '   Rent: $' + site.rent.toLocaleString() + '/mo | Budget fit KPI: ' + site.budgetFit + '/100\n';
+        site.factors.forEach(f => {
+          const val = f.status === 'missing' ? 'MISSING' : f.value + '/100';
+          report += '   - ' + f.label + ': ' + val + ' x ' + Math.round(f.effWeight * 100) +
+                    '% = ' + f.contribution.toFixed(1) + ' [' + f.status + '] ' + f.evidence + '\n';
+        });
       });
       report += '\n';
-      
+
       report += 'Recommendation:\n';
       const topSite = scoredSites[0];
-      report += '• Top recommendation: ' + topSite.name + ' in ' + topSite.district + ' with score ' + topSite.score + '/100\n';
-      
+      report += '• Top recommendation: ' + topSite.name + ' in ' + topSite.district +
+                ' with suitability score ' + topSite.score + '/100 (' + topSite.confidenceLabel + ' confidence)\n';
+      if (topSite.missingFactors.length) {
+        report += '• Missing evidence: ' + topSite.missingFactors.join(', ') +
+                  ' - excluded from the sum, remaining weights renormalised.\n';
+      }
+
       const reportContent = document.getElementById('reportContent');
       if (reportContent) {
         reportContent.innerHTML = report.replace(/\n/g, '<br>');
