@@ -330,6 +330,31 @@
     .top-search.expanded input { display: block; }
     .top-search input:focus { background: #fff; border-color: var(--green); outline: none; }
 
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -80px;
+      z-index: 1000;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 12px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     /* Main Content Container */
     .main-content { max-width: 1460px; width: 100%; margin: 0 auto; padding: 26px 32px 54px; }
 
@@ -1441,6 +1466,10 @@
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
           Overview
         </button>
+        <button type="button" class="nav-item" data-nav="businesses">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 21V7h8v14M8 11h8"/></svg>
+          My Businesses
+        </button>
         <button class="nav-item" data-nav="explore">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
           Explore &amp; Map
@@ -1549,9 +1578,10 @@
         </div>
 </header>
 
-      <main class="main-content">
+      <main class="main-content" id="content" tabindex="-1">
+      <div id="viewAnnouncer" role="status" aria-live="polite" class="sr-only"></div>
       <!-- Skip link for keyboard/a11y users -->
-      <a href="#content" style="position: absolute; left: -999px; top: auto; width: 1px; height: 1px; overflow: hidden; padding: 0; margin: 0; z-index: 999;">Skip to main content</a>
+      <a href="#content" class="skip-link">Skip to main content</a>
       <!-- Welcome Screen (shown after login) -->
       <!-- Redesigned Header -->
       <header class="header-bar" style="
@@ -1575,6 +1605,12 @@
           <div style="display: flex; align-items: center; gap: 8px;">
             <strong class="project-name" style="font-size: 14px; color: var(--ink);">New Project</strong>
             <span class="business-type" style="font-size: 12px; color: var(--muted);">Specialty Café</span>
+          </div>
+          <div style="display:flex; gap:6px;" id="projectActions" aria-label="Project actions">
+            <button type="button" class="btn btn-soft btn-sm" id="renameProjectBtn" title="Rename project">Rename</button>
+            <button type="button" class="btn btn-soft btn-sm" id="duplicateProjectBtn" title="Duplicate project">Duplicate</button>
+            <button type="button" class="btn btn-soft btn-sm" id="archiveProjectBtn" title="Archive project">Archive</button>
+            <button type="button" class="btn btn-soft btn-sm" id="deleteProjectBtn" title="Delete project">Delete</button>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -1641,7 +1677,7 @@
   <div id="businessesScreen" class="app-view hidden" style="padding: 20px; max-width: 900px; margin: 0 auto;">
     <div style="max-width: 900px; width: 100%;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h2 style="color: var(--green);">My Businesses</h2>
+        <h2 id="businesses-heading" tabindex="-1" style="color: var(--green);">My Businesses</h2>
         <button id="addBusinessBtn" style="background: var(--green); color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer;">Add Business</button>
       </div>
       <div id="businessesList" style="max-height: 400px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 10px;">
@@ -2251,12 +2287,43 @@
   </div>
 
   <!-- Sticky Bottom Comparison Dock -->
+  <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-card" style="max-width:760px;">
+      <div class="modal-header">
+        <h2 id="reportModalTitle">Business Location Report</h2>
+      </div>
+      <div class="modal-body">
+        <div id="reportContent" style="max-height:420px; overflow:auto; font-size:13px; line-height:1.65;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" id="closeReportModal">Close</button>
+        <button type="button" class="btn btn-sm" id="generateReportBtn">Generate Report</button>
+        <button type="button" class="btn btn-primary btn-sm" id="downloadReportBtn">Download Report</button>
+      </div>
+    </div>
+  </div>
+
   <div class="compare-dock" id="compareDock">
     <div style="font-size:13px; font-weight:700;">Compare Queue:</div>
     <div class="compare-dock-chips" id="compareDockChips"></div>
     <button class="btn btn-sm" style="background:var(--lime); color:var(--green-dark); border:0;" data-nav="compare">
       Open Matrix →
     </button>
+  </div>
+
+  <div class="modal-backdrop hidden" id="phase1ConfirmModal" role="dialog" aria-modal="true" aria-labelledby="phase1ConfirmTitle">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h2 id="phase1ConfirmTitle">Confirm action</h2>
+      </div>
+      <div class="modal-body">
+        <p id="phase1ConfirmMessage" style="margin:0; color:var(--muted);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" id="phase1ConfirmCancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="phase1ConfirmOk">Confirm</button>
+      </div>
+    </div>
   </div>
 
   <!-- First-Run Guided Onboarding Wizard Modal -->
@@ -2274,6 +2341,10 @@
         </div>
 
         <div id="wizardStep1">
+          <div class="field" style="margin-bottom:18px;">
+            <label for="wizardBusinessName">Business name</label>
+            <input type="text" id="wizardBusinessName" class="field-input" placeholder="e.g., Green Lantern Café">
+          </div>
           <div class="field" style="margin-bottom:18px;">
             <label>What type of business are you opening?</label>
             <div class="choice-row" id="wizardConceptChoices">
@@ -2316,6 +2387,7 @@
       <div class="modal-footer">
         <button class="btn btn-sm" id="wizardSkipBtn">Use Sample Café Profile</button>
         <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" id="wizardCancelBtn">Cancel</button>
           <button class="btn btn-sm hidden" id="wizardBackBtn">← Back</button>
           <button class="btn btn-primary btn-sm" id="wizardNextBtn">Next Step →</button>
         </div>
@@ -2324,6 +2396,262 @@
   </div>
 
   <!-- Modal backdrop removed -- completed wizard consolidation -->
+  <script>
+    window.UrbanScope = window.UrbanScope || {};
+    const UrbanScope = window.UrbanScope;
+
+    const state = {
+      view: "overview",
+      isLoggedIn: false,
+      userEmail: "",
+      userName: "",
+      activeBusinessId: null,
+      activeProjectId: null,
+      profile: { concept: "Specialty Café", maxBudget: 2500, trafficWeight: 4, lowCompWeight: 3, parkingNeed: "moderate" },
+      compareIds: ["bkk1-st282", "ttp-st155"],
+      savedIds: ["bkk1-st282", "tk-st315"],
+      savedNotes: {},
+      filters: { district: "all", budget: "all", sort: "score", search: "", mapLayer: "all", mapConcept: "all", radius: 1000 },
+      projects: [],
+      activity: [],
+      chatHistory: [],
+      chatMode: "owner",
+      osmPois: []
+    };
+
+    function storeGet(key, fallback) {
+      try { return localStorage.getItem(key) !== null ? localStorage.getItem(key) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function storeSet(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) {}
+    }
+    function storeRemove(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+    function loadBusinesses() {
+      try {
+        const value = JSON.parse(storeGet("userBusinesses", "[]"));
+        return Array.isArray(value) ? value : [];
+      } catch (e) { return []; }
+    }
+    function saveBusinesses(businesses) {
+      storeSet("userBusinesses", JSON.stringify(businesses));
+    }
+    function loadProjects() {
+      try { const value = JSON.parse(storeGet("urbanProjects", "[]")); return Array.isArray(value) ? value : []; }
+      catch (e) { return []; }
+    }
+    function saveProjects() {
+      storeSet("urbanProjects", JSON.stringify(state.projects || []));
+    }
+    function createProject(name, description, businessId) {
+      const project = {
+        id: "project-" + Date.now(),
+        name: name,
+        description: description || "",
+        status: "draft",
+        businessId: businessId || state.activeBusinessId || null,
+        weights: {
+          trafficWeight: state.profile.trafficWeight,
+          lowCompWeight: state.profile.lowCompWeight,
+          parkingNeed: state.profile.parkingNeed
+        },
+        savedIds: [],
+        compareIds: [],
+        notes: "",
+        createdAt: new Date().toISOString()
+      };
+      state.projects.push(project);
+      state.activeProjectId = project.id;
+      saveProjects();
+      return project;
+    }
+    function getActiveProject() {
+      return (state.projects || []).find((project) => project.id === state.activeProjectId) || null;
+    }
+    let phase1ConfirmHandler = null;
+    function openPhase1Confirm(title, message, onConfirm) {
+      const modal = document.getElementById("phase1ConfirmModal");
+      const titleEl = document.getElementById("phase1ConfirmTitle");
+      const messageEl = document.getElementById("phase1ConfirmMessage");
+      if (!modal) return;
+      titleEl.textContent = title;
+      messageEl.textContent = message;
+      phase1ConfirmHandler = onConfirm;
+      modal.classList.remove("hidden");
+      document.getElementById("phase1ConfirmCancel").focus();
+    }
+    function loadActivity() {
+      try { const value = JSON.parse(storeGet("urbanActivity", "[]")); return Array.isArray(value) ? value : []; }
+      catch (e) { return []; }
+    }
+    function persistWorkingSet() {
+      storeSet("urbanCompareIds", JSON.stringify(state.compareIds));
+      storeSet("urbanSavedIds", JSON.stringify(state.savedIds));
+      storeSet("urbanSavedNotes", JSON.stringify(state.savedNotes));
+    }
+    function persistFilters() {
+      storeSet("urbanFilters", JSON.stringify(state.filters));
+    }
+    function logActivity(type, text) {
+      state.activity.unshift({ type: type, text: text, at: new Date().toISOString() });
+      state.activity = state.activity.slice(0, 30);
+      storeSet("urbanActivity", JSON.stringify(state.activity));
+    }
+
+    const PHASE1_VIEWS = new Set([
+      "overview", "explore", "compare", "saved", "copilot",
+      "criteria", "research", "analytics", "settings", "businesses"
+    ]);
+    const VIEW_LABELS = {
+      overview: "Location Feasibility Overview",
+      explore: "Explore & Map",
+      compare: "Compare Sites",
+      saved: "Saved Shortlist",
+      copilot: "AI Site Copilot",
+      criteria: "Scoring Criteria",
+      research: "My Research",
+      analytics: "Analytics",
+      settings: "Settings",
+      businesses: "My Businesses"
+    };
+
+    function updatePhase1Chrome(viewName) {
+      document.querySelectorAll("[data-nav]").forEach((element) => {
+        if (!element.classList.contains("nav-item")) return;
+        const active = element.dataset.nav === viewName;
+        element.classList.toggle("active", active);
+        if (active) element.setAttribute("aria-current", "page");
+        else element.removeAttribute("aria-current");
+      });
+
+      document.querySelectorAll(".wf-step").forEach((step) => {
+        step.classList.remove("done", "current");
+      });
+      const wfMap = {
+        overview: "wfStep1",
+        explore: "wfStep2",
+        compare: "wfStep3",
+        copilot: "wfStep4"
+      };
+      const wfId = wfMap[viewName];
+      if (wfId) {
+        const step = document.getElementById(wfId);
+        if (step) step.classList.add("current");
+      }
+
+      const compareCount = document.getElementById("navCompareCount");
+      const savedCount = document.getElementById("navSavedCount");
+      const siteCount = document.getElementById("navSiteCount");
+      const projectCount = document.getElementById("navProjectCount");
+      if (compareCount) compareCount.textContent = (state.compareIds || []).length;
+      if (savedCount) savedCount.textContent = (state.savedIds || []).length;
+      if (siteCount) {
+        let count = 8;
+        if (typeof getScoredSites === "function") {
+          count = getScoredSites().length;
+        }
+        siteCount.textContent = count;
+      }
+      if (projectCount) projectCount.textContent = (state.projects || []).length;
+
+      const projectName = document.querySelector(".project-name");
+      const businessType = document.querySelector(".business-type");
+      if (projectName) projectName.textContent = state.activeProjectId ? "Research Project" : "New Project";
+      if (businessType) businessType.textContent = state.profile ? state.profile.concept : "Specialty Café";
+
+      ["renameProjectBtn", "duplicateProjectBtn", "archiveProjectBtn", "deleteProjectBtn"].forEach((id) => {
+        const button = document.getElementById(id);
+        if (button) button.disabled = !state.activeProjectId;
+      });
+    }
+
+    function switchView(viewName, options) {
+      const normalized = PHASE1_VIEWS.has(viewName) ? viewName : "overview";
+      const settings = options || {};
+      state.view = normalized;
+      storeSet("urbanView", normalized);
+
+      document.querySelectorAll(".app-view").forEach((view) => view.classList.add("hidden"));
+      const target = document.getElementById(normalized === "businesses"
+        ? "businessesScreen"
+        : "view-" + normalized);
+      if (target) target.classList.remove("hidden");
+
+      updatePhase1Chrome(normalized);
+      if (!settings.historyOnly) {
+        try { history.pushState({ view: normalized }, "", "#view-" + normalized); } catch (e) {}
+      }
+
+      const announcer = document.getElementById("viewAnnouncer");
+      if (announcer) announcer.textContent = "Opened " + (VIEW_LABELS[normalized] || normalized);
+      if (!settings.skipFocus) {
+        window.requestAnimationFrame(() => {
+          const heading = target && target.querySelector("h1, h2");
+          if (heading) {
+            if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+            heading.focus({ preventScroll: true });
+            target.scrollIntoView({ block: "start", behavior: "smooth" });
+          }
+        });
+      }
+    }
+    window.switchView = switchView;
+
+    document.querySelectorAll("[data-nav]").forEach((element) => {
+      element.addEventListener("click", (event) => {
+        if (element.tagName === "A") event.preventDefault();
+        switchView(element.dataset.nav);
+      });
+    });
+
+    window.addEventListener("popstate", () => {
+      const match = String(location.hash).match(/^#(?:view-|)([a-z-]+)$/);
+      switchView(match ? match[1] : storeGet("urbanView", "overview"), { historyOnly: true, skipFocus: false });
+    });
+
+    window.addEventListener("hashchange", () => {
+      const match = String(location.hash).match(/^#(?:view-|)([a-z-]+)$/);
+      if (match && PHASE1_VIEWS.has(match[1])) {
+        switchView(match[1], { historyOnly: true });
+      }
+    });
+
+    const phase1ConfirmCancel = document.getElementById("phase1ConfirmCancel");
+    const phase1ConfirmOk = document.getElementById("phase1ConfirmOk");
+    if (phase1ConfirmCancel) phase1ConfirmCancel.addEventListener("click", () => {
+      phase1ConfirmHandler = null;
+      document.getElementById("phase1ConfirmModal").classList.add("hidden");
+    });
+    if (phase1ConfirmOk) phase1ConfirmOk.addEventListener("click", () => {
+      const handler = phase1ConfirmHandler;
+      phase1ConfirmHandler = null;
+      document.getElementById("phase1ConfirmModal").classList.add("hidden");
+      if (typeof handler === "function") handler();
+    });
+
+    document.querySelectorAll("#districtFilter").forEach((select) => {
+      select.addEventListener("change", () => {
+        state.filters.district = select.value;
+        persistFilters();
+        document.querySelectorAll("#districtFilter").forEach((item) => { item.value = select.value; });
+        renderAll();
+      });
+    });
+    document.querySelectorAll("#budgetFilter").forEach((select) => {
+      select.addEventListener("change", () => {
+        state.filters.budget = select.value;
+        persistFilters();
+        document.querySelectorAll("#budgetFilter").forEach((item) => { item.value = select.value; });
+        renderAll();
+      });
+    });
+
+    function renderAll() {
+      updatePhase1Chrome(state.view || "overview");
+    }
+
       document.getElementById("sendChatBtn").addEventListener("click", () => {
         const input = document.getElementById("chatInput");
         sendUserMessage(input.value);
@@ -2445,6 +2773,8 @@
       state.userEmail = "";
       state.userName = "";
       state.activeBusinessId = null;
+      state.activeProjectId = null;
+      state.profile = { concept: "Specialty Café", maxBudget: 2500, trafficWeight: 4, lowCompWeight: 3, parkingNeed: "moderate" };
       updateAccountActionLabel();
       storeRemove("userEmail");
       storeRemove("userName");
@@ -2456,6 +2786,11 @@
       // Clear hardcoded user role chip on sign-out
       const roleChip = document.querySelector(".user-role");
       if (roleChip) roleChip.textContent = "";
+      const chipName = document.querySelector(".user-chip .user-name");
+      if (chipName) chipName.textContent = "Sign in";
+      document.querySelectorAll(".app-view").forEach((view) => view.classList.add("hidden"));
+      switchView("overview", { historyOnly: false, skipFocus: true });
+      renderAll();
       closeAuth();
       showToast("Signed out successfully.");
       openSignIn();
@@ -2614,9 +2949,7 @@
           </div>
         </div>`).join("");
       document.getElementById("businessesList").innerHTML = listHTML || `<div style="text-align: center; color: var(--muted); padding: 20px;">No businesses yet. Click "Add Business" to create your first one.</div>`;
-      // Hide all app-views first to prevent double-view
-      document.querySelectorAll(".app-view").forEach(v => v.classList.add("hidden"));
-      document.getElementById("businessesScreen").classList.remove("hidden");
+      switchView("businesses");
     }
 
     function evaluateLocation(bizId) {
@@ -2624,7 +2957,6 @@
       const biz = businesses.find(b => b.id === bizId);
       if (!biz) return;
       
-      // Set the active business profile
       state.activeBusinessId = bizId;
       state.profile = {
         concept: biz.concept,
@@ -2633,13 +2965,22 @@
         lowCompWeight: biz.lowCompWeight,
         parkingNeed: biz.parkingNeed
       };
+      const existing = (state.projects || []).find((project) =>
+        project.businessId === bizId && project.status !== "archived"
+      );
+      const project = existing || createProject(
+        biz.name + " — Location Research",
+        "Location research for " + biz.name,
+        bizId
+      );
+      state.activeProjectId = project.id;
+      saveProjects();
+      syncCriteriaControls();
+      renderResearch();
+      renderAll();
+      switchView("explore");
       
-      // Switch to the research/overview view to show the map with this business' location
-      state.view = "overview";
-      localStorage.setItem("urbanView", "overview");
-      switchView("overview");
-      
-      showToast("Evaluating location for " + biz.name);
+      showToast("Research project opened for " + biz.name);
     }
 
     function selectBusiness(bizId) {
@@ -2657,13 +2998,13 @@
         storeSet("userBusinesses", JSON.stringify(businesses));
         syncCriteriaControls();
         renderAll();
-        document.getElementById("businessesScreen").classList.add("hidden");
+        switchView("overview");
         showToast("Selected " + biz.name);
       }
     }
 
     function removeBusiness(bizId) {
-      if (confirm("Remove this business?")) {
+      openPhase1Confirm("Remove business?", "Remove this business profile? Its research projects will remain.", () => {
         let businesses = loadBusinesses();
         businesses = businesses.filter(b => b.id !== bizId);
         storeSet("userBusinesses", JSON.stringify(businesses));
@@ -2675,7 +3016,7 @@
         storeSet("userBusinesses", JSON.stringify(businesses));
         renderBusinessesList();
         showToast("Business removed");
-      }
+      });
     }
 
     // Generate business report
@@ -2763,13 +3104,15 @@
     
     // Open report modal
     function openReportModal() {
-      document.getElementById('reportModal').classList.remove('hidden');
+      const modal = document.getElementById('reportModal');
+      if (modal) modal.classList.remove('hidden');
       generateReport();
     }
     
     // Close report modal
     function closeReportModal() {
-      document.getElementById('reportModal').classList.add('hidden');
+      const modal = document.getElementById('reportModal');
+      if (modal) modal.classList.add('hidden');
     }
     
     // Filter map markers by business concept
@@ -2912,19 +3255,126 @@
 
     // ==================== NEW FEATURE WIRING ====================
 
+    let wizardStep = 1;
+    let wizardConcept = state.profile.concept || "Specialty Café";
+
+    function showWizardStep(step) {
+      wizardStep = step;
+      document.getElementById("wizardStep1").classList.toggle("hidden", step !== 1);
+      document.getElementById("wizardStep2").classList.toggle("hidden", step !== 2);
+      document.getElementById("wTab1").classList.toggle("active", step === 1);
+      document.getElementById("wTab2").classList.toggle("active", step === 2);
+      document.getElementById("wizardBackBtn").classList.toggle("hidden", step === 1);
+      document.getElementById("wizardNextBtn").textContent = step === 1 ? "Next Step →" : "Create Profile →";
+    }
+
+    function openWizard() {
+      wizardConcept = state.profile.concept || "Specialty Café";
+      const nameInput = document.getElementById("wizardBusinessName");
+      if (nameInput) nameInput.value = "";
+      document.querySelectorAll("#wizardConceptChoices .choice").forEach((choice) => {
+        choice.classList.toggle("active", choice.dataset.concept === wizardConcept);
+      });
+      const budgetSlider = document.getElementById("wizardBudgetSlider");
+      if (budgetSlider) {
+        budgetSlider.value = state.profile.maxBudget || 2500;
+        document.getElementById("wizardBudgetVal").textContent = "$" + Number(budgetSlider.value).toLocaleString() + "/mo";
+      }
+      showWizardStep(1);
+      document.getElementById("onboardingModal").classList.remove("hidden");
+    }
+
+    document.querySelectorAll("#wizardConceptChoices .choice").forEach((choice) => {
+      choice.addEventListener("click", () => {
+        wizardConcept = choice.dataset.concept;
+        document.querySelectorAll("#wizardConceptChoices .choice").forEach((item) => {
+          item.classList.toggle("active", item === choice);
+        });
+      });
+    });
+
+    document.getElementById("wizardBudgetSlider").addEventListener("input", (event) => {
+      document.getElementById("wizardBudgetVal").textContent = "$" + Number(event.target.value).toLocaleString() + "/mo";
+    });
+    document.getElementById("wizardTrafficSlider").addEventListener("input", (event) => {
+      document.getElementById("wizardTrafficVal").textContent =
+        (event.target.value >= 4 ? "High" : event.target.value <= 2 ? "Low" : "Balanced") + " (" + event.target.value + "/5)";
+    });
+    document.getElementById("wizardCompSlider").addEventListener("input", (event) => {
+      document.getElementById("wizardCompVal").textContent =
+        (event.target.value >= 4 ? "Underserved pockets" : event.target.value <= 2 ? "Proven hubs" : "Balanced") + " (" + event.target.value + "/5)";
+    });
+    document.getElementById("wizardBackBtn").addEventListener("click", () => showWizardStep(1));
+    document.getElementById("wizardNextBtn").addEventListener("click", () => {
+      if (wizardStep === 1) {
+        const nameInput = document.getElementById("wizardBusinessName");
+        if (!nameInput || !nameInput.value.trim()) {
+          if (nameInput) nameInput.focus();
+          showToast("Please enter a business name");
+          return;
+        }
+        showWizardStep(2);
+        return;
+      }
+      const maxBudget = Number(document.getElementById("wizardBudgetSlider").value);
+      const traffic = Number(document.getElementById("wizardTrafficSlider").value);
+      const competition = Number(document.getElementById("wizardCompSlider").value);
+      const name = document.getElementById("wizardBusinessName").value.trim();
+      const business = {
+        id: "biz-" + Date.now(),
+        name: name,
+        concept: wizardConcept,
+        maxBudget: maxBudget,
+        trafficWeight: traffic,
+        lowCompWeight: competition,
+        parkingNeed: "moderate",
+        createdAt: new Date().toISOString()
+      };
+      const businesses = loadBusinesses();
+      businesses.push(business);
+      saveBusinesses(businesses);
+      state.activeBusinessId = business.id;
+      state.profile = {
+        concept: wizardConcept,
+        maxBudget: maxBudget,
+        trafficWeight: traffic,
+        lowCompWeight: competition,
+        parkingNeed: "moderate"
+      };
+      storeSet("urbanProfile", JSON.stringify(state.profile));
+      logActivity("profile", "Created business profile " + wizardConcept);
+      document.getElementById("onboardingModal").classList.add("hidden");
+      renderBusinessesList();
+      renderAll();
+      switchView("overview");
+      showToast("Business profile created");
+    });
+    document.getElementById("wizardSkipBtn").addEventListener("click", () => {
+      document.getElementById("onboardingModal").classList.add("hidden");
+      switchView("overview");
+    });
+    document.getElementById("wizardCancelBtn").addEventListener("click", () => {
+      document.getElementById("onboardingModal").classList.add("hidden");
+      showToast("Business setup cancelled");
+    });
+
     // --- Tier A: 5-step Business Profile Wizard (replaces browser prompt()) ---
     const pwState = { step: 1, budgetMode: "exact" };
 
-    ath.round(state.profile.maxBudget * 0.5 / 50) * 50);
-      document.getElementById("pwBudgetMax").value = state.profile.maxBudget;
-      document.getElementById("pwParking").value = state.profile.parkingNeed;
+    function openProfileWizard() {
+      const budgetMax = document.getElementById("pwBudgetMax");
+      const parking = document.getElementById("pwParking");
+      if (budgetMax) budgetMax.value = state.profile.maxBudget;
+      if (parking) parking.value = state.profile.parkingNeed;
       setBudgetMode("exact");
       showPwStep(1);
-      document.getElementById("profileWizardModal").classList.remove("hidden");
+      const profileWizard = document.getElementById("profileWizardModal");
+      if (profileWizard) profileWizard.classList.remove("hidden");
     }
 
     function closeProfileWizard() {
-      document.getElementById("profileWizardModal").classList.add("hidden");
+      const profileWizard = document.getElementById("profileWizardModal");
+      if (profileWizard) profileWizard.classList.add("hidden");
     }
 
     function setBudgetMode(mode) {
@@ -3119,17 +3569,9 @@
     });
 
     });
-    document.getElementById("pwTrafficSlider").addEventListener("input", (e) => {
-      document.getElementById("pwTrafficVal").textContent = `${e.target.value}/5`;
-    });
-    document.getElementById("pwCompSlider").addEventListener("input", (e) => {
-      document.getElementById("pwCompVal").textContent = `${e.target.value}/5`;
-    });
 
     // Welcome screen flow
     document.getElementById("getStartedBtn").addEventListener("click", openWizard);
-      // Set initial view in history
-      try { history.pushState({view: 'overview'}, "", "#view-overview"); } catch(e) {}
     const welcomeExploreBtn = document.getElementById("welcomeExploreBtn");
     if (welcomeExploreBtn) welcomeExploreBtn.addEventListener("click", () => {
       document.getElementById("welcomeScreen").classList.add("hidden");
@@ -3149,7 +3591,11 @@
     const addBusinessBtn = document.getElementById("addBusinessBtn");
     if (addBusinessBtn) addBusinessBtn.addEventListener("click", openWizard);
     const settingsAddBusinessBtn = document.getElementById("settingsAddBusinessBtn");
-    if (settingsAddBusinessBtn) // Wizard consolidated into onboardingModal; openWizard removed;
+    if (settingsAddBusinessBtn) settingsAddBusinessBtn.addEventListener("click", openWizard);
+    const openWizardSidebarBtn = document.getElementById("openWizardSidebarBtn");
+    if (openWizardSidebarBtn) openWizardSidebarBtn.addEventListener("click", openWizard);
+    const openWizardHeaderBtn = document.getElementById("openWizardHeaderBtn");
+    if (openWizardHeaderBtn) openWizardHeaderBtn.addEventListener("click", openWizard);
 
     // --- Tier A: Research Projects ---
     function showNewProjectDialog() {
@@ -3185,6 +3631,7 @@
         const desc = document.getElementById("npDesc").value.trim();
         createProject(name, desc);
         form.remove();
+        renderResearch();
         renderAll();
         showToast("Research project created");
       });
@@ -3196,9 +3643,118 @@
     const newProjectBtn = document.getElementById("newProjectBtn");
     if (newProjectBtn) newProjectBtn.addEventListener("click", showNewProjectDialog);
 
+    function renderResearch() {
+      const projectListGrid = document.getElementById("projectListGrid");
+      const projectStatsGrid = document.getElementById("projectStatsGrid");
+      const projectListView = document.getElementById("projectListView");
+      const projectDetailView = document.getElementById("projectDetailView");
+      if (!projectListGrid || !projectStatsGrid) return;
+
+      const active = getActiveProject();
+      if (active) {
+        if (projectListView) projectListView.classList.add("hidden");
+        if (projectDetailView) projectDetailView.classList.remove("hidden");
+        document.getElementById("projectDetailTitle").textContent = active.name;
+        document.getElementById("projectDetailDesc").textContent = active.description || "Research project";
+        document.getElementById("projectDetailBadge").textContent = active.status || "draft";
+        document.getElementById("projectDetailMeta").textContent =
+          "Created " + new Date(active.createdAt).toLocaleDateString();
+        document.querySelector(".project-name").textContent = active.name;
+        return;
+      }
+
+      if (projectListView) projectListView.classList.remove("hidden");
+      if (projectDetailView) projectDetailView.classList.add("hidden");
+      document.querySelector(".project-name").textContent = "New Project";
+      projectStatsGrid.innerHTML =
+        '<div class="stat-card card"><div class="stat-label">Projects</div><div class="stat-value">' + state.projects.length + '</div></div>';
+      projectListGrid.innerHTML = state.projects.length
+        ? state.projects.map((project) => `
+          <button type="button" class="card" data-project-open="${project.id}" style="text-align:left; cursor:pointer; width:100%;">
+            <div class="card-body">
+              <h2 style="font-size:16px;">${project.name}</h2>
+              <p style="font-size:12.5px; color:var(--muted);">${project.description || "Research project"}</p>
+              <span class="pill green">${project.status || "draft"}</span>
+            </div>
+          </button>`).join("")
+        : '<div class="card card-body" style="grid-column:1/-1;">No research projects yet.</div>';
+      projectListGrid.querySelectorAll("[data-project-open]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.activeProjectId = button.dataset.projectOpen;
+          renderResearch();
+          renderAll();
+        });
+      });
+    }
+
+    const renameProjectBtn = document.getElementById("renameProjectBtn");
+    if (renameProjectBtn) renameProjectBtn.addEventListener("click", () => {
+      const project = getActiveProject();
+      const nextName = project ? window.prompt("Rename project", project.name) : "";
+      if (!project || !nextName || !nextName.trim()) return;
+      project.name = nextName.trim();
+      saveProjects();
+      renderResearch();
+      renderAll();
+      showToast("Project renamed");
+    });
+
+    const duplicateProjectBtn = document.getElementById("duplicateProjectBtn");
+    if (duplicateProjectBtn) duplicateProjectBtn.addEventListener("click", () => {
+      const project = getActiveProject();
+      if (!project) {
+        showToast("Open a research project first");
+        return;
+      }
+      const duplicate = Object.assign({}, project, {
+        id: "project-" + Date.now(),
+        name: project.name + " (Copy)",
+        status: "draft",
+        createdAt: new Date().toISOString()
+      });
+      state.projects.push(duplicate);
+      state.activeProjectId = duplicate.id;
+      saveProjects();
+      renderResearch();
+      renderAll();
+      showToast("Project duplicated");
+    });
+
+    const archiveProjectBtn = document.getElementById("archiveProjectBtn");
+    if (archiveProjectBtn) archiveProjectBtn.addEventListener("click", () => {
+      const project = getActiveProject();
+      if (!project) {
+        showToast("Open a research project first");
+        return;
+      }
+      project.status = project.status === "archived" ? "draft" : "archived";
+      saveProjects();
+      renderResearch();
+      renderAll();
+      showToast(project.status === "archived" ? "Project archived" : "Project restored");
+    });
+
+    const deleteProjectBtn = document.getElementById("deleteProjectBtn");
+    if (deleteProjectBtn) deleteProjectBtn.addEventListener("click", () => {
+      const project = getActiveProject();
+      if (!project) {
+        showToast("Open a research project first");
+        return;
+      }
+      openPhase1Confirm("Delete project?", "Delete \"" + project.name + "\"? This action cannot be undone.", () => {
+        state.projects = state.projects.filter((item) => item.id !== project.id);
+        state.activeProjectId = null;
+        saveProjects();
+        renderResearch();
+        renderAll();
+        showToast("Project deleted");
+      });
+    });
+
     const backToProjectsBtn = document.getElementById("backToProjectsBtn");
     if (backToProjectsBtn) backToProjectsBtn.addEventListener("click", () => {
       state.activeProjectId = null;
+      renderResearch();
       renderAll();
     });
 
@@ -3345,6 +3901,7 @@ out center 60;`;
     // --- Load persisted projects, activity, chat on startup ---
     state.projects = loadProjects();
     state.activity = loadActivity();
+    renderResearch();
     try {
       const savedChat = JSON.parse(storeGet("urbanChat", "null"));
       if (savedChat && Array.isArray(savedChat.history) && savedChat.history.length > 0) {
@@ -3384,9 +3941,13 @@ out center 60;`;
     // Recompute project badge
     const navPc = document.getElementById("navProjectCount");
     if (navPc) navPc.textContent = state.projects.length;
-    renderAll();
 
-    });
+    const hashMatch = String(location.hash).match(/^#(?:view-|)([a-z-]+)$/);
+    const restoredView = hashMatch && PHASE1_VIEWS.has(hashMatch[1])
+      ? hashMatch[1]
+      : storeGet("urbanView", "overview");
+    switchView(restoredView, { historyOnly: true, skipFocus: true });
+    renderAll();
   </script>
 </body>
 </html>
