@@ -1673,14 +1673,18 @@
     </div>
   </div>
 
-  <!-- Businesses Screen -->
-  <div id="businessesScreen" class="app-view hidden" style="padding: 20px; max-width: 900px; margin: 0 auto;">
-    <div style="max-width: 900px; width: 100%;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h2 id="businesses-heading" tabindex="-1" style="color: var(--green);">My Businesses</h2>
-        <button id="addBusinessBtn" style="background: var(--green); color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer;">Add Business</button>
+  <!-- Businesses Screen (Repurposed as Portfolio Management) -->
+  <div id="businessesScreen" class="app-view hidden" style="padding: 20px; max-width: 960px; margin: 0 auto;">
+    <div style="width: 100%;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <div class="eyebrow">Portfolio Management</div>
+          <h2 id="businesses-heading" tabindex="-1" style="color: var(--green); margin: 0;">My Businesses &amp; Locations</h2>
+          <p style="margin: 4px 0 0; color: var(--muted); font-size: 13px;">Manage venture profiles, launch location evaluations, or create new commercial concepts.</p>
+        </div>
+        <button id="addBusinessBtn" class="btn btn-primary btn-sm">+ Add Business</button>
       </div>
-      <div id="businessesList" style="max-height: 400px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 10px;">
+      <div id="businessesList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px;">
         <div style="text-align: center; color: var(--muted); padding: 20px;">
           No businesses yet. Click "Add Business" to create your first one.
         </div>
@@ -1756,6 +1760,26 @@
               <div class="stat-label">Shortlisted Sites</div>
               <div class="stat-value" id="kpiSavedCount">2 Sites</div>
               <div class="stat-note"><a href="#saved" data-nav="saved" style="color:var(--green);font-weight:700;text-decoration:none;">Review shortlist →</a></div>
+            </div>
+          </div>
+
+          <!-- My Businesses & Locations (Phase 2 Portfolio) -->
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="card-head" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div class="eyebrow">Business Portfolio</div>
+                <h2 style="margin: 0;">My Businesses &amp; Locations</h2>
+                <p style="margin: 2px 0 0; font-size: 13px; color: var(--muted);">Select an active business venture or evaluate commercial sites for each profile</p>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-primary btn-sm" id="dashboardAddBusinessBtn">+ Create Business</button>
+                <button type="button" class="btn btn-soft btn-sm" data-nav="businesses">Manage All →</button>
+              </div>
+            </div>
+            <div class="card-body" style="padding-top: 14px;">
+              <div id="dashboardBusinessCards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;">
+                <!-- Populated dynamically via renderBusinesses() -->
+              </div>
             </div>
           </div>
 
@@ -2374,13 +2398,23 @@
             </div>
           </div>
 
-          <div class="field">
+          <div class="field" style="margin-bottom:18px;">
             <label for="wizardCompSlider">Do you prefer proven hubs or low-competition pockets?</label>
             <div class="range-wrap">
               <input type="range" id="wizardCompSlider" min="1" max="5" step="1" value="3">
               <span class="range-output" id="wizardCompVal">Balanced (3/5)</span>
             </div>
             <span class="field-hint">1 = Proven busy clusters (e.g., BKK1) · 5 = Underserved neighborhoods (e.g., Sen Sok / Toul Kork).</span>
+          </div>
+
+          <div class="field">
+            <label for="wizardParkingSelect">Parking Requirement</label>
+            <select id="wizardParkingSelect" class="filter-select" style="width:100%; padding:8px 12px; font-size:13px; border-radius:6px; border:1px solid var(--line); background:var(--paper); color:var(--ink);">
+              <option value="limited">Limited (Motorbike only)</option>
+              <option value="moderate" selected>Moderate (Some street / car parking)</option>
+              <option value="extensive">Extensive (Dedicated customer parking)</option>
+            </select>
+            <span class="field-hint">Phnom Penh commercial shophouses often have limited car access on busy corridors.</span>
           </div>
         </div>
       </div>
@@ -2431,7 +2465,22 @@
     }
     function loadBusinesses() {
       try {
-        const value = JSON.parse(storeGet("userBusinesses", "[]"));
+        const raw = storeGet("userBusinesses", null);
+        if (raw === null) {
+          const defaultBiz = [{
+            id: "biz-sample-1",
+            name: "Green Lantern Café",
+            concept: "Specialty Café",
+            maxBudget: 2500,
+            trafficWeight: 4,
+            lowCompWeight: 3,
+            parkingNeed: "moderate",
+            createdAt: new Date().toISOString()
+          }];
+          saveBusinesses(defaultBiz);
+          return defaultBiz;
+        }
+        const value = JSON.parse(raw);
         return Array.isArray(value) ? value : [];
       } catch (e) { return []; }
     }
@@ -2650,6 +2699,9 @@
 
     function renderAll() {
       updatePhase1Chrome(state.view || "overview");
+      if (typeof renderBusinesses === "function") {
+        renderBusinesses();
+      }
     }
 
       document.getElementById("sendChatBtn").addEventListener("click", () => {
@@ -2932,25 +2984,78 @@
     // Add Business — now opens the 5-step Profile Wizard (prompt() removed)
     // Wizard consolidated into onboardingModal; openWizard removed
 
-    // Render businesses list
-    function renderBusinessesList() {
+    // Render businesses list across Overview Dashboard & Business Management section
+    function renderBusinesses() {
       let businesses = loadBusinesses();
-      const listHTML = businesses.map(biz => `
-        <div style="background: var(--paper); border-radius: 8px; padding: 12px; margin-bottom: 10px; border-left: 4px solid var(--green);">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-weight: bold; color: var(--ink);">${biz.name}</span>
-            <span style="font-size: 12px; color: var(--muted);">${biz.concept}</span>
+      const dashboardContainer = document.getElementById("dashboardBusinessCards");
+      const listContainer = document.getElementById("businessesList");
+
+      if (businesses.length === 0) {
+        const emptyHTML = `
+          <div style="grid-column: 1 / -1; background: var(--canvas); border: 2px dashed var(--line); border-radius: 8px; padding: 24px; text-align: center;">
+            <div style="font-size: 26px; margin-bottom: 6px;">🏬</div>
+            <strong style="color: var(--ink); font-size: 14.5px; display: block; margin-bottom: 4px;">No business profiles created yet</strong>
+            <p style="color: var(--muted); font-size: 12.5px; max-width: 440px; margin: 0 auto 14px;">
+              Create a business profile with your target concept, budget, and foot traffic priorities to start evaluating Phnom Penh locations.
+            </p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openWizard()">+ Create Business Profile</button>
+          </div>`;
+        if (dashboardContainer) dashboardContainer.innerHTML = emptyHTML;
+        if (listContainer) listContainer.innerHTML = emptyHTML;
+        return;
+      }
+
+      const conceptIcons = {
+        "Specialty Café": "☕",
+        "Fast-Casual Dining": "🍜",
+        "Boutique Retail": "🛍️",
+        "Co-working & Studio": "💻"
+      };
+
+      const cardsHTML = businesses.map(biz => {
+        const isActive = state.activeBusinessId === biz.id;
+        const icon = conceptIcons[biz.concept] || "🏢";
+        const budgetStr = biz.maxBudget ? "$" + Number(biz.maxBudget).toLocaleString() + "/mo" : "$2,500/mo";
+        const trafficStr = biz.trafficWeight ? biz.trafficWeight + "/5" : "4/5";
+        const compStr = biz.lowCompWeight ? biz.lowCompWeight + "/5" : "3/5";
+        const parkingStr = biz.parkingNeed ? (biz.parkingNeed.charAt(0).toUpperCase() + biz.parkingNeed.slice(1)) : "Moderate";
+        const createdDate = biz.createdAt ? new Date(biz.createdAt).toLocaleDateString() : "Active";
+
+        return `
+          <div class="card" style="border: 1px solid ${isActive ? 'var(--green)' : 'var(--line)'}; border-left: 4px solid ${isActive ? 'var(--green)' : 'var(--teal)'}; background: var(--paper); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            ${isActive ? '<span style="position: absolute; top: 12px; right: 12px; background: var(--green); color: white; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em;">Active Venture</span>' : ''}
+            <div>
+              <div style="font-size: 22px; margin-bottom: 6px;">${icon}</div>
+              <div style="font-weight: 700; color: var(--ink); font-size: 15px; margin-bottom: 2px;">${htmlEscape(biz.name)}</div>
+              <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 12px;">${htmlEscape(biz.concept)} · Created ${createdDate}</div>
+              
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; background: var(--canvas); padding: 10px; border-radius: 6px; margin-bottom: 14px;">
+                <div><span style="color:var(--muted);">Max Rent:</span> <strong>${budgetStr}</strong></div>
+                <div><span style="color:var(--muted);">Traffic:</span> <strong>${trafficStr}</strong></div>
+                <div><span style="color:var(--muted);">Comp Pref:</span> <strong>${compStr}</strong></div>
+                <div><span style="color:var(--muted);">Parking:</span> <strong>${parkingStr}</strong></div>
+              </div>
+            </div>
+            
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px;">
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn btn-primary btn-sm" style="background: var(--teal); border-color: var(--teal); padding: 5px 10px; font-size: 12px;" onclick="evaluateLocation('${biz.id}')" title="Evaluate commercial locations for this business">
+                  📍 Evaluate Location
+                </button>
+                ${!isActive ? `<button type="button" class="btn btn-soft btn-sm" style="padding: 5px 10px; font-size: 12px;" onclick="selectBusiness('${biz.id}')">Select</button>` : ''}
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" style="color: #ef4444; padding: 5px 8px; font-size: 12px;" onclick="removeBusiness('${biz.id}')" title="Remove business profile">
+                Remove
+              </button>
+            </div>
           </div>
-          <div style="font-size: 12px; color: var(--muted); margin-top: 5px;">Created: ${new Date(biz.createdAt).toLocaleDateString()}</div>
-          <div style="margin-top: 8px; display: flex; gap: 8px;">
-            <button style="background: var(--green); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;" onclick="selectBusiness('${biz.id}')">View</button>
-            <button style="background: #33c9a7; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;" onclick="evaluateLocation('${biz.id}')">Evaluate Location</button>
-            <button style="background: #ff6b6b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;" onclick="removeBusiness('${biz.id}')">Remove</button>
-          </div>
-        </div>`).join("");
-      document.getElementById("businessesList").innerHTML = listHTML || `<div style="text-align: center; color: var(--muted); padding: 20px;">No businesses yet. Click "Add Business" to create your first one.</div>`;
-      switchView("businesses");
+        `;
+      }).join("");
+
+      if (dashboardContainer) dashboardContainer.innerHTML = cardsHTML;
+      if (listContainer) listContainer.innerHTML = cardsHTML;
     }
+    const renderBusinessesList = renderBusinesses;
 
     function evaluateLocation(bizId) {
       let businesses = loadBusinesses();
@@ -2963,8 +3068,9 @@
         maxBudget: biz.maxBudget,
         trafficWeight: biz.trafficWeight,
         lowCompWeight: biz.lowCompWeight,
-        parkingNeed: biz.parkingNeed
+        parkingNeed: biz.parkingNeed || "moderate"
       };
+      storeSet("urbanProfile", JSON.stringify(state.profile));
       const existing = (state.projects || []).find((project) =>
         project.businessId === bizId && project.status !== "archived"
       );
@@ -2977,6 +3083,7 @@
       saveProjects();
       syncCriteriaControls();
       renderResearch();
+      renderBusinesses();
       renderAll();
       switchView("explore");
       
@@ -2993,12 +3100,12 @@
           maxBudget: biz.maxBudget,
           trafficWeight: biz.trafficWeight,
           lowCompWeight: biz.lowCompWeight,
-          parkingNeed: biz.parkingNeed
+          parkingNeed: biz.parkingNeed || "moderate"
         };
-        storeSet("userBusinesses", JSON.stringify(businesses));
+        storeSet("urbanProfile", JSON.stringify(state.profile));
         syncCriteriaControls();
+        renderBusinesses();
         renderAll();
-        switchView("overview");
         showToast("Selected " + biz.name);
       }
     }
@@ -3007,15 +3114,26 @@
       openPhase1Confirm("Remove business?", "Remove this business profile? Its research projects will remain.", () => {
         let businesses = loadBusinesses();
         businesses = businesses.filter(b => b.id !== bizId);
-        storeSet("userBusinesses", JSON.stringify(businesses));
-        if (state.activeBusinessId === bizId && businesses.length > 0) {
-          state.activeBusinessId = businesses[0].id;
-        } else if (state.activeBusinessId === bizId && businesses.length === 0) {
-          state.activeBusinessId = null;
+        saveBusinesses(businesses);
+        if (state.activeBusinessId === bizId) {
+          if (businesses.length > 0) {
+            state.activeBusinessId = businesses[0].id;
+            state.profile = {
+              concept: businesses[0].concept,
+              maxBudget: businesses[0].maxBudget,
+              trafficWeight: businesses[0].trafficWeight,
+              lowCompWeight: businesses[0].lowCompWeight,
+              parkingNeed: businesses[0].parkingNeed || "moderate"
+            };
+            storeSet("urbanProfile", JSON.stringify(state.profile));
+          } else {
+            state.activeBusinessId = null;
+          }
         }
-        storeSet("userBusinesses", JSON.stringify(businesses));
-        renderBusinessesList();
-        showToast("Business removed");
+        syncCriteriaControls();
+        renderBusinesses();
+        renderAll();
+        showToast("Business profile removed");
       });
     }
 
@@ -3280,6 +3398,22 @@
         budgetSlider.value = state.profile.maxBudget || 2500;
         document.getElementById("wizardBudgetVal").textContent = "$" + Number(budgetSlider.value).toLocaleString() + "/mo";
       }
+      const trafficSlider = document.getElementById("wizardTrafficSlider");
+      if (trafficSlider) {
+        trafficSlider.value = state.profile.trafficWeight || 4;
+        document.getElementById("wizardTrafficVal").textContent =
+          (trafficSlider.value >= 4 ? "High" : trafficSlider.value <= 2 ? "Low" : "Balanced") + " (" + trafficSlider.value + "/5)";
+      }
+      const compSlider = document.getElementById("wizardCompSlider");
+      if (compSlider) {
+        compSlider.value = state.profile.lowCompWeight || 3;
+        document.getElementById("wizardCompVal").textContent =
+          (compSlider.value >= 4 ? "Underserved pockets" : compSlider.value <= 2 ? "Proven hubs" : "Balanced") + " (" + compSlider.value + "/5)";
+      }
+      const parkingSelect = document.getElementById("wizardParkingSelect");
+      if (parkingSelect) {
+        parkingSelect.value = state.profile.parkingNeed || "moderate";
+      }
       showWizardStep(1);
       document.getElementById("onboardingModal").classList.remove("hidden");
     }
@@ -3319,6 +3453,7 @@
       const maxBudget = Number(document.getElementById("wizardBudgetSlider").value);
       const traffic = Number(document.getElementById("wizardTrafficSlider").value);
       const competition = Number(document.getElementById("wizardCompSlider").value);
+      const parking = (document.getElementById("wizardParkingSelect") ? document.getElementById("wizardParkingSelect").value : "moderate");
       const name = document.getElementById("wizardBusinessName").value.trim();
       const business = {
         id: "biz-" + Date.now(),
@@ -3327,7 +3462,7 @@
         maxBudget: maxBudget,
         trafficWeight: traffic,
         lowCompWeight: competition,
-        parkingNeed: "moderate",
+        parkingNeed: parking,
         createdAt: new Date().toISOString()
       };
       const businesses = loadBusinesses();
@@ -3339,15 +3474,16 @@
         maxBudget: maxBudget,
         trafficWeight: traffic,
         lowCompWeight: competition,
-        parkingNeed: "moderate"
+        parkingNeed: parking
       };
       storeSet("urbanProfile", JSON.stringify(state.profile));
-      logActivity("profile", "Created business profile " + wizardConcept);
+      logActivity("profile", "Created business profile " + name + " (" + wizardConcept + ")");
       document.getElementById("onboardingModal").classList.add("hidden");
-      renderBusinessesList();
+      syncCriteriaControls();
+      renderBusinesses();
       renderAll();
       switchView("overview");
-      showToast("Business profile created");
+      showToast("Business profile created: " + name);
     });
     document.getElementById("wizardSkipBtn").addEventListener("click", () => {
       document.getElementById("onboardingModal").classList.add("hidden");
@@ -3358,217 +3494,35 @@
       showToast("Business setup cancelled");
     });
 
-    // --- Tier A: 5-step Business Profile Wizard (replaces browser prompt()) ---
-    const pwState = { step: 1, budgetMode: "exact" };
-
-    function openProfileWizard() {
-      const budgetMax = document.getElementById("pwBudgetMax");
-      const parking = document.getElementById("pwParking");
-      if (budgetMax) budgetMax.value = state.profile.maxBudget;
-      if (parking) parking.value = state.profile.parkingNeed;
-      setBudgetMode("exact");
-      showPwStep(1);
-      const profileWizard = document.getElementById("profileWizardModal");
-      if (profileWizard) profileWizard.classList.remove("hidden");
-    }
-
-    function closeProfileWizard() {
-      const profileWizard = document.getElementById("profileWizardModal");
-      if (profileWizard) profileWizard.classList.add("hidden");
-    }
-
-    function setBudgetMode(mode) {
-      pwState.budgetMode = mode;
-      document.querySelectorAll("#pwBudgetMode .choice").forEach(b => {
-        b.classList.toggle("active", b.dataset.bmode === mode);
-      });
-      document.getElementById("pwExactField").classList.toggle("hidden", mode !== "exact");
-      document.getElementById("pwRangeField").classList.toggle("hidden", mode !== "range");
-    }
-
-    function showPwStep(n) {
-      pwState.step = n;
-      for (let i = 1; i <= 5; i++) {
-        const el = document.getElementById("pwStep" + i);
-        if (el) el.classList.toggle("hidden", i !== n);
-      }
-      document.querySelectorAll("#pwTabs .w-tab").forEach(t => {
-        t.classList.toggle("active", Number(t.dataset.pwstep) === n);
-      });
-      const eyebrows = [
-        "Step 1 of 5 · Basic Information",
-        "Step 2 of 5 · Target Customers",
-        "Step 3 of 5 · Business Requirements",
-        "Step 4 of 5 · Review",
-        "Step 5 of 5 · Confirmation"
-      ];
-      document.getElementById("pwEyebrow").textContent = eyebrows[n - 1];
-      document.getElementById("pwBackBtn").classList.toggle("hidden", n === 1 || n === 5);
-      const next = document.getElementById("pwNextBtn");
-      if (n === 4) next.textContent = "Create Profile →";
-      else if (n === 5) next.textContent = "Start Exploring →";
-      else next.textContent = "Next →";
-      if (n === 4) renderPwReview();
-    }
-
-    function renderPwReview() {
-      const name = document.getElementById("pwName").value.trim() || "(unnamed)";
-      const type = document.getElementById("pwType").value.trim() || "Specialty Café";
-      const district = document.getElementById("pwDistrict").value || "Any district";
-      const budget = pwState.budgetMode === "exact"
-        ? `$${Number(document.getElementById("pwBudgetExact").value || 0).toLocaleString()}/mo (exact ceiling)`
-        : `$${Number(document.getElementById("pwBudgetMin").value || 0).toLocaleString()} – $${Number(document.getElementById("pwBudgetMax").value || 0).toLocaleString()}/mo (range)`;
-      const parkingSel = document.getElementById("pwParking");
-      const rows = [
-        ["Business name", name],
-        ["Business type", type],
-        ["Preferred district", district],
-        ["Monthly budget", budget],
-        ["Foot traffic priority", document.getElementById("pwTrafficSlider").value + "/5"],
-        ["Competition preference", document.getElementById("pwCompSlider").value + "/5"],
-        ["Parking requirement", parkingSel.options[parkingSel.selectedIndex].text]
-      ];
-      document.getElementById("pwReview").innerHTML = rows.map(r => `
-        <div style="display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px;">
-          <span style="color:var(--muted);">${r[0]}</span>
-          <strong style="text-align:right;">${htmlEscape(String(r[1]))}</strong>
-        </div>`).join("");
-    }
-
-    function pwValidateStep(n) {
-      if (n === 1) {
-        const name = document.getElementById("pwName").value.trim();
-        const type = document.getElementById("pwType").value.trim();
-        if (!name) { showToast("Please enter your business name."); document.getElementById("pwName").focus(); return false; }
-        if (!type) { showToast("Please enter a business type (any text works)."); document.getElementById("pwType").focus(); return false; }
-      }
-      if (n === 3) {
-        if (pwState.budgetMode === "exact") {
-          const v = Number(document.getElementById("pwBudgetExact").value);
-          if (!v || v < 300) { showToast("Enter a monthly budget of at least $300."); document.getElementById("pwBudgetExact").focus(); return false; }
+    // Copy brief handler
+    const copyBriefBtn = document.getElementById("copyBriefBtn");
+    if (copyBriefBtn) {
+      copyBriefBtn.addEventListener("click", () => {
+        const brief = "Decision brief for Phnom Penh business location analysis";
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(brief).then(() => {
+            showToast("Site comparison brief copied to clipboard!");
+          }).catch(() => {
+            showToast("Copy failed — please copy manually");
+          });
         } else {
-          const lo = Number(document.getElementById("pwBudgetMin").value);
-          const hi = Number(document.getElementById("pwBudgetMax").value);
-          if (!lo || !hi || lo < 300) { showToast("Enter a valid budget range (min. $300)."); return false; }
-          if (lo >= hi) { showToast("Minimum budget must be lower than maximum."); return false; }
+          const ta = document.createElement("textarea");
+          ta.value = brief;
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            showToast("Site comparison brief copied to clipboard!");
+          } catch (e) {
+            showToast("Copy not supported in this browser");
+          }
+          document.body.removeChild(ta);
         }
-      }
-      return true;
+      });
     }
 
-    function pwCommit() {
-      const name = document.getElementById("pwName").value.trim();
-      const type = document.getElementById("pwType").value.trim();
-      const district = document.getElementById("pwDistrict").value;
-      const traffic = Number(document.getElementById("pwTrafficSlider").value);
-      const comp = Number(document.getElementById("pwCompSlider").value);
-      const parking = document.getElementById("pwParking").value;
-
-      let maxBudget, budgetMin = null;
-      if (pwState.budgetMode === "exact") {
-        maxBudget = Number(document.getElementById("pwBudgetExact").value);
-      } else {
-        budgetMin = Number(document.getElementById("pwBudgetMin").value);
-        maxBudget = Number(document.getElementById("pwBudgetMax").value);
-      }
-
-      const businesses = loadBusinesses();
-      const biz = {
-        id: "biz-" + Date.now(),
-        name: name,
-        concept: type,
-        district: district,
-        maxBudget: maxBudget,
-        budgetMin: budgetMin,
-        budgetMode: pwState.budgetMode,
-        trafficWeight: traffic,
-        lowCompWeight: comp,
-        parkingNeed: parking,
-        createdAt: new Date().toISOString()
-      };
-      businesses.push(biz);
-      storeSet("userBusinesses", JSON.stringify(businesses));
-      state.activeBusinessId = biz.id;
-      state.profile = {
-        concept: type,
-        maxBudget: maxBudget,
-        trafficWeight: traffic,
-        lowCompWeight: comp,
-        parkingNeed: parking
-      };
-      if (district) {
-        // Pre-filter the explore list to the chosen district
-        state.filters.district = district;
-        const df = document.getElementById("districtFilter");
-        if (df) df.value = district;
-      }
-      storeSet("urbanProfile", JSON.stringify(state.profile));
-      state.chatHistory = [];
-      syncCriteriaControls();
-      logActivity("profile", `Created business profile “${name}” (${type})`);
-      renderAll();
-      document.getElementById("pwConfirmTitle").textContent = "Profile “" + name + "” is ready";
-      document.getElementById("pwConfirmText").textContent =
-        `All 8 Phnom Penh sites have been re-scored for ${type} at ${budgetMin ? `$${budgetMin.toLocaleString()}–$${maxBudget.toLocaleString()}` : `$${maxBudget.toLocaleString()}`}/mo.`;
-      showToast("Business profile created: " + name);
-    }
-
-    // Profile wizard listeners
-    const pwNextBtn = document.getElementById("pwNextBtn");
-    if (pwNextBtn) pwNextBtn.addEventListener("click", () => {
-      const n = pwState.step;
-      if (n <= 3 && !pwValidateStep(n)) return;
-      if (n === 4) {
-        pwCommit();
-        showPwStep(5);
-        return;
-      }
-      if (n === 5) {
-        closeProfileWizard();
-        const welcome = document.getElementById("welcomeScreen");
-        if (welcome) welcome.classList.add("hidden");
-        switchView("explore");
-        return;
-      }
-      showPwStep(n + 1);
-    });
-
-    const pwBackBtn = document.getElementById("pwBackBtn");
-    if (pwBackBtn) pwBackBtn.addEventListener("click", () => {
-      if (pwState.step > 1) showPwStep(pwState.step - 1);
-    });
-    const pwCancelBtn = document.getElementById("pwCancelBtn");
-    if (pwCancelBtn) pwCancelBtn.addEventListener("click", closeProfileWizard);
-
-    document.querySelectorAll("#pwBudgetMode .choice").forEach(b => {
-      b.addEventListener("click", () => setBudgetMode(b.dataset.bmode));
-
-    // navigator.clipboard copy handlers
-    document.getElementById("copyBriefBtn").addEventListener("click", () => {
-      const brief = "Decision brief for Phnom Penh business location analysis";
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(brief).then(() => {
-          showToast("Site comparison brief copied to clipboard!");
-        }).catch(() => {
-          showToast("Copy failed — please copy manually");
-        });
-      } else {
-        // Fallback for older browsers
-        const ta = document.createElement("textarea");
-        ta.value = brief;
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand("copy");
-          showToast("Site comparison brief copied to clipboard!");
-        } catch (e) {
-          showToast("Copy not supported in this browser");
-        }
-        document.body.removeChild(ta);
-      }
-    });
-
-    });
+    const dashboardAddBusinessBtn = document.getElementById("dashboardAddBusinessBtn");
+    if (dashboardAddBusinessBtn) dashboardAddBusinessBtn.addEventListener("click", openWizard);
 
     // Welcome screen flow
     document.getElementById("getStartedBtn").addEventListener("click", openWizard);
@@ -3898,10 +3852,25 @@ out center 60;`;
       openReportModal();
     });
 
-    // --- Load persisted projects, activity, chat on startup ---
+    // --- Load persisted businesses, projects, activity, chat on startup ---
+    const startupBusinesses = loadBusinesses();
+    if (!state.activeBusinessId && startupBusinesses.length > 0) {
+      state.activeBusinessId = startupBusinesses[0].id;
+    }
+    const currentBiz = startupBusinesses.find(b => b.id === state.activeBusinessId);
+    if (currentBiz) {
+      state.profile = {
+        concept: currentBiz.concept,
+        maxBudget: currentBiz.maxBudget,
+        trafficWeight: currentBiz.trafficWeight,
+        lowCompWeight: currentBiz.lowCompWeight,
+        parkingNeed: currentBiz.parkingNeed || "moderate"
+      };
+    }
     state.projects = loadProjects();
     state.activity = loadActivity();
     renderResearch();
+    renderBusinesses();
     try {
       const savedChat = JSON.parse(storeGet("urbanChat", "null"));
       if (savedChat && Array.isArray(savedChat.history) && savedChat.history.length > 0) {
