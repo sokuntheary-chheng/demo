@@ -26,6 +26,7 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failure
   await page.goto(URL); await ready();
   await page.evaluate(async () => { await US.auth.register({ email: "m@example.com", name: "Mia", password: "pass-for-mia-1" }); localStorage.setItem("userEmail", "m@example.com"); localStorage.setItem("userName", "Mia"); });
   await page.reload(); await ready(); await hideWelcome();
+  await page.evaluate((e) => { US.shared.collection("subscriptions").put({ id: "sub-" + US.util.slug(e), email: e, planId: "team", status: "active", source: "admin", renewsAt: new Date(Date.now() + 3e10).toISOString(), invoices: [] }); }, "m@example.com");
   await page.evaluate(() => {
     const r = US.business.create({ name: "Green Lantern Cafe", mode: "planned", typeId: "specialty_cafe", budget: { intent: "rent", mode: "range", min: 1500, max: 2500 } });
     US.business.setActive(r.business.id);

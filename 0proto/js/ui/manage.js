@@ -220,6 +220,7 @@
       if (!r.ok) { setErr("vErr", r.error); return; } toast("Visit saved");
       var s = US.sites.get($("vSite").value); if (s && s.status === "new") US.sites.update(s.id, { status: "visiting" });
     } else if (kind === "comp") {
+      var gate = US.plans.can("competitor.track"); if (!gate.ok) { US.ui.plans.showUpgrade(gate); return; }
       r = M().competitors.track({ businessId: b.id, name: $("cName").value });
       if (!r.ok) { setErr("cErr", r.error); return; } sel.openComp = r.competitor.id; toast("Now tracking " + r.competitor.name);
     } else if (kind === "obs") {
@@ -247,7 +248,7 @@
       preset = { text: p.text, dueAt: p.when(T), kind: p.kind };
       US.ui.businesses.openWorkspace(b.id, "reminders"); return;
     }
-    if ((t = e.target.closest("[data-m-track]"))) { var c = candCache[Number(t.dataset.mTrack)]; if (!c) return; var tr = M().competitors.track({ businessId: b.id, name: c.name, lat: c.lat, lng: c.lng, placeRef: c.placeRef, sub: c.sub }); if (!tr.ok) { toast(tr.error); return; } sel.openComp = tr.competitor.id; toast("Now tracking " + c.name); refresh(); return; }
+    if ((t = e.target.closest("[data-m-track]"))) { var tg = US.plans.can("competitor.track"); if (!tg.ok) { US.ui.plans.showUpgrade(tg); return; } var c = candCache[Number(t.dataset.mTrack)]; if (!c) return; var tr = M().competitors.track({ businessId: b.id, name: c.name, lat: c.lat, lng: c.lng, placeRef: c.placeRef, sub: c.sub }); if (!tr.ok) { toast(tr.error); return; } sel.openComp = tr.competitor.id; toast("Now tracking " + c.name); refresh(); return; }
     if ((t = e.target.closest("[data-m-rm]"))) {
       var map = { reminder: M().reminders.remove, visit: M().visits.remove, obs: M().competitors.removeObservation, chk: M().checklist.remove, scenario: M().scenarios.remove, competitor: M().competitors.untrack };
       var fn = map[t.dataset.mRm]; if (!fn) return;
@@ -259,7 +260,9 @@
     if ((t = e.target.closest("[data-m-plsave]"))) {
       var st = planState(b), nm = $("plName").value, cur = st.scenarioId ? M().scenarios.get(st.scenarioId) : null;
       // same name as the loaded scenario = update it; a new name = a new scenario
-      var res = M().scenarios.save(b.id, nm, readPlan(), cur && cur.name.toLowerCase() === String(nm).trim().toLowerCase() ? cur.id : null);
+      var updId = cur && cur.name.toLowerCase() === String(nm).trim().toLowerCase() ? cur.id : null;
+      if (!updId) { var sg = US.plans.can("scenario.save"); if (!sg.ok) { US.ui.plans.showUpgrade(sg); return; } }
+      var res = M().scenarios.save(b.id, nm, readPlan(), updId);
       if (!res.ok) { setErr("plErr", res.error); showPlanErrors(res.errors); return; }
       st.scenarioId = res.scenario.id; st.values = res.scenario.assumptions; toast("Scenario saved"); refresh(); return;
     }

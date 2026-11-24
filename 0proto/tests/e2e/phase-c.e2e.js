@@ -28,6 +28,7 @@ const P = { bkk1: [11.5528, 104.9255], tk: [11.5795, 104.8916], ttp: [11.5388, 1
 
   await page.goto(URL); await ready();
   await asUser("c@example.com", "Cee");
+  await page.evaluate((e) => { US.shared.collection("subscriptions").put({ id: "sub-" + US.util.slug(e), email: e, planId: "team", status: "active", source: "admin", renewsAt: new Date(Date.now() + 3e10).toISOString(), invoices: [] }); }, "c@example.com");
 
   // ---- 1. no business yet: honest prompts, nothing invented
   await go("explore");

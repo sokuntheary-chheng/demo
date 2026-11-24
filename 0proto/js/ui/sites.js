@@ -80,7 +80,7 @@
     var b = biz();
     var head = '<div class="page-heading"><div><div class="eyebrow">Shortlist &amp; decisions</div><h1 id="saved-h" tabindex="-1">Saved sites</h1>' +
       "<p>Your candidate locations" + (b ? " for <strong>" + esc(b.name) + "</strong>" : "") + ". Record prices, pros, cons and the reason you chose or rejected each.</p></div>" +
-      '<div class="page-actions"><button class="btn" data-nav="explore">Find more on the map</button><button class="btn btn-primary" data-nav="compare">Compare sites</button></div></div>';
+      '<div class="page-actions"><button class="btn" data-open-report>Report</button><button class="btn" data-nav="explore">Find more on the map</button><button class="btn btn-primary" data-nav="compare">Compare sites</button></div></div>';
     if (!b) { host.innerHTML = head + '<div class="biz-empty"><h3>Create a business first</h3><p>Sites are saved against a business so scores and budgets make sense.</p><button class="btn btn-primary" data-biz-action="new">+ Create business</button></div>'; return; }
     var all = US.sites.list(b.id), cmp = US.sites.getCompare(b.id);
     if (!all.length) { host.innerHTML = head + '<div class="biz-empty"><div class="biz-empty-icon" aria-hidden="true">📍</div><h3>No saved sites yet</h3><p>Open the map, click a location you are considering and choose “Save site”.</p><button class="btn btn-primary" data-nav="explore">Open the map</button></div>'; return; }
@@ -135,8 +135,8 @@
       if (t.id === "svSort") { filter.sort = t.value; renderSaved(); return; }
       if (!id) return;
       if (t.matches("[data-cmp]")) {
-        var r = US.sites.toggleCompare(id);
-        if (!r.ok) { toast(r.error); t.checked = false; return; }
+        var r = US.ui.plans.toggleCompare(id);
+        if (!r.ok) { t.checked = false; return; }
         toast(r.added ? "Added to comparison" : "Removed from comparison"); refreshChrome(); return;
       }
       var field = t.dataset.field; if (!field) return;
@@ -229,7 +229,7 @@
     var host = $("compareRoot"); if (!host) return;
     host.addEventListener("click", function (e) {
       var t;
-      if ((t = e.target.closest("[data-pick]"))) { var r = US.sites.toggleCompare(t.dataset.pick); if (!r.ok) toast(r.error); renderCompare(); refreshChrome(); return; }
+      if ((t = e.target.closest("[data-pick]"))) { US.ui.plans.toggleCompare(t.dataset.pick); renderCompare(); refreshChrome(); return; }
       if ((t = e.target.closest("[data-unpick]"))) { US.sites.toggleCompare(t.dataset.unpick); renderCompare(); refreshChrome(); return; }
       if ((t = e.target.closest("[data-rerun-all]"))) {
         var b = biz(); US.sites.getCompare(b.id).forEach(function (id) { US.sites.reanalyse(id, Number(t.dataset.rerunAll)); });

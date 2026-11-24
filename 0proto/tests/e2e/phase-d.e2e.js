@@ -35,6 +35,7 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failure
 
   await page.goto(URL); await ready();
   await asUser("e@example.com", "Eve");
+  await page.evaluate((e) => { US.shared.collection("subscriptions").put({ id: "sub-" + US.util.slug(e), email: e, planId: "team", status: "active", source: "admin", renewsAt: new Date(Date.now() + 3e10).toISOString(), invoices: [] }); }, "e@example.com");
 
   // ---- 1. no business yet: ideas + gaps work without one
   await go("ideas");

@@ -114,7 +114,10 @@
     var m = doc.getElementById("authModal"); if (m) m.classList.remove("hidden");
     return false;
   }
-  function newBusiness(opts) { if (requireAccount()) US.ui.wizard.open({ onDone: afterSave, prefill: opts && opts.typeId ? { typeId: opts.typeId } : null }); }
+  function newBusiness(opts) {
+    if (!requireAccount()) return;
+    US.ui.plans.guard("business.create", null, function () { US.ui.wizard.open({ onDone: afterSave, prefill: opts && opts.typeId ? { typeId: opts.typeId } : null }); });
+  }
 
   function remove(id) {
     var b = US.business.get(id); if (!b) return;

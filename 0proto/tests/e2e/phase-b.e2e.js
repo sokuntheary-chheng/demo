@@ -92,6 +92,7 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failure
   await page.waitForFunction(() => localStorage.getItem("userEmail") === "owner@example.com" && !document.getElementById("welcomeScreen").classList.contains("hidden"), null, { timeout: 15000 });
   await ready();
 
+  await page.evaluate((e) => { US.shared.collection("subscriptions").put({ id: "sub-" + US.util.slug(e), email: e, planId: "team", status: "active", source: "admin", renewsAt: new Date(Date.now() + 3e10).toISOString(), invoices: [] }); }, "owner@example.com");
   // ---- 5. a brand-new account starts empty (no sample business, shortlist, or compare list)
   const fresh = await page.evaluate(() => ({
     biz: US.business.list().length, saved: document.getElementById("navSavedCount").textContent, cmp: document.getElementById("navCompareCount").textContent,

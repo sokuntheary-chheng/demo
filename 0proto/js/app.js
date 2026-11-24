@@ -1543,7 +1543,7 @@
 
     const PHASE1_VIEWS = new Set([
       "overview", "explore", "compare", "saved", "copilot",
-      "criteria", "research", "analytics", "settings", "businesses", "business", "ideas"
+      "criteria", "research", "analytics", "settings", "businesses", "business", "ideas", "listings", "plans", "admin"
     ]);
     const VIEW_LABELS = {
       overview: "Location Feasibility Overview",
@@ -1557,7 +1557,10 @@
       settings: "Settings",
       businesses: "My Businesses",
       business: "Business workspace",
-      ideas: "Ideas & Gaps"
+      ideas: "Ideas & Gaps",
+      listings: "Community listings",
+      plans: "Plans & billing",
+      admin: "Admin console"
     };
 
     function updatePhase1Chrome(viewName) {
@@ -1792,6 +1795,7 @@
       signUpModal: "closeAuth",
       onboardingModal: "closeOnboarding",
       reportModal: "closeReportModal",
+      usModal: "closeUsModal",
       phase1ConfirmModal: "closePhase1Confirm"
     };
     const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -2059,7 +2063,7 @@
     }
 
     // Shared completion helpers
-    function updateAccountActionLabel() {
+    function updateAccountActionLabel() {   // (also exposed on window for the plans page)
       if (!signOutBtn) return;
       const label = state.isLoggedIn ? "Sign out" : "Sign in";
       signOutBtn.setAttribute("aria-label", label);
@@ -2070,7 +2074,8 @@
         const initials = String(state.userName || state.userEmail).trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("") || "U";
         signOutBtn.textContent = initials;
         if (nameEl) nameEl.textContent = state.userName || state.userEmail;
-        if (roleEl) roleEl.textContent = ({ free: "Free plan", pro: "Pro plan", team: "Team plan" })[state.plan] || "Free plan";
+        if (roleEl) roleEl.textContent = US.plans.current().plan.name + " plan";
+        if (US.ui.admin) US.ui.admin.syncNav();
       } else {
         signOutBtn.textContent = "?";
         if (nameEl) nameEl.textContent = "Not signed in";

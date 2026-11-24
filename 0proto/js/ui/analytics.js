@@ -175,7 +175,7 @@
     var b = biz();
     var head = '<div class="page-heading"><div><div class="eyebrow">Analytics</div><h1 id="analytics-h" tabindex="-1">Your market picture</h1>' +
       "<p>Charts built from your saved sites and the open data. One colour for magnitude, grey for context. Every chart has a table view.</p></div>" +
-      '<div class="page-actions"><label class="viz-sel">Radius <select id="vizRadius" class="field-select"><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label></div></div>';
+      '<div class="page-actions"><button class="btn" data-open-report>Report</button><label class="viz-sel">Radius <select id="vizRadius" class="field-select"><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label></div></div>';
     if (!b) { host.innerHTML = head + '<div class="biz-empty"><h3>Create a business first</h3><p>Analytics are about your sites for your business.</p><button class="btn btn-primary" data-biz-action="new">+ Create business</button></div>'; return; }
     var sites = US.sites.list(b.id);
     host.innerHTML = head + '<div class="viz-root">' + kpis(b, sites) +

@@ -147,12 +147,14 @@
     return (Array.isArray(ids) ? ids : []).filter(function (id) { return live[id]; });
   }
   function setCompare(bizId, ids) { US.storage.setJSON(cmpKey(bizId), ids.slice(0, MAX_COMPARE)); }
-  function toggleCompare(id) {
+  /** `cap` lets a plan lower the limit below MAX_COMPARE. */
+  function toggleCompare(id, cap) {
     var s = get(id); if (!s) return { ok: false, error: "Site not found." };
     var ids = getCompare(s.businessId), at = ids.indexOf(id);
     if (at >= 0) ids.splice(at, 1);
     else {
-      if (ids.length >= MAX_COMPARE) return { ok: false, error: "You can compare up to " + MAX_COMPARE + " sites at once. Remove one first." };
+      var limit = Math.min(MAX_COMPARE, cap || MAX_COMPARE);
+      if (ids.length >= limit) return { ok: false, limit: limit, error: "You can compare up to " + limit + " sites at once. Remove one first." };
       ids.push(id);
     }
     setCompare(s.businessId, ids);

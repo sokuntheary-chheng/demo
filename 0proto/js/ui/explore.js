@@ -14,7 +14,7 @@
 
   var map = null, layers = {}, built = false;
   var radius = 1000, current = null;        // current = { lat, lng, analysis, siteId|null, label }
-  var showCompetitors = true, showDrivers = true;
+  var showCompetitors = true, showDrivers = true, showListings = false;
 
   function $(id) { return doc.getElementById(id); }
   function toast(m) { if (typeof root.showToast === "function") root.showToast(m); }
@@ -40,7 +40,8 @@
       '<label class="ex-label" for="exRadius" style="margin-top:12px">Catchment radius</label>' +
       '<select id="exRadius" class="field-select"><option value="500">500 m (walking)</option><option value="1000" selected>1 km</option><option value="2000">2 km</option></select>' +
       '<div class="ex-toggles"><label><input type="checkbox" id="exShowComp" checked> Show competitors</label>' +
-      '<label><input type="checkbox" id="exShowDrv" checked> Show customer magnets</label></div></div>' +
+      '<label><input type="checkbox" id="exShowDrv" checked> Show customer magnets</label>' +
+      '<label><input type="checkbox" id="exShowLs"> Community listings <span class="ex-muted">(unverified)</span></label></div></div>' +
       '<div class="ex-card" id="exGapCard"><div class="ex-label">Opportunity map</div>' +
       '<p class="ex-muted">Scores the whole inhabited city for your business, after your must-haves, and shows the best open spots.</p>' +
       '<button type="button" class="btn btn-sm" id="exGapBtn">Show opportunity map</button>' +
@@ -59,6 +60,7 @@
     root.L.control.zoom({ position: "bottomright" }).addTo(map);
     drawBase();
     layers.gap = root.L.layerGroup().addTo(map);
+    layers.listings = root.L.layerGroup().addTo(map);
     layers.saved = root.L.layerGroup().addTo(map);
     layers.evidence = root.L.layerGroup().addTo(map);
     layers.pick = root.L.layerGroup().addTo(map);
@@ -122,6 +124,7 @@
     });
     $("exShowComp").addEventListener("change", function (e) { showCompetitors = e.target.checked; drawEvidence(); });
     $("exShowDrv").addEventListener("change", function (e) { showDrivers = e.target.checked; drawEvidence(); });
+    $("exShowLs").addEventListener("change", function (e) { showListings = e.target.checked; drawListings(); });
     $("exploreRoot").addEventListener("click", onAction);
     $("exGapBtn").addEventListener("click", toggleGap);
   }
@@ -139,7 +142,7 @@
     var a = US.scoring.analyze({ lat: lat, lng: lng, radius: radius, business: b });
     if (!a.ok) { toast(a.error); return; }
     var near = US.sites.list(b.id).filter(function (s) { return US.geo.haversine(lat, lng, s.lat, s.lng) < 40; })[0] || null;
-    current = { lat: lat, lng: lng, analysis: a, siteId: near ? near.id : null, label: label || nearestName(lat, lng) };
+    current = { lat: lat, lng: lng, analysis: a, siteId: near ? near.id : null, label: label || nearestName(lat, lng), listing: null };
     drawPick(); drawEvidence(); renderAnalysis();
     var hint = $("exHint"); if (hint) hint.hidden = true;
   }
@@ -192,6 +195,7 @@
     var b = biz(); if (!b) { toast("Create a business first."); return; }
     if (gapOn) { gapOn = false; clearGap(); $("exGapBtn").textContent = "Show opportunity map"; $("exGapOut").innerHTML = ""; return; }
     if (gapBusy) return;
+    if (!US.plans.can("feature.gapMap").ok) { US.ui.plans.showUpgrade(US.plans.can("feature.gapMap")); return; }
     gapBusy = true; $("exGapBtn").disabled = true; $("exGapProg").hidden = false;
     US.insight.opportunityMapAsync(b, radius, 4, function (p) { $("exGapBar").style.width = Math.round(p * 100) + "%"; }).then(function (m) {
       gapBusy = false; $("exGapBtn").disabled = false; $("exGapProg").hidden = true;
@@ -292,9 +296,31 @@
       placeList("Customer magnets nearby", a.context.drivers, a.context.driverCount) +
       (road !== null ? '<p class="ex-muted">Nearest mapped major road: ' + road + " m.</p>" : "") +
       '<p class="ex-muted">Data: ' + Object.keys(a.datasets).map(function (k) { return esc(k) + " " + esc(a.datasets[k].retrieved || ""); }).join(" · ") + "</p></section></div>" +
-      '<div class="ex-actions">' + saveForm(site) + "</div></div>";
+      listingBox() + '<div class="ex-actions">' + saveForm(site) + "</div></div>";
   }
 
+  function listingBox() {
+    var l = current && current.listing; if (!l) return "";
+    return '<div class="ex-banner warn"><strong>Community listing, unverified.</strong> ' + esc(l.title) + " · $" + Math.round(l.price).toLocaleString("en-US") + (l.intent === "rent" ? " per month" : " for sale") + (l.areaSqm ? " · " + l.areaSqm + " m²" : "") +
+      " · posted by " + esc(l.ownerName) + (l.contact ? " · contact " + esc(l.contact) : "") + ". UrbanScope has not checked the price, size or availability.</div>";
+  }
+  function drawListings() {
+    if (!map || !layers.listings) return; layers.listings.clearLayers();
+    if (!showListings) return;
+    US.listings.approved().forEach(function (l) {
+      var m = root.L.marker([l.lat, l.lng], { icon: root.L.divIcon({ className: "", html: '<div class="us-marker ls" title="' + esc(l.title) + '">⌂</div>', iconSize: [30, 30], iconAnchor: [15, 15] }), keyboard: false });
+      m.bindTooltip(esc(l.title) + " · $" + Math.round(l.price).toLocaleString("en-US") + (l.intent === "rent" ? "/mo" : "") + " (unverified)", { direction: "top", offset: [0, -12] });
+      m.on("click", function (e) { root.L.DomEvent.stopPropagation(e); focusPoint(l.lat, l.lng, l.title, l); });
+      m.addTo(layers.listings);
+    });
+  }
+  /** Open Explore on a point (used by listings). Optionally remembers the listing it came from. */
+  function focusPoint(lat, lng, label, listing) {
+    root.switchView("explore"); render();
+    if (map) map.setView([lat, lng], 16);
+    analysePoint(lat, lng, label);
+    if (current && listing) { current.listing = listing; renderAnalysis(); }
+  }
   function saveForm(site) {
     if (site) {
       var inCmp = US.sites.getCompare(site.businessId).indexOf(site.id) >= 0;
@@ -303,9 +329,10 @@
         '<button class="btn btn-sm" data-nav="saved">Open in saved sites →</button>';
     }
     var a = current.analysis, def = current.label || (a.khan ? "Site in " + a.khan.name : "New site");
+    var ls = current.listing, bz = biz(), pre = ls && bz ? US.listings.asSiteInput(ls, bz) : null;
     return '<form class="ex-save" id="exSaveForm" novalidate><div class="field"><label for="exSName">Site name</label><input id="exSName" class="field-input" maxlength="80" value="' + esc(def) + '"></div>' +
-      '<div class="field"><label for="exSRent">Price you were quoted <span class="wz-opt">optional · yours</span></label><div class="wz-money"><span>$</span><input id="exSRent" type="number" min="0" step="any" class="field-input" placeholder="per month"></div></div>' +
-      '<div class="field"><label for="exSArea">Floor area (m²) <span class="wz-opt">optional · yours</span></label><input id="exSArea" type="number" min="0" step="any" class="field-input"></div>' +
+      '<div class="field"><label for="exSRent">Price you were quoted <span class="wz-opt">optional · yours</span></label><div class="wz-money"><span>$</span><input id="exSRent" type="number" min="0" step="any" class="field-input" placeholder="per month" value="' + esc(pre && pre.rent !== null && pre.rent !== undefined ? pre.rent : "") + '"></div></div>' +
+      '<div class="field"><label for="exSArea">Floor area (m²) <span class="wz-opt">optional · yours</span></label><input id="exSArea" type="number" min="0" step="any" class="field-input" value="' + esc(pre && pre.areaSqm ? pre.areaSqm : "") + '"></div>' +
       '<button type="submit" class="btn btn-primary">Save site</button><div class="wz-error" id="exSErr" role="alert"></div></form>';
   }
 
@@ -315,8 +342,8 @@
     if ((t = e.target.closest("[data-spot]"))) { var sp = t.dataset.spot.split(",").map(Number); if (map) map.setView(sp, 15); analysePoint(sp[0], sp[1], t.dataset.label); return; }
     if ((t = e.target.closest("[data-show]"))) { showSaved(t.dataset.show); return; }
     if ((t = e.target.closest("[data-cmp]"))) {
-      var r = US.sites.toggleCompare(t.dataset.cmp);
-      if (!r.ok) { toast(r.error); return; }
+      var r = US.ui.plans.toggleCompare(t.dataset.cmp);
+      if (!r.ok) return;
       toast(r.added ? "Added to comparison" : "Removed from comparison"); renderAnalysis(); return;
     }
     if ((t = e.target.closest("[data-reanalyse]"))) {
@@ -329,6 +356,7 @@
     if (!e.target || e.target.id !== "exSaveForm") return;
     e.preventDefault();
     var b = biz(); if (!b || !current) return;
+    var gate = US.plans.can("site.save"); if (!gate.ok) { US.ui.plans.showUpgrade(gate); return; }
     var r = US.sites.create({ businessId: b.id, name: $("exSName").value, lat: current.lat, lng: current.lng, radius: current.analysis.radius, rent: $("exSRent").value, areaSqm: $("exSArea").value });
     if (!r.ok) { $("exSErr").textContent = r.error; if (r.duplicateOf) { current.siteId = r.duplicateOf.id; } return; }
     toast("Saved “" + r.site.name + "”");
@@ -341,7 +369,7 @@
   // ---------------------------------------------------------------- lifecycle
   function render() {
     build(); ensureMap();
-    renderBizCard(); renderSavedList(); drawSaved();
+    renderBizCard(); renderSavedList(); drawSaved(); drawListings();
     if (!biz() && current) { current = null; drawPick(); drawEvidence(); }
     if (current && biz() && current.analysis && current.analysis.typeId !== biz().typeId) { current = null; drawPick(); drawEvidence(); $("exAnalysis").innerHTML = ""; }
     if (!current) { var hint = $("exHint"); if (hint) hint.hidden = false; if (!biz()) renderNoBusiness(); }
@@ -358,5 +386,5 @@
   function focusSite(id) { root.switchView("explore"); render(); showSaved(id); }
 
   US.ui = US.ui || {};
-  US.ui.explore = { render: render, focusSite: focusSite, map: function () { return map; }, currentSiteId: function () { return current ? current.siteId : null; }, refresh: function () { if (built) { renderSavedList(); renderBizCard(); drawSaved(); } } };
+  US.ui.explore = { render: render, focusSite: focusSite, focusPoint: focusPoint, currentPoint: function () { return current ? { lat: current.lat, lng: current.lng } : null; }, map: function () { return map; }, currentSiteId: function () { return current ? current.siteId : null; }, refresh: function () { if (built) { renderSavedList(); renderBizCard(); drawSaved(); } } };
 })(typeof window !== "undefined" ? window : globalThis);
