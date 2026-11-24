@@ -21,7 +21,7 @@
     business:       { cls: "user",       required: ["name", "typeId", "mode"] },
     businessType:   { cls: "user",       required: ["label", "parentCat"] },
     project:        { cls: "user",       required: ["businessId", "name"] },
-    site:           { cls: "user",       required: ["projectId", "lat", "lng"] },
+    site:           { cls: "user",       required: ["businessId", "lat", "lng"] },
     analysis:       { cls: "calculated", required: ["siteId", "modelVersion", "radius", "factors"] },
     note:           { cls: "user",       required: ["parentId", "text"] },
     reminder:       { cls: "user",       required: ["text", "dueAt"] },

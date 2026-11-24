@@ -21,7 +21,8 @@
   };
   var MODES = {
     live: "Live", cached: "Cached", bundled: "Bundled snapshot",
-    synthetic: "Synthetic demo", estimated: "Estimate", missing: "No data"
+    synthetic: "Synthetic demo", estimated: "Estimate", missing: "No data",
+    entered: ""                       // user-class values are simply typed by a person
   };
 
   /** Wrap a value with its provenance. Missing values stay null (never 0). */
@@ -32,7 +33,7 @@
     return {
       v: missing ? null : value,
       cls: cls,
-      mode: missing ? "missing" : (MODES[meta.mode] ? meta.mode : (cls === "open" ? "bundled" : "estimated")),
+      mode: missing ? "missing" : (meta.mode in MODES ? meta.mode : (cls === "open" ? "bundled" : cls === "user" ? "entered" : "estimated")),
       source: meta.source || null,
       asOf: meta.asOf || null,
       model: meta.model || null,

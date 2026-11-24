@@ -592,23 +592,26 @@
         ? `${activeBiz.name} · ${activeType ? activeType.label : "Business"} · ${US.business.describeBudget(activeBiz.budget)}`
         : "No business yet · create one to personalise everything";
 
-      document.getElementById("navCompareCount").textContent = state.compareIds.length;
-      document.getElementById("navSavedCount").textContent = state.savedIds.length;
-      document.getElementById("exploreGoCompareBtn").textContent = `Compare Selected (${state.compareIds.length})`;
+      const realBiz = US.business.get(US.business.getActiveId());
+      document.getElementById("navCompareCount").textContent = realBiz ? US.sites.getCompare(realBiz.id).length : 0;
+      document.getElementById("navSavedCount").textContent = realBiz ? US.sites.list(realBiz.id).length : 0;
 
       // Update Compare Dock
       const dock = document.getElementById("compareDock");
       const chips = document.getElementById("compareDockChips");
-      if (state.compareIds.length > 0 && state.view !== "compare") {
+      // The dock now lists the real compare set (saved sites), not the old sample ids.
+      const dockIds = realBiz ? US.sites.getCompare(realBiz.id) : [];
+      if (dockIds.length > 0 && state.view !== "compare") {
         dock.classList.add("visible");
-        chips.innerHTML = state.compareIds.map(id => {
-          const s = RAW_SITES.find(x => x.id === id);
-          return `<span class="dock-chip">${htmlEscape(s ? s.name.split(" ")[0] + " (" + s.district + ")" : id)} <button onclick="UrbanScope.toggleCompare('${id}', event)" title="Remove">×</button></span>`;
+        chips.innerHTML = dockIds.map(id => {
+          const s = US.sites.get(id);
+          return s ? `<span class="dock-chip">${htmlEscape(s.name)} <button type="button" onclick="removeFromDock('${s.id}')" title="Remove" aria-label="Remove ${htmlEscape(s.name)} from comparison">×</button></span>` : "";
         }).join("");
       } else {
         dock.classList.remove("visible");
       }
     }
+    function removeFromDock(id) { US.sites.toggleCompare(id); renderAll(); if (US.ui.explore) US.ui.explore.refresh(); }
 
     function renderOverview(scoredSites) {
       const top = scoredSites[0];
@@ -1718,6 +1721,8 @@
       }
 
       updatePhase1Chrome(normalized);
+      try { updateTopContext(); } catch (e) { /* chrome not ready yet */ }
+      try { document.dispatchEvent(new CustomEvent("us:view", { detail: { view: normalized } })); } catch (e) { /* old browser */ }
       if (!settings.historyOnly) {
         try { history.pushState({ view: normalized }, "", "#view-" + normalized); } catch (e) {}
       }
@@ -2003,6 +2008,7 @@
       const scoredSites = getScoredSites();
       updatePhase1Chrome(state.view || "overview");
       updateTopContext();
+      if (US.ui.sites) US.ui.sites.renderDash();
       if (typeof renderBusinesses === "function") renderBusinesses();
     loadWorkingSet();
     loadFilters();

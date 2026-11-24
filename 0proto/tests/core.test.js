@@ -115,9 +115,9 @@ test("criteria: validates distances, keeps must/prefer", () => {
 test("schema: validate catches missing fields and out-of-city coordinates", () => {
   const { schema } = loadFoundation();
   assert.equal(schema.validate(schema.make("business", { name: "X" })).ok, false);
-  const site = schema.make("site", { projectId: "p", lat: 48.85, lng: 2.35 });
+  const site = schema.make("site", { businessId: "b", lat: 48.85, lng: 2.35 });
   assert.match(schema.validate(site).errors.join(" "), /Phnom Penh/);
-  assert.equal(schema.validate(schema.make("site", { projectId: "p", lat: 11.55, lng: 104.92 })).ok, true);
+  assert.equal(schema.validate(schema.make("site", { businessId: "b", lat: 11.55, lng: 104.92 })).ok, true);
   assert.equal(schema.make("analysis", {}).cls, "calculated");
   assert.equal(schema.make("note", {}).cls, "user");
 });

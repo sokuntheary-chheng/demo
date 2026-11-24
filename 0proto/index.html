@@ -17,6 +17,7 @@
 
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/business.css">
+  <link rel="stylesheet" href="css/sites.css">
 </head>
 <body>
 
@@ -55,17 +56,16 @@
         <button class="nav-item" data-nav="explore">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
           Explore &amp; Map
-          <span class="nav-badge" id="navSiteCount"></span>
         </button>
         <button class="nav-item" data-nav="compare">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           Compare Sites
-          <span class="nav-badge" id="navCompareCount">2</span>
+          <span class="nav-badge" id="navCompareCount">0</span>
         </button>
         <button class="nav-item" data-nav="saved">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           Saved Shortlist
-          <span class="nav-badge" id="navSavedCount">2</span>
+          <span class="nav-badge" id="navSavedCount">0</span>
         </button>
         <button class="nav-item" data-nav="research">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
@@ -297,8 +297,12 @@
               <span>Validate with AI Copilot</span>
             </div>
           </div>
-          <button class="btn btn-soft btn-sm" id="resetSampleBtn">Load sample shortlist</button>
+          <button class="btn btn-soft btn-sm" id="resetSampleBtn" hidden>Load sample shortlist</button>
         </div>
+
+        <section id="view-explore" class="app-view hidden"><div id="exploreRoot"></div></section>
+        <section id="view-compare" class="app-view hidden"><div id="compareRoot"></div></section>
+        <section id="view-saved" class="app-view hidden"><div id="savedRoot"></div></section>
 
         <section id="view-business" class="app-view hidden" aria-label="Business workspace"></section>
 
@@ -316,6 +320,33 @@
             </div>
           </div>
 
+          <!-- My Businesses & Locations (Phase 2 Portfolio) -->
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="card-head" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div class="eyebrow">Business Portfolio</div>
+                <h2 style="margin: 0;">My Businesses &amp; Locations</h2>
+                <p style="margin: 2px 0 0; font-size: 13px; color: var(--muted);">Select an active business venture or evaluate commercial sites for each profile</p>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-primary btn-sm" id="dashboardAddBusinessBtn">+ Create Business</button>
+                <button type="button" class="btn btn-soft btn-sm" data-nav="businesses">Manage All →</button>
+              </div>
+            </div>
+            <div class="card-body" style="padding-top: 14px;">
+              <div id="dashboardBusinessCards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;">
+                <!-- Populated dynamically via renderBusinesses() -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Real shortlist summary (built by js/ui/sites.js) -->
+          <div class="card" style="margin-bottom:24px;" id="dashSitesCard">
+            <div class="card-head"><div><div class="eyebrow">Your shortlist</div><h2 style="margin:0;">Sites for your active business</h2></div></div>
+            <div class="card-body" id="dashSites"></div>
+          </div>
+
+          <details class="sample-block"><summary>Sample corridors — demo data, not scored for your business</summary>
           <!-- KPI Cards -->
           <div class="stats-grid">
             <div class="card stat-card">
@@ -344,26 +375,6 @@
               <div class="stat-label">Shortlisted Sites</div>
               <div class="stat-value" id="kpiSavedCount">2 Sites</div>
               <div class="stat-note"><a href="#saved" data-nav="saved" style="color:var(--green);font-weight:700;text-decoration:none;">Review shortlist →</a></div>
-            </div>
-          </div>
-
-          <!-- My Businesses & Locations (Phase 2 Portfolio) -->
-          <div class="card" style="margin-bottom: 24px;">
-            <div class="card-head" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-              <div>
-                <div class="eyebrow">Business Portfolio</div>
-                <h2 style="margin: 0;">My Businesses &amp; Locations</h2>
-                <p style="margin: 2px 0 0; font-size: 13px; color: var(--muted);">Select an active business venture or evaluate commercial sites for each profile</p>
-              </div>
-              <div style="display: flex; gap: 8px;">
-                <button type="button" class="btn btn-primary btn-sm" id="dashboardAddBusinessBtn">+ Create Business</button>
-                <button type="button" class="btn btn-soft btn-sm" data-nav="businesses">Manage All →</button>
-              </div>
-            </div>
-            <div class="card-body" style="padding-top: 14px;">
-              <div id="dashboardBusinessCards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;">
-                <!-- Populated dynamically via renderBusinesses() -->
-              </div>
             </div>
           </div>
 
@@ -440,10 +451,13 @@
               </div>
             </div>
           </div>
+        
+          </details>
         </section>
 
         <!-- ==================== VIEW 2: EXPLORE & MAP ==================== -->
-        <section id="view-explore" class="app-view hidden">
+        <!-- legacy sample-site view: never shown; replaced by the real-data view below. Scheduled for removal. -->
+        <section id="view-explore-legacy" class="app-view hidden" hidden aria-hidden="true">
           <div class="page-heading">
             <div>
               <div class="eyebrow">Interactive Spatial Explorer</div>
@@ -532,7 +546,8 @@
         </section>
 
         <!-- ==================== VIEW 3: COMPARE SITES ==================== -->
-        <section id="view-compare" class="app-view hidden">
+        <!-- legacy sample-site view: never shown; replaced by the real-data view below. Scheduled for removal. -->
+        <section id="view-compare-legacy" class="app-view hidden" hidden aria-hidden="true">
           <div class="page-heading">
             <div>
               <div class="eyebrow">Side-by-Side Decision Matrix</div>
@@ -553,7 +568,8 @@
         </section>
 
         <!-- ==================== VIEW 4: SAVED SHORTLIST ==================== -->
-        <section id="view-saved" class="app-view hidden">
+        <!-- legacy sample-site view: never shown; replaced by the real-data view below. Scheduled for removal. -->
+        <section id="view-saved-legacy" class="app-view hidden" hidden aria-hidden="true">
           <div class="page-heading">
             <div>
               <div class="eyebrow">Founder Workspace</div>
@@ -1059,10 +1075,14 @@
   <script src="js/core/types.js"></script>
   <script src="js/core/auth.js"></script>
   <script src="js/core/business.js"></script>
+  <script src="js/core/scoring.js"></script>
+  <script src="js/core/sites.js"></script>
   <script src="js/data/open.js"></script>
   <script src="js/core/boot.js"></script>
   <script src="js/ui/wizard.js"></script>
   <script src="js/ui/businesses.js"></script>
+  <script src="js/ui/explore.js"></script>
+  <script src="js/ui/sites.js"></script>
   <script src="js/app.js"></script>
   <script src="js/ui/data-panel.js"></script>
 </body>

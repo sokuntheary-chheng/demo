@@ -202,6 +202,52 @@
     return len;
   }
 
+  /**
+   * Deterministic sample of grid-cell centres, WEIGHTED BY RESIDENTS: each point stands for the same
+   * number of people, so percentiles describe "where people actually live", not empty land.
+   */
+  function samplePoints(n, minResidents) {
+    build("popgrid");
+    var g = built.popgrid;
+    if (!g) return null;
+    var cells = [], total = 0;
+    g.map.forEach(function (v, key) {
+      if (v >= (minResidents || 5)) {
+        var row = Math.floor(key / g.cols), col = key - row * g.cols;
+        cells.push([g.o[1] + (row + 0.5) * g.step, g.o[0] + (col + 0.5) * g.step, v]);
+        total += v;
+      }
+    });
+    cells.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var want = n || 400, out = [], acc = 0, next = total / want / 2, step = total / want;
+    for (var i = 0; i < cells.length && out.length < want; i++) {
+      acc += cells[i][2];
+      while (acc >= next && out.length < want) { out.push([cells[i][0], cells[i][1]]); next += step; }
+    }
+    return out;
+  }
+
+  /** Find named places and khans by text. Returns [{kind,label,sub,lat,lng,khan}] (best matches first). */
+  function searchPlaces(query, limit) {
+    var q = String(query || "").trim().toLowerCase();
+    if (q.length < 2) return [];
+    build("places"); build("khans");
+    var out = [], max = limit || 8;
+    (built.khans || []).forEach(function (k) {
+      if (k.name.toLowerCase().indexOf(q) >= 0) out.push({ kind: "khan", label: k.name + " (khan)", sub: "khan", lat: k.lat, lng: k.lng, khan: k.id, rank: 0 });
+    });
+    if (built.places) {
+      for (var i = 0; i < built.places.items.length && out.length < 400; i++) {
+        var it = built.places.items[i];
+        if (!it.name) continue;
+        var at = it.name.toLowerCase().indexOf(q);
+        if (at >= 0) out.push({ kind: "place", label: it.name, sub: it.sub, lat: it.lat, lng: it.lng, khan: it.khan, rank: at === 0 ? 1 : 2 });
+      }
+    }
+    out.sort(function (a, b) { return a.rank - b.rank || a.label.length - b.label.length; });
+    return out.slice(0, max);
+  }
+
   function bounds() {
     var ks = khans();
     if (!ks) return null;
@@ -226,6 +272,7 @@
     DATASETS: DATASETS, load: load, has: has, build: build, status: status,
     taxonomy: taxonomy, khans: khans, khanAt: khanAt, bounds: bounds,
     placesWithin: placesWithin, countWithin: countWithin, nearest: nearest,
-    populationWithin: populationWithin, nearestRoad: nearestRoad, roadLengthWithin: roadLengthWithin
+    populationWithin: populationWithin, nearestRoad: nearestRoad, roadLengthWithin: roadLengthWithin,
+    samplePoints: samplePoints, searchPlaces: searchPlaces
   };
 })(typeof window !== "undefined" ? window : globalThis);
