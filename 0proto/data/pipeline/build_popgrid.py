@@ -19,7 +19,6 @@ SRC = os.path.normpath(os.path.join(common.HERE, "..", "khm_ppp_2020.tif"))
 BBOX = (104.72, 11.38, 105.08, 11.72)   # W, S, E, N  (covers all 14 khans)
 STEP = 0.002                            # degrees, ~221 m N-S
 
-
 def main():
     with rasterio.open(SRC) as ds:
         nodata = ds.nodata

@@ -163,7 +163,7 @@
       '<li><button type="button" class="wz-link" onclick="switchView(\'compare\')">Compare your shortlisted sites →</button></li>' +
       '<li><button type="button" class="wz-link" onclick="switchView(\'copilot\')">Ask the copilot about this business →</button></li></ol>' +
       (note ? '<div class="wz-note">' + esc(note) + "</div>" : "") +
-      "<p class=\"ws-foot\">More tools — competitor tracker, site visits, reminders, planner — are added in later phases and will appear as tabs here.</p></section></div>";
+      "<p class=\"ws-foot\">Use the tabs above to track competitors, log site visits, set reminders, work through the opening checklist and test the numbers in the planner.</p></section></div>";
   }
 
   function tabBrief(b) {

@@ -1923,6 +1923,7 @@
       updatePhase1Chrome(state.view || "overview");
       updateTopContext();
       if (US.ui.sites) US.ui.sites.renderDash();
+      if (US.ui.manage) US.ui.manage.renderDue();
       if (typeof renderBusinesses === "function") renderBusinesses();
     loadWorkingSet();
     loadFilters();
