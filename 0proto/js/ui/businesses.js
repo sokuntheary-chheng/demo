@@ -114,7 +114,7 @@
     var m = doc.getElementById("authModal"); if (m) m.classList.remove("hidden");
     return false;
   }
-  function newBusiness() { if (requireAccount()) US.ui.wizard.open({ onDone: afterSave }); }
+  function newBusiness(opts) { if (requireAccount()) US.ui.wizard.open({ onDone: afterSave, prefill: opts && opts.typeId ? { typeId: opts.typeId } : null }); }
 
   function remove(id) {
     var b = US.business.get(id); if (!b) return;
@@ -140,11 +140,7 @@
     else if (a === "find") { activate(id, true); if (app("evaluateLocation")) root.evaluateLocation(id); }
     else if (a === "edit") { if (requireAccount()) US.ui.wizard.open({ businessId: id, onDone: afterSave }); }
     else if (a === "remove") remove(id);
-    else if (a === "ideas") {
-      var s = root.state || (typeof state !== "undefined" ? state : null);
-      if (s) { s.chatMode = "preowner"; if (app("syncChatModeControls")) root.syncChatModeControls(); }
-      root.switchView("copilot");
-    }
+    else if (a === "ideas") root.switchView("ideas");
     else if (a === "tab") { activeTab = t.dataset.tab; renderWorkspace(); }
   }
 

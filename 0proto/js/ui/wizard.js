@@ -34,6 +34,7 @@
     onDone = opts.onDone || null;
     var cur = editingId ? US.business.get(editingId) : null;
     draft = cur ? JSON.parse(JSON.stringify(cur)) : blank();
+    if (!cur && opts.prefill) Object.keys(opts.prefill).forEach(function (k) { draft[k] = opts.prefill[k]; });
     if (cur && !draft.budget.flexPct) draft.budget.flexPct = 10;
     step = opts.step || 0; errors = {}; customOpen = false;
     render();
@@ -96,7 +97,7 @@
         { value: "planned", label: "Planning a new business", sub: "Find the best place to open" },
         { value: "existing", label: "I already operate", sub: "Understand my area and rivals" }
       ]) + err("mode") + "</div>" +
-      '<div class="wz-note">Not sure what business to start yet? Close this and use <strong>Ideas &amp; Copilot</strong> from the sidebar — you can come back any time.</div>';
+      '<div class="wz-note">Not sure what business to start yet? Close this and use <strong>Ideas &amp; Gaps</strong> from the sidebar — you can come back any time.</div>';
   }
 
   // ---- step 2

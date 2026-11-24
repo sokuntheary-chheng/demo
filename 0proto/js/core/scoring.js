@@ -174,10 +174,10 @@
     (business && business.criteria || []).forEach(function (c) {
       var p = c.params || {}, pass = null, note = "";
       if (c.kind === "khan_include") {
-        if (!khan) { pass = null; note = "Location is outside the mapped khans."; }
+        if (!khan) { pass = false; note = "Outside the mapped khans, so it cannot be in " + nameKhans(p.khans) + "."; }
         else { pass = (p.khans || []).indexOf(khan.id) >= 0; note = pass ? "In " + khan.name + "." : "Is in " + khan.name + ", not " + nameKhans(p.khans) + "."; }
       } else if (c.kind === "khan_exclude") {
-        if (!khan) { pass = null; note = "Location is outside the mapped khans."; }
+        if (!khan) { pass = true; note = "Outside the mapped khans, so not in an excluded one."; }
         else { pass = (p.khans || []).indexOf(khan.id) < 0; note = pass ? "Not in an excluded khan." : "Is in " + khan.name + "."; }
       } else if (c.kind === "near_poi") {
         var n = US.open.nearest(lat, lng, [p.sub], 1, Math.max(p.maxM || 0, 1));

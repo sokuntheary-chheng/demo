@@ -227,6 +227,21 @@
     return out;
   }
 
+  /** Regular coverage of the inhabited city: every `stride`-th grid cell with at least minResidents people. */
+  function gridPoints(stride, minResidents) {
+    build("popgrid");
+    var g = built.popgrid;
+    if (!g) return null;
+    var k = Math.max(1, stride || 4), out = [];
+    for (var r = 0; r < g.rows; r += k) {
+      for (var c = 0; c < g.cols; c += k) {
+        var v = g.map.get(r * g.cols + c);
+        if (v && v >= (minResidents || 5)) out.push([g.o[1] + (r + 0.5) * g.step, g.o[0] + (c + 0.5) * g.step]);
+      }
+    }
+    return out;
+  }
+
   /** Find named places and khans by text. Returns [{kind,label,sub,lat,lng,khan}] (best matches first). */
   function searchPlaces(query, limit) {
     var q = String(query || "").trim().toLowerCase();
@@ -273,6 +288,6 @@
     taxonomy: taxonomy, khans: khans, khanAt: khanAt, bounds: bounds,
     placesWithin: placesWithin, countWithin: countWithin, nearest: nearest,
     populationWithin: populationWithin, nearestRoad: nearestRoad, roadLengthWithin: roadLengthWithin,
-    samplePoints: samplePoints, searchPlaces: searchPlaces
+    samplePoints: samplePoints, gridPoints: gridPoints, searchPlaces: searchPlaces
   };
 })(typeof window !== "undefined" ? window : globalThis);

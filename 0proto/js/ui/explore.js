@@ -41,6 +41,10 @@
       '<select id="exRadius" class="field-select"><option value="500">500 m (walking)</option><option value="1000" selected>1 km</option><option value="2000">2 km</option></select>' +
       '<div class="ex-toggles"><label><input type="checkbox" id="exShowComp" checked> Show competitors</label>' +
       '<label><input type="checkbox" id="exShowDrv" checked> Show customer magnets</label></div></div>' +
+      '<div class="ex-card" id="exGapCard"><div class="ex-label">Opportunity map</div>' +
+      '<p class="ex-muted">Scores the whole inhabited city for your business, after your must-haves, and shows the best open spots.</p>' +
+      '<button type="button" class="btn btn-sm" id="exGapBtn">Show opportunity map</button>' +
+      '<div class="ex-progress" id="exGapProg" hidden><span id="exGapBar"></span></div><div id="exGapOut"></div></div>' +
       '<div class="ex-card"><div class="ex-label">Saved for this business</div><div id="exSavedList"></div></div>' +
       '</aside><div class="ex-map-wrap"><div id="exploreMap" role="application" aria-label="Map of Phnom Penh. Click a point to analyse it."></div>' +
       '<div class="ex-hint" id="exHint">Click the map to analyse a location</div></div></div>' +
@@ -54,6 +58,7 @@
     root.L.tileLayer(TILE, { attribution: ATTR, maxZoom: 19 }).addTo(map);
     root.L.control.zoom({ position: "bottomright" }).addTo(map);
     drawBase();
+    layers.gap = root.L.layerGroup().addTo(map);
     layers.saved = root.L.layerGroup().addTo(map);
     layers.evidence = root.L.layerGroup().addTo(map);
     layers.pick = root.L.layerGroup().addTo(map);
@@ -112,11 +117,13 @@
     });
     $("exRadius").addEventListener("change", function (e) {
       radius = Number(e.target.value);
+      if (gapOn) { gapOn = false; clearGap(); $("exGapBtn").textContent = "Show opportunity map"; $("exGapOut").innerHTML = ""; }
       if (current) analysePoint(current.lat, current.lng, current.label, true);
     });
     $("exShowComp").addEventListener("change", function (e) { showCompetitors = e.target.checked; drawEvidence(); });
     $("exShowDrv").addEventListener("change", function (e) { showDrivers = e.target.checked; drawEvidence(); });
     $("exploreRoot").addEventListener("click", onAction);
+    $("exGapBtn").addEventListener("click", toggleGap);
   }
 
   // ---------------------------------------------------------------- analysis
@@ -176,6 +183,34 @@
     });
   }
 
+  // ---------------------------------------------------------------- opportunity (gap) map
+  var gapOn = false, gapBusy = false;
+  var RAMP = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#1c5cab", "#104281"];
+  function gapColor(v) { return RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.round(v / 100 * (RAMP.length - 1))))]; }
+  function clearGap() { if (layers.gap) layers.gap.clearLayers(); }
+  function toggleGap() {
+    var b = biz(); if (!b) { toast("Create a business first."); return; }
+    if (gapOn) { gapOn = false; clearGap(); $("exGapBtn").textContent = "Show opportunity map"; $("exGapOut").innerHTML = ""; return; }
+    if (gapBusy) return;
+    gapBusy = true; $("exGapBtn").disabled = true; $("exGapProg").hidden = false;
+    US.insight.opportunityMapAsync(b, radius, 4, function (p) { $("exGapBar").style.width = Math.round(p * 100) + "%"; }).then(function (m) {
+      gapBusy = false; $("exGapBtn").disabled = false; $("exGapProg").hidden = true;
+      if (!m) { toast("Open data is still loading."); return; }
+      gapOn = true; $("exGapBtn").textContent = "Hide opportunity map"; drawGap(m);
+    });
+  }
+  function drawGap(m) {
+    if (!map) return; clearGap();
+    m.points.forEach(function (p) {
+      root.L.circle([p.lat, p.lng], { radius: 430, stroke: false, fillColor: p.eligible ? gapColor(p.score) : "#94A3B8", fillOpacity: p.eligible ? 0.5 : 0.16, interactive: false }).addTo(layers.gap);
+    });
+    var out = '<div class="ex-legend" aria-hidden="true"><span>0</span><i></i><span>100</span></div><p class="ex-muted">Suitability for your business at ' + m.radius + ' m. Grey = fails a must-have. Calculated, model ' + esc(m.modelVersion) + ".</p>";
+    out += m.top.length ? '<ol class="ex-spots">' + m.top.map(function (p, i) {
+      return '<li><button type="button" data-spot="' + p.lat + "," + p.lng + '" data-label="' + esc(p.label) + '"><span class="ex-sc">' + p.score + "</span><span>" + esc(p.label) + "<small>" + esc(p.khan || "") + " · " + p.competitors + " mapped competitors</small></span></button></li>";
+    }).join("") + "</ol>" : '<p class="ex-muted">No point passes your must-haves. Loosen a requirement in the business brief.</p>';
+    $("exGapOut").innerHTML = out;
+  }
+
   // ---------------------------------------------------------------- panels
   function renderBizCard() {
     var b = biz(), el = $("exBiz"); if (!el) return;
@@ -200,13 +235,15 @@
     el.innerHTML = '<div class="biz-empty"><h3>Choose a business to score locations for</h3><p>Scores depend on what you are opening and who your competitors are.</p><button class="btn btn-primary" data-biz-action="new">+ Create business</button></div>';
   }
 
+  var benchNow = null;
   function factorRow(f) {
     var tag = US.prov.tag(f.status === "missing" ? null : f.value, { cls: "open", mode: "bundled", source: "OSM / WorldPop" });
+    var pct = benchNow && benchNow.factors[f.key] !== null && benchNow.factors[f.key] !== undefined ? ' <span class="ex-pct">above ' + benchNow.factors[f.key] + '% of the city</span>' : "";
     var w = f.status === "missing" ? "left out" : Math.round(f.effWeight * 100) + "% weight";
     return '<li class="ex-factor' + (f.status === "missing" ? " missing" : "") + '"><div class="ex-f-head"><strong>' + esc(f.label) + "</strong><span class=\"ex-f-w\">" + w + "</span>" +
       '<span class="ex-f-v">' + (f.status === "missing" ? "No data" : f.value + "/100") + "</span></div>" +
       '<div class="ex-bar" role="img" aria-label="' + esc(f.label) + " " + (f.status === "missing" ? "no data" : f.value + " out of 100") + '"><span style="width:' + (f.status === "missing" ? 0 : f.value) + '%"></span></div>' +
-      '<div class="ex-f-ev">' + esc(f.evidence) + "</div>" + (f.note ? '<div class="ex-f-note">' + esc(f.note) + "</div>" : "") +
+      '<div class="ex-f-ev">' + esc(f.evidence) + pct + "</div>" + (f.note ? '<div class="ex-f-note">' + esc(f.note) + "</div>" : "") +
       '<div>' + US.prov.badge(tag) + "</div></li>";
   }
   function checkRow(c) {
@@ -226,6 +263,7 @@
     renderSavedList(); renderBizCard();
     if (!current) { el.innerHTML = ""; return; }
     var a = current.analysis, b = biz(), site = current.siteId ? US.sites.get(current.siteId) : null;
+    benchNow = US.insight.benchmark(a);
     var stale = site && US.scoring.isStale(a);
     var elig = a.eligibility;
     var eligHtml = !a.checks.length ? "" : elig.eligible
@@ -241,6 +279,7 @@
       '<div class="ex-score" aria-label="Suitability score ' + (a.score === null ? "unavailable" : a.score + " out of 100") + '"><strong>' + (a.score === null ? "—" : a.score) + "</strong><span>/100</span></div></div>" +
       '<div class="ex-chips"><span class="ex-conf ' + a.confidence + '">' + esc(a.confidence) + " confidence</span>" + US.prov.badge(scoreTag) +
       '<span class="ex-muted">Suitability for ' + esc(a.typeLabel) + ", relative to Phnom Penh. Not a probability of success.</span></div>" +
+      (benchNow ? '<p class="ex-bench"><strong>How it compares:</strong> ' + esc(benchNow.text) + "</p>" : "") +
       '<p class="ex-muted">' + esc(a.confidenceReason) + (a.thinCoverage.length ? " Thinly mapped: " + esc(a.thinCoverage.join("; ")) + "." : "") + "</p>" +
       (stale ? '<div class="ex-banner warn">This analysis used an older model or data version. <button class="wz-link" data-reanalyse="' + esc(site.id) + '">Re-run it</button></div>' : "") +
       (current.fromSnapshot ? '<div class="ex-muted">Snapshot from ' + esc(new Date(a.computedAt).toLocaleDateString()) + ". <button class=\"wz-link\" data-reanalyse=\"" + esc(current.siteId) + '">Re-run at ' + radius + " m</button></div>" : "") +
@@ -273,6 +312,7 @@
   // ---------------------------------------------------------------- actions
   function onAction(e) {
     var t;
+    if ((t = e.target.closest("[data-spot]"))) { var sp = t.dataset.spot.split(",").map(Number); if (map) map.setView(sp, 15); analysePoint(sp[0], sp[1], t.dataset.label); return; }
     if ((t = e.target.closest("[data-show]"))) { showSaved(t.dataset.show); return; }
     if ((t = e.target.closest("[data-cmp]"))) {
       var r = US.sites.toggleCompare(t.dataset.cmp);
@@ -318,5 +358,5 @@
   function focusSite(id) { root.switchView("explore"); render(); showSaved(id); }
 
   US.ui = US.ui || {};
-  US.ui.explore = { render: render, focusSite: focusSite, map: function () { return map; }, refresh: function () { if (built) { renderSavedList(); renderBizCard(); drawSaved(); } } };
+  US.ui.explore = { render: render, focusSite: focusSite, map: function () { return map; }, currentSiteId: function () { return current ? current.siteId : null; }, refresh: function () { if (built) { renderSavedList(); renderBizCard(); drawSaved(); } } };
 })(typeof window !== "undefined" ? window : globalThis);

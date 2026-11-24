@@ -1275,106 +1275,19 @@
       storeSet("urbanChat", JSON.stringify({ mode: state.chatMode, history: state.chatHistory }));
     }
 
-    function initChatIfEmpty(scoredSites) {
+    function chatContext() {
+      return { business: US.business.get(US.business.getActiveId()), selectedSiteId: US.ui.explore ? US.ui.explore.currentSiteId() : null, mode: getChatMode() === "preowner" ? "ideas" : "owner" };
+    }
+    function initChatIfEmpty() {
       const log = getChatLog();
       if (log.length > 0) return;
-      const top = scoredSites[0];
-      if (getChatMode() === "preowner") {
-        const cheapest = [...scoredSites].sort((a, b) => a.rent - b.rent)[0];
-        log.push({
-          role: "ai",
-          text: `Welcome! You haven't set up a business profile yet, so here's where to start. The most affordable entry point in our Phnom Penh dataset is **${cheapest.name}** in **${cheapest.district}** at **$${cheapest.rent.toLocaleString()}/mo** (${cheapest.sqm} sqm). Ask me which districts to consider, what business types fit a given budget, or what to check before signing a lease.`,
-          chips: [`Lowest rent: $${cheapest.rent}/mo`, `${cheapest.district}`, "No profile needed"]
-        });
-        return;
-      }
-      log.push({
-        role: "ai",
-        text: `Welcome! Based on your **${state.profile.concept}** profile (max rent **$${state.profile.maxBudget.toLocaleString()}/mo**), your #1 match in Phnom Penh is **${top.name}** in **${top.district}** with a score of **${top.score}/100**. Ask me to compare districts, inspect lease risks, or analyze any of the 8 evaluated sites.`,
-        chips: [`Top Score: ${top.score}/100`, `Budget: $${state.profile.maxBudget}/mo`, "8 Phnom Penh Sites"]
-      });
+      const ctx = chatContext();
+      const w = US.advisor.welcome(ctx.mode, ctx);
+      log.push({ role: "ai", text: w.text, chips: w.chips });
     }
-
-    // Pre-owner guidance: never assumes the user has a business or claims outcomes.
-    function generatePreownerReply(promptText, scoredSites) {
-      const q = promptText.toLowerCase();
-      const byRent = [...scoredSites].sort((a, b) => a.rent - b.rent);
-      const byScore = [...scoredSites].sort((a, b) => b.score - a.score);
-
-      if (q.includes("district") || q.includes("start") || q.includes("consider")) {
-        const districts = [];
-        byScore.forEach(s => { if (!districts.includes(s.district)) districts.push(s.district); });
-        return {
-          text: `For a first-time founder with no business yet, I'd shortlist in this order:\n• **${districts[0]}** — strongest overall match scores, but higher rents.\n• **${districts[1]}** — good balance of traffic and cost.\n• **${byRent[0].district}** — lowest entry cost (${byRent[0].district === districts[0] ? byRent[1] : byRent[0]} at $${(byRent[0].district === districts[0] ? byRent[1] : byRent[0]).rent.toLocaleString()}/mo).\nVisit each in person at morning and evening peaks before deciding — our scores are decision support, not a guarantee.`,
-          chips: [`Top district: ${districts[0]}`, `Cheapest: ${byRent[0].district}`, "Verify on foot"]
-        };
-      }
-
-      if (q.includes("budget") || q.includes("1500") || q.includes("2500") || q.includes("business type") || q.includes("fit my")) {
-        const inBudget = byRent.filter(s => s.rent <= 2500 && s.rent >= 1200);
-        return {
-          text: `With a **$1,200–$2,500/mo** budget in Phnom Penh, ${inBudget.length} of the ${scoredSites.length} evaluated sites are reachable: ${inBudget.map(s => `**${s.name}** ($${s.rent.toLocaleString()})`).join(", ")}.\nBusiness types that typically work at this level: **specialty café, bakery, small retail, pharmacy, or a co-working studio** — each has different foot-traffic needs, so tell me which direction interests you and I'll narrow it.`,
-          chips: [`${inBudget.length} sites in range`, "$1,200–$2,500/mo", "4 candidate types"]
-        };
-      }
-
-      if (q.includes("cheapest") || q.includes("beginner") || q.includes("first-time") || q.includes("three")) {
-        const three = byRent.slice(0, 3);
-        return {
-          text: `The three most affordable sites for a first-time founder:\n${three.map((s, i) => `${i + 1}. **${s.name}** (${s.district}) — **$${s.rent.toLocaleString()}/mo**, ${s.sqm} sqm, ${s.competitors} direct rivals, score ${s.score}/100`).join("\n")}\nLower rent usually means lower footfall, so weigh the trade-off against your customer acquisition plan.`,
-          chips: three.map(s => `${s.district}: $${s.rent}/mo`)
-        };
-      }
-
-      if (q.includes("lease") || q.includes("check") || q.includes("sign") || q.includes("first commercial")) {
-        return {
-          text: `Before signing your first commercial lease in Phnom Penh, verify:\n• **Lease term & escalation** — annual rent increase clause and deposit (typically 1–2 months).\n• **Fit-out permission** — who pays for electrical/plumbing changes, and is subletting allowed?\n• **Actual foot traffic** — count pedestrians yourself at 8 AM, 12 PM and 6 PM on a weekday and a weekend.\n• **Parking reality** — moto/car capacity as it actually exists, not as advertised.\n• **Neighbour mix** — direct competitors within 350m can make or break a café.\nI can pull the competitor and footfall numbers for any site in the dataset.`,
-          chips: ["Lease terms", "Fit-out costs", "Count traffic yourself"]
-        };
-      }
-
-      const top = byScore[0];
-      return {
-        text: `Since you don't have a business profile yet, here's a neutral starting point: **${top.name}** in **${top.district}** scores highest (${top.score}/100) under default weights at **$${top.rent.toLocaleString()}/mo**. Tell me your rough budget and the kind of business you're considering, and I'll give you a grounded shortlist — no success predictions, just the data.`,
-        chips: [`#1 ${top.name} (${top.score})`, `$${top.rent}/mo`, "Tell me your budget"]
-      };
-    }
-
-    function generateCopilotReply(promptText, scoredSites) {
-      const q = promptText.toLowerCase();
-      const top = scoredSites[0];
-      const runnerUp = scoredSites[1];
-      const selected = scoredSites.find(s => s.id === state.selectedSiteId) || top;
-
-      if (q.includes("risk") || q.includes("caution") || q.includes("selected")) {
-        return {
-          text: `For **${selected.name}** (${selected.district}, $${selected.rent.toLocaleString()}/mo), the primary operational risk is: **${selected.caution}** Meanwhile, its strongest upside is: ${selected.strength}`,
-          chips: [`${selected.district}`, `Parking Score: ${selected.parkingScore}/100`, `${selected.competitors} Rivals`]
-        };
-      }
-
-      if (q.includes("toul tom poung") || q.includes("ttp") || q.includes("compare")) {
-        const bkk = scoredSites.find(s => s.district === "BKK1");
-        const ttp = scoredSites.find(s => s.district === "Toul Tom Poung");
-        return {
-          text: `**BKK1 vs. Toul Tom Poung (TTP):**\n• **${bkk.name}** scores **${bkk.score}/100** with higher pedestrian density (${bkk.footTraffic.toLocaleString()}/day) and stronger weekday office spend, at **$${bkk.rent.toLocaleString()}/mo**.\n• **${ttp.name}** scores **${ttp.score}/100** and saves you **$${(bkk.rent - ttp.rent).toLocaleString()}/mo** in rent ($${ttp.rent.toLocaleString()}/mo) with lower direct competition (${ttp.competitors} vs ${bkk.competitors} rivals).`,
-          chips: [`BKK1: ${bkk.score}/100`, `TTP: ${ttp.score}/100`, `Rent Delta: $${bkk.rent - ttp.rent}/mo`]
-        };
-      }
-
-      if (q.includes("value") || q.includes("rent") || q.includes("traffic")) {
-        const bestRatio = [...scoredSites].sort((a, b) => (b.footTraffic / b.rent) - (a.footTraffic / a.rent))[0];
-        return {
-          text: `On a pure **pedestrians-per-dollar** basis, **${bestRatio.name}** (${bestRatio.district}) delivers the strongest value at **${(bestRatio.footTraffic / bestRatio.rent).toFixed(2)} daily pedestrians per $1 of rent** (${bestRatio.footTraffic.toLocaleString()} daily footfall at $${bestRatio.rent.toLocaleString()}/mo).`,
-          chips: [`Best Value: ${bestRatio.name}`, `$${bestRatio.rent}/mo`, `${bestRatio.footTraffic} daily footfall`]
-        };
-      }
-
-      return {
-        text: `**${top.name}** ranks #1 (${top.score}/100) ahead of **${runnerUp.name}** (${runnerUp.score}/100) because it aligns best with your **${state.profile.concept}** demographic fit (${top.demographics[state.profile.concept]}%) while staying ${top.withinBudget ? "comfortably inside" : "close to"} your $${state.profile.maxBudget.toLocaleString()}/mo lease ceiling.`,
-        chips: [`#1 ${top.name} (${top.score})`, `#2 ${runnerUp.name} (${runnerUp.score})`]
-      };
-    }
+    // Both modes are answered by the grounded assistant (js/core/advisor.js).
+    function generatePreownerReply(promptText) { return US.advisor.reply(promptText, Object.assign(chatContext(), { mode: "ideas" })); }
+    function generateCopilotReply(promptText) { return US.advisor.reply(promptText, Object.assign(chatContext(), { mode: "owner" })); }
 
     // Renders the chat into whichever panel(s) are mounted: the global
     // Copilot view (#chatMessages) and/or the project-workspace panel
@@ -1383,8 +1296,8 @@
       return log.map(m => `
         <div class="chat-message ${m.role === "user" ? "user" : ""}">
           <div class="chat-bubble">
-            ${m.text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>")}
-            ${m.chips ? `<div class="chat-evidence">${m.chips.map(c => `<span class="evidence-chip">${c}</span>`).join("")}</div>` : ""}
+            ${htmlEscape(m.text).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>")}
+            ${m.chips ? `<div class="chat-evidence">${m.chips.map(c => `<span class="evidence-chip">${htmlEscape(c)}</span>`).join("")}</div>` : ""}
           </div>
         </div>`).join("");
     }
@@ -1392,8 +1305,8 @@
     function renderChat(scoredSites) {
       const log = getChatLog();
       initChatIfEmpty(scoredSites);
-      const selected = scoredSites.find(s => s.id === state.selectedSiteId) || scoredSites[0];
-      const focusLabel = `Active Focus: ${selected.name}`;
+      const focusBiz = US.business.get(US.business.getActiveId());
+      const focusLabel = getChatMode() === "preowner" ? "Focus: ideas, no business needed" : `Focus: ${focusBiz ? focusBiz.name : "no business yet"}`;
       const html = chatHistoryHTML(log);
 
       ["chatContextBadge", "projectChatBadge"].forEach((id) => {
@@ -1630,20 +1543,21 @@
 
     const PHASE1_VIEWS = new Set([
       "overview", "explore", "compare", "saved", "copilot",
-      "criteria", "research", "analytics", "settings", "businesses", "business"
+      "criteria", "research", "analytics", "settings", "businesses", "business", "ideas"
     ]);
     const VIEW_LABELS = {
       overview: "Location Feasibility Overview",
       explore: "Explore & Map",
       compare: "Compare Sites",
       saved: "Saved Shortlist",
-      copilot: "AI Site Copilot",
+      copilot: "Assistant",
       criteria: "Scoring Criteria",
       research: "My Research",
       analytics: "Analytics",
       settings: "Settings",
       businesses: "My Businesses",
-      business: "Business workspace"
+      business: "Business workspace",
+      ideas: "Ideas & Gaps"
     };
 
     function updatePhase1Chrome(viewName) {
