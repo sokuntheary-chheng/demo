@@ -37,7 +37,7 @@ const P = { bkk1: [11.5528, 104.9255], tk: [11.5795, 104.8916], ttp: [11.5388, 1
   await go("compare"); ok(/Create a business first/.test(await page.locator("#compareRoot").textContent()), "compare view asks for a business");
   ok((await page.locator("#navSavedCount").textContent()) === "0" && (await page.locator("#navCompareCount").textContent()) === "0", "nav counts are 0 (no sample shortlist)");
   await go("overview");
-  ok(await page.locator("details.sample-block").evaluate((d) => !d.open), "sample corridors are collapsed and labelled demo data");
+  ok(await page.locator("details.sample-block").count() === 0 && !/Top Match Score|Sample corridors/.test(await page.locator("main").innerText()), "the old sample-site dashboard is gone");
 
   // ---- 2. create a business, then analyse by clicking the map
   await page.evaluate(() => {

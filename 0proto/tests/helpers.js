@@ -31,7 +31,7 @@ function loadScript(rel) {
 }
 
 const CORE = ["js/core/ns.js", "js/core/geo.js", "js/core/provenance.js", "js/core/storage.js",
-  "js/core/schema.js", "js/core/types.js", "js/core/auth.js", "js/core/business.js", "js/data/open.js", "js/core/scoring.js", "js/core/sites.js", "js/core/insight.js", "js/core/advisor.js", "js/core/planner.js", "js/core/manage.js", "js/core/shared.js", "js/core/plans.js", "js/core/listings.js", "js/core/reports.js"];
+  "js/core/schema.js", "js/core/types.js", "js/core/auth.js", "js/core/business.js", "js/data/open.js", "js/core/scoring.js", "js/core/sites.js", "js/core/insight.js", "js/core/advisor.js", "js/core/planner.js", "js/core/manage.js", "js/core/shared.js", "js/core/plans.js", "js/core/listings.js", "js/core/reports.js", "js/core/area.js"];
 
 function loadFoundation({ data = [] } = {}) {
   resetEnvironment();

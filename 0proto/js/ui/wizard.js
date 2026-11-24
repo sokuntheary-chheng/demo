@@ -38,6 +38,7 @@
     if (cur && !draft.budget.flexPct) draft.budget.flexPct = 10;
     step = opts.step || 0; errors = {}; customOpen = false;
     render();
+    var welcome = doc.getElementById("welcomeScreen"); if (welcome) welcome.classList.add("hidden");   // the wizard replaces the welcome screen
     el("onboardingModal").classList.remove("hidden");
     focusFirst();
   }
@@ -224,7 +225,7 @@
     var c = v.clean, area = c.areaSqm;
     var probs = Object.keys(v.errors).map(function (k) { return '<li><button type="button" class="wz-link" data-fix="' + k + '">' + esc(v.errors[k]) + "</button></li>"; }).join("");
     var preview = Object.assign({}, c, { id: editingId || "preview", typeId: c.typeId || "specialty_cafe" });
-    var note = c.typeId ? US.business.scoringNote(preview) : "";
+    var note = t && !t.tuned ? "Custom type: scores use a generic model built from the competitors and customer magnets you chose." : "";
     return (probs ? '<div class="wz-problems" role="alert"><strong>Fix these before saving:</strong><ul>' + probs + "</ul></div>" : "") +
       '<dl class="wz-review">' +
       row("Name", esc(c.name || "—")) + row("Stage", c.mode === "existing" ? "Already operating" : "Planning a new business") +

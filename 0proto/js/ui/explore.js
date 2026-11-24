@@ -295,6 +295,7 @@
       placeList("Competitors nearby", a.context.competitors, a.context.competitorCount) +
       placeList("Customer magnets nearby", a.context.drivers, a.context.driverCount) +
       (road !== null ? '<p class="ex-muted">Nearest mapped major road: ' + road + " m.</p>" : "") +
+      (US.ui.area ? US.ui.area.profileHtml(a) + US.ui.area.riskHtml(a, { business: b, site: site }) : "") +
       '<p class="ex-muted">Data: ' + Object.keys(a.datasets).map(function (k) { return esc(k) + " " + esc(a.datasets[k].retrieved || ""); }).join(" · ") + "</p></section></div>" +
       listingBox() + '<div class="ex-actions">' + saveForm(site) + "</div></div>";
   }
@@ -326,6 +327,7 @@
       var inCmp = US.sites.getCompare(site.businessId).indexOf(site.id) >= 0;
       return '<span class="ex-muted">Saved as <strong>' + esc(site.name) + "</strong>.</span>" +
         '<button class="btn btn-sm' + (inCmp ? " btn-soft" : "") + '" data-cmp="' + esc(site.id) + '">' + (inCmp ? "✓ In comparison (remove)" : "+ Add to comparison") + "</button>" +
+        (US.ui.area ? US.ui.area.watchButton(site) : "") +
         '<button class="btn btn-sm" data-nav="saved">Open in saved sites →</button>';
     }
     var a = current.analysis, def = current.label || (a.khan ? "Site in " + a.khan.name : "New site");
@@ -382,9 +384,18 @@
   });
   doc.addEventListener("us:open-ready", function () { US.scoring.resetReferences(); });
 
+  /** Used by the top search box: open Explore and run the first match. */
+  function search(q) {
+    root.switchView("explore"); render();
+    var s = $("exSearch"); if (!s) return;
+    s.value = q; s.dispatchEvent(new root.Event("input"));
+    var b = $("exResults").querySelector("button");
+    if (b) b.click(); else toast("No place matches “" + q + "”.");
+  }
+
   /** Open Explore on a specific saved site (used by the Saved view). */
   function focusSite(id) { root.switchView("explore"); render(); showSaved(id); }
 
   US.ui = US.ui || {};
-  US.ui.explore = { render: render, focusSite: focusSite, focusPoint: focusPoint, currentPoint: function () { return current ? { lat: current.lat, lng: current.lng } : null; }, map: function () { return map; }, currentSiteId: function () { return current ? current.siteId : null; }, refresh: function () { if (built) { renderSavedList(); renderBizCard(); drawSaved(); } } };
+  US.ui.explore = { search: search, rerender: function () { if (built && current) renderAnalysis(); }, render: render, focusSite: focusSite, focusPoint: focusPoint, currentPoint: function () { return current ? { lat: current.lat, lng: current.lng } : null; }, map: function () { return map; }, currentSiteId: function () { return current ? current.siteId : null; }, refresh: function () { if (built) { renderSavedList(); renderBizCard(); drawSaved(); } } };
 })(typeof window !== "undefined" ? window : globalThis);

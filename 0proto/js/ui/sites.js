@@ -57,6 +57,13 @@
       (d.decidedAt ? '<div class="ex-muted">Decided ' + esc(new Date(d.decidedAt).toLocaleDateString()) + "</div>" : "") + "</div>";
   }
 
+  function riskLine(s, b) {
+    if (!US.area) return "";
+    var r = US.area.risks(s.analysis, { business: b, site: s });
+    return '<div class="sv-risk"><span class="sv-chip ' + (r.high ? "bad" : r.watch ? "warn" : "unk") + '">' + r.high + " problem" + (r.high === 1 ? "" : "s") + " · " + r.watch + " to check</span> " +
+      (r.items[0] ? '<span class="ex-muted">' + esc(r.items[0].title) + (r.items.length > 1 ? " and " + (r.items.length - 1) + " more" : "") + "</span> " : "") +
+      '<button type="button" class="wz-link" data-onmap>See risks on the map</button> ' + (US.ui.area ? US.ui.area.watchButton(s) : "") + "</div>";
+  }
   function savedCard(s, b, inCmp) {
     var a = s.analysis, f = US.sites.fit(s, b), stale = US.scoring.isStale(a);
     return '<article class="sv-card ' + esc(s.status) + '" data-site="' + esc(s.id) + '">' +
@@ -65,7 +72,7 @@
       (stale ? '<span class="sv-chip warn">Older model/data</span> ' : "") + (a.eligibility && !a.eligibility.eligible ? '<span class="sv-chip bad">Fails a must-have</span>' : "") + "</div>" +
       '<div class="sv-top-actions"><label class="sv-cmp"><input type="checkbox" data-cmp' + (inCmp ? " checked" : "") + '> Compare</label>' +
       '<button type="button" class="btn btn-sm" data-onmap>Map</button><button type="button" class="btn btn-sm" data-reanalyse>Re-analyse</button><button type="button" class="btn btn-sm danger" data-remove>Remove</button></div></div>' +
-      miniFactors(a) +
+      miniFactors(a) + riskLine(s, b) +
       '<div class="sv-grid"><div class="sv-yours"><h4>Your numbers ' + tagUser() + "</h4>" +
       '<div class="sv-fields"><label>Status<select class="field-select" data-field="status">' + STATUS.map(function (o) { return '<option value="' + o[0] + '"' + (s.status === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
       '<label>Price ($)<input type="number" min="0" step="any" class="field-input" data-field="rent" value="' + (s.rent === null || s.rent === undefined ? "" : s.rent) + '" placeholder="not entered"></label>' +

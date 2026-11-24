@@ -143,9 +143,11 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failure
   ok(/greater than zero/i.test(await page.locator("#wizardCard .wz-error").first().textContent()), "empty cap is rejected");
   await page.locator('[data-seg=bmode][data-val=range]').click();
   await page.locator("#wzBMin").fill("2500"); await page.locator("#wzBMax").fill("1500");
+  await page.waitForFunction(() => /1,500 – \$2,500/.test(document.getElementById("wzBudgetPreview").textContent), null, { timeout: 5000 }).catch(() => {});
   ok(/1,500 – \$2,500/.test(await page.locator("#wzBudgetPreview").textContent()), "reversed range is shown corrected: " + (await page.locator("#wzBudgetPreview").textContent()));
   await page.locator('[data-seg=bmode][data-val=flex]').click();
   await page.locator("#wzBMax").fill("2000");
+  await page.waitForFunction(() => /stretch 10% to \$2,200/.test(document.getElementById("wzBudgetPreview").textContent), null, { timeout: 5000 }).catch(() => {});
   ok(/stretch 10% to \$2,200/.test(await page.locator("#wzBudgetPreview").textContent()), "flexible mode previews the stretch");
   await page.locator('[data-seg=bintent][data-val=explore]').click();
   ok(await page.locator("#wzBMax").count() === 0, "exploring hides budget inputs");
@@ -175,7 +177,7 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failure
   const review = await page.locator(".wz-review").textContent();
   ok(/Paws & Relax/.test(review) && /Pet Grooming/.test(review) && /\$1,500 – \$2,500 \/ month/.test(review) && /60 – 120 m²/.test(review), "review summarises everything");
   ok(/Custom · generic model/.test(review), "review labels the custom model");
-  ok(/closest built-in model/.test(await page.locator("#wizardCard").textContent()), "review states the sample-scoring caveat");
+  ok(/generic model/.test(await page.locator("#wizardCard").textContent()), "review states that a custom type uses a generic model");
   await shot("b6-wizard-review");
   await page.locator("#wzBack").click();
   ok(/Step 4 of 5/.test(await page.locator("#wizardCard .eyebrow").textContent()), "back works");

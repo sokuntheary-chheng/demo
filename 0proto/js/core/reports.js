@@ -36,6 +36,11 @@
     ".note{background:#F1F5F9;border-left:3px solid #0D9488;padding:8px 12px;border-radius:6px;font-size:12.5px;margin:10px 0}.tag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 8px;border-radius:99px;background:#E7EEFC;color:#2563EB;text-transform:uppercase;margin-right:4px}" +
     "ul{margin:4px 0;padding-left:18px}.bar{display:inline-block;height:7px;border-radius:4px;background:#2563EB;vertical-align:middle}@media print{body{margin:0}.site{page-break-inside:avoid}}";
 
+  function riskHtml(s, x) {
+    if (!US.area) return "";
+    var r = US.area.risks(s.analysis, { business: US.business.get(s.businessId), site: s }).items.filter(function (i) { return i.level !== "info"; });
+    return r.length ? "<p><strong>Risks to check:</strong></p><ul>" + r.map(function (i) { return "<li>" + esc(i.title) + ": " + esc(i.detail) + "</li>"; }).join("") + "</ul>" : "";
+  }
   function siteHtml(x) {
     var s = x.site, a = s.analysis;
     var rows = a.factors.map(function (f) {
@@ -47,6 +52,7 @@
       (s.pros.length ? "<p><strong>Pros:</strong></p><ul>" + s.pros.map(function (p) { return "<li>" + esc(p.text) + "</li>"; }).join("") + "</ul>" : "") +
       (s.cons.length ? "<p><strong>Cons:</strong></p><ul>" + s.cons.map(function (p) { return "<li>" + esc(p.text) + "</li>"; }).join("") + "</ul>" : "") +
       (x.visits && x.visits.visits ? "<p class='muted'>" + x.visits.visits + " visit(s); last " + esc(dateStr(x.visits.lastVisit)) + (x.visits.avgPer10 !== null ? "; about " + x.visits.avgPer10 + " passers per 10 min" : "") + ".</p>" : "") +
+      riskHtml(s, x) +
       (s.decision.outcome !== "undecided" ? "<p><strong>Decision: " + esc(s.decision.outcome) + "</strong> — " + esc(s.decision.reason) + "</p>" : "") +
       (x.stale ? "<p class='muted'>This analysis used an older model or data version.</p>" : "") + "</div>";
   }
@@ -62,7 +68,7 @@
       "<h2>Site by site</h2>" + r.sites.map(siteHtml).join("") +
       (r.scenarios.length ? "<h2>Financial scenarios (planner)</h2><table><thead><tr><th>Scenario</th><th>Break-even customers/day</th><th>Profit/month at target</th><th>Payback</th><th>Cash needed</th></tr></thead><tbody>" + r.scenarios.map(function (s) {
         return "<tr><th scope='row'>" + esc(s.name) + "</th>" + (s.r.ok ? "<td>" + (s.r.breakEvenCustomersDay === null ? "—" : s.r.breakEvenCustomersDay.toFixed(1)) + "</td><td>" + esc(money(s.r.steadyProfit)) + "</td><td>" + (s.r.paybackMonths === null ? "not within 10 years" : s.r.paybackMonths + " months") + "</td><td>" + esc(money(s.r.cashNeeded)) + "</td>" : "<td colspan='4'>Incomplete</td>") + "</tr>"; }).join("") + "</tbody></table><p class='muted'>Calculated from the author's own assumptions. A planning aid, not a forecast.</p>" : "") +
-      "<h2>Sources and method</h2><p class='muted'>Model " + esc(r.model) + ": S = 0.25·Population + 0.25·Target customers + 0.20·Competition + 0.15·Accessibility + 0.15·Facilities. A factor with no usable data is left out and the rest re-weighted. Open data: " + dsList + ". OpenStreetMap © contributors (ODbL); WorldPop 2020 (CC BY 4.0). OpenStreetMap coverage is uneven.</p>" +
+      "<h2>Sources and method</h2><p class='muted'>Not covered: age, income and household data, flood and drainage, crime and safety, zoning and licences, real-world foot traffic and parking, building condition. Check these locally. Model " + esc(r.model) + ": S = 0.25·Population + 0.25·Target customers + 0.20·Competition + 0.15·Accessibility + 0.15·Facilities. A factor with no usable data is left out and the rest re-weighted. Open data: " + dsList + ". OpenStreetMap © contributors (ODbL); WorldPop 2020 (CC BY 4.0). OpenStreetMap coverage is uneven.</p>" +
       "<p class='muted'>Prototype report. UrbanScope is a demo; verify everything on site before committing money.</p></body></html>";
   }
 

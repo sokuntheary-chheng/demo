@@ -92,7 +92,7 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failure
 
   // 6. every primary view still renders without errors
   await page.evaluate(() => { document.getElementById("welcomeScreen").classList.add("hidden"); });
-  for (const v of ["overview", "explore", "compare", "saved", "copilot", "criteria", "research", "analytics", "settings"]) {
+  for (const v of ["overview", "explore", "compare", "saved", "copilot", "analytics", "settings", "ideas", "listings", "plans"]) {
     await page.evaluate((view) => document.querySelector(`.nav-item[data-nav="${view}"]`).click(), v);
     const visible = await page.evaluate(() => Array.from(document.querySelectorAll(".app-view")).filter((s) => !s.classList.contains("hidden")).map((s) => s.id));
     ok(visible.length === 1 && visible[0] === "view-" + v, `view ${v} renders alone (${visible.join(",")})`);

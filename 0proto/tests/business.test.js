@@ -98,24 +98,14 @@ test("business: budget modes validate and describe themselves without inventing 
   assert.match(US.business.describeBudget({ intent: "rent", mode: "flex", max: 2000, flexPct: 10 }), /stretch 10% to \$2,200/);
 });
 
-test("business: custom type can back a business, is labelled generic, and maps to a scoring proxy", () => {
+test("business: a custom type can back a business and stays labelled generic", () => {
   const US = signedIn();
-  const t = US.types.createCustom({ label: "Pet Grooming", parentCat: "personal_care", competitorSubs: ["beauty_salon"], driverSubs: ["apartment"] });
-  assert.equal(t.ok, true);
-  const r = US.business.create(good({ name: "Paws", typeId: t.type.id }));
+  const ct = US.types.createCustom({ label: "Pet Grooming", parentCat: "personal_care", competitorSubs: ["beauty_salon"], driverSubs: ["apartment"] });
+  assert.equal(ct.ok, true);
+  const r = US.business.create(good({ name: "Paws", typeId: ct.type.id }));
   assert.equal(r.ok, true);
-  const legacy = US.business.toLegacy(r.business);
-  assert.equal(legacy.conceptLabel, "Pet Grooming");
-  assert.ok(["Specialty Café", "Fast-Casual Dining", "Boutique Retail", "Co-working & Studio"].includes(legacy.concept));
-  assert.match(US.business.scoringNote(r.business), /closest built-in model/);
-  assert.equal(US.business.scoringNote(US.business.create(good({ name: "Cafe Two" })).business), "", "tuned types need no caveat");
-});
-
-test("business: toLegacy never returns null budgets (exploring => effectively uncapped)", () => {
-  const US = signedIn();
-  const r = US.business.create(good({ name: "Idea", mode: "planned", budget: { intent: "explore" } }));
-  assert.equal(r.ok, true);
-  assert.equal(typeof US.business.toLegacy(r.business).maxBudget, "number");
+  assert.ok(!US.types.get(r.business.typeId).tuned);
+  assert.match(US.types.modelNote(US.types.get(r.business.typeId)), /generic model/);
 });
 
 test("business: update re-validates; remove clears the active business", () => {

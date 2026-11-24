@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/insight.css">
   <link rel="stylesheet" href="css/manage.css">
   <link rel="stylesheet" href="css/platform.css">
+  <link rel="stylesheet" href="css/area.css">
 </head>
 <body>
 
@@ -75,12 +76,7 @@
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           Listings
         </button>
-        <button class="nav-item" data-nav="research">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          My Research
-          <span class="nav-badge" id="navProjectCount">0</span>
-        </button>
-      </nav>
+              </nav>
 
       <div class="nav-label" style="margin-top:18px;">Intelligence</div>
       <nav class="nav-group">
@@ -92,11 +88,7 @@
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
           Ideas &amp; Gaps
         </button>
-        <button class="nav-item" data-nav="criteria">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-          Scoring Criteria
-        </button>
-        <button class="nav-item" data-nav="analytics">
+                <button class="nav-item" data-nav="analytics">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           Analytics
         </button>
@@ -164,83 +156,14 @@
           </button>
         </div>
 
-        <div class="top-actions">
-          <button class="btn btn-primary btn-sm" data-nav="explore" aria-label="Explore &amp; Map" title="Explore &amp; Map">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
-          </button>
-
-          <!-- Map Business Type Filter -->
-          <div class="map-filter-pills" id="mapFilterPills">
-            <button class="active" data-concept="all" onclick="filterMapByConcept('all')">All</button>
-            <button data-concept="Specialty Café" onclick="filterMapByConcept('Specialty Café')">Specialty Café</button>
-            <button data-concept="Fast-Casual Dining" onclick="filterMapByConcept('Fast-Casual Dining')">Fast-Casual</button>
-            <button data-concept="Boutique Retail" onclick="filterMapByConcept('Boutique Retail')">Boutique</button>
-            <button data-concept="Co-working & Studio" onclick="filterMapByConcept('Co-working & Studio')">Co-working</button>
-          </div>
-
-        </div>
-</header>
+        </header>
 
       <main class="main-content" id="content" tabindex="-1">
       <div id="viewAnnouncer" role="status" aria-live="polite" class="sr-only"></div>
       <!-- Skip link for keyboard/a11y users -->
       <a href="#content" class="skip-link">Skip to main content</a>
       <!-- Welcome Screen (shown after login) -->
-      <!-- Redesigned Header -->
-      <header class="header-bar" style="
-        background: var(--paper);
-        border-bottom: 1px solid var(--line);
-        padding: 12px 16px 8px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 16px;
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        ">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <button class="btn btn-soft" id="sidebarToggleBtn" style="width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;" aria-label="Open sidebar" aria-expanded="false" aria-controls="sidebar">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          </button>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <strong class="project-name" style="font-size: 14px; color: var(--ink);">New Project</strong>
-            <span class="business-type" style="font-size: 12px; color: var(--muted);">Specialty Café</span>
-          </div>
-          <div style="display:flex; gap:6px;" id="projectActions" aria-label="Project actions">
-            <button type="button" class="btn btn-soft btn-sm" id="renameProjectBtn" title="Rename project">Rename</button>
-            <button type="button" class="btn btn-soft btn-sm" id="duplicateProjectBtn" title="Duplicate project">Duplicate</button>
-            <button type="button" class="btn btn-soft btn-sm" id="archiveProjectBtn" title="Archive project">Archive</button>
-            <button type="button" class="btn btn-soft btn-sm" id="deleteProjectBtn" title="Delete project">Delete</button>
-          </div>
-        </div>
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <select class="filter-select district-filter" id="districtFilter" aria-label="Filter by district" style="padding: 6px 10px; font-size: 12px;">
-            <option value="all">All Districts</option>
-            <option value="BKK1">BKK1</option>
-            <option value="Toul Kork">Toul Kork</option>
-            <option value="Toul Tom Poung">Toul Tom Poung</option>
-            <option value="Daun Penh">Daun Penh / Riverside</option>
-            <option value="Koh Pich">Koh Pich</option>
-            <option value="Sen Sok">Sen Sok</option>
-          </select>
-          <select class="filter-select budget-filter" id="budgetFilter" aria-label="Filter by monthly rent budget" style="padding: 6px 10px; font-size: 12px;">
-            <option value="all">All Rents</option>
-            <option value="within">Within Budget</option>
-          </select>
-          <button class="btn btn-soft btn-sm" id="searchBtn" aria-label="Search locations">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          </button>
-        </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <button class="btn btn-sm" style="padding: 4px 8px; font-size: 12px;" onclick="switchView('criteria')">Criteria</button>
-          <button class="btn btn-sm" style="padding: 4px 8px; font-size: 12px;" onclick="switchView('compare')">Compare</button>
-        </div>
-      </header>
-
-        <!-- Welcome Screen (shown after login) -->
+              <!-- Welcome Screen (shown after login) -->
   <div id="welcomeScreen" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--canvas); z-index: 101; padding: 20px; overflow-y: auto;">
     <div style="max-width: 640px; margin: 6vh auto; text-align: center;">
       <div style="width: 72px; height: 72px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px;">
@@ -295,32 +218,6 @@
     </div>
   </div>
 
-<!-- Guided 4-Step User Flow Banner -->
-        <div class="workflow-bar" id="workflowBar">
-          <div class="workflow-steps">
-            <div class="wf-step done" id="wfStep1" data-action="wizard">
-              <span class="wf-num">1</span>
-              <span>Define Business Profile</span>
-            </div>
-            <span class="wf-arrow">→</span>
-            <div class="wf-step current" id="wfStep2" data-nav="explore">
-              <span class="wf-num">2</span>
-              <span>Explore Phnom Penh Map</span>
-            </div>
-            <span class="wf-arrow">→</span>
-            <div class="wf-step" id="wfStep3" data-nav="compare">
-              <span class="wf-num">3</span>
-              <span>Compare Top 2–3 Sites</span>
-            </div>
-            <span class="wf-arrow">→</span>
-            <div class="wf-step" id="wfStep4" data-nav="copilot">
-              <span class="wf-num">4</span>
-              <span>Validate with AI Copilot</span>
-            </div>
-          </div>
-          <button class="btn btn-soft btn-sm" id="resetSampleBtn" hidden>Load sample shortlist</button>
-        </div>
-
         <section id="view-explore" class="app-view hidden"><div id="exploreRoot"></div></section>
         <section id="view-analytics" class="app-view hidden"><div id="analyticsRoot"></div></section>
         <section id="view-ideas" class="app-view hidden"><div id="ideasRoot"></div></section>
@@ -336,289 +233,42 @@
         <section id="view-overview" class="app-view">
           <div class="page-heading">
             <div>
-              <div class="eyebrow">Phnom Penh Market Intelligence</div>
+              <div class="eyebrow">Phnom Penh market intelligence</div>
               <h1>Dashboard</h1>
-              <p>Your businesses, and a first look at 8 sample corridors in Phnom Penh. Scoring any point on the map from real open data is the next phase.</p>
+              <p>Your businesses, your shortlist, what is due and what changed. Everything here comes from your own work and the open data.</p>
             </div>
             <div class="page-actions">
               <button class="btn" id="openWizardHeaderBtn">+ New business</button>
-              <button class="btn btn-primary" data-nav="explore">Explore Interactive Map →</button>
+              <button class="btn btn-primary" data-nav="explore">Explore the map →</button>
             </div>
           </div>
 
-          <!-- My Businesses & Locations (Phase 2 Portfolio) -->
           <div class="card" style="margin-bottom: 24px;">
             <div class="card-head" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <div>
-                <div class="eyebrow">Business Portfolio</div>
-                <h2 style="margin: 0;">My Businesses &amp; Locations</h2>
-                <p style="margin: 2px 0 0; font-size: 13px; color: var(--muted);">Select an active business venture or evaluate commercial sites for each profile</p>
+                <div class="eyebrow">Business portfolio</div>
+                <h2 style="margin: 0;">My businesses</h2>
+                <p style="margin: 2px 0 0; font-size: 13px; color: var(--muted);">Open a workspace, or make one active to score locations for it.</p>
               </div>
-              <div style="display: flex; gap: 8px;">
-                <button type="button" class="btn btn-primary btn-sm" id="dashboardAddBusinessBtn">+ Create Business</button>
-                <button type="button" class="btn btn-soft btn-sm" data-nav="businesses">Manage All →</button>
-              </div>
+              <button type="button" class="btn btn-soft btn-sm" data-nav="businesses">Manage all →</button>
             </div>
-            <div class="card-body" style="padding-top: 14px;">
-              <div id="dashboardBusinessCards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;">
-                <!-- Populated dynamically via renderBusinesses() -->
-              </div>
-            </div>
+            <div class="card-body" style="padding-top: 14px;"><div id="dashboardBusinessCards"></div></div>
           </div>
 
-          <!-- Follow-ups due (built by js/ui/manage.js) -->
-          <div class="card" style="margin-bottom:24px;" id="dashDueCard">
-            <div class="card-head"><div><div class="eyebrow">Follow-ups</div><h2 style="margin:0;">Due soon</h2></div></div>
-            <div class="card-body" id="dashDue"></div>
+          <div class="dash-two">
+            <div class="card" id="dashSitesCard"><div class="card-head"><div><div class="eyebrow">Your shortlist</div><h2 style="margin:0;">Sites for your active business</h2></div></div><div class="card-body" id="dashSites"></div></div>
+            <div class="card" id="dashDueCard"><div class="card-head"><div><div class="eyebrow">Follow-ups</div><h2 style="margin:0;">Due soon</h2></div></div><div class="card-body" id="dashDue"></div></div>
           </div>
-
-          <!-- Real shortlist summary (built by js/ui/sites.js) -->
-          <div class="card" style="margin-bottom:24px;" id="dashSitesCard">
-            <div class="card-head"><div><div class="eyebrow">Your shortlist</div><h2 style="margin:0;">Sites for your active business</h2></div></div>
-            <div class="card-body" id="dashSites"></div>
+          <div class="dash-two" style="margin-top:24px;">
+            <div class="card" id="dashWatchCard"><div class="card-head"><div><div class="eyebrow">Area watch</div><h2 style="margin:0;">What changed around your sites</h2></div></div><div class="card-body" id="dashWatch"></div></div>
+            <div class="card"><div class="card-head"><div><div class="eyebrow">Activity</div><h2 style="margin:0;">Recent activity</h2></div></div><div class="card-body" id="recentActivityList"></div></div>
           </div>
-
-          <details class="sample-block"><summary>Sample corridors — demo data, not scored for your business</summary>
-          <!-- KPI Cards -->
-          <div class="stats-grid">
-            <div class="card stat-card">
-              <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-              <div class="stat-label">Top Match Score</div>
-              <div class="stat-value" id="kpiTopScore">91 / 100</div>
-              <div class="stat-note" id="kpiTopSite">Street 282 Corner, BKK1</div>
-            </div>
-
-            <div class="card stat-card">
-              <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-              <div class="stat-label">Avg. Evaluated Rent</div>
-              <div class="stat-value" id="kpiAvgRent">$2,140</div>
-              <div class="stat-note" id="kpiWithinBudget">6 of 8 sites within your budget</div>
-            </div>
-
-            <div class="card stat-card">
-              <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-              <div class="stat-label">Peak Corridor Traffic</div>
-              <div class="stat-value">4,850/day</div>
-              <div class="stat-note">Sisowath Quay &amp; BKK1 Spine</div>
-            </div>
-
-            <div class="card stat-card">
-              <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div>
-              <div class="stat-label">Shortlisted Sites</div>
-              <div class="stat-value" id="kpiSavedCount">2 Sites</div>
-              <div class="stat-note"><a href="#saved" data-nav="saved" style="color:var(--green);font-weight:700;text-decoration:none;">Review shortlist →</a></div>
-            </div>
-          </div>
-
-          <div class="dashboard-grid">
-            <!-- Hero Spotlight -->
-            <div class="card hero-card">
-              <div class="hero-copy">
-                <div class="eyebrow">Corridor Insight · Q4 2026</div>
-                <h2 id="heroHeadline">BKK1 &amp; Toul Tom Poung lead specialty café growth in Phnom Penh</h2>
-                <p id="heroDesc">High expat density, morning commuter flow along Pasteur (St. 51), and strong specialty beverage spending power make southern BKK1 your highest-converting zone within budget.</p>
-                <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                  <button class="btn btn-primary btn-sm" data-nav="explore">Inspect Top Sites on Map</button>
-                  <button class="btn btn-sm" data-nav="copilot">Ask AI About Districts</button>
-                </div>
-              </div>
-              <div class="hero-image"></div>
-            </div>
-
-            <!-- Top Ranked Sites -->
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <h2>Highest Scoring Locations</h2>
-                  <p>Ranked live by your active profile weights</p>
-                </div>
-                <button class="btn btn-soft btn-sm" data-nav="explore">View All 8</button>
-              </div>
-              <div class="card-body" id="overviewTopList">
-                <!-- Populated dynamically -->
-              </div>
-            </div>
-          </div>
-
-          <div class="dashboard-bottom">
-            <!-- Recent Activity (retention) -->
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <h2>Recent Activity</h2>
-                  <p>Your latest saves, comparisons and profile edits</p>
-                </div>
-              </div>
-              <div class="card-body" id="recentActivityList">
-                <!-- Populated dynamically -->
-              </div>
-            </div>
-
-            <!-- Mini Interactive Map Preview -->
-            <div class="card">
-              <div class="card-head" style="margin-bottom:12px;">
-                <div>
-                  <h2>Phnom Penh Spatial Coverage</h2>
-                  <p>Click any pin to inspect site score or open full map workspace</p>
-                </div>
-                <button class="btn btn-sm" data-nav="explore">Expand Map</button>
-              </div>
-              <div class="card-body" style="padding-top:4px;">
-                <div class="map-wrapper mini">
-                  <div id="miniLeafletMap"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- District Rent vs Footfall Benchmark -->
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <h2>District Rent Benchmarks</h2>
-                  <p>Typical monthly retail lease (80–120 sqm)</p>
-                </div>
-              </div>
-              <div class="card-body" id="districtBenchmarkList">
-                <!-- Populated dynamically -->
-              </div>
-            </div>
-          </div>
-        
-          </details>
         </section>
 
         <!-- ==================== VIEW 2: EXPLORE & MAP ==================== -->
-        <!-- legacy sample-site view: never shown; replaced by the real-data view below. Scheduled for removal. -->
-        <section id="view-explore-legacy" class="app-view hidden" hidden aria-hidden="true">
-          <div class="page-heading">
-            <div>
-              <div class="eyebrow">Interactive Spatial Explorer</div>
-              <h1>Phnom Penh Commercial Sites</h1>
-              <p>Select any location card or map pin to inspect weighted feasibility metrics, toggle shortlist bookmarks, or queue up to 3 sites for side-by-side comparison.</p>
-            </div>
-            <div class="page-actions">
-              <button class="btn" id="exploreEditCriteriaBtn">Adjust Weights</button>
-              <button class="btn btn-primary" data-nav="compare" id="exploreGoCompareBtn">Compare Selected (2)</button>
-            </div>
-          </div>
-
-          <div class="explore-grid">
-            <!-- Left Column: Filterable List -->
-            <div class="card" style="padding:16px;">
-              <div class="filter-bar">
-                <select class="filter-select district-filter" id="districtFilterExplore" aria-label="Filter results by district">
-                  <option value="all">All Districts (8)</option>
-                  <option value="BKK1">BKK1</option>
-                  <option value="Toul Kork">Toul Kork</option>
-                  <option value="Toul Tom Poung">Toul Tom Poung (Russian Market)</option>
-                  <option value="Daun Penh">Daun Penh / Riverside</option>
-                  <option value="Koh Pich">Koh Pich</option>
-                  <option value="Sen Sok">Sen Sok</option>
-                </select>
-                <select class="filter-select budget-filter" id="budgetFilterExplore" aria-label="Filter results by monthly rent budget">
-                  <option value="all">All Rents</option>
-                  <option value="within">Within My Budget</option>
-                </select>
-                <select class="filter-select" id="sortFilter" aria-label="Sort results">
-                  <option value="score">Sort: Best Match</option>
-                  <option value="rent-asc">Sort: Lowest Rent</option>
-                  <option value="traffic-desc">Sort: Highest Traffic</option>
-                </select>
-                <select class="filter-select" id="radiusFilter" aria-label="Analysis radius in metres">
-                  <option value="500">500 m radius</option>
-                  <option value="1000" selected>1 km radius</option>
-                  <option value="2000">2 km radius</option>
-                </select>
-              </div>
-
-              <div class="result-list" id="exploreResultList">
-                <!-- Populated dynamically -->
-              </div>
-              <div class="result-list" id="explorePoiList" style="margin-top:10px; max-height:none; overflow:visible;">
-                <!-- Additional OSM candidate locations beyond the 8 scored sites -->
-              </div>
-            </div>
-
-            <!-- Right Column: Real Leaflet Map -->
-            <div class="card" style="padding:14px;">
-              <div class="map-wrapper">
-                <div class="map-overlay-top">
-                  <div class="map-filter-pills" id="mapLayerToggle">
-                    <button class="active" data-mapfilter="all">All Sites</button>
-                    <button data-mapfilter="top">Score 80+</button>
-                    <button data-mapfilter="saved">Shortlisted</button>
-                  </div>
-                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; pointer-events:auto;">
-                  <button class="map-recenter-btn" id="recenterMapBtn">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                    Center Phnom Penh
-                  </button>
-                  <button class="map-recenter-btn" id="radiusCirclesBtn" aria-pressed="true" title="Show catchment radius rings (500 / 1000 / 2000 m)">Radius Rings</button>
-                  <button class="map-recenter-btn" id="poiToggleBtn" aria-pressed="true" title="Show or hide imported OpenStreetMap points of interest">POI Layer</button>
-                  </div>
-                </div>
-
-                <div id="leafletMap"></div>
-
-                <div class="map-filter-note hidden" id="mapFilterNote"></div>
-
-                <div class="map-legend-box">
-                  <span class="legend-dot-wrap"><span class="ldot" style="background:#c98724;"></span> Top Match (85+)</span>
-                  <span class="legend-dot-wrap"><span class="ldot" style="background:#2563EB;"></span> Viable Fit (70–84)</span>
-                  <span class="legend-dot-wrap"><span class="ldot" style="background:#172554; border:2px solid #2DD4BF;"></span> Active Selection</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Selected Site Deep-Dive Intelligence Panel -->
-          <div class="detail-grid" id="siteDetailPanel">
-            <!-- Populated dynamically -->
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 3: COMPARE SITES ==================== -->
-        <!-- legacy sample-site view: never shown; replaced by the real-data view below. Scheduled for removal. -->
-        <section id="view-compare-legacy" class="app-view hidden" hidden aria-hidden="true">
-          <div class="page-heading">
-            <div>
-              <div class="eyebrow">Side-by-Side Decision Matrix</div>
-              <h1>Compare Candidate Locations</h1>
-              <p>Evaluate up to 3 Phnom Penh locations across lease economics, foot traffic, competition density, and demographic alignment. Category leaders are highlighted in green.</p>
-            </div>
-            <div class="page-actions">
-              <button class="btn" id="copyBriefBtn">Copy Decision Brief</button>
-              <button class="btn btn-primary" data-nav="explore">+ Add / Change Sites</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="table-wrap" id="compareTableContainer">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 4: SAVED SHORTLIST ==================== -->
-        <!-- legacy sample-site view: never shown; replaced by the real-data view below. Scheduled for removal. -->
-        <section id="view-saved-legacy" class="app-view hidden" hidden aria-hidden="true">
-          <div class="page-heading">
-            <div>
-              <div class="eyebrow">Founder Workspace</div>
-              <h1>Saved Site Shortlist</h1>
-              <p>Organize your bookmarked Phnom Penh properties, record site-visit notes, and move top picks into side-by-side comparison.</p>
-            </div>
-            <div class="page-actions">
-              <button class="btn btn-primary" data-nav="explore">Browse More Locations</button>
-            </div>
-          </div>
-
-          <div class="saved-grid" id="savedSitesGrid">
-            <!-- Populated dynamically -->
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 5: AI LOCATION COPILOT ==================== -->
+                <!-- ==================== VIEW 3: COMPARE SITES ==================== -->
+                <!-- ==================== VIEW 4: SAVED SHORTLIST ==================== -->
+                <!-- ==================== VIEW 5: AI LOCATION COPILOT ==================== -->
         <section id="view-copilot" class="app-view hidden">
           <div class="page-heading">
             <div>
@@ -670,198 +320,8 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 6: SCORING CRITERIA ==================== -->
-        <section id="view-criteria" class="app-view hidden">
-          <div class="page-heading">
-            <div>
-              <div class="eyebrow">Scoring Engine Configuration</div>
-              <h1>Business Profile &amp; Weights</h1>
-              <p>Adjust your business concept, maximum monthly lease, and priority weights below. Every location score across Phnom Penh updates immediately.</p>
-            </div>
-            <div class="page-actions">
-              <button class="btn btn-primary" id="saveCriteriaApplyBtn">Apply &amp; View Map</button>
-            </div>
-          </div>
-
-          <div class="card card-body" style="max-width:860px;">
-            <div class="form-grid">
-              <div class="field full">
-                <label>1. Business Concept / Category</label>
-                <div class="choice-row" id="criteriaConceptChoices">
-                  <button type="button" class="choice active" data-concept="Specialty Café">Specialty Café</button>
-                  <button type="button" class="choice" data-concept="Fast-Casual Dining">Fast-Casual Dining</button>
-                  <button type="button" class="choice" data-concept="Boutique Retail">Boutique Retail</button>
-                  <button type="button" class="choice" data-concept="Co-working & Studio">Co-working &amp; Studio</button>
-                </div>
-                <small style="display:block; font-size:11px; color:var(--muted); margin-top:6px;">
-                  Or type a custom business type below:
-                </small>
-              </div>
-              <div class="field">
-                <label for="customBusinessType" style="font-size:13px;">Custom business type</label>
-                <input type="text" id="customBusinessType" class="field-input" 
-                       placeholder="e.g., Bakery, Co-working Space, Pharmacy, Bar">
-              </div>
-
-              <div class="field">
-                <label for="criteriaBudgetSlider">2. Maximum Monthly Lease Budget (USD)</label>
-                <div class="range-wrap">
-                  <input type="range" id="criteriaBudgetSlider" min="1000" max="4500" step="100" value="2500">
-                  <span class="range-output" id="criteriaBudgetVal">$2,500</span>
-                </div>
-                <span class="field-hint">Sites above this threshold receive a proportional budget penalty.</span>
-              </div>
-
-              <div class="field">
-                <label for="criteriaTrafficSlider">3. Foot Traffic Priority Weight</label>
-                <div class="range-wrap">
-                  <input type="range" id="criteriaTrafficSlider" min="1" max="5" step="1" value="4">
-                  <span class="range-output" id="criteriaTrafficVal">High (4/5)</span>
-                </div>
-                <span class="field-hint">Higher values favor high-pedestrian corridors like BKK1 &amp; Riverside.</span>
-              </div>
-
-              <div class="field">
-                <label for="criteriaCompSlider">4. Low-Competition Preference</label>
-                <div class="range-wrap">
-                  <input type="range" id="criteriaCompSlider" min="1" max="5" step="1" value="3">
-                  <span class="range-output" id="criteriaCompVal">Balanced (3/5)</span>
-                </div>
-                <span class="field-hint">Higher values reward emerging pockets with fewer direct rivals.</span>
-              </div>
-
-              <div class="field">
-                <label for="criteriaParkingSelect">5. Moto &amp; Car Parking Requirement</label>
-                <select id="criteriaParkingSelect" class="field-select">
-                  <option value="moderate">Standard Street / Moto Parking</option>
-                  <option value="high">Dedicated Car &amp; Moto Forecourt Required</option>
-                  <option value="low">Walk-in Pedestrian Focus (Low Parking Need)</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 7: MY RESEARCH ==================== -->
-        <section id="view-research" class="app-view hidden">
-          <div class="page-heading">
-            <div>
-              <div class="eyebrow">Research Workspace</div>
-              <h1>My Research</h1>
-              <p>Group saved locations, comparisons, and field notes into research projects you can revisit later.</p>
-            </div>
-            <div class="page-actions">
-              <button class="btn btn-primary" id="newProjectBtn">+ New Research Project</button>
-            </div>
-          </div>
-
-          <div id="projectListView">
-            <div class="stats-grid" id="projectStatsGrid" style="margin-bottom:18px;"></div>
-            <div class="saved-grid" id="projectListGrid"></div>
-          </div>
-
-          <div id="projectDetailView" class="hidden">
-            <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
-              <button class="btn btn-soft btn-sm" id="backToProjectsBtn">← All Projects</button>
-              <span class="pill green" id="projectDetailBadge">Project</span>
-              <span style="font-size:12.5px; color:var(--muted);" id="projectDetailMeta"></span>
-            </div>
-
-            <div class="card" style="margin-bottom:16px;">
-              <div class="card-head">
-                <div>
-                  <h2 id="projectDetailTitle">Project</h2>
-                  <p id="projectDetailDesc"></p>
-                </div>
-                <div style="display:flex; gap:8px;">
-                  <button class="btn btn-soft btn-sm" id="projectSaveSnapshotBtn">Save Current Selection</button>
-                  <button class="btn btn-primary btn-sm" id="projectReportBtn">Open Report</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="choice-row" id="projectTabs" style="margin-bottom:14px;">
-              <button type="button" class="choice active" data-ptab="overview">Overview</button>
-              <button type="button" class="choice" data-ptab="saved">Saved Locations</button>
-              <button type="button" class="choice" data-ptab="compare">Comparisons</button>
-              <button type="button" class="choice" data-ptab="notes">Notes</button>
-              <button type="button" class="choice" data-ptab="copilot">Copilot</button>
-            </div>
-
-            <div id="projectTabContent"></div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 8: ANALYTICS ==================== -->
-        <!-- legacy sample-site analytics: never shown; replaced by the real-data view below -->
-        <section id="view-analytics-legacy" class="app-view hidden" hidden aria-hidden="true">
-          <div class="page-heading">
-            <div>
-              <div class="eyebrow">Decision Support</div>
-              <h1>Analytics Dashboard</h1>
-              <p>Visual analysis of your evaluated Phnom Penh sites — score distribution, rent vs. foot traffic, and district averages.</p>
-            </div>
-            <div class="page-actions">
-              <button class="btn" id="analyticsExportBtn">Export CSV</button>
-              <button class="btn btn-primary" id="analyticsReportBtn">Download Report</button>
-            </div>
-          </div>
-
-          <div class="stats-grid" id="analyticsStats" style="margin-bottom:18px;"></div>
-
-          <div class="dashboard-grid">
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <h2>Score Distribution</h2>
-                  <p>Match score across all evaluated sites</p>
-                </div>
-              </div>
-              <div class="card-body" id="analyticsScoreChart"></div>
-            </div>
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <h2>Rent vs. Foot Traffic</h2>
-                  <p>Monthly lease against daily pedestrians</p>
-                </div>
-              </div>
-              <div class="card-body" id="analyticsScatterChart"></div>
-            </div>
-          </div>
-
-          <div class="dashboard-bottom">
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <h2>District Averages</h2>
-                  <p>Mean score and rent by district</p>
-                </div>
-              </div>
-              <div class="card-body" id="analyticsDistrictChart"></div>
-            </div>
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <h2>Scoring Factor Breakdown</h2>
-                  <p>How each factor contributes to your top site</p>
-                </div>
-              </div>
-              <div class="card-body" id="analyticsFactorChart"></div>
-            </div>
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <h2>Budget Bands</h2>
-                  <p>Sites grouped by monthly rent vs your ceiling</p>
-                </div>
-              </div>
-              <div class="card-body" id="analyticsBudgetChart"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 9: SETTINGS ==================== -->
+                        <!-- ==================== VIEW 8: ANALYTICS ==================== -->
+                <!-- ==================== VIEW 9: SETTINGS ==================== -->
         <section id="view-settings" class="app-view hidden">
           <div class="page-heading">
             <div>
@@ -943,27 +403,7 @@
               <div id="openDatasetList"><div class="ds-meta">Loading datasets…</div></div>
             </div>
 
-            <div class="card card-body" style="max-width:760px; margin-bottom:16px;">
-              <h2 style="font-size:16px; margin-bottom:6px;">Data Sources</h2>
-              <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">
-                UrbanScope combines open geographic data with clearly-labelled demonstration records.
-              </p>
-              <div id="dataSourceList"></div>
-            </div>
-
-            <div class="card card-body" style="max-width:760px;">
-              <h2 style="font-size:16px; margin-bottom:6px;">Live OpenStreetMap Import</h2>
-              <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
-                Optionally query the live Overpass API for real café and restaurant points of interest in Phnom Penh.
-                Imported POIs appear on the map as supplementary markers. Falls back to default map tiles if offline.
-              </p>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-primary btn-sm" id="fetchOsmBtn">Fetch Live OSM Data</button>
-                <button class="btn btn-soft btn-sm" id="clearOsmBtn">Clear Imported POIs</button>
-              </div>
-              <div id="osmStatus" role="status" aria-live="polite" style="margin-top:10px; font-size:12.5px; color:var(--muted);">No live data imported yet.</div>
-            </div>
-          </div>
+                                  </div>
         </section>
 
       </main>
@@ -1038,24 +478,7 @@
     </div>
   </div>
 
-  <!-- Sticky Bottom Comparison Dock -->
-  <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
-    <div class="modal-card" style="max-width:760px;">
-      <div class="modal-header">
-        <h2 id="reportModalTitle">Business Location Report</h2>
-      </div>
-      <div class="modal-body">
-        <div id="reportContent" style="max-height:420px; overflow:auto; font-size:13px; line-height:1.65;"></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-sm" id="closeReportModal">Close</button>
-        <button type="button" class="btn btn-sm" id="generateReportBtn">Generate Report</button>
-        <button type="button" class="btn btn-primary btn-sm" id="downloadReportBtn">Download Report</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="compare-dock" id="compareDock">
+    <div class="compare-dock" id="compareDock">
     <div style="font-size:13px; font-weight:700;">Compare Queue:</div>
     <div class="compare-dock-chips" id="compareDockChips"></div>
     <button class="btn btn-sm" style="background:var(--lime); color:var(--green-dark); border:0;" data-nav="compare">
@@ -1093,8 +516,6 @@
 
   <!-- Modal backdrop removed -- completed wizard consolidation -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <!-- Scoring bundle: WorldPop population + OSM competition/facilities per site -->
-  <script src="data/factor_bundle.js"></script>
   <!-- UrbanScope foundation (classic scripts so the prototype still opens from file://) -->
   <script src="js/core/ns.js"></script>
   <script src="js/core/geo.js"></script>
@@ -1114,6 +535,7 @@
   <script src="js/core/plans.js"></script>
   <script src="js/core/listings.js"></script>
   <script src="js/core/reports.js"></script>
+  <script src="js/core/area.js"></script>
   <script src="js/data/open.js"></script>
   <script src="js/core/boot.js"></script>
   <script src="js/ui/wizard.js"></script>
@@ -1123,6 +545,7 @@
   <script src="js/ui/analytics.js"></script>
   <script src="js/ui/ideas.js"></script>
   <script src="js/ui/manage.js"></script>
+  <script src="js/ui/area.js"></script>
   <script src="js/ui/plans.js"></script>
   <script src="js/ui/listings.js"></script>
   <script src="js/ui/admin.js"></script>

@@ -80,14 +80,6 @@
   function activate(id, quiet) {
     var b = US.business.get(id); if (!b) return;
     US.business.setActive(id);
-    var s = root.state || (typeof state !== "undefined" ? state : null);
-    if (s) {
-      s.activeBusinessId = id;
-      var p = US.business.toLegacy(b);
-      s.profile = { concept: p.concept, maxBudget: p.maxBudget, trafficWeight: p.trafficWeight, lowCompWeight: p.lowCompWeight, parkingNeed: p.parkingNeed };
-      US.storage.set("urbanProfile", JSON.stringify(s.profile));
-    }
-    if (app("syncCriteriaControls")) root.syncCriteriaControls();
     if (app("renderAll")) root.renderAll();
     renderCards(); renderWorkspace();
     if (!quiet) toast("Active business: " + b.name);
@@ -124,9 +116,9 @@
     var go = function () {
       US.business.remove(id);
       var next = US.business.getActiveId();
-      if (next) activate(next, true); else { US.storage.remove("urbanProfile"); if (app("renderAll")) root.renderAll(); }
+      if (next) activate(next, true); else if (app("renderAll")) root.renderAll();
       renderCards();
-      if (root.state && root.state.view === "business") root.switchView(US.business.list().length ? "businesses" : "overview");
+      if (typeof state !== "undefined" && state.view === "business") root.switchView(US.business.list().length ? "businesses" : "overview");
       toast("Removed " + b.name);
     };
     if (app("openPhase1Confirm")) root.openPhase1Confirm("Remove “" + b.name + "”?", "This removes the business profile. Research projects and saved sites stay in your account.", go);
@@ -140,7 +132,7 @@
     if (a === "new") newBusiness();
     else if (a === "open") openWorkspace(id);
     else if (a === "activate") activate(id);
-    else if (a === "find") { activate(id, true); if (app("evaluateLocation")) root.evaluateLocation(id); }
+    else if (a === "find") { activate(id, true); root.switchView("explore"); }
     else if (a === "edit") { if (requireAccount()) US.ui.wizard.open({ businessId: id, onDone: afterSave }); }
     else if (a === "remove") remove(id);
     else if (a === "ideas") root.switchView("ideas");
@@ -151,7 +143,7 @@
   function registerTab(tab) { tabs = tabs.filter(function (x) { return x.id !== tab.id; }); tabs.push(tab); tabs.sort(function (a, b) { return (a.order || 50) - (b.order || 50); }); }
 
   function tabOverview(b) {
-    var t = US.types.get(b.typeId), note = US.business.scoringNote(b);
+    var t = US.types.get(b.typeId), note = t && !t.tuned ? "Custom type: it uses a generic model. Competitors and customer magnets are the ones you chose, not tuned research." : "";
     var area = b.areaSqm || {};
     return '<div class="ws-grid">' +
       '<section class="ws-card"><h3>Your brief <span class="prov prov-user">Yours</span></h3><dl class="biz-facts wide">' +

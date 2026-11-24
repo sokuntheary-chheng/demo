@@ -2,9 +2,6 @@
  *
  * A business is USER-class data. It stores what the person told us: type, mode, budget, area,
  * priorities and hard/soft criteria. It never stores scores (those are calculated, per site).
- *
- * Also provides toLegacy(): a projection onto the fields the older scoring/UI code still reads,
- * so nothing breaks while Phase C moves scoring onto real data.
  */
 (function (root) {
   "use strict";
@@ -116,38 +113,6 @@
   }
   function setActive(id) { if (id) US.storage.set(ACTIVE_KEY, id); else US.storage.remove(ACTIVE_KEY); }
 
-  // ---- projection for the pre-Phase-C scoring code -------------------------------------------
-  // Sample-site scoring only knows 4 concepts. Until Phase C scores any point from real data, each
-  // type is mapped to its closest sample concept. The mapping is shown to the user (scoringNote).
-  var LEGACY_OF = { specialty_cafe: "Specialty Café", fast_casual: "Fast-Casual Dining", boutique: "Boutique Retail", coworking: "Co-working & Studio" };
-  var PROXY_BY_CAT = { food: "Fast-Casual Dining", retail: "Boutique Retail", personal_care: "Boutique Retail",
-    professional: "Co-working & Studio", health: "Boutique Retail", hospitality: "Co-working & Studio" };
-
-  function scoringConcept(type) {
-    if (!type) return "Specialty Café";
-    if (LEGACY_OF[type.id]) return LEGACY_OF[type.id];
-    if (type.parentCat === "food" && (type.competitorSubs || []).indexOf("cafe") >= 0) return "Specialty Café";
-    return PROXY_BY_CAT[type.parentCat] || "Specialty Café";
-  }
-  function scoringNote(biz) {
-    var type = US.types.get(biz.typeId);
-    if (!type) return "";
-    var c = scoringConcept(type);
-    return LEGACY_OF[type.id] ? "" : "Sample-site scores use the closest built-in model (" + c + ") until real-data scoring arrives.";
-  }
-
-  function toLegacy(biz) {
-    var type = US.types.get(biz.typeId);
-    var b = US.schema.normalizeBudget(biz.budget);
-    return {
-      id: biz.id, name: biz.name,
-      concept: scoringConcept(type), conceptLabel: type ? type.label : "Unknown type",
-      maxBudget: b.max !== null ? b.max : 99999,
-      trafficWeight: biz.traffic, lowCompWeight: biz.competition, parkingNeed: biz.parking,
-      createdAt: biz.createdAt, typeId: biz.typeId, mode: biz.mode, budget: b
-    };
-  }
-
   /** One-time import of the previous "userBusinesses" JSON list into the repository. */
   function migrateLegacy() {
     if (US.storage.get(MIGRATED_KEY, null)) return 0;
@@ -176,7 +141,7 @@
   US.business = {
     PARKING: PARKING, repo: repo, validate: validate, create: create, update: update, remove: remove,
     list: list, get: get, getActiveId: getActiveId, setActive: setActive,
-    describeBudget: describeBudget, toLegacy: toLegacy, scoringConcept: scoringConcept, scoringNote: scoringNote,
+    describeBudget: describeBudget,
     migrateLegacy: migrateLegacy
   };
 })(typeof window !== "undefined" ? window : globalThis);
