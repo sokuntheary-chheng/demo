@@ -1549,7 +1549,7 @@
             <input type="text" id="globalSearchInput" aria-label="Search locations" placeholder="Search BKK1, Toul Kork, street...">
           </div>
 
-          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
 
@@ -1562,8 +1562,8 @@
         </div>
 
         <div class="top-actions">
-          <button class="btn btn-primary btn-sm" data-nav="explore">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+          <button class="btn btn-primary btn-sm" data-nav="explore" aria-label="Explore &amp; Map" title="Explore &amp; Map">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
           </button>
 
           <!-- Map Business Type Filter -->
@@ -1599,7 +1599,7 @@
         z-index: 20;
         ">
         <div style="display: flex; align-items: center; gap: 12px;">
-          <button class="btn btn-soft" id="mobileMenuBtn" style="width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;" aria-label="Open sidebar">
+          <button class="btn btn-soft" id="sidebarToggleBtn" style="width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;" aria-label="Open sidebar" aria-expanded="false" aria-controls="sidebar">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <div style="display: flex; align-items: center; gap: 8px;">
@@ -1614,7 +1614,7 @@
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <select class="filter-select" id="districtFilter" style="padding: 6px 10px; font-size: 12px;">
+          <select class="filter-select district-filter" id="districtFilter" aria-label="Filter by district" style="padding: 6px 10px; font-size: 12px;">
             <option value="all">All Districts</option>
             <option value="BKK1">BKK1</option>
             <option value="Toul Kork">Toul Kork</option>
@@ -1623,7 +1623,7 @@
             <option value="Koh Pich">Koh Pich</option>
             <option value="Sen Sok">Sen Sok</option>
           </select>
-          <select class="filter-select" id="budgetFilter" style="padding: 6px 10px; font-size: 12px;">
+          <select class="filter-select budget-filter" id="budgetFilter" aria-label="Filter by monthly rent budget" style="padding: 6px 10px; font-size: 12px;">
             <option value="all">All Rents</option>
             <option value="within">Within Budget</option>
           </select>
@@ -1876,7 +1876,7 @@
             <!-- Left Column: Filterable List -->
             <div class="card" style="padding:16px;">
               <div class="filter-bar">
-                <select class="filter-select" id="districtFilter">
+                <select class="filter-select district-filter" id="districtFilterExplore" aria-label="Filter results by district">
                   <option value="all">All Districts (8)</option>
                   <option value="BKK1">BKK1</option>
                   <option value="Toul Kork">Toul Kork</option>
@@ -1885,16 +1885,16 @@
                   <option value="Koh Pich">Koh Pich</option>
                   <option value="Sen Sok">Sen Sok</option>
                 </select>
-                <select class="filter-select" id="budgetFilter">
+                <select class="filter-select budget-filter" id="budgetFilterExplore" aria-label="Filter results by monthly rent budget">
                   <option value="all">All Rents</option>
                   <option value="within">Within My Budget</option>
                 </select>
-                <select class="filter-select" id="sortFilter">
+                <select class="filter-select" id="sortFilter" aria-label="Sort results">
                   <option value="score">Sort: Best Match</option>
                   <option value="rent-asc">Sort: Lowest Rent</option>
                   <option value="traffic-desc">Sort: Highest Traffic</option>
                 </select>
-                <select class="filter-select" id="radiusFilter">
+                <select class="filter-select" id="radiusFilter" aria-label="Analysis radius in metres">
                   <option value="500">500 m radius</option>
                   <option value="1000" selected>1 km radius</option>
                   <option value="2000">2 km radius</option>
@@ -1903,6 +1903,9 @@
 
               <div class="result-list" id="exploreResultList">
                 <!-- Populated dynamically -->
+              </div>
+              <div class="result-list" id="explorePoiList" style="margin-top:10px; max-height:none; overflow:visible;">
+                <!-- Additional OSM candidate locations beyond the 8 scored sites -->
               </div>
             </div>
 
@@ -1915,10 +1918,14 @@
                     <button data-mapfilter="top">Score 80+</button>
                     <button data-mapfilter="saved">Shortlisted</button>
                   </div>
+                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; pointer-events:auto;">
                   <button class="map-recenter-btn" id="recenterMapBtn">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     Center Phnom Penh
                   </button>
+                  <button class="map-recenter-btn" id="radiusCirclesBtn" aria-pressed="true" title="Show catchment radius rings (500 / 1000 / 2000 m)">Radius Rings</button>
+                  <button class="map-recenter-btn" id="poiToggleBtn" aria-pressed="true" title="Show or hide imported OpenStreetMap points of interest">POI Layer</button>
+                  </div>
                 </div>
 
                 <div id="leafletMap"></div>
@@ -1999,21 +2006,24 @@
                 <div class="chat-subtitle">Grounded in your live scoring weights &amp; 8 evaluated sites</div>
               </div>
               <div class="chat-context" id="chatContextBadge">Focus: Street 282 Corner, BKK1</div>
-              <button class="btn btn-soft btn-sm" id="chatModeToggle" style="margin-left:auto;" title="Switch between business-owner and pre-owner guidance">Mode: Business Owner</button>
+              <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-soft btn-sm chat-mode-toggle" id="chatModeToggle" type="button" title="Switch between business-owner and pre-owner guidance">Mode: Business Owner</button>
+                <button class="btn btn-soft btn-sm chat-reset" id="resetChatBtn" type="button" title="Clear this conversation">Reset chat</button>
+              </div>
             </div>
 
             <div class="chat-body" id="chatMessages">
               <!-- Populated dynamically -->
             </div>
 
-            <div class="suggestions" id="chatSuggestions">
+            <div class="suggestions chat-sug-owner" id="chatSuggestions">
               <button data-prompt="Why is my #1 ranked location outperforming the others?">Why is my #1 site ranked highest?</button>
               <button data-prompt="Compare BKK1 vs Toul Tom Poung for my budget and concept.">Compare BKK1 vs Toul Tom Poung</button>
               <button data-prompt="What are the main lease or parking risks at my selected site?">Analyze risks at selected site</button>
               <button data-prompt="Which site offers the best rent-to-foot-traffic value?">Best rent-to-traffic value?</button>
             </div>
 
-            <div class="suggestions hidden" id="chatSuggestionsPreowner">
+            <div class="suggestions hidden chat-sug-preowner" id="chatSuggestionsPreowner">
               <button data-prompt="I don't have a business yet. Which Phnom Penh district should I consider first?">Which district should I start with?</button>
               <button data-prompt="Suggest business types that fit a $1,500 to $2,500 monthly budget in Phnom Penh.">What business fits my budget?</button>
               <button data-prompt="I have no business yet. Compare the cheapest three sites for a first-time founder.">Cheapest 3 sites for a beginner?</button>
@@ -2022,7 +2032,7 @@
 
             <div class="chat-compose">
               <div class="compose-box">
-                <textarea id="chatInput" rows="1" placeholder="Ask about Phnom Penh rents, foot traffic, competitors, or compare two sites..."></textarea>
+                <textarea id="chatInput" rows="1" aria-label="Message the UrbanScope AI Site Copilot" placeholder="Ask about Phnom Penh rents, foot traffic, competitors, or compare two sites..."></textarea>
                 <button class="btn btn-primary btn-sm" id="sendChatBtn">Send</button>
               </div>
             </div>
@@ -2144,6 +2154,7 @@
               <button type="button" class="choice" data-ptab="saved">Saved Locations</button>
               <button type="button" class="choice" data-ptab="compare">Comparisons</button>
               <button type="button" class="choice" data-ptab="notes">Notes</button>
+              <button type="button" class="choice" data-ptab="copilot">Copilot</button>
             </div>
 
             <div id="projectTabContent"></div>
@@ -2310,6 +2321,75 @@
     </div>
   </div>
 
+  <!-- User Authentication Modal -->
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="auth-modal-card">
+      <div class="auth-header">
+        <div class="auth-close" id="authClose" role="button" tabindex="0" aria-label="Close sign-in dialog">&times;</div>
+        <div class="eyebrow">WELCOME BACK</div>
+        <h2 id="authModalTitle">Sign in to UrbanScope</h2>
+        <p>Sign in to access your saved business profiles.</p>
+      </div>
+      <div class="auth-body">
+        <div class="auth-field">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" placeholder="Email" autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password">
+          <div class="auth-hint">Minimum 8 characters</div>
+        </div>
+        <div class="auth-forgot">
+          <a href="javascript:void(0)" id="forgotPasswordLink">Forgot your password?</a>
+        </div>
+        <button class="btn-google" id="googleSignIn" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <button class="btn-signin" id="signInSubmit" type="button">Sign In</button>
+        <div class="auth-footer">
+          Don't have an account? <a href="javascript:void(0)" id="showSignUp">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign Up Modal (toggle from Sign In) -->
+  <div class="modal-backdrop hidden" id="signUpModal" role="dialog" aria-modal="true" aria-labelledby="signUpModalTitle">
+    <div class="auth-modal-card">
+      <div class="auth-header">
+        <div class="auth-close" id="signUpClose" role="button" tabindex="0" aria-label="Close sign-up dialog">&times;</div>
+        <div class="eyebrow">CREATE ACCOUNT</div>
+        <h2 id="signUpModalTitle">Join UrbanScope</h2>
+        <p>Create a free account to save your business profiles</p>
+      </div>
+      <div class="auth-body">
+        <div class="auth-field">
+          <label for="signUpBusinessName">Business Name</label>
+          <input type="text" id="signUpBusinessName" placeholder="e.g., My Café">
+        </div>
+        <div class="auth-field">
+          <label for="signUpEmail">Email</label>
+          <input type="email" id="signUpEmail" placeholder="Email" autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label for="signUpPassword">Password</label>
+          <input type="password" id="signUpPassword" placeholder="••••••••" autocomplete="new-password">
+          <div class="auth-hint">Minimum 8 characters</div>
+        </div>
+        <button class="btn-google" id="googleSignUp" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <button class="btn-signin" id="signUpSubmit" type="button">Sign Up</button>
+        <div class="auth-footer">
+          Already have an account? <a href="javascript:void(0)" id="showSignIn">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Sticky Bottom Comparison Dock -->
   <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
     <div class="modal-card" style="max-width:760px;">
@@ -2428,6 +2508,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Toast Notification (role=status + aria-live: P0 fix #3) -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Modal backdrop removed -- completed wizard consolidation -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -2593,6 +2676,7 @@
       activity: [],
       chatHistory: [],
       chatMode: "owner",
+      plan: "free",
       osmPois: []
     };
 
@@ -2638,7 +2722,11 @@
         : (bundle && bundle.default_radius) || dataRadius[0];
       const row = bundle && Array.isArray(bundle.sites)
         ? bundle.sites.find(s => s.id === site.id) : null;
-      const r = row ? row.radius[String(radiusM)] : null;
+      // Bundle v2 stores radii as direct keys on the site row; older builds
+      // nested them under row.radius. Support both so a shape mismatch can
+      // never throw (it would take down scoring for every site).
+      const radiusData = row && row.radius && typeof row.radius === "object" ? row.radius : row;
+      const r = radiusData ? radiusData[String(radiusM)] : null;
       const concept = state.profile.concept;
       const target = site.demographics ? site.demographics[concept] : undefined;
       const hasBundle = !!(row && r);
@@ -2784,22 +2872,33 @@
     let miniMap = null;
     let mainMarkersLayer = null;
     let miniMarkersLayer = null;
+    let radiusLayer = null;
 
     function initMaps() {
+      // Idempotent per map: renderAll runs this on every pass, and Leaflet
+      // throws "Map container is already initialized" on a second L.map().
+      // Also degrade gracefully if the Leaflet CDN has not arrived yet —
+      // a missing map must never abort the rest of the render pass.
+      if (typeof L === "undefined") return;
       const ppCenter = [11.5585, 104.9225];
       const tileUrl = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
       const tileAttr = '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>';
 
       // Main Explore Map
-      mainMap = L.map("leafletMap", { zoomControl: false }).setView(ppCenter, 13);
-      L.tileLayer(tileUrl, { attribution: tileAttr, maxZoom: 19 }).addTo(mainMap);
-      L.control.zoom({ position: "bottomright" }).addTo(mainMap);
-      mainMarkersLayer = L.layerGroup().addTo(mainMap);
+      if (!mainMap) {
+        mainMap = L.map("leafletMap", { zoomControl: false }).setView(ppCenter, 13);
+        L.tileLayer(tileUrl, { attribution: tileAttr, maxZoom: 19 }).addTo(mainMap);
+        L.control.zoom({ position: "bottomright" }).addTo(mainMap);
+        mainMarkersLayer = L.layerGroup().addTo(mainMap);
+        radiusLayer = L.layerGroup().addTo(mainMap);
+      }
 
       // Overview Mini Map
-      miniMap = L.map("miniLeafletMap", { zoomControl: false, attributionControl: false }).setView(ppCenter, 12);
-      L.tileLayer(tileUrl, { maxZoom: 18 }).addTo(miniMap);
-      miniMarkersLayer = L.layerGroup().addTo(miniMap);
+      if (!miniMap) {
+        miniMap = L.map("miniLeafletMap", { zoomControl: false, attributionControl: false }).setView(ppCenter, 12);
+        L.tileLayer(tileUrl, { maxZoom: 18 }).addTo(miniMap);
+        miniMarkersLayer = L.layerGroup().addTo(miniMap);
+      }
     }
 
     function renderMapMarkers(scoredSites) {
@@ -2809,8 +2908,9 @@
       miniMarkersLayer.clearLayers();
       let visibleOnMain = 0;
 
-      // Imported live OSM POIs (supplementary grey markers)
-      if (state.osmPois && state.osmPois.length > 0 && typeof L !== "undefined") {
+      // Imported live OSM POIs (supplementary grey markers) — toggleable
+      const showPois = state.filters.showPois !== false;
+      if (showPois && state.osmPois && state.osmPois.length > 0 && typeof L !== "undefined") {
         const osmIcon = L.divIcon({
           html: `<div class="us-marker" style="width:14px;height:14px;background:#9aa5a0;border-color:#7d8a83;font-size:0;"></div>`,
           className: "",
@@ -2880,6 +2980,50 @@
       });
 
       updateMapFilterNote(visibleOnMain, scoredSites.length);
+      renderRadiusCircles(scoredSites);
+    }
+
+    // Decision 6.4 A+B: scored markers + radius catchment circles at the
+    // three radii the scoring bundle carries (500 / 1000 / 2000 m).
+    // The selected site gets all three rings (active radius emphasised);
+    // other visible sites get a single subtle ring at the active radius.
+    function renderRadiusCircles(scoredSites) {
+      if (!radiusLayer || typeof L === "undefined") return;
+      radiusLayer.clearLayers();
+      if (state.filters.showRadiusCircles === false) return;
+
+      const bundle = getFactorBundle();
+      const radii = (bundle && Array.isArray(bundle.radii) && bundle.radii.length) ? bundle.radii : [500, 1000, 2000];
+      const activeRadius = radii.indexOf(state.filters.radius) > -1 ? state.filters.radius : radii[0];
+      const selected = scoredSites.find((s) => s.id === state.selectedSiteId);
+
+      const ringColor = "#2563EB";
+      scoredSites.forEach((site) => {
+        if (selected && site.id === selected.id) return;
+        L.circle([site.lat, site.lng], {
+          radius: activeRadius,
+          color: ringColor,
+          weight: 1,
+          opacity: 0.28,
+          fillOpacity: 0.03,
+          interactive: false
+        }).addTo(radiusLayer);
+      });
+
+      if (selected) {
+        radii.forEach((r) => {
+          const isActive = r === activeRadius;
+          L.circle([selected.lat, selected.lng], {
+            radius: r,
+            color: ringColor,
+            weight: isActive ? 2 : 1,
+            opacity: isActive ? 0.75 : 0.4,
+            dashArray: isActive ? null : "5 5",
+            fillOpacity: isActive ? 0.05 : 0,
+            interactive: false
+          }).bindTooltip(`${selected.name} — ${r} m catchment`, { sticky: true }).addTo(radiusLayer);
+        });
+      }
     }
 
     // A concept filter that hides every marker must say so, not silently blank
@@ -2950,6 +3094,7 @@
     }
     function showToast(msg) {
       const el = document.getElementById("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window._toastTimer);
@@ -3086,6 +3231,35 @@
         }).join("");
       }
 
+      // Phase 4: search beyond the 8 scored sites — surface imported OSM POIs
+      // (cafes, restaurants, facilities) as additional candidate locations.
+      const poiListEl = document.getElementById("explorePoiList");
+      if (poiListEl) {
+        const query = (state.filters.search || "").toLowerCase();
+        const pois = (state.osmPois || []).filter((p) => {
+          if (!query) return false;
+          return String(p.name || "").toLowerCase().includes(query)
+            || String(p.amenity || "").toLowerCase().includes(query);
+        });
+        poiListEl.innerHTML = pois.length
+          ? `<div style="padding:10px 12px 4px; font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;">Other candidate locations near you · ${pois.length} OpenStreetMap result${pois.length === 1 ? "" : "s"}</div>`
+            + pois.map((p) => `
+            <div class="result-card" onclick="UrbanScope.focusPoi('${p.id}')">
+              <div class="result-index" style="background:var(--canvas); color:var(--muted);">◎</div>
+              <div class="result-main">
+                <div class="result-title-row">
+                  <div class="result-title">${htmlEscape(p.name)}</div>
+                  <span class="pill" style="background:var(--canvas); color:var(--muted); border:1px solid var(--line);">Not scored</span>
+                </div>
+                <div class="result-meta">${htmlEscape(p.amenity || "poi")} · OpenStreetMap · ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</div>
+              </div>
+              <div class="result-right">
+                <div style="font-size:11px; color:var(--muted); text-align:center; max-width:74px;">Import a live POI layer or pick a scored site to evaluate</div>
+              </div>
+            </div>`).join("")
+          : "";
+      }
+
       // Render Detail Panel for Selected Site
       const selected = scoredSites.find(s => s.id === state.selectedSiteId) || scoredSites[0];
       const circumference = 2 * Math.PI * 38;
@@ -3131,12 +3305,24 @@
             </div>
           </div>
 
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; padding:9px 12px; background:var(--canvas); border:1px solid var(--line); border-radius:8px;">
+            <span class="pill ${selected.confidence === "high" ? "green" : selected.confidence === "low" ? "amber" : ""}" style="font-weight:700;">${htmlEscape(selected.confidenceLabel)} Confidence</span>
+            <span style="font-size:12px; color:var(--muted);">${htmlEscape(selected.confidenceReason)}</span>
+            <span style="font-size:11.5px; color:var(--muted); margin-left:auto;">Evidence mix: ${htmlEscape(selected.dataMix)}</span>
+          </div>
+
           <div class="factor-list">
             ${selected.breakdown.map(f => `
               <div class="factor-row ${f.status === "missing" ? "missing" : ""}">
-                <div class="factor-name">${htmlEscape(f.label)}</div>
+                <div class="factor-name">${htmlEscape(f.label)}
+                  ${f.badge ? `<span class="pill" style="font-size:9.5px; padding:1px 6px; margin-left:5px; background:${f.status === "synthetic" ? "#fcf6ea" : "#EFF6FF"}; color:${f.status === "synthetic" ? "#c98724" : "#2563EB"};">${htmlEscape(f.badge)}</span>` : ""}
+                </div>
                 <div class="factor-track"><div class="factor-fill ${f.warn ? "warn" : ""}" style="width:${factorBarWidth(f)}%;"></div></div>
                 <div class="factor-value">${factorValueText(f)}</div>
+                <div style="grid-column:1 / -1; font-size:11px; color:var(--muted); margin-top:-6px; display:flex; gap:10px; flex-wrap:wrap;">
+                  <span>${htmlEscape(f.evidence || "")}</span>
+                  <span style="margin-left:auto;">Weight ${Math.round(f.weight * 100)}%${f.status === "missing" ? " · excluded, renormalised" : (Math.abs(f.effWeight - f.weight) > 0.001 ? ` → effective ${Math.round(f.effWeight * 100)}%` : "")}</span>
+                </div>
               </div>
             `).join("")}
           </div>
@@ -3301,7 +3487,7 @@
             <h3>${s.name}</h3>
             <p>${s.district} · ${s.sqm} sqm · ${s.footTraffic.toLocaleString()} daily footfall</p>
             <label style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:4px;">Founder Field Notes</label>
-            <input type="text" class="saved-note-input" value="${(state.savedNotes[s.id] || "").replace(/"/g, "&quot;")}"
+            <input type="text" class="saved-note-input" aria-label="Field note for this saved site" value="${(state.savedNotes[s.id] || "").replace(/"/g, "&quot;")}"
               placeholder="Add landlord contact or visit notes..."
               onchange="UrbanScope.updateSiteNote('${s.id}', this.value)">
             <div class="saved-card-footer">
@@ -3542,6 +3728,19 @@
     
 
     // ==================== 5f. ACTIVITY FEED ====================
+    function timeAgo(iso) {
+      const diff = Date.now() - new Date(iso).getTime();
+      if (!isFinite(diff)) return "";
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return "just now";
+      if (mins < 60) return mins + "m ago";
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return hrs + "h ago";
+      const days = Math.floor(hrs / 24);
+      if (days < 30) return days + "d ago";
+      return new Date(iso).toLocaleDateString();
+    }
+
     function renderRecentActivity() {
       const el = document.getElementById("recentActivityList");
       if (!el) return;
@@ -3563,19 +3762,45 @@
     
 
     // ==================== 6. AI COPILOT ENGINE ====================
+    // Chat history is scoped to the active research project when one is open
+    // (decision: per-project chat history), and falls back to the global
+    // session log otherwise.
+    function getChatLog() {
+      const p = getActiveProject();
+      if (p) {
+        if (!Array.isArray(p.chatHistory)) p.chatHistory = [];
+        return p.chatHistory;
+      }
+      if (!Array.isArray(state.chatHistory)) state.chatHistory = [];
+      return state.chatHistory;
+    }
+
+    function getChatMode() {
+      const p = getActiveProject();
+      if (p && (p.chatMode === "preowner" || p.chatMode === "owner")) return p.chatMode;
+      return state.chatMode === "preowner" ? "preowner" : "owner";
+    }
+
+    function persistChat() {
+      const p = getActiveProject();
+      if (p) { saveProjects(); return; }
+      storeSet("urbanChat", JSON.stringify({ mode: state.chatMode, history: state.chatHistory }));
+    }
+
     function initChatIfEmpty(scoredSites) {
-      if (state.chatHistory.length > 0) return;
+      const log = getChatLog();
+      if (log.length > 0) return;
       const top = scoredSites[0];
-      if (state.chatMode === "preowner") {
+      if (getChatMode() === "preowner") {
         const cheapest = [...scoredSites].sort((a, b) => a.rent - b.rent)[0];
-        state.chatHistory.push({
+        log.push({
           role: "ai",
           text: `Welcome! You haven't set up a business profile yet, so here's where to start. The most affordable entry point in our Phnom Penh dataset is **${cheapest.name}** in **${cheapest.district}** at **$${cheapest.rent.toLocaleString()}/mo** (${cheapest.sqm} sqm). Ask me which districts to consider, what business types fit a given budget, or what to check before signing a lease.`,
           chips: [`Lowest rent: $${cheapest.rent}/mo`, `${cheapest.district}`, "No profile needed"]
         });
         return;
       }
-      state.chatHistory.push({
+      log.push({
         role: "ai",
         text: `Welcome! Based on your **${state.profile.concept}** profile (max rent **$${state.profile.maxBudget.toLocaleString()}/mo**), your #1 match in Phnom Penh is **${top.name}** in **${top.district}** with a score of **${top.score}/100**. Ask me to compare districts, inspect lease risks, or analyze any of the 8 evaluated sites.`,
         chips: [`Top Score: ${top.score}/100`, `Budget: $${state.profile.maxBudget}/mo`, "8 Phnom Penh Sites"]
@@ -3663,21 +3888,90 @@
       };
     }
 
-    function renderChat(scoredSites) {
-      initChatIfEmpty(scoredSites);
-      const selected = scoredSites.find(s => s.id === state.selectedSiteId) || scoredSites[0];
-      document.getElementById("chatContextBadge").textContent = `Active Focus: ${selected.name}`;
-
-      const body = document.getElementById("chatMessages");
-      body.innerHTML = state.chatHistory.map(m => `
+    // Renders the chat into whichever panel(s) are mounted: the global
+    // Copilot view (#chatMessages) and/or the project-workspace panel
+    // (#projectChatMessages).
+    function chatHistoryHTML(log) {
+      return log.map(m => `
         <div class="chat-message ${m.role === "user" ? "user" : ""}">
           <div class="chat-bubble">
             ${m.text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>")}
             ${m.chips ? `<div class="chat-evidence">${m.chips.map(c => `<span class="evidence-chip">${c}</span>`).join("")}</div>` : ""}
           </div>
-        </div>
-      `).join("");
-      body.scrollTop = body.scrollHeight;
+        </div>`).join("");
+    }
+
+    function renderChat(scoredSites) {
+      const log = getChatLog();
+      initChatIfEmpty(scoredSites);
+      const selected = scoredSites.find(s => s.id === state.selectedSiteId) || scoredSites[0];
+      const focusLabel = `Active Focus: ${selected.name}`;
+      const html = chatHistoryHTML(log);
+
+      ["chatContextBadge", "projectChatBadge"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = focusLabel;
+      });
+      ["chatMessages", "projectChatMessages"].forEach((id) => {
+        const body = document.getElementById(id);
+        if (!body) return;
+        body.innerHTML = html;
+        body.scrollTop = body.scrollHeight;
+      });
+      syncChatModeControls();
+    }
+
+    // Keeps the mode toggle + suggestion chips consistent across both panels.
+    function syncChatModeControls() {
+      const mode = getChatMode();
+      const label = mode === "preowner" ? "Mode: Pre-Owner" : "Mode: Business Owner";
+      document.querySelectorAll(".chat-mode-toggle").forEach((b) => { b.textContent = label; });
+      document.querySelectorAll(".chat-sug-owner").forEach((el) => el.classList.toggle("hidden", mode === "preowner"));
+      document.querySelectorAll(".chat-sug-preowner").forEach((el) => el.classList.toggle("hidden", mode !== "preowner"));
+    }
+
+    function sendUserMessage(text) {
+      const trimmed = String(text || "").trim();
+      if (!trimmed) return;
+      const scored = getScoredSites();
+      const log = getChatLog();
+      const mode = getChatMode();
+      log.push({ role: "user", text: trimmed });
+      const reply = mode === "preowner"
+        ? generatePreownerReply(trimmed, scored)
+        : generateCopilotReply(trimmed, scored);
+      log.push({ role: "ai", text: reply.text, chips: reply.chips });
+      persistChat();
+      const activeProject = state.projects.find(p => p.id === state.activeProjectId);
+      if (activeProject) logProjectActivity(activeProject, `Asked the copilot: "${trimmed.slice(0, 60)}${trimmed.length > 60 ? "…" : ""}"`);
+      renderChat(scored);
+    }
+
+    function setChatMode(mode) {
+      const next = mode === "preowner" ? "preowner" : "owner";
+      state.chatMode = next;
+      const p = getActiveProject();
+      if (p) {
+        p.chatMode = next;
+        p.chatHistory = [];   // restart the project transcript
+      } else {
+        state.chatHistory = []; // restart the global transcript
+      }
+      persistChat();
+      renderChat(getScoredSites());
+      showToast(next === "preowner" ? "Copilot switched to pre-owner guidance" : "Copilot switched to business-owner mode");
+    }
+
+    // Phase 5: "Reset chat" clears the transcript for the current project
+    // (or the global session log when no project is open).
+    function resetChat() {
+      const p = getActiveProject();
+      if (p) p.chatHistory = [];
+      else state.chatHistory = [];
+      persistChat();
+      renderChat(getScoredSites());
+      if (p) logProjectActivity(p, "Reset the Copilot conversation");
+      showToast(p ? "Copilot reset for this project" : "Copilot conversation reset");
     }
 
     
@@ -3702,17 +3996,18 @@
     }
 
     function syncFilterControls() {
-      const d = document.getElementById("districtFilter");
-      const bf = document.getElementById("budgetFilter");
       const sf = document.getElementById("sortFilter");
+      const rf = document.getElementById("radiusFilter");
       const search = document.getElementById("globalSearchInput");
-      if (d && state.filters.district) d.value = state.filters.district;
-      if (bf && state.filters.budget) bf.value = state.filters.budget;
+      document.querySelectorAll(".district-filter").forEach((el) => { if (state.filters.district) el.value = state.filters.district; });
+      document.querySelectorAll(".budget-filter").forEach((el) => { if (state.filters.budget) el.value = state.filters.budget; });
       if (sf && state.filters.sort) sf.value = state.filters.sort;
+      if (rf && state.filters.radius) rf.value = String(state.filters.radius);
       if (search && state.filters.search) search.value = state.filters.search;
       document.querySelectorAll("#mapLayerToggle button").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.mapfilter === (state.filters.mapLayer || "all"));
       });
+      if (typeof syncMapToggleButtons === "function") syncMapToggleButtons();
       renderMapFilterPills();
     }
 
@@ -3735,10 +4030,6 @@
         const notes = JSON.parse(storeGet("urbanSavedNotes", "null"));
         if (notes && typeof notes === "object" && !Array.isArray(notes)) state.savedNotes = notes;
       } catch (e) { /* ignore corrupt notes */ }
-    }
-
-    function persistFilters() {
-      storeSet("urbanFilters", JSON.stringify(state.filters));
     }
 
     function loadFilters() {
@@ -3827,11 +4118,14 @@
         savedIds: [],
         compareIds: [],
         notes: "",
+        history: [],
+        filters: null,
         createdAt: new Date().toISOString()
       };
       state.projects.push(project);
       state.activeProjectId = project.id;
       saveProjects();
+      logProjectActivity(project, "Created research project “" + name + "”");
       return project;
     }
     function getActiveProject() {
@@ -3941,6 +4235,10 @@
       storeSet("urbanView", normalized);
 
       document.querySelectorAll(".app-view").forEach((view) => view.classList.add("hidden"));
+      // Leaving for another view must dismiss the full-screen welcome overlay,
+      // otherwise it sits above the header (z-index 101) and traps every click.
+      const welcomeOverlay = document.getElementById("welcomeScreen");
+      if (welcomeOverlay) welcomeOverlay.classList.add("hidden");
       const target = document.getElementById(normalized === "businesses"
         ? "businessesScreen"
         : "view-" + normalized);
@@ -3956,6 +4254,14 @@
 
       const announcer = document.getElementById("viewAnnouncer");
       if (announcer) announcer.textContent = "Opened " + (VIEW_LABELS[normalized] || normalized);
+      // Close the mobile sidebar after navigating from it
+      const sidebarEl = document.getElementById("sidebar");
+      if (sidebarEl && sidebarEl.classList.contains("open")) {
+        sidebarEl.classList.remove("open");
+        document.querySelectorAll("#mobileMenuBtn, #sidebarToggleBtn").forEach((btn) => {
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+      }
       if (!settings.skipFocus) {
         window.requestAnimationFrame(() => {
           const heading = target && target.querySelector("h1, h2");
@@ -4001,24 +4307,230 @@
       if (typeof handler === "function") handler();
     });
 
-    document.querySelectorAll("#districtFilter").forEach((select) => {
+    document.querySelectorAll(".district-filter").forEach((select) => {
       select.addEventListener("change", () => {
         state.filters.district = select.value;
         persistFilters();
-        document.querySelectorAll("#districtFilter").forEach((item) => { item.value = select.value; });
+        document.querySelectorAll(".district-filter").forEach((item) => { item.value = select.value; });
         renderAll();
       });
     });
-    document.querySelectorAll("#budgetFilter").forEach((select) => {
+    document.querySelectorAll(".budget-filter").forEach((select) => {
       select.addEventListener("change", () => {
         state.filters.budget = select.value;
         persistFilters();
-        document.querySelectorAll("#budgetFilter").forEach((item) => { item.value = select.value; });
+        document.querySelectorAll(".budget-filter").forEach((item) => { item.value = select.value; });
         renderAll();
       });
     });
 
+    // --- Phase 4: search, sort, radius, map layer pills, map toggles ---
+    const globalSearchInput = document.getElementById("globalSearchInput");
+    if (globalSearchInput) {
+      let searchDebounce = null;
+      globalSearchInput.addEventListener("input", () => {
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(() => {
+          state.filters.search = globalSearchInput.value.trim();
+          persistFilters();
+          renderAll();
+        }, 180);
+      });
+    }
+
+    const sortFilter = document.getElementById("sortFilter");
+    if (sortFilter) sortFilter.addEventListener("change", () => {
+      state.filters.sort = sortFilter.value;
+      persistFilters();
+      renderAll();
+    });
+
+    const radiusFilter = document.getElementById("radiusFilter");
+    if (radiusFilter) radiusFilter.addEventListener("change", () => {
+      const value = Number(radiusFilter.value);
+      const bundle = getFactorBundle();
+      const allowed = (bundle && bundle.radii) || [500, 1000, 2000];
+      state.filters.radius = allowed.indexOf(value) > -1 ? value : allowed[0];
+      persistFilters();
+      renderAll();
+      showToast("Catchment radius: " + state.filters.radius + " m");
+    });
+
+    document.querySelectorAll("#mapLayerToggle button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.filters.mapLayer = btn.dataset.mapfilter || "all";
+        persistFilters();
+        renderAll();
+      });
+    });
+
+    const searchToggleBtn = document.getElementById("searchToggleBtn");
+    if (searchToggleBtn) searchToggleBtn.addEventListener("click", () => {
+      const wrap = document.getElementById("topSearch");
+      const expanded = wrap ? wrap.classList.toggle("expanded") : false;
+      searchToggleBtn.setAttribute("aria-expanded", String(expanded));
+      if (expanded && globalSearchInput) globalSearchInput.focus();
+    });
+
+    const recenterMapBtn = document.getElementById("recenterMapBtn");
+    if (recenterMapBtn) recenterMapBtn.addEventListener("click", () => {
+      if (mainMap) mainMap.setView([11.5585, 104.9225], 13);
+      showToast("Map centered on Phnom Penh");
+    });
+
+    // Mobile / narrow-viewport sidebar toggle (both triggers share one state)
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      if (!sidebar) return;
+      const open = sidebar.classList.toggle("open");
+      document.querySelectorAll("#mobileMenuBtn, #sidebarToggleBtn").forEach((btn) => {
+        if (btn) btn.setAttribute("aria-expanded", String(open));
+      });
+      if (open) {
+        const firstNavItem = sidebar.querySelector(".nav-item");
+        if (firstNavItem) firstNavItem.focus();
+      }
+    }
+    ["mobileMenuBtn", "sidebarToggleBtn"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", toggleSidebar);
+    });
+    // ---- Modal accessibility (restored) ----------------------------------
+    // Every .modal-backdrop gets role=dialog / aria-modal, closes on Escape,
+    // closes on backdrop click, and traps Tab focus inside the open dialog.
+    const MODAL_DISMISS = {
+      authModal: "closeAuth",
+      signUpModal: "closeAuth",
+      onboardingModal: "closeOnboarding",
+      reportModal: "closeReportModal",
+      phase1ConfirmModal: "closePhase1Confirm"
+    };
+    const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function closeOnboarding() {
+      const m = document.getElementById("onboardingModal");
+      if (m) m.classList.add("hidden");
+    }
+    function closePhase1Confirm() {
+      phase1ConfirmHandler = null;
+      const m = document.getElementById("phase1ConfirmModal");
+      if (m) m.classList.add("hidden");
+    }
+
+    function openModal() {
+      const list = Object.keys(MODAL_DISMISS);
+      for (let i = list.length - 1; i >= 0; i--) {
+        const el = document.getElementById(list[i]);
+        if (el && !el.classList.contains("hidden")) return el;
+      }
+      return null;
+    }
+
+    function dismissModal(id) {
+      const fn = MODAL_DISMISS[id];
+      if (fn && typeof window[fn] === "function") window[fn]();
+      else {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      }
+    }
+
+    function wireModalA11y() {
+      Object.keys(MODAL_DISMISS).forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!el.getAttribute("role")) el.setAttribute("role", "dialog");
+        el.setAttribute("aria-modal", "true");
+        // Backdrop click closes only when the click landed on the backdrop
+        // itself, never on the card floating above it.
+        el.addEventListener("mousedown", (e) => {
+          if (e.target === el) dismissModal(el.id);
+        });
+      });
+    }
+    wireModalA11y();
+
+    document.addEventListener("keydown", (e) => {
+      const modal = openModal();
+      if (!modal) return;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        dismissModal(modal.id);
+        return;
+      }
+
+      if (e.key === "Tab") {
+        const nodes = Array.from(modal.querySelectorAll(FOCUSABLE))
+          .filter(n => n.offsetParent !== null || n === document.activeElement);
+        if (nodes.length === 0) return;
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        } else if (!modal.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        // A modal owns Escape while it is open (handled above).
+        if (openModal()) return;
+        const sidebar = document.getElementById("sidebar");
+        if (sidebar && sidebar.classList.contains("open")) toggleSidebar();
+      }
+    });
+    document.querySelectorAll("#sidebar .nav-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        const sidebar = document.getElementById("sidebar");
+        if (sidebar && sidebar.classList.contains("open")) toggleSidebar();
+      });
+    });
+
+    function syncMapToggleButtons() {
+      const radiusBtn = document.getElementById("radiusCirclesBtn");
+      const poiBtn = document.getElementById("poiToggleBtn");
+      if (radiusBtn) {
+        const on = state.filters.showRadiusCircles !== false;
+        radiusBtn.setAttribute("aria-pressed", String(on));
+        radiusBtn.style.opacity = on ? "1" : "0.55";
+      }
+      if (poiBtn) {
+        const on = state.filters.showPois !== false;
+        poiBtn.setAttribute("aria-pressed", String(on));
+        poiBtn.style.opacity = on ? "1" : "0.55";
+      }
+    }
+
+    const radiusCirclesBtn = document.getElementById("radiusCirclesBtn");
+    if (radiusCirclesBtn) radiusCirclesBtn.addEventListener("click", () => {
+      state.filters.showRadiusCircles = state.filters.showRadiusCircles === false;
+      persistFilters();
+      syncMapToggleButtons();
+      renderMapMarkers(getScoredSites());
+      showToast(state.filters.showRadiusCircles === false ? "Radius rings hidden" : "Radius rings shown (500 / 1000 / 2000 m)");
+    });
+
+    const poiToggleBtn = document.getElementById("poiToggleBtn");
+    if (poiToggleBtn) poiToggleBtn.addEventListener("click", () => {
+      state.filters.showPois = state.filters.showPois === false;
+      persistFilters();
+      syncMapToggleButtons();
+      renderMapMarkers(getScoredSites());
+      showToast(state.filters.showPois === false ? "OSM POI layer hidden" : "OSM POI layer shown");
+    });
+
     function renderAll() {
+      // Score once per render pass; every renderer consumes the same array.
+      const scoredSites = getScoredSites();
       updatePhase1Chrome(state.view || "overview");
       if (typeof renderBusinesses === "function") renderBusinesses();
     loadWorkingSet();
@@ -4026,10 +4538,12 @@
     syncFilterControls();
     syncCriteriaControls();
     if (typeof initMaps === "function") initMaps();
-      if (typeof renderOverview === "function") renderOverview();
-      if (typeof renderExplore === "function") renderExplore();
-      if (typeof renderCompare === "function") renderCompare();
-      if (typeof renderSaved === "function") renderSaved();
+      if (typeof renderOverview === "function") renderOverview(scoredSites);
+      if (typeof renderExplore === "function") renderExplore(scoredSites);
+      if (typeof renderCompare === "function") renderCompare(scoredSites);
+      if (typeof renderSaved === "function") renderSaved(scoredSites);
+      if (typeof renderChat === "function") renderChat(scoredSites);
+      if (typeof renderMapMarkers === "function") renderMapMarkers(scoredSites);
       if (typeof renderMapFilterPills === "function") renderMapFilterPills();
       if (typeof renderResearch === "function") renderResearch();
       if (typeof renderAnalytics === "function") renderAnalytics();
@@ -4052,9 +4566,15 @@
         }
       });
 
-      document.querySelectorAll("#chatSuggestions button").forEach(btn => {
+      // Bind both owner and pre-owner suggestion chip sets (pre-owner chips
+      // were previously unwired and did nothing when clicked).
+      document.querySelectorAll(".chat-sug-owner button, .chat-sug-preowner button").forEach(btn => {
         btn.addEventListener("click", () => sendUserMessage(btn.dataset.prompt));
       });
+
+      // Phase 5: "Reset chat" clears the current transcript.
+      const resetChatBtn = document.getElementById("resetChatBtn");
+      if (resetChatBtn) resetChatBtn.addEventListener("click", resetChat);
 
       // Reset Sample Data. NOTE: the analysis radius is part of the scoring
       // contract, not sample data -- wiping it left every factor `missing`.
@@ -4119,6 +4639,13 @@
 
     if (authClose) authClose.addEventListener("click", closeAuth);
     if (signUpClose) signUpClose.addEventListener("click", closeAuth);
+
+    // P0 fix #9: dead "Forgot your password?" link -> functional demo action
+    const forgotPasswordLink = document.getElementById("forgotPasswordLink");
+    if (forgotPasswordLink) forgotPasswordLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      showToast("Password reset is a demo-only feature — no email will be sent.");
+    });
 
     // Open sign up from sign in
     if (showSignUp) {
@@ -4581,6 +5108,119 @@
       filterMapByConcept("all");
       showToast("Concept filter cleared — all sites shown");
     };
+
+    // ---- Public site actions (bound from inline onclick handlers) ---------
+    UrbanScope.selectSite = function (id) {
+      state.selectedSiteId = id;
+      renderAll();
+      const s = RAW_SITES.find(x => x.id === id);
+      if (s && mainMap) mainMap.panTo([s.lat, s.lng], { animate: true });
+    };
+
+    UrbanScope.selectAndExplore = function (id) {
+      state.selectedSiteId = id;
+      switchView("explore");
+      const s = RAW_SITES.find(x => x.id === id);
+      if (s && mainMap) setTimeout(() => mainMap.setView([s.lat, s.lng], 14), 80);
+    };
+
+    UrbanScope.toggleSave = function (id, e) {
+      if (e) e.stopPropagation();
+      const s = RAW_SITES.find(x => x.id === id);
+      const idx = state.savedIds.indexOf(id);
+      if (idx > -1) {
+        state.savedIds.splice(idx, 1);
+        logActivity("save", `Removed ${s ? s.name : id} from shortlist`);
+        showToast("Removed from saved shortlist");
+      } else {
+        state.savedIds.push(id);
+        logActivity("save", `Saved ${s ? s.name : id} to shortlist`);
+        showToast("Saved to your shortlist");
+      }
+      persistWorkingSet();
+      renderAll();
+    };
+
+    UrbanScope.toggleCompare = function (id, e) {
+      if (e) e.stopPropagation();
+      const s = RAW_SITES.find(x => x.id === id);
+      const idx = state.compareIds.indexOf(id);
+      if (idx > -1) {
+        state.compareIds.splice(idx, 1);
+        logActivity("compare", `Removed ${s ? s.name : id} from comparison`);
+      } else {
+        if (state.compareIds.length >= 3) {
+          showToast("Maximum 3 sites can be compared at once");
+          return;
+        }
+        state.compareIds.push(id);
+        logActivity("compare", `Added ${s ? s.name : id} to comparison`);
+        showToast("Added to side-by-side comparison");
+      }
+      persistWorkingSet();
+      renderAll();
+    };
+
+    UrbanScope.updateSiteNote = function (id, val) {
+      state.savedNotes[id] = val;
+      persistWorkingSet();
+      showToast("Field note saved");
+    };
+
+    UrbanScope.copyAddress = function (id) {
+      const s = RAW_SITES.find(x => x.id === id);
+      if (!s) return;
+      const text = `${s.name} — ${s.address} (${s.lat}, ${s.lng})`;
+      // P0 fix #8: prefer the async Clipboard API, fall back to execCommand.
+      const fallback = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        showToast(ok ? "Address copied" : "Copy not supported in this browser");
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("Address copied"))
+          .catch(fallback);
+      } else {
+        fallback();
+      }
+    };
+
+    UrbanScope.choosePlan = function (planId) {
+      state.plan = planId;
+      storeSet("userPlan", planId);
+      renderSettings();
+      const names = { free: "Free", pro: "Pro", team: "Team" };
+      showToast(`Plan switched to ${names[planId] || planId} (demo — no billing)`);
+      logActivity("profile", `Switched demo plan to ${names[planId] || planId}`);
+      renderRecentActivity();
+    };
+
+    UrbanScope.askCopilotAboutSite = function (id) {
+      state.selectedSiteId = id;
+      const s = RAW_SITES.find(x => x.id === id);
+      switchView("copilot");
+      sendUserMessage(`Analyze the strengths and lease risks for ${s ? s.name : id} in ${s ? s.district : "Phnom Penh"}.`);
+    };
+
+    // Phase 4: focus an imported OSM POI candidate on the map.
+    UrbanScope.focusPoi = function (poiId) {
+      const poi = (state.osmPois || []).find((p) => p.id === poiId);
+      if (!poi) return;
+      if (mainMap) {
+        switchView("explore");
+        mainMap.setView([poi.lat, poi.lng], 16);
+      }
+      showToast("Focused on " + poi.name + " (OpenStreetMap POI — not scored)");
+    };
     
     // Initialize report modal handlers
     document.getElementById('closeReportModal').addEventListener('click', closeReportModal);
@@ -4703,7 +5343,7 @@
       showToast("CSV exported successfully");
     }
     
-    document.getElementById("exportCSVBtn").addEventListener("click", exportCSV);
+    // (exportCSVBtn lived in the removed #chartsSection; analyticsExportBtn is now the Export CSV entry point)
 
     // ==================== NEW FEATURE WIRING ====================
 
@@ -4931,6 +5571,263 @@
     const newProjectBtn = document.getElementById("newProjectBtn");
     if (newProjectBtn) newProjectBtn.addEventListener("click", showNewProjectDialog);
 
+    const PROJECT_STATUSES = ["draft", "researching", "shortlisted", "decided", "archived"];
+
+    function logProjectActivity(project, text) {
+      if (!project) return;
+      if (!Array.isArray(project.history)) project.history = [];
+      project.history.unshift({ text: text, at: new Date().toISOString() });
+      project.history = project.history.slice(0, 20);
+      logActivity("project", text);
+    }
+
+    function applyProjectFilters(project) {
+      if (project && project.filters && typeof project.filters === "object") {
+        Object.assign(state.filters, project.filters);
+        persistFilters();
+      }
+    }
+
+    function openProject(projectId) {
+      const project = (state.projects || []).find((item) => item.id === projectId);
+      if (!project) return;
+      state.activeProjectId = projectId;
+      state.projectTab = "overview";
+      applyProjectFilters(project);
+      // Project carries its own criteria weights (decision: per-project profile)
+      if (project.weights && typeof project.weights === "object") {
+        state.profile = Object.assign({}, state.profile, {
+          trafficWeight: project.weights.trafficWeight,
+          lowCompWeight: project.weights.lowCompWeight,
+          parkingNeed: project.weights.parkingNeed
+        });
+        persistProfile();
+        if (typeof syncCriteriaControls === "function") syncCriteriaControls();
+      }
+      renderResearch();
+      renderAll();
+    }
+
+    function renderProjectTab(project) {
+      const el = document.getElementById("projectTabContent");
+      if (!el || !project) return;
+      const activeTab = state.projectTab || "overview";
+      document.querySelectorAll("#projectTabs .choice").forEach((b) => {
+        b.classList.toggle("active", b.dataset.ptab === activeTab);
+      });
+      const sites = (typeof getScoredSites === "function") ? getScoredSites() : [];
+      const resolve = (ids) => (ids || []).map((id) => sites.find((s) => s.id === id)).filter(Boolean);
+      const savedSites = resolve(project.savedIds);
+      const compareSites = resolve(project.compareIds);
+      const biz = loadBusinesses().find((b) => b.id === project.businessId);
+
+      if (activeTab === "overview") {
+        const statusOptions = PROJECT_STATUSES.map((s) =>
+          `<option value="${s}"${(project.status || "draft") === s ? " selected" : ""}>${s.charAt(0).toUpperCase() + s.slice(1)}</option>`
+        ).join("");
+        const history = Array.isArray(project.history) && project.history.length
+          ? project.history.slice(0, 8).map((h) =>
+              `<li style="font-size:12.5px; color:var(--muted); margin-bottom:5px;"><strong style="color:var(--ink);">${new Date(h.at).toLocaleDateString()}</strong> — ${h.text}</li>`
+            ).join("")
+          : '<li style="font-size:12.5px; color:var(--muted);">No project activity recorded yet.</li>';
+        el.innerHTML = `
+          <div class="card card-body" style="margin-bottom:14px;">
+            <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;">
+              <div class="field" style="margin:0; min-width:190px;">
+                <label for="projectStatusSelect">Project Status</label>
+                <select id="projectStatusSelect" class="filter-select" style="width:100%; padding:7px 10px; font-size:13px;">${statusOptions}</select>
+              </div>
+              <div style="font-size:12.5px; color:var(--muted); padding-bottom:7px;">
+                Business: <strong style="color:var(--ink);">${biz ? htmlEscape(biz.name) : "—"}</strong><br>
+                Criteria: Traffic ${project.weights ? project.weights.trafficWeight : "?"}/5 · Competition ${project.weights ? project.weights.lowCompWeight : "?"}/5
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="projectSaveCriteriaBtn" style="margin-left:auto;">Save Current Search Criteria</button>
+            </div>
+            <p style="font-size:12px; color:var(--muted); margin-top:10px;">
+              ${project.filters ? "Saved search criteria: district <strong>" + htmlEscape(project.filters.district || "all") + "</strong>, radius <strong>" + (project.filters.radius || 1000) + "m</strong>." : "No saved search criteria yet — adjust the map filters, then click Save."}
+            </p>
+          </div>
+          <div class="card card-body" style="margin-bottom:14px;">
+            <div style="display:flex; gap:22px; flex-wrap:wrap;">
+              <div><div class="stat-label">Saved sites</div><div class="stat-value">${savedSites.length}</div></div>
+              <div><div class="stat-label">In comparison</div><div class="stat-value">${compareSites.length}</div></div>
+              <div><div class="stat-label">Notes</div><div class="stat-value">${(project.notes || "").trim() ? "✓" : "—"}</div></div>
+              <div><div class="stat-label">Created</div><div class="stat-value" style="font-size:15px;">${new Date(project.createdAt).toLocaleDateString()}</div></div>
+            </div>
+          </div>
+          <div class="card card-body">
+            <h3 style="font-size:14px; margin-bottom:10px;">Research History</h3>
+            <ul style="list-style:none; padding:0; margin:0;">${history}</ul>
+          </div>`;
+        const statusSelect = document.getElementById("projectStatusSelect");
+        if (statusSelect) statusSelect.addEventListener("change", () => {
+          project.status = statusSelect.value;
+          saveProjects();
+          logProjectActivity(project, "Status changed to " + project.status);
+          renderResearch();
+          renderAll();
+          showToast("Project status: " + project.status);
+        });
+        const saveCriteriaBtn = document.getElementById("projectSaveCriteriaBtn");
+        if (saveCriteriaBtn) saveCriteriaBtn.addEventListener("click", () => {
+          project.filters = JSON.parse(JSON.stringify(state.filters));
+          saveProjects();
+          logProjectActivity(project, "Saved search criteria (district " + (state.filters.district || "all") + ")");
+          renderProjectTab(project);
+          showToast("Search criteria saved to project");
+        });
+        return;
+      }
+
+      if (activeTab === "saved") {
+        el.innerHTML = savedSites.length
+          ? `<div class="saved-grid">${savedSites.map((s) => `
+              <div class="card saved-card">
+                <div class="saved-card-top">
+                  <span class="pill green">Match ${s.score}/100</span>
+                  <span style="font-weight:800; font-size:14px; color:var(--green-dark);">$${s.rent.toLocaleString()}/mo</span>
+                </div>
+                <div class="saved-card-body">
+                  <h3>${s.name}</h3>
+                  <p>${s.district} · ${s.sqm} sqm · ${s.footTraffic.toLocaleString()} daily footfall</p>
+                </div>
+                <div style="padding:0 14px 14px; display:flex; gap:8px;">
+                  <button type="button" class="btn btn-soft btn-sm" onclick="switchView('explore')">View on Map</button>
+                  <button type="button" class="btn btn-sm" style="color:#ef4444;" data-proj-remove-saved="${s.id}">Remove</button>
+                </div>
+              </div>`).join("")}</div>`
+          : `<div class="card card-body" style="text-align:center; padding:32px;">
+              <h3 style="margin-bottom:6px;">No sites shortlisted in this project</h3>
+              <p style="color:var(--muted); font-size:13px; margin-bottom:14px;">Bookmark sites on the Explore map, then use <em>Save Current Selection</em> to add them here.</p>
+              <button type="button" class="btn btn-primary btn-sm" data-nav="explore">Explore Locations</button>
+            </div>`;
+        el.querySelectorAll("[data-proj-remove-saved]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            project.savedIds = (project.savedIds || []).filter((id) => id !== btn.dataset.projRemoveSaved);
+            saveProjects();
+            logProjectActivity(project, "Removed a site from the project shortlist");
+            renderProjectTab(project);
+            renderAll();
+          });
+        });
+        el.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.nav)));
+        return;
+      }
+
+      if (activeTab === "compare") {
+        el.innerHTML = compareSites.length
+          ? `<div class="card"><div class="table-wrap"><table class="data-table">
+              <thead><tr><th>Site</th><th>District</th><th>Score</th><th>Rent</th><th>Footfall</th><th></th></tr></thead>
+              <tbody>${compareSites.map((s) => `
+                <tr>
+                  <td><strong>${s.name}</strong></td>
+                  <td>${s.district}</td>
+                  <td>${s.score}/100</td>
+                  <td>$${s.rent.toLocaleString()}/mo</td>
+                  <td>${s.footTraffic.toLocaleString()}</td>
+                  <td><button type="button" class="btn btn-sm" style="color:#ef4444;" data-proj-remove-cmp="${s.id}">Remove</button></td>
+                </tr>`).join("")}</tbody>
+            </table></div></div>`
+          : `<div class="card card-body" style="text-align:center; padding:32px;">
+              <h3 style="margin-bottom:6px;">No sites in this project's comparison</h3>
+              <p style="color:var(--muted); font-size:13px; margin-bottom:14px;">Select sites to compare on the Explore map, then use <em>Save Current Selection</em>.</p>
+              <button type="button" class="btn btn-primary btn-sm" data-nav="explore">Select Sites on Map</button>
+            </div>`;
+        el.querySelectorAll("[data-proj-remove-cmp]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            project.compareIds = (project.compareIds || []).filter((id) => id !== btn.dataset.projRemoveCmp);
+            saveProjects();
+            logProjectActivity(project, "Removed a site from the project comparison");
+            renderProjectTab(project);
+            renderAll();
+          });
+        });
+        el.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.nav)));
+        return;
+      }
+
+      // Copilot in the project workspace (Phase 5) — transcript is scoped to
+      // this project via getChatLog().
+      if (activeTab === "copilot") {
+        el.innerHTML = `
+          <div class="card chat-shell">
+            <div class="chat-head">
+              <div class="ai-avatar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 2a2 2 0 0 1 2 2v1.73A7 7 0 0 1 13 8h-2a7 7 0 0 1-1-2.27V4a2 2 0 0 1 2-2z"/><path d="M4 9a8 8 0 0 1 16 0v3a8 8 0 0 1-16 0z"/></svg>
+              </div>
+              <div>
+                <div class="chat-title">Copilot — ${htmlEscape(project.name)}</div>
+                <div class="chat-subtitle">Transcript saved with this research project</div>
+              </div>
+              <div class="chat-context" id="projectChatBadge">Active Focus</div>
+              <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-soft btn-sm chat-mode-toggle" id="projectChatModeToggle" type="button" title="Switch between business-owner and pre-owner guidance">Mode: Business Owner</button>
+                <button class="btn btn-soft btn-sm chat-reset" id="projectResetChatBtn" type="button" title="Clear this project's conversation">Reset chat</button>
+              </div>
+            </div>
+            <div class="chat-body" id="projectChatMessages" aria-live="polite"></div>
+            <div class="suggestions chat-sug-owner" id="projectChatSuggestions">
+              <button data-prompt="Why is my #1 ranked location outperforming the others?">Why is my #1 site ranked highest?</button>
+              <button data-prompt="Compare BKK1 vs Toul Tom Poung for my budget and concept.">Compare BKK1 vs Toul Tom Poung</button>
+              <button data-prompt="What are the main lease or parking risks at my selected site?">Analyze risks at selected site</button>
+              <button data-prompt="Which site offers the best rent-to-foot-traffic value?">Best rent-to-traffic value?</button>
+            </div>
+            <div class="suggestions hidden chat-sug-preowner" id="projectChatSuggestionsPreowner">
+              <button data-prompt="I don't have a business yet. Which Phnom Penh district should I consider first?">Which district should I start with?</button>
+              <button data-prompt="Suggest business types that fit a $1,500 to $2,500 monthly budget in Phnom Penh.">What business fits my budget?</button>
+              <button data-prompt="I have no business yet. Compare the cheapest three sites for a first-time founder.">Cheapest 3 sites for a beginner?</button>
+              <button data-prompt="What should I check before signing my first commercial lease in Phnom Penh?">First-lease checklist</button>
+            </div>
+            <div class="chat-compose">
+              <div class="compose-box">
+                <textarea id="projectChatInput" rows="1" aria-label="Message the Copilot for this research project" placeholder="Ask about this project's sites, rents, risks, or trade-offs..."></textarea>
+                <button class="btn btn-primary btn-sm" id="projectSendChatBtn">Send</button>
+              </div>
+            </div>
+          </div>`;
+
+        const send = document.getElementById("projectSendChatBtn");
+        const input = document.getElementById("projectChatInput");
+        if (send && input) {
+          send.addEventListener("click", () => { sendUserMessage(input.value); input.value = ""; });
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendUserMessage(e.target.value); e.target.value = ""; }
+          });
+        }
+        el.querySelectorAll("#projectChatSuggestions button, #projectChatSuggestionsPreowner button").forEach((btn) => {
+          btn.addEventListener("click", () => sendUserMessage(btn.dataset.prompt));
+        });
+        const modeBtn = document.getElementById("projectChatModeToggle");
+        if (modeBtn) modeBtn.addEventListener("click", () => setChatMode(getChatMode() === "preowner" ? "owner" : "preowner"));
+        const resetBtn = document.getElementById("projectResetChatBtn");
+        if (resetBtn) resetBtn.addEventListener("click", resetChat);
+
+        renderChat(getScoredSites());
+        return;
+      }
+
+      // Notes & Decision Record
+      el.innerHTML = `
+        <div class="card card-body">
+          <h3 style="font-size:14px; margin-bottom:4px;">Notes &amp; Decision Record</h3>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">Record site-visit findings, landlord conversations, and your final rationale. Saved with this project only.</p>
+          <textarea id="projectNotesInput" rows="7" style="width:100%; padding:10px 12px; font-size:13px; font-family:inherit; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); resize:vertical;" placeholder="e.g., 12 Nov — Visited BKK1 site at 8am; footfall strong but parking poor. Landlord asking $2,900, flexible on 12-month term.">${htmlEscape(project.notes || "")}</textarea>
+          <div style="display:flex; gap:8px; margin-top:10px; align-items:center;">
+            <button type="button" class="btn btn-primary btn-sm" id="projectSaveNotesBtn">Save Notes</button>
+            <span style="font-size:12px; color:var(--muted);">${(project.notes || "").trim() ? "Last saved with project" : "Not yet saved"}</span>
+          </div>
+        </div>`;
+      const saveNotesBtn = document.getElementById("projectSaveNotesBtn");
+      if (saveNotesBtn) saveNotesBtn.addEventListener("click", () => {
+        project.notes = document.getElementById("projectNotesInput").value;
+        saveProjects();
+        logProjectActivity(project, "Updated project notes / decision record");
+        renderProjectTab(project);
+        renderAll();
+        showToast("Notes saved to project");
+      });
+    }
+
     function renderResearch() {
       const projectListGrid = document.getElementById("projectListGrid");
       const projectStatsGrid = document.getElementById("projectStatsGrid");
@@ -4948,6 +5845,7 @@
         document.getElementById("projectDetailMeta").textContent =
           "Created " + new Date(active.createdAt).toLocaleDateString();
         document.querySelector(".project-name").textContent = active.name;
+        renderProjectTab(active);
         return;
       }
 
@@ -4968,9 +5866,7 @@
         : '<div class="card card-body" style="grid-column:1/-1;">No research projects yet.</div>';
       projectListGrid.querySelectorAll("[data-project-open]").forEach((button) => {
         button.addEventListener("click", () => {
-          state.activeProjectId = button.dataset.projectOpen;
-          renderResearch();
-          renderAll();
+          openProject(button.dataset.projectOpen);
         });
       });
     }
@@ -5049,7 +5945,8 @@
     document.querySelectorAll("#projectTabs .choice").forEach(b => {
       b.addEventListener("click", () => {
         state.projectTab = b.dataset.ptab;
-        renderResearch();
+        const active = getActiveProject();
+        if (active) renderProjectTab(active);
       });
     });
 
@@ -5060,7 +5957,7 @@
       state.savedIds.forEach(id => { if (!p.savedIds.includes(id)) p.savedIds.push(id); });
       state.compareIds.forEach(id => { if (!p.compareIds.includes(id)) p.compareIds.push(id); });
       saveProjects();
-      logActivity("project", `Snapshotted ${state.savedIds.length} saved site(s) into “${p.name}”`);
+      logProjectActivity(p, `Snapshotted ${state.savedIds.length} saved site(s) into “${p.name}”`);
       renderAll();
       showToast("Current selection saved to project");
     });
@@ -5111,7 +6008,7 @@
     // --- Tier B: Chat pre-owner mode toggle ---
     const chatModeToggle = document.getElementById("chatModeToggle");
     if (chatModeToggle) chatModeToggle.addEventListener("click", () => {
-      setChatMode(state.chatMode === "owner" ? "preowner" : "owner");
+      setChatMode(getChatMode() === "owner" ? "preowner" : "owner");
     });
 
     // --- Tier C: Live OSM import ---
@@ -5203,6 +6100,11 @@ out center 60;`;
     }
     state.projects = loadProjects();
     state.activity = loadActivity();
+    // Restore the demo plan choice (Settings -> Choose Plan).
+    try {
+      const savedPlan = storeGet("userPlan", null);
+      if (savedPlan && ["free", "pro", "team"].indexOf(savedPlan) > -1) state.plan = savedPlan;
+    } catch (e) { /* ignore */ }
     renderResearch();
     renderBusinesses();
     try {
@@ -5210,12 +6112,7 @@ out center 60;`;
       if (savedChat && Array.isArray(savedChat.history) && savedChat.history.length > 0) {
         state.chatHistory = savedChat.history;
         state.chatMode = savedChat.mode === "preowner" ? "preowner" : "owner";
-        const toggle = document.getElementById("chatModeToggle");
-        if (toggle) toggle.textContent = state.chatMode === "preowner" ? "Mode: Pre-Owner" : "Mode: Business Owner";
-        const ownerSug = document.getElementById("chatSuggestions");
-        const preSug = document.getElementById("chatSuggestionsPreowner");
-        if (ownerSug) ownerSug.classList.toggle("hidden", state.chatMode === "preowner");
-        if (preSug) preSug.classList.toggle("hidden", state.chatMode !== "preowner");
+        syncChatModeControls();
       }
     } catch (e) { /* ignore corrupt chat */ }
     try {
