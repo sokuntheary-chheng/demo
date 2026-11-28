@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="UrbanScope helps entrepreneurs explore, compare, and organize potential business locations in Phnom Penh.">
+  <title>UrbanScope — Phnom Penh Location Intelligence</title>
+
+  <!-- Fonts: Manrope & DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS for Real Interactive Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/business.css">
+  <link rel="stylesheet" href="css/sites.css">
+  <link rel="stylesheet" href="css/insight.css">
+  <link rel="stylesheet" href="css/manage.css">
+  <link rel="stylesheet" href="css/platform.css">
+  <link rel="stylesheet" href="css/area.css">
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <a href="#overview" class="brand" data-nav="overview">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <circle cx="12" cy="11" r="3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">UrbanScope</div>
+          <div class="brand-sub">Phnom Penh Intel</div>
+        </div>
+      </a>
+
+      <!-- Scrollable middle: the brand (head) and the guide card / user chip
+           (footer) stay pinned above and below it -->
+      <div class="sidebar-scroll">
+
+      <div class="biz-switcher" id="bizSwitcher"></div>
+
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-group">
+        <button class="nav-item active" aria-current="page" data-nav="overview">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          Dashboard
+          <span class="nav-badge" id="navDueCount" hidden title="Reminders due"></span>
+        </button>
+        <button type="button" class="nav-item" data-nav="businesses">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 21V7h8v14M8 11h8"/></svg>
+          My Businesses
+        </button>
+        <button class="nav-item" data-nav="explore">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          Explore &amp; Map
+        </button>
+        <button class="nav-item" data-nav="compare">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Compare Sites
+          <span class="nav-badge" id="navCompareCount">0</span>
+        </button>
+        <button class="nav-item" data-nav="saved">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          Saved Shortlist
+          <span class="nav-badge" id="navSavedCount">0</span>
+        </button>
+        <button class="nav-item" data-nav="listings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Listings
+        </button>
+              </nav>
+
+      <div class="nav-label" style="margin-top:18px;">Intelligence</div>
+      <nav class="nav-group">
+        <button class="nav-item" data-nav="copilot">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Assistant
+        </button>
+        <button class="nav-item" data-nav="ideas">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+          Ideas &amp; Gaps
+        </button>
+                <button class="nav-item" data-nav="analytics">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Analytics
+        </button>
+      </nav>
+
+      <div class="nav-label" style="margin-top:18px;">System</div>
+      <nav class="nav-group">
+        <button class="nav-item" data-nav="plans">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Plans &amp; billing
+        </button>
+        <button class="nav-item" data-nav="admin" hidden>
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          Admin
+          <span class="nav-badge" id="navAdminCount" hidden></span>
+        </button>
+        <button class="nav-item" data-nav="settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+      </nav>
+
+      </div><!-- /.sidebar-scroll -->
+
+      <div class="sidebar-bottom">
+        <div class="guide-card">
+          <strong>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            New to UrbanScope?
+          </strong>
+          <p>Set up a business profile — type, budget and what matters to you — to tailor everything to it.</p>
+          <button id="openWizardSidebarBtn">Add a business</button>
+        </div>
+
+        <div class="user-chip">
+          <button class="avatar sm" id="signOutBtn" type="button" aria-label="Sign in" title="Sign in">?</button>
+          <div>
+            <div class="user-name">Not signed in</div>
+            <div class="user-role">Local account</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="top-search" id="topSearch">
+            <button class="top-search-toggle" id="searchToggleBtn" type="button" aria-label="Search locations" aria-expanded="false" title="Search locations">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <input type="text" id="globalSearchInput" aria-label="Search locations" placeholder="Search BKK1, Toul Kork, street...">
+          </div>
+
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+
+          <!-- Persistent Active Context Pill -->
+          <button class="active-context-pill" id="activeContextPill" title="Click to customize your business profile & scoring weights">
+            <span class="dot"></span>
+            <span class="ctx-text" id="topContextSummary">Specialty Café · Max $2,500/mo · High Foot Traffic</span>
+            <span class="edit-tag">Edit Criteria</span>
+          </button>
+        </div>
+
+        </header>
+
+      <main class="main-content" id="content" tabindex="-1">
+      <div id="viewAnnouncer" role="status" aria-live="polite" class="sr-only"></div>
+      <!-- Skip link for keyboard/a11y users -->
+      <a href="#content" class="skip-link">Skip to main content</a>
+      <!-- Welcome Screen (shown after login) -->
+              <!-- Welcome Screen (shown after login) -->
+  <div id="welcomeScreen" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--canvas); z-index: 101; padding: 20px; overflow-y: auto;">
+    <div style="max-width: 640px; margin: 6vh auto; text-align: center;">
+      <div style="width: 72px; height: 72px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px;">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <circle cx="12" cy="11" r="3"/>
+        </svg>
+      </div>
+      <h2 style="color: var(--green); margin-bottom: 8px;" id="welcomeTitle">Welcome to UrbanScope!</h2>
+      <p style="color: var(--muted); margin-bottom: 22px;">You're signed in. Follow the three steps below to get your first Phnom Penh site recommendation.</p>
+
+      <div style="text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 20px;">
+        <div style="font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px;">Getting Started</div>
+
+        <div class="wf-step done" id="gsStep1" style="cursor: pointer; margin-bottom: 10px;">
+          <span class="wf-num">1</span>
+          <span><strong>Create your business profile</strong><br><span style="font-size:12px; color:var(--muted);">Name, type, budget and customer priorities</span></span>
+        </div>
+        <div class="wf-step" id="gsStep2" style="cursor: pointer; margin-bottom: 10px;">
+          <span class="wf-num">2</span>
+          <span><strong>Explore the Phnom Penh map</strong><br><span style="font-size:12px; color:var(--muted);">Filter districts, compare rents, inspect scores</span></span>
+        </div>
+        <div class="wf-step" id="gsStep3" style="cursor: pointer;">
+          <span class="wf-num">3</span>
+          <span><strong>Save findings to a research project</strong><br><span style="font-size:12px; color:var(--muted);">Shortlist sites, add notes, download a report</span></span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button id="getStartedBtn" style="background: var(--green); color: white; padding: 12px 24px; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer;">Create Business Profile →</button>
+        <button id="welcomeExploreBtn" style="background: transparent; color: var(--green); padding: 12px 24px; border: 1px solid var(--green); border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer;">Skip — Explore the Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Businesses Screen (Repurposed as Portfolio Management) -->
+  <div id="businessesScreen" class="app-view hidden" style="padding: 20px; max-width: 960px; margin: 0 auto;">
+    <div style="width: 100%;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <div class="eyebrow">Portfolio Management</div>
+          <h2 id="businesses-heading" tabindex="-1" style="color: var(--green); margin: 0;">My Businesses &amp; Locations</h2>
+          <p style="margin: 4px 0 0; color: var(--muted); font-size: 13px;">Manage venture profiles, launch location evaluations, or create new commercial concepts.</p>
+        </div>
+        <button id="addBusinessBtn" class="btn btn-primary btn-sm">+ Add Business</button>
+      </div>
+      <div id="businessesList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px;">
+        <div style="text-align: center; color: var(--muted); padding: 20px;">
+          No businesses yet. Click "Add Business" to create your first one.
+        </div>
+      </div>
+    </div>
+  </div>
+
+        <section id="view-explore" class="app-view hidden"><div id="exploreRoot"></div></section>
+        <section id="view-analytics" class="app-view hidden"><div id="analyticsRoot"></div></section>
+        <section id="view-ideas" class="app-view hidden"><div id="ideasRoot"></div></section>
+        <section id="view-listings" class="app-view hidden"><div id="listingsRoot"></div></section>
+        <section id="view-plans" class="app-view hidden"><div id="plansRoot"></div></section>
+        <section id="view-admin" class="app-view hidden"><div id="adminRoot"></div></section>
+        <section id="view-compare" class="app-view hidden"><div id="compareRoot"></div></section>
+        <section id="view-saved" class="app-view hidden"><div id="savedRoot"></div></section>
+
+        <section id="view-business" class="app-view hidden" aria-label="Business workspace"></section>
+
+        <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+        <section id="view-overview" class="app-view">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">Phnom Penh market intelligence</div>
+              <h1>Dashboard</h1>
+              <p>Your businesses, your shortlist, what is due and what changed. Everything here comes from your own work and the open data.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn" id="openWizardHeaderBtn">+ New business</button>
+              <button class="btn btn-primary" data-nav="explore">Explore the map →</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="card-head" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div class="eyebrow">Business portfolio</div>
+                <h2 style="margin: 0;">My businesses</h2>
+                <p style="margin: 2px 0 0; font-size: 13px; color: var(--muted);">Open a workspace, or make one active to score locations for it.</p>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" data-nav="businesses">Manage all →</button>
+            </div>
+            <div class="card-body" style="padding-top: 14px;"><div id="dashboardBusinessCards"></div></div>
+          </div>
+
+          <div class="dash-two">
+            <div class="card" id="dashSitesCard"><div class="card-head"><div><div class="eyebrow">Your shortlist</div><h2 style="margin:0;">Sites for your active business</h2></div></div><div class="card-body" id="dashSites"></div></div>
+            <div class="card" id="dashDueCard"><div class="card-head"><div><div class="eyebrow">Follow-ups</div><h2 style="margin:0;">Due soon</h2></div></div><div class="card-body" id="dashDue"></div></div>
+          </div>
+          <div class="dash-two" style="margin-top:24px;">
+            <div class="card" id="dashWatchCard"><div class="card-head"><div><div class="eyebrow">Area watch</div><h2 style="margin:0;">What changed around your sites</h2></div></div><div class="card-body" id="dashWatch"></div></div>
+            <div class="card"><div class="card-head"><div><div class="eyebrow">Activity</div><h2 style="margin:0;">Recent activity</h2></div></div><div class="card-body" id="recentActivityList"></div></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: EXPLORE & MAP ==================== -->
+                <!-- ==================== VIEW 3: COMPARE SITES ==================== -->
+                <!-- ==================== VIEW 4: SAVED SHORTLIST ==================== -->
+                <!-- ==================== VIEW 5: AI LOCATION COPILOT ==================== -->
+        <section id="view-copilot" class="app-view hidden">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">Contextual Location Advisor</div>
+              <h1>Assistant</h1>
+              <p>Ask about your saved sites, competitors and budget, or where the open spots are. Answers use your data and the open data, with the numbers shown.</p>
+            </div>
+          </div>
+
+          <div class="card chat-shell">
+            <div class="chat-head">
+              <div class="ai-avatar">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/></svg>
+              </div>
+              <div>
+                <div class="chat-title">UrbanScope assistant</div>
+                <div class="chat-subtitle">Rule-based, grounded in your saved sites and open data. Not a language model.</div>
+              </div>
+              <div class="chat-context" id="chatContextBadge">Focus: your active business</div>
+              <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-soft btn-sm chat-mode-toggle" id="chatModeToggle" type="button" title="Switch between business-owner and pre-owner guidance">Mode: Business owner</button>
+                <button class="btn btn-soft btn-sm chat-reset" id="resetChatBtn" type="button" title="Clear this conversation">Reset chat</button>
+              </div>
+            </div>
+
+            <div class="chat-body" id="chatMessages">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="suggestions chat-sug-owner" id="chatSuggestions">
+              <button data-prompt="Where should I open?">Where should I open?</button>
+              <button data-prompt="Compare my sites">Compare my sites</button>
+              <button data-prompt="Who are the competitors?">Who are the competitors?</button>
+              <button data-prompt="Is it within my budget?">Is it within my budget?</button>
+            </div>
+
+            <div class="suggestions hidden chat-sug-preowner" id="chatSuggestionsPreowner">
+              <button data-prompt="Give me ideas for a business">Give me business ideas</button>
+              <button data-prompt="Where are the gaps?">Where are the gaps?</button>
+              <button data-prompt="What can you do?">What can you do?</button>
+            </div>
+
+            <div class="chat-compose">
+              <div class="compose-box">
+                <textarea id="chatInput" rows="1" aria-label="Message the UrbanScope AI Site Copilot" placeholder="Ask about Phnom Penh rents, foot traffic, competitors, or compare two sites..."></textarea>
+                <button class="btn btn-primary btn-sm" id="sendChatBtn">Send</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+                        <!-- ==================== VIEW 8: ANALYTICS ==================== -->
+                <!-- ==================== VIEW 9: SETTINGS ==================== -->
+        <section id="view-settings" class="app-view hidden">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">Platform</div>
+              <h1>Settings</h1>
+              <p>Manage your account, plan, and data source preferences.</p>
+            </div>
+          </div>
+
+          <div class="choice-row" id="settingsTabs" style="margin-bottom:16px;">
+            <button type="button" class="choice active" data-stab="account">Account</button>
+            <button type="button" class="choice" data-stab="plan">Plan &amp; Roles</button>
+            <button type="button" class="choice" data-stab="data">Data Sources</button>
+          </div>
+
+          <!-- Account tab -->
+          <div id="settings-account" class="settings-tab">
+            <div class="card card-body" style="max-width:760px; margin-bottom:16px;">
+              <h2 style="font-size:16px; margin-bottom:12px;">Account Details</h2>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="settingsName">Display Name</label>
+                  <input type="text" id="settingsName" class="field-input" placeholder="Your name">
+                </div>
+                <div class="field">
+                  <label for="settingsEmail">Email</label>
+                  <input type="email" id="settingsEmail" class="field-input" placeholder="you@example.com" readonly>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:14px;">
+                <button class="btn btn-primary btn-sm" id="saveAccountBtn">Save Changes</button>
+                <button class="btn btn-sm" id="settingsSignOutBtn">Sign Out</button>
+              </div>
+              <p style="font-size:11.5px; color:var(--muted); margin-top:12px;">
+                Demo authentication — account data is stored only in this browser via localStorage. No data is sent to a server.
+              </p>
+            </div>
+
+            <div class="card card-body" style="max-width:760px; margin-bottom:16px;">
+              <h2 style="font-size:16px; margin-bottom:6px;">Your Data</h2>
+              <p id="yourDataNote" style="font-size:12.5px; color:var(--muted); margin-bottom:12px;"></p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="btn btn-sm" id="exportDataBtn">Export my data (.json)</button>
+                <label class="btn btn-soft btn-sm" for="importDataInput" style="cursor:pointer;">Import from file…</label>
+                <input type="file" id="importDataInput" accept="application/json,.json" style="position:absolute; left:-9999px;" aria-label="Import UrbanScope export file">
+                <label style="font-size:12.5px; color:var(--muted); display:inline-flex; gap:6px; align-items:center;">
+                  <input type="checkbox" id="importReplace"> Overwrite existing items
+                </label>
+              </div>
+              <div id="yourDataStatus" role="status" aria-live="polite" style="margin-top:10px; font-size:12.5px; color:var(--muted);"></div>
+            </div>
+
+            <div class="card card-body" style="max-width:760px;">
+              <h2 style="font-size:16px; margin-bottom:12px;">Business Profiles</h2>
+              <div id="settingsBusinessList"></div>
+              <button class="btn btn-soft btn-sm" id="settingsAddBusinessBtn" style="margin-top:10px;">+ Add Business Profile</button>
+            </div>
+          </div>
+
+          <!-- Plan tab -->
+          <div id="settings-plan" class="settings-tab hidden">
+            <div class="card card-body" style="max-width:760px;">
+              <h2 style="font-size:16px; margin-bottom:6px;">Plan &amp; role</h2>
+              <p style="font-size:13px; color:var(--muted);">Plans, usage, demo checkout and invoices now live on their own page.</p>
+              <button type="button" class="btn btn-primary btn-sm" data-nav="plans">Open Plans &amp; billing</button>
+            </div>
+          </div>
+
+          <!-- Data tab -->
+          <div id="settings-data" class="settings-tab hidden">
+            <div class="card card-body" style="max-width:760px; margin-bottom:16px;">
+              <h2 style="font-size:16px; margin-bottom:6px;">Bundled Open Datasets</h2>
+              <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
+                What the map and analysis read from. UrbanScope keeps three kinds of data apart:
+                <span class="prov prov-open">◎ Open</span> sourced datasets (read-only),
+                <span class="prov prov-user">✎ Yours</span> what you enter, and
+                <span class="prov prov-calculated">∑ Calc</span> results computed from the two.
+              </p>
+              <div id="openDatasetList"><div class="ds-meta">Loading datasets…</div></div>
+            </div>
+
+                                  </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- User Authentication Modal -->
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="auth-modal-card">
+      <div class="auth-header">
+        <div class="auth-close" id="authClose" role="button" tabindex="0" aria-label="Close sign-in dialog">&times;</div>
+        <div class="eyebrow">WELCOME BACK</div>
+        <h2 id="authModalTitle">Sign in to UrbanScope</h2>
+        <p>Sign in to access your saved business profiles.</p>
+      </div>
+      <div class="auth-body">
+        <div class="auth-field">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" placeholder="Email" autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password">
+          <div class="auth-hint">Minimum 8 characters</div>
+        </div>
+        <div class="auth-forgot">
+          <a href="javascript:void(0)" id="forgotPasswordLink">Forgot your password?</a>
+        </div>
+        <div class="auth-error" id="signInError" role="alert" hidden></div>
+        <button class="btn-signin" id="signInSubmit" type="button">Sign In</button>
+        <p class="auth-note">Prototype: accounts live in this browser only. Google sign-in needs a server and arrives with the backend.</p>
+        <div class="auth-footer">
+          Don't have an account? <a href="javascript:void(0)" id="showSignUp">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign Up Modal (toggle from Sign In) -->
+  <div class="modal-backdrop hidden" id="signUpModal" role="dialog" aria-modal="true" aria-labelledby="signUpModalTitle">
+    <div class="auth-modal-card">
+      <div class="auth-header">
+        <div class="auth-close" id="signUpClose" role="button" tabindex="0" aria-label="Close sign-up dialog">&times;</div>
+        <div class="eyebrow">CREATE ACCOUNT</div>
+        <h2 id="signUpModalTitle">Join UrbanScope</h2>
+        <p>Create a free account. You will set up your business right after.</p>
+      </div>
+      <div class="auth-body">
+        <div class="auth-field">
+          <label for="signUpName">Your name</label>
+          <input type="text" id="signUpName" placeholder="e.g., Sokha Phan" autocomplete="name" maxlength="60">
+        </div>
+        <div class="auth-field">
+          <label for="signUpEmail">Email</label>
+          <input type="email" id="signUpEmail" placeholder="Email" autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label for="signUpPassword">Password</label>
+          <input type="password" id="signUpPassword" placeholder="••••••••" autocomplete="new-password">
+          <div class="auth-hint">Minimum 8 characters</div>
+        </div>
+        <div class="auth-field">
+          <label for="signUpConfirm">Confirm password</label>
+          <input type="password" id="signUpConfirm" placeholder="••••••••" autocomplete="new-password">
+        </div>
+        <div class="auth-error" id="signUpError" role="alert" hidden></div>
+        <button class="btn-signin" id="signUpSubmit" type="button">Create account</button>
+        <div class="auth-footer">
+          Already have an account? <a href="javascript:void(0)" id="showSignIn">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <div class="compare-dock" id="compareDock">
+    <div style="font-size:13px; font-weight:700;">Compare Queue:</div>
+    <div class="compare-dock-chips" id="compareDockChips"></div>
+    <button class="btn btn-sm" style="background:var(--lime); color:var(--green-dark); border:0;" data-nav="compare">
+      Open Matrix →
+    </button>
+  </div>
+
+  <div class="modal-backdrop hidden" id="phase1ConfirmModal" role="dialog" aria-modal="true" aria-labelledby="phase1ConfirmTitle">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h2 id="phase1ConfirmTitle">Confirm action</h2>
+      </div>
+      <div class="modal-body">
+        <p id="phase1ConfirmMessage" style="margin:0; color:var(--muted);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" id="phase1ConfirmCancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="phase1ConfirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic dialog used by plans, checkout and reports -->
+  <div class="modal-backdrop hidden" id="usModal" role="dialog" aria-modal="true" aria-labelledby="usModalTitle">
+    <div class="modal-card" id="usModalCard"></div>
+  </div>
+
+  <!-- Business wizard (built by js/ui/wizard.js) -->
+  <div class="modal-backdrop hidden" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="wzTitle">
+    <div class="modal-card wz-card" id="wizardCard"></div>
+  </div>
+
+  <!-- Toast Notification (role=status + aria-live: P0 fix #3) -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Modal backdrop removed -- completed wizard consolidation -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- UrbanScope foundation (classic scripts so the prototype still opens from file://) -->
+  <script src="js/core/ns.js"></script>
+  <script src="js/core/geo.js"></script>
+  <script src="js/core/provenance.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/schema.js"></script>
+  <script src="js/core/types.js"></script>
+  <script src="js/core/auth.js"></script>
+  <script src="js/core/business.js"></script>
+  <script src="js/core/scoring.js"></script>
+  <script src="js/core/sites.js"></script>
+  <script src="js/core/insight.js"></script>
+  <script src="js/core/advisor.js"></script>
+  <script src="js/core/planner.js"></script>
+  <script src="js/core/manage.js"></script>
+  <script src="js/core/shared.js"></script>
+  <script src="js/core/plans.js"></script>
+  <script src="js/core/listings.js"></script>
+  <script src="js/core/reports.js"></script>
+  <script src="js/core/area.js"></script>
+  <script src="js/data/open.js"></script>
+  <script src="js/core/boot.js"></script>
+  <script src="js/ui/wizard.js"></script>
+  <script src="js/ui/businesses.js"></script>
+  <script src="js/ui/explore.js"></script>
+  <script src="js/ui/sites.js"></script>
+  <script src="js/ui/analytics.js"></script>
+  <script src="js/ui/ideas.js"></script>
+  <script src="js/ui/manage.js"></script>
+  <script src="js/ui/area.js"></script>
+  <script src="js/ui/plans.js"></script>
+  <script src="js/ui/listings.js"></script>
+  <script src="js/ui/admin.js"></script>
+  <script src="js/ui/reports.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ui/data-panel.js"></script>
+</body>
+</html>
