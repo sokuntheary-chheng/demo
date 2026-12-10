@@ -18,7 +18,12 @@ export class ApiRequestError extends Error {
   }
 }
 
-const BASE = '/api';
+/**
+ * Locally, and by default, the browser calls /api and Next rewrites it to the API. In the hosted setup the browser
+ * calls the API directly (NEXT_PUBLIC_API_URL, set at build time and not secret), so the API sees each visitor's
+ * own IP address for its rate limits and there is no extra hop through the web host.
+ */
+const BASE = (process.env.NEXT_PUBLIC_API_URL || '/api').replace(/\/+$/, '');
 const TIMEOUT_MS = 20_000;
 
 export async function request<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {

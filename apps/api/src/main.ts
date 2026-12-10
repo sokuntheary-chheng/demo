@@ -13,7 +13,8 @@ async function bootstrap() {
     .map((o) => o.trim())
     .filter(Boolean);
   app.enableCors({ origin: origins, credentials: false });
-  await app.listen(Number(process.env.API_PORT ?? 4000));
+  // Hosts such as Render give the port in PORT; locally API_PORT (default 4000) is used.
+  await app.listen(Number(process.env.PORT ?? process.env.API_PORT ?? 4000));
 }
 
 bootstrap();

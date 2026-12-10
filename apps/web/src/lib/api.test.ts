@@ -39,3 +39,30 @@ describe('request', () => {
     expect(init.body).toBe('{"a":1}');
   });
 });
+
+describe('API base URL', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  async function loadWith(url: string | undefined) {
+    vi.resetModules();
+    if (url === undefined) vi.stubEnv('NEXT_PUBLIC_API_URL', '');
+    else vi.stubEnv('NEXT_PUBLIC_API_URL', url);
+    const fetchMock = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) }) as Response);
+    vi.stubGlobal('fetch', fetchMock);
+    const mod = await import('./api');
+    await mod.request('/analyses');
+    return (fetchMock.mock.calls[0] as unknown as [string])[0];
+  }
+
+  it('calls /api (rewritten by Next) when no API URL is set', async () => {
+    expect(await loadWith(undefined)).toBe('/api/analyses');
+  });
+
+  it('calls the API directly when NEXT_PUBLIC_API_URL is set, ignoring a trailing slash', async () => {
+    expect(await loadWith('https://where2open-api.onrender.com/')).toBe('https://where2open-api.onrender.com/analyses');
+    expect(await loadWith('https://api.example.test')).toBe('https://api.example.test/analyses');
+  });
+});

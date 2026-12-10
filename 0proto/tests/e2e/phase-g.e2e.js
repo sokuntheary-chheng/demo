@@ -10,6 +10,8 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failure
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1344, height: 1000 }, acceptDownloads: true });
+  // OFFLINE=1 blocks every http(s) request, so the journey proves the prototype works without internet (demo plan C).
+  if (process.env.OFFLINE === "1") await ctx.route(/^https?:\/\//, (r) => r.abort());
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));

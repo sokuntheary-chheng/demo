@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Pool } from 'pg';
+import { positiveInt } from '../common/env.js';
 
 @Injectable()
 export class DatabaseService implements OnModuleDestroy {
@@ -10,7 +11,8 @@ export class DatabaseService implements OnModuleDestroy {
   constructor(config: ConfigService) {
     this.pool = new Pool({
       connectionString: config.get<string>('DATABASE_URL'),
-      connectionTimeoutMillis: 3000,
+      // A hosted database that sleeps when idle (Neon free) needs longer to answer the first query.
+      connectionTimeoutMillis: positiveInt(config.get<string>('DB_CONNECT_TIMEOUT_MS'), 3000),
     });
   }
 
