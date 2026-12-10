@@ -1,4 +1,4 @@
-/* UrbanScope foundation — business-type registry.
+/* Where2Open foundation — business-type registry.
  *
  * A business type is data, not a hard-coded option: a parent category plus
  *   competitorSubs  place kinds that compete with this business

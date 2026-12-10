@@ -1,6 +1,7 @@
 // End-to-end check of the Where2Open workbench in a real browser.
-// Needs the API, the database with data loaded, and the web app running. Uses the installed Chrome.
-//   WEB_URL=http://localhost:3000 SHOTS=./shots node e2e/workbench.e2e.mjs
+// Needs the API, the database with data loaded, and the web app running (the owner starts `pnpm dev` in WSL).
+// Uses Playwright's Chromium (install once: pnpm --filter @where2open/web exec playwright install --with-deps chromium).
+//   WEB_URL=http://localhost:3000 SHOTS=./shots pnpm e2e
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
 
@@ -25,7 +26,7 @@ async function step(name, fn) {
 }
 const shot = async (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png` });
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const browser = await chromium.launch({ headless: true, ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
 const page = await browser.newPage({ viewport: { width: 1360, height: 860 } });
 const consoleErrors = [];
 page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
@@ -45,6 +46,22 @@ await step('loads with a map, the business type and the empty state', async () =
   await page.getByText('Nothing scored yet').waitFor();
   const chosen = await page.locator('#type').evaluate((el) => el.selectedOptions[0]?.textContent);
   if (chosen !== 'Specialty Café') throw new Error(`business type is ${chosen}`);
+});
+
+await step('opens the data and limitations panel with all datasets, licences and limits, and closes it', async () => {
+  await page.getByRole('button', { name: 'Data and limitations' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Data and limitations' });
+  await dialog.waitFor();
+  await dialog.getByRole('cell', { name: /OpenStreetMap contributors, ODbL 1\.0/ }).first().waitFor({ timeout: 15000 });
+  const rows = await dialog.getByRole('table').locator('tbody tr').count();
+  if (rows !== 4) throw new Error(`expected 4 datasets, got ${rows}`);
+  for (const name of ['places', 'khan_boundaries', 'major_roads', 'population_grid_2020']) await dialog.getByRole('rowheader', { name: new RegExp(name) }).waitFor();
+  await dialog.getByText(/CC BY 4\.0/).first().waitFor();
+  await dialog.getByText(/not a forecast of sales, profit or success/).waitFor();
+  await dialog.getByText(/never counted as zero/).waitFor();
+  await shot(page, '00-data-panel');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
 });
 
 await step('shows OpenStreetMap attribution and competitor and khan layers', async () => {

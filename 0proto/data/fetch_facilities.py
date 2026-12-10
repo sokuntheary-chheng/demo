@@ -39,7 +39,7 @@ def query(lat, lng):
     req = urllib.request.Request(
         ENDPOINT, data=body,
         headers={"Content-Type": "application/x-www-form-urlencoded",
-                 "User-Agent": "UrbanScope-prototype-dataprep/1.0"})
+                 "User-Agent": "Where2Open-prototype-dataprep/1.0"})
     last = None
     for attempt in range(1, RETRIES + 1):
         try:

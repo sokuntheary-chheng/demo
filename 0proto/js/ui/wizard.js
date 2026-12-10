@@ -1,4 +1,4 @@
-/* UrbanScope — business wizard (create or edit a business).
+/* Where2Open — business wizard (create or edit a business).
  *
  *  1 About       name + planning a new business / analysing an existing one
  *  2 Type        pick from the registry or create your own type
@@ -170,7 +170,7 @@
       '<div class="wz-preview" id="wzBudgetPreview" aria-live="polite"></div>' +
       '<div class="field" style="margin-top:16px"><label>Floor area you need <span class="wz-opt">optional</span></label><div class="wz-two">' +
       nf("wzAMin", "At least (m²)", a.min) + nf("wzAMax", "At most (m²)", a.max) + "</div>" + err("area") + "</div>" +
-      '<div class="wz-note">UrbanScope has <strong>no verified rent data</strong>. Rents come from you (and, later, listings other users post), so a budget is a filter you control — not a score.</div>';
+      '<div class="wz-note">Where2Open has <strong>no verified rent data</strong>. Rents come from you (and, later, listings other users post), so a budget is a filter you control — not a score.</div>';
   }
 
   // ---- step 4

@@ -1,4 +1,4 @@
-/* UrbanScope — Settings panels backed by the Phase A foundation.
+/* Where2Open — Settings panels backed by the Phase A foundation.
  *  - "Your data": export / import everything this account has saved (user data class)
  *  - "Open datasets": what is bundled, where it came from, how fresh, its limits (open data class)
  */
@@ -75,7 +75,7 @@
     if (ex) ex.addEventListener("click", function () {
       var dump = US.storage.exportAll();
       var n = Object.keys(dump.data).length;
-      download("urbanscope-" + US.storage.userId().replace(/[^a-z0-9]+/g, "-") + "-" + US.util.now().slice(0, 10) + ".json", JSON.stringify(dump, null, 2));
+      download("where2open-" + US.storage.userId().replace(/[^a-z0-9]+/g, "-") + "-" + US.util.now().slice(0, 10) + ".json", JSON.stringify(dump, null, 2));
       say("Exported " + n + " saved item" + (n === 1 ? "" : "s") + ".");
     });
     if (im) im.addEventListener("change", function () {

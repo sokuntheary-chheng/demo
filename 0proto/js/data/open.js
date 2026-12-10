@@ -1,4 +1,4 @@
-/* UrbanScope foundation — open-data access layer (class: "open").
+/* Where2Open foundation — open-data access layer (class: "open").
  *
  * Datasets are plain scripts under data/open/*.js that set window.US_OPEN[name].
  * US.open.load() injects them (works from file://), then builds spatial indexes.

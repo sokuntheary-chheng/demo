@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f6f2">
-  <meta name="description" content="UrbanScope helps entrepreneurs explore, compare, and organize potential business locations in Phnom Penh.">
-  <title>UrbanScope — Phnom Penh Location Intelligence</title>
+  <meta name="description" content="Where2Open helps entrepreneurs explore, compare, and organize potential business locations in Phnom Penh.">
+  <title>Where2Open: find the right place, make smarter decisions</title>
 
   <!-- Fonts: Manrope & DM Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +36,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-name">UrbanScope</div>
+          <div class="brand-name">Where2Open</div>
           <div class="brand-sub">Phnom Penh Intel</div>
         </div>
       </a>
@@ -117,7 +117,7 @@
         <div class="guide-card">
           <strong>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            New to UrbanScope?
+            New to Where2Open?
           </strong>
           <p>Set up a business profile — type, budget and what matters to you — to tailor everything to it.</p>
           <button id="openWizardSidebarBtn">Add a business</button>
@@ -172,7 +172,7 @@
           <circle cx="12" cy="11" r="3"/>
         </svg>
       </div>
-      <h2 style="color: var(--green); margin-bottom: 8px;" id="welcomeTitle">Welcome to UrbanScope!</h2>
+      <h2 style="color: var(--green); margin-bottom: 8px;" id="welcomeTitle">Welcome to Where2Open!</h2>
       <p style="color: var(--muted); margin-bottom: 22px;">You're signed in. Follow the three steps below to get your first Phnom Penh site recommendation.</p>
 
       <div style="text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 20px;">
@@ -284,7 +284,7 @@
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/></svg>
               </div>
               <div>
-                <div class="chat-title">UrbanScope assistant</div>
+                <div class="chat-title">Where2Open assistant</div>
                 <div class="chat-subtitle">Rule-based, grounded in your saved sites and open data. Not a language model.</div>
               </div>
               <div class="chat-context" id="chatContextBadge">Focus: your active business</div>
@@ -313,7 +313,7 @@
 
             <div class="chat-compose">
               <div class="compose-box">
-                <textarea id="chatInput" rows="1" aria-label="Message the UrbanScope AI Site Copilot" placeholder="Ask about Phnom Penh rents, foot traffic, competitors, or compare two sites..."></textarea>
+                <textarea id="chatInput" rows="1" aria-label="Message the Where2Open AI Site Copilot" placeholder="Ask about Phnom Penh rents, foot traffic, competitors, or compare two sites..."></textarea>
                 <button class="btn btn-primary btn-sm" id="sendChatBtn">Send</button>
               </div>
             </div>
@@ -366,7 +366,7 @@
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                 <button type="button" class="btn btn-sm" id="exportDataBtn">Export my data (.json)</button>
                 <label class="btn btn-soft btn-sm" for="importDataInput" style="cursor:pointer;">Import from file…</label>
-                <input type="file" id="importDataInput" accept="application/json,.json" style="position:absolute; left:-9999px;" aria-label="Import UrbanScope export file">
+                <input type="file" id="importDataInput" accept="application/json,.json" style="position:absolute; left:-9999px;" aria-label="Import Where2Open export file">
                 <label style="font-size:12.5px; color:var(--muted); display:inline-flex; gap:6px; align-items:center;">
                   <input type="checkbox" id="importReplace"> Overwrite existing items
                 </label>
@@ -395,7 +395,7 @@
             <div class="card card-body" style="max-width:760px; margin-bottom:16px;">
               <h2 style="font-size:16px; margin-bottom:6px;">Bundled Open Datasets</h2>
               <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
-                What the map and analysis read from. UrbanScope keeps three kinds of data apart:
+                What the map and analysis read from. Where2Open keeps three kinds of data apart:
                 <span class="prov prov-open">◎ Open</span> sourced datasets (read-only),
                 <span class="prov prov-user">✎ Yours</span> what you enter, and
                 <span class="prov prov-calculated">∑ Calc</span> results computed from the two.
@@ -416,7 +416,7 @@
       <div class="auth-header">
         <div class="auth-close" id="authClose" role="button" tabindex="0" aria-label="Close sign-in dialog">&times;</div>
         <div class="eyebrow">WELCOME BACK</div>
-        <h2 id="authModalTitle">Sign in to UrbanScope</h2>
+        <h2 id="authModalTitle">Sign in to Where2Open</h2>
         <p>Sign in to access your saved business profiles.</p>
       </div>
       <div class="auth-body">
@@ -448,7 +448,7 @@
       <div class="auth-header">
         <div class="auth-close" id="signUpClose" role="button" tabindex="0" aria-label="Close sign-up dialog">&times;</div>
         <div class="eyebrow">CREATE ACCOUNT</div>
-        <h2 id="signUpModalTitle">Join UrbanScope</h2>
+        <h2 id="signUpModalTitle">Join Where2Open</h2>
         <p>Create a free account. You will set up your business right after.</p>
       </div>
       <div class="auth-body">
@@ -516,7 +516,7 @@
 
   <!-- Modal backdrop removed -- completed wizard consolidation -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <!-- UrbanScope foundation (classic scripts so the prototype still opens from file://) -->
+  <!-- Where2Open foundation (classic scripts so the prototype still opens from file://) -->
   <script src="js/core/ns.js"></script>
   <script src="js/core/geo.js"></script>
   <script src="js/core/provenance.js"></script>

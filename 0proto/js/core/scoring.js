@@ -1,6 +1,6 @@
-/* UrbanScope — scoring any point from open data (class: "calculated").
+/* Where2Open — scoring any point from open data (class: "calculated").
  *
- *   S = 0.25 P + 0.25 T + 0.20 C + 0.15 A + 0.15 F          (urbanscope-5f-v1, FROZEN)
+ *   S = 0.25 P + 0.25 T + 0.20 C + 0.15 A + 0.15 F          (where2open-5f-v1, FROZEN)
  *
  *   P  Population         WorldPop 2020 residents within the radius
  *   T  Target customers   places that bring YOUR kind of customer (type.driverSubs) within the radius
@@ -20,7 +20,8 @@
 (function (root) {
   "use strict";
   var US = root.US = root.US || {};
-  var MODEL = "urbanscope-5f-v1";
+  var MODEL = "where2open-5f-v1";
+  var LEGACY_MODEL = "urbanscope-5f-v1";     // analyses saved before the rename use the same maths
   var METHOD = "open-data-v1";
   var WEIGHTS = { population: 0.25, target: 0.25, competition: 0.20, accessibility: 0.15, facilities: 0.15 };
   var LABELS = { population: "Population", target: "Target Customers", competition: "Competition", accessibility: "Accessibility", facilities: "Commercial Facilities" };
@@ -270,7 +271,8 @@
   /** Does a stored analysis still match today's model and data? */
   function isStale(analysis) {
     if (!analysis) return true;
-    if (analysis.modelVersion !== MODEL || analysis.method !== METHOD) return true;
+    var sameModel = analysis.modelVersion === MODEL || analysis.modelVersion === LEGACY_MODEL;   // same maths, renamed
+    if (!sameModel || analysis.method !== METHOD) return true;
     var now = {};
     US.open.status().forEach(function (s) { if (s.loaded) now[s.id] = s.retrieved; });
     return Object.keys(analysis.datasets || {}).some(function (k) { return now[k] && analysis.datasets[k].retrieved !== now[k]; });

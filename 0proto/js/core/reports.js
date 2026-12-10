@@ -1,4 +1,4 @@
-/* UrbanScope — shareable reports.
+/* Where2Open — shareable reports.
  *
  * Built from the SAME stored analyses the app shows (no second scoring path). A report states what it
  * is made of: the model, the dataset versions, what the person typed, and the caveats. The HTML output is
@@ -62,14 +62,14 @@
     var dsList = Object.keys(r.datasets).map(function (k) { return esc(k) + " (" + esc(r.datasets[k].licence || "") + ", " + esc(r.datasets[k].retrieved || "") + ")"; }).join("; ");
     return "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>" + esc(b.name) + " — location report</title><style>" + CSS + "</style></head><body>" +
       "<h1>" + esc(b.name) + "</h1><div class='muted'>Location report · " + esc(r.typeLabel) + (r.tuned ? "" : " (custom type, generic model)") + " · budget " + esc(r.budget) + " · generated " + esc(dateStr(r.generatedAt)) + (r.owner ? " by " + esc(r.owner) : "") + "</div>" +
-      "<div class='note'><strong>How to read this.</strong> Scores (0–100) measure how well a location suits this business relative to inhabited Phnom Penh, using open data. They are not a forecast or a probability of success. Prices, sizes, pros, cons and decisions are what the author entered and were not verified by UrbanScope.</div>" +
+      "<div class='note'><strong>How to read this.</strong> Scores (0–100) measure how well a location suits this business relative to inhabited Phnom Penh, using open data. They are not a forecast or a probability of success. Prices, sizes, pros, cons and decisions are what the author entered and were not verified by Where2Open.</div>" +
       "<h2>Shortlist</h2><table><thead><tr><th>#</th><th>Site</th><th>Khan</th><th>Score</th><th>Confidence</th><th>Price (entered)</th><th>Budget fit</th><th>Status</th></tr></thead><tbody>" +
       r.sites.map(function (x, i) { var s = x.site; return "<tr><td>" + (i + 1) + "</td><th scope='row'>" + esc(s.name) + "</th><td>" + esc(s.khan ? s.khan.name : "") + "</td><td>" + (s.analysis.score === null ? "—" : s.analysis.score) + "</td><td>" + esc(s.analysis.confidence) + "</td><td>" + esc(money(s.rent)) + "</td><td>" + esc(x.fit.budget.note) + "</td><td>" + esc(s.status) + "</td></tr>"; }).join("") + "</tbody></table>" +
       "<h2>Site by site</h2>" + r.sites.map(siteHtml).join("") +
       (r.scenarios.length ? "<h2>Financial scenarios (planner)</h2><table><thead><tr><th>Scenario</th><th>Break-even customers/day</th><th>Profit/month at target</th><th>Payback</th><th>Cash needed</th></tr></thead><tbody>" + r.scenarios.map(function (s) {
         return "<tr><th scope='row'>" + esc(s.name) + "</th>" + (s.r.ok ? "<td>" + (s.r.breakEvenCustomersDay === null ? "—" : s.r.breakEvenCustomersDay.toFixed(1)) + "</td><td>" + esc(money(s.r.steadyProfit)) + "</td><td>" + (s.r.paybackMonths === null ? "not within 10 years" : s.r.paybackMonths + " months") + "</td><td>" + esc(money(s.r.cashNeeded)) + "</td>" : "<td colspan='4'>Incomplete</td>") + "</tr>"; }).join("") + "</tbody></table><p class='muted'>Calculated from the author's own assumptions. A planning aid, not a forecast.</p>" : "") +
       "<h2>Sources and method</h2><p class='muted'>Not covered: age, income and household data, flood and drainage, crime and safety, zoning and licences, real-world foot traffic and parking, building condition. Check these locally. Model " + esc(r.model) + ": S = 0.25·Population + 0.25·Target customers + 0.20·Competition + 0.15·Accessibility + 0.15·Facilities. A factor with no usable data is left out and the rest re-weighted. Open data: " + dsList + ". OpenStreetMap © contributors (ODbL); WorldPop 2020 (CC BY 4.0). OpenStreetMap coverage is uneven.</p>" +
-      "<p class='muted'>Prototype report. UrbanScope is a demo; verify everything on site before committing money.</p></body></html>";
+      "<p class='muted'>Prototype report. Where2Open is a demo; verify everything on site before committing money.</p></body></html>";
   }
 
   /** One row per site, for a spreadsheet. Values the person typed and values the system calculated are in separate columns. */

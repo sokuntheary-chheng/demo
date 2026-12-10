@@ -1,4 +1,4 @@
-/* UrbanScope foundation — geometry helpers (pure, no DOM). */
+/* Where2Open foundation — geometry helpers (pure, no DOM). */
 (function (root) {
   "use strict";
   var US = root.US = root.US || {};

@@ -1,4 +1,4 @@
-/* UrbanScope — the assistant.
+/* Where2Open — the assistant.
  *
  * Rule-based and grounded: every answer is built from the user's own saved sites and the open data,
  * with the numbers shown. It is NOT a language model and says so. It never claims an outcome
@@ -86,7 +86,7 @@
       chips: ["OSM", mix.total + " competitors"] };
   }
   function budgetAnswer(biz, sites) {
-    var head = "Your budget: **" + US.business.describeBudget(biz.budget) + "**. UrbanScope has no verified rent data, so every price below is one you entered.";
+    var head = "Your budget: **" + US.business.describeBudget(biz.budget) + "**. Where2Open has no verified rent data, so every price below is one you entered.";
     var priced = sites.filter(function (s) { return s.rent !== null && s.rent !== undefined; });
     if (!priced.length) return { text: head + "\nNone of your saved sites has a price yet. Add the quote you were given on each site card.", chips: ["No prices entered"] };
     var lines = priced.map(function (s) { return "• **" + s.name + "** " + money(s.rent) + ": " + US.sites.fit(s, biz).budget.note; });

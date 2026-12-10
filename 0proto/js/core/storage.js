@@ -1,4 +1,4 @@
-/* UrbanScope foundation — storage adapter.
+/* Where2Open foundation — storage adapter.
  *
  * Replaces raw localStorage use. Goals:
  *  - per-user namespacing: two accounts in one browser never see each other's data
@@ -123,15 +123,15 @@
     driver.keys().forEach(function (k) {
       if (k.indexOf(prefix) === 0) data[k.slice(prefix.length)] = driver.get(k);
     });
-    return { app: "urbanscope", schema: SCHEMA_VERSION, exportedAt: US.util.now(), user: userId(), data: data };
+    return { app: "where2open", schema: SCHEMA_VERSION, exportedAt: US.util.now(), user: userId(), data: data };
   }
   function importAll(payload, opts) {
     opts = opts || {};
-    if (!payload || payload.app !== "urbanscope" || typeof payload.data !== "object" || !payload.data) {
-      return { ok: false, error: "This file is not an UrbanScope export." };
+    if (!payload || (payload.app !== "where2open" && payload.app !== "urbanscope") || typeof payload.data !== "object" || !payload.data) {
+      return { ok: false, error: "This file is not a Where2Open export." };
     }
     if (payload.schema > SCHEMA_VERSION) {
-      return { ok: false, error: "This export is from a newer version of UrbanScope." };
+      return { ok: false, error: "This export is from a newer version of Where2Open." };
     }
     var written = 0;
     Object.keys(payload.data).forEach(function (k) {

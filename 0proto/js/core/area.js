@@ -1,4 +1,4 @@
-/* UrbanScope — what is around a point, what could go wrong, and what changed.
+/* Where2Open — what is around a point, what could go wrong, and what changed.
  *
  *  US.area.profile  who is around (residents, workers, students, visitors, shoppers) + how people get there
  *  US.area.risks    derived cautions for a location, plus an honest list of what is NOT covered

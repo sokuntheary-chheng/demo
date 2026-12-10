@@ -1,4 +1,4 @@
-/* UrbanScope — running the search like a project (class: "user").
+/* Where2Open — running the search like a project (class: "user").
  *
  *   reminders   follow-ups with a due date ("visit again next Friday", "recheck competitor prices next month")
  *   visits      what you saw on a site visit: when, passers-by counted, rating, notes

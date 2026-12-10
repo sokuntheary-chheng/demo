@@ -1,7 +1,7 @@
-/* UrbanScope — community listings (user-posted, UNVERIFIED, moderated).
+/* Where2Open — community listings (user-posted, UNVERIFIED, moderated).
  *
  * People post properties; an admin approves or rejects with a reason; anyone signed in can browse
- * approved ones, report a bad one, or turn one into a saved site for their own business. UrbanScope
+ * approved ones, report a bad one, or turn one into a saved site for their own business. Where2Open
  * does not verify a listing's price, size or availability. The data class is "user" (shared).
  */
 (function (root) {

@@ -1,4 +1,4 @@
-/* UrbanScope — Saved sites (shortlist + decision record) and side-by-side Compare (2–4 sites).
+/* Where2Open — Saved sites (shortlist + decision record) and side-by-side Compare (2–4 sites).
  *
  * Columns / rows are grouped by data class so a reader always knows what is sourced (open),
  * what they typed (yours) and what the system worked out (calculated).

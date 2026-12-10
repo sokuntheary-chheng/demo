@@ -1,4 +1,4 @@
-"""Shared helpers for the UrbanScope open-data pipeline (data-prep, never runtime).
+"""Shared helpers for the Where2Open open-data pipeline (data-prep, never runtime).
 
 Polite Overpass use: generic User-Agent, one query at a time, delay + backoff.
 """
@@ -11,7 +11,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.normpath(os.path.join(HERE, "..", "open"))
 ENDPOINT = "https://overpass-api.de/api/interpreter"
-UA = "UrbanScope-prototype-dataprep/1.0"
+UA = "Where2Open-prototype-dataprep/1.0"
 DELAY_S = 6.0
 RETRIES = 4
 PP_AREA = 'area["boundary"="administrative"]["name:en"="Phnom Penh"]->.pp;'

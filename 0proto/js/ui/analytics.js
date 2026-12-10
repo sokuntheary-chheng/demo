@@ -1,4 +1,4 @@
-/* UrbanScope — Analytics for the active business, drawn from saved sites + open data.
+/* Where2Open — Analytics for the active business, drawn from saved sites + open data.
  *
  * Chart choices (dataviz method): magnitude -> ranked bars and a sequential heat grid (one blue hue),
  * "where do I sit" -> histogram with the user's sites as the emphasis colour, price vs score -> scatter
@@ -183,7 +183,7 @@
       card("Suitability by site", "Higher is a better fit for " + esc((US.types.get(b.typeId) || {}).label || "") + ", relative to Phnom Penh.", rankBars(sites)) +
       card("What drives each score", "Each cell is one factor, 0–100. Darker is higher; “No data” is never counted as zero.", heat(sites)) +
       card("Where your sites sit in the city", "Share of inhabited Phnom Penh at each score, with your saved sites marked.", histogram(b, sites), true) +
-      card("Price against score", "Prices are ones you entered. UrbanScope has no verified rent data.", scatter(b, sites)) +
+      card("Price against score", "Prices are ones you entered. Where2Open has no verified rent data.", scatter(b, sites)) +
       card("Who competes nearby", "", mixChart(b, sites)) +
       card("Your businesses", "", portfolio(), true) + "</div></div>" +
       '<div class="viz-tip" id="vizTip" role="tooltip" hidden></div>';

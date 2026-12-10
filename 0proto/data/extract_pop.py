@@ -1,4 +1,4 @@
-"""WorldPop catchment extraction for the 8 UrbanScope candidate sites.
+"""WorldPop catchment extraction for the 8 Where2Open candidate sites.
 
 Source : khm_ppp_2020.tif (WorldPop, CC BY 4.0, cite www.worldpop.org)
 Method : sum WorldPop 100 m cell populations inside a 500 m radius circle

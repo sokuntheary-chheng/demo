@@ -9,6 +9,7 @@ import AnalysisPanel from './AnalysisPanel';
 import AskPanel from './AskPanel';
 import ComparePanel, { type CompareState } from './ComparePanel';
 import Controls from './Controls';
+import DataPanel from './DataPanel';
 import type { LayerName, LayerStatuses, Pin } from './MapView';
 import { EmptyState, ErrorBox, Spinner } from './ui';
 
@@ -44,6 +45,7 @@ export default function Workbench() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [tab, setTab] = useState<Tab>('site');
   const [notice, setNotice] = useState<string | null>(null);
+  const [dataOpen, setDataOpen] = useState(false);
   const [compare, setCompare] = useState<CompareState>({ status: 'idle' });
   const counter = useRef(0);
   const latest = useRef({ sites, typeId, radiusM });
@@ -151,8 +153,14 @@ export default function Workbench() {
           <h1 className="text-lg font-extrabold tracking-tight text-ink">Where2Open</h1>
           <p className="text-xs text-muted">Compare candidate sites in Phnom Penh with open data. Suitability, not a sales forecast.</p>
         </div>
-        <p className="hidden text-xs text-muted sm:block">Map data © OpenStreetMap contributors (ODbL) · Population: WorldPop (CC BY 4.0)</p>
+        <div className="flex items-center gap-3">
+          <p className="hidden text-xs text-muted xl:block">Map data © OpenStreetMap contributors (ODbL) · Population: WorldPop (CC BY 4.0)</p>
+          <button type="button" onClick={() => setDataOpen(true)} className="whitespace-nowrap rounded-lg border border-line bg-white px-3 py-1.5 font-semibold text-brand hover:bg-brand-soft">
+            Data and limitations
+          </button>
+        </div>
       </header>
+      <DataPanel open={dataOpen} onClose={() => setDataOpen(false)} />
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="relative h-[46vh] shrink-0 lg:h-auto lg:flex-1">

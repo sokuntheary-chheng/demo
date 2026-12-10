@@ -1,4 +1,4 @@
-/* UrbanScope — Ideas & Gaps: for people with no business yet (and anyone curious).
+/* Where2Open — Ideas & Gaps: for people with no business yet (and anyone curious).
  * Shows which kinds of business look under-served, and where, with the caveat that "under-served"
  * means "few MAPPED competitors". Starting from an idea pre-fills the business wizard.
  */

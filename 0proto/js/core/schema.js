@@ -1,4 +1,4 @@
-/* UrbanScope foundation — entity schemas, budget model, criteria.
+/* Where2Open foundation — entity schemas, budget model, criteria.
  *
  * Pure functions + definitions. Entities are plain objects stored through US.storage.repo().
  * Each entity declares its data CLASS (see provenance.js):

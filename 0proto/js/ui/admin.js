@@ -1,4 +1,4 @@
-/* UrbanScope — Admin console (admins and super admins only).
+/* Where2Open — Admin console (admins and super admins only).
  * PROTOTYPE: roles live in this browser, so this console models the real one; it is not security.
  * Admins see accounts and platform data. They never see another account's businesses, sites or notes.
  */

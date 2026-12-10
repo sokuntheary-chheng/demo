@@ -1,4 +1,4 @@
-# UrbanScope prototype
+# Where2Open prototype
 
 A static, browser-only prototype of a location-intelligence tool for people opening a business in Phnom Penh. It scores any point from bundled open data, lets you save and compare candidate sites, and runs the search like a project (competitors, visits, reminders, checklist, break-even planner). Plans, roles, listings and checkout are **demos**: nothing is verified, nothing is charged, and roles and limits are checked in your browser only.
 
