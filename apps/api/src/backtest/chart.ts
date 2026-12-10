@@ -17,6 +17,8 @@ export interface ChartData {
   /** The best single factor on its own, so the chart can say when the mix adds nothing. */
   bestSingle: { name: string; share: number };
   khanCount: number;
+  /** Dense-core test: only cells with above-median population, ranked within that set. */
+  core: { cells: number; cafes: number; full: number; population: number; facilities: number; baselineLow: number; baselineHigh: number };
   khans: ChartKhan[];
 }
 
@@ -72,6 +74,8 @@ export function backtestSvg(d: ChartData): string {
   parts.push(`<text x="${left.x}" y="${left.y + left.h + 114}" font-size="16" fill="${muted}">${d.primary.cafes.toLocaleString('en-US')} cafés in ${d.primary.cells.toLocaleString('en-US')} cells (all areas); ${d.inhabited.cafes.toLocaleString('en-US')} cafés in ${d.inhabited.cells.toLocaleString('en-US')} cells (inhabited areas).</text>`);
 
   parts.push(`<text x="${left.x}" y="${left.y + left.h + 140}" font-size="17" font-weight="700" fill="${amber}">Stricter test, top ${Math.round(d.strict.top * 100)}% of cells: our score ${pct(d.strict.score)}, population alone ${pct(d.strict.populationAlone)}, random ${Math.round(d.strict.top * 100)}%.</text>`);
+
+  parts.push(`<text x="${left.x}" y="${left.y + left.h + 164}" font-size="17" font-weight="700" fill="${amber}">Dense core only (${d.core.cells.toLocaleString('en-US')} cells with above-median population, ${d.core.cafes} cafés): full score ${pct(d.core.full)}, population alone ${pct(d.core.population)}, facilities alone ${pct(d.core.facilities)}; random ${d.topPercent}% (${pct(d.core.baselineLow)} to ${pct(d.core.baselineHigh)}).</text>`);
 
   // per-khan bars
   const kx = 800;

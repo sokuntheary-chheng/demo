@@ -175,6 +175,32 @@ async function main() {
       return { name: a.name, share: obs.share, cafes: obs.cafes, cells: obs.cells, lift: obs.share / TOP, curve: FRACTIONS.map((f) => ({ top: f, share: topShare(a.cells, f).share })) };
     });
 
+    // Core-only variant: only cells with more residents within the radius than the median cell. Chosen because it is
+    // defined by the data, not by hand-picked khans, and it removes the easy contrast between built-up and empty land.
+    const sortedResidents = scored.map((r) => r.residents).sort((a, b) => a - b);
+    const medianResidents = sortedResidents[Math.floor(sortedResidents.length / 2)];
+    const coreRows = scored.filter((r) => r.residents >= medianResidents);
+    const ranked = (pick: (r: (typeof scored)[number]) => number, list = coreRows) => {
+      const cells = toCells(list, pick);
+      const obs = topShare(cells, TOP);
+      return { share: obs.share, cafes: obs.cafes, cells: obs.cells, curve: FRACTIONS.map((f) => ({ top: f, share: topShare(cells, f).share })) };
+    };
+    const singleInCore = (k: FactorKey) => ranked((r) => r.values[k] as number, coreRows.filter((r) => r.values[k] !== null));
+    const coreCells = toCells(coreRows, (r) => r.score as number);
+    const coreFull = topShare(coreCells, TOP);
+    const core = {
+      thresholdResidents: Math.round(medianResidents),
+      cells: coreFull.cells,
+      cafes: coreFull.cafes,
+      baseline: randomBaseline(coreCells, TOP, RUNS, SEED, coreFull.share),
+      full: ranked((r) => r.score as number),
+      population: singleInCore('population'),
+      target: singleInCore('target'),
+      accessibility: singleInCore('accessibility'),
+      facilities: singleInCore('facilities'),
+    };
+    log(`core (>= ${core.thresholdResidents} residents): full ${pct(core.full.share)}, population ${pct(core.population.share)}, facilities ${pct(core.facilities.share)}, random ${pct(core.baseline.mean)} (${pct(core.baseline.p025)}-${pct(core.baseline.p975)})`);
+
     const khanRows = perKhan(primary.cells, TOP);
     const singles = ablation.slice(1).sort((a, b) => b.share - a.share);
     const bestSingle = { name: singles[0].name.replace(' alone', ''), share: singles[0].share };
@@ -189,6 +215,7 @@ async function main() {
       primary: { ...primary.obs, baseline: primary.base, lift: primary.obs.share / TOP },
       inhabited: { ...inhab.obs, baseline: inhab.base, lift: inhab.obs.share / TOP },
       ablation,
+      core,
       khans: khanRows,
     };
 
@@ -207,6 +234,15 @@ async function main() {
         populationAlone: ablation.find((a) => a.name === 'population alone')!.share,
         bestSingle: bestSingle,
         khanCount: khanRows.length,
+        core: {
+          cells: core.cells,
+          cafes: core.cafes,
+          full: core.full.share,
+          population: core.population.share,
+          facilities: core.facilities.share,
+          baselineLow: core.baseline.p025,
+          baselineHigh: core.baseline.p975,
+        },
         strict: {
           top: 0.1,
           score: ablation[0].curve.find((c) => c.top === 0.1)!.share,
