@@ -10,6 +10,8 @@ venv/
 
 # Build output
 dist/
+.next/
+*.tsbuildinfo
 build/
 *.egg-info/
 
@@ -25,3 +27,10 @@ build/
 # just note and don't delete this!
 README/
 docs/
+
+AGENTS.md
+
+# Old notes backup, delete when no longer needed
+project-notes-old/
+
+project-notes/

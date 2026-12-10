@@ -1,57 +1,20 @@
-# UrbanScope — development stack (Phase 1)
-# db: PostgreSQL 16 + PostGIS 3.4 (verified compatible)
-# api: FastAPI + SQLAlchemy + Alembic
-# web: Vite dev server with /api proxy
-
 services:
   db:
     image: postgis/postgis:16-3.4
     environment:
-      POSTGRES_USER: urbanscope
-      POSTGRES_PASSWORD: urbanscope_dev
-      POSTGRES_DB: urbanscope
+      POSTGRES_USER: where2open
+      POSTGRES_PASSWORD: where2open_dev
+      POSTGRES_DB: where2open
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - where2open_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U urbanscope -d urbanscope"]
+      test: ["CMD-SHELL", "pg_isready -U where2open -d where2open"]
       interval: 5s
       timeout: 5s
       retries: 12
       start_period: 20s
     ports:
-      - "5432:5432"
-
-  api:
-    build: ./apps/api
-    environment:
-      DATABASE_URL: postgresql+psycopg://urbanscope:urbanscope_dev@db:5432/urbanscope
-      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
-      WEB_ORIGIN: http://localhost:5173
-      DATA_DIR: /app/data
-    volumes:
-      # Phase 3: bundled OSM snapshot, WorldPop raster, Overpass disk cache.
-      # Persisted on the host so data survives container rebuilds.
-      - ./data:/app/data
-    depends_on:
-      db:
-        condition: service_healthy
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
-    ports:
-      - "8000:8000"
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 15s
-
-  web:
-    build: ./apps/web
-    depends_on:
-      api:
-        condition: service_started
-    ports:
-      - "5173:5173"
+      - "5433:5432"
 
 volumes:
-  pgdata:
+  where2open_pgdata:
