@@ -1,9 +1,10 @@
 'use client';
 
+import { DEFAULT_RADIUS_M } from '@where2open/scoring';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiRequestError } from '../lib/api';
-import { freeLetter, inPinOrder, MAX_COMPARE, MAX_PINS, type Site } from '../lib/sites';
+import { freeLetter, inPinOrder, MAX_COMPARE, MAX_PINS, sitesFromResults, type Site } from '../lib/sites';
 import type { BusinessType } from '../lib/types';
 import AnalysisPanel from './AnalysisPanel';
 import AskPanel from './AskPanel';
@@ -37,7 +38,7 @@ export default function Workbench() {
   const [typesState, setTypesState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [typesError, setTypesError] = useState('');
   const [typeId, setTypeId] = useState('');
-  const [radiusM, setRadiusM] = useState(1000);
+  const [radiusM, setRadiusM] = useState<number>(DEFAULT_RADIUS_M);
   const [layersOn, setLayersOn] = useState<Record<LayerName, boolean>>({ competitors: true, education: false, khans: true, popgrid: false });
   const [statuses, setStatuses] = useState<LayerStatuses>(IDLE);
   const [sites, setSites] = useState<Site[]>([]);
@@ -47,6 +48,8 @@ export default function Workbench() {
   const [notice, setNotice] = useState<string | null>(null);
   const [dataOpen, setDataOpen] = useState(false);
   const [compare, setCompare] = useState<CompareState>({ status: 'idle' });
+  const [demo, setDemo] = useState<{ status: 'idle' | 'loading' | 'error'; message?: string }>({ status: 'idle' });
+  const [fit, setFit] = useState<{ id: number; points: Array<[number, number]> } | null>(null);
   const counter = useRef(0);
   const latest = useRef({ sites, typeId, radiusM });
   latest.current = { sites, typeId, radiusM };
@@ -101,6 +104,32 @@ export default function Workbench() {
     },
     [score],
   );
+
+  async function loadDemo() {
+    setDemo({ status: 'loading' });
+    try {
+      const res = await api.demoSites();
+      if (!res.items.length) {
+        setDemo({ status: 'error', message: 'No demo sites are stored yet. Run: pnpm --filter @where2open/api demo:seed' });
+        return;
+      }
+      const { added } = sitesFromResults(latest.current.sites, res.items, () => `pin-${++counter.current}`);
+      if (added.length) {
+        setSites((all) => [...all, ...added]);
+        setActiveKey(added[0].key);
+        setTab('site');
+        setFit({ id: Date.now(), points: [...latest.current.sites, ...added].map((s) => [s.lat, s.lng]) });
+      }
+      setDemo({
+        status: 'idle',
+        message: added.length
+          ? `Loaded ${added.length} demo candidates at 1 km. They are labelled "Demo candidate" and are not real listings.`
+          : 'The demo sites are already on the map.',
+      });
+    } catch (e) {
+      setDemo({ status: 'error', message: e instanceof ApiRequestError ? e.message : 'Could not load the demo sites.' });
+    }
+  }
 
   function removeSite(key: string) {
     const gone = sites.find((s) => s.key === key);
@@ -164,7 +193,7 @@ export default function Workbench() {
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="relative h-[46vh] shrink-0 lg:h-auto lg:flex-1">
-          <MapView businessType={type} layersOn={layersOn} pins={pins} onMapClick={addSite} onPinClick={(k) => { setActiveKey(k); setTab('site'); }} onStatus={setStatuses} />
+          <MapView businessType={type} layersOn={layersOn} pins={pins} onMapClick={addSite} onPinClick={(k) => { setActiveKey(k); setTab('site'); }} onStatus={setStatuses} fit={fit} />
           {notice && (
             <p role="status" className="absolute left-1/2 top-3 z-[1000] -translate-x-1/2 rounded-lg bg-ink px-4 py-2 text-white shadow-lg">
               {notice}
@@ -188,6 +217,8 @@ export default function Workbench() {
                 statuses={statuses}
                 onScoreCoords={addSite}
                 busy={sites.some((s) => s.status === 'loading')}
+                onLoadDemo={() => void loadDemo()}
+                demo={demo}
               />
 
               <nav aria-label="Results" className="sticky top-0 z-10 -mx-3 bg-canvas px-3 py-1">

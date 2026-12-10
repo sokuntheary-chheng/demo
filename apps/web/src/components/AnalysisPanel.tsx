@@ -96,6 +96,12 @@ export default function AnalysisPanel({ site, selected, canSelectMore, onToggleS
           {r.khan ? `${r.khan.name} khan` : 'Outside the mapped khans'} · {r.businessType.name} · {r.radiusM} m ·{' '}
           <span className="tabular-nums">{r.location.lat.toFixed(4)}, {r.location.lng.toFixed(4)}</span>
         </p>
+        {r.label && (
+          <p className="mt-2">
+            <Badge tone="amber">Demo candidate</Badge> <span className="font-semibold">{r.label.replace(/^Demo candidate:\s*/, '')}</span>
+            <span className="ml-1 text-xs text-muted">: a reference point for the demonstration, not a listing or a recommendation.</span>
+          </p>
+        )}
         <div className="mt-3 flex items-end gap-3">
           <p aria-label={r.total === null ? 'No score' : `Suitability ${r.total} out of 100`} className="text-5xl font-extrabold leading-none tabular-nums">
             {r.total ?? '–'}

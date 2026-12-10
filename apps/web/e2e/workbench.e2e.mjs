@@ -48,6 +48,30 @@ await step('loads with a map, the business type and the empty state', async () =
   if (chosen !== 'Specialty Café') throw new Error(`business type is ${chosen}`);
 });
 
+await step('offers the eight radii, defaults to 1 km and warns outside the reliable range', async () => {
+  const options = await page.locator('#radius option').allTextContents();
+  const expected = ['100 m (very small)', '300 m (a few minutes on foot)', '500 m (a short walk)', '1 km (recommended for cafés)', '2 km', '3 km', '5 km (very wide)', '10 km (very wide)'];
+  if (JSON.stringify(options) !== JSON.stringify(expected)) throw new Error(`radius options were ${JSON.stringify(options)}`);
+  if ((await page.locator('#radius').inputValue()) !== '1000') throw new Error('the default radius is not 1 km');
+  if (await page.getByRole('note').count()) throw new Error('a radius warning is shown at 1 km');
+  await page.locator('#radius').selectOption('100');
+  await page.getByRole('note').filter({ hasText: 'Below the population data resolution' }).waitFor();
+  await page.locator('#radius').selectOption('10000');
+  await page.getByRole('note').filter({ hasText: 'Larger than a typical walking or short-ride catchment' }).waitFor();
+  await page.locator('#radius').selectOption('1000');
+  await page.getByRole('note').waitFor({ state: 'detached' });
+});
+
+await step('scores at 10 km and shows the wide-catchment warning', async () => {
+  await page.locator('#radius').selectOption('10000');
+  await scoreCoords(sites['bkk1-st282'].lat, sites['bkk1-st282'].lng);
+  await page.getByRole('heading', { name: 'Pin A' }).waitFor({ timeout: 60000 });
+  await page.getByLabel(/Suitability \d+ out of 100/).waitFor({ timeout: 60000 });
+  await page.getByText('scores across the city become similar').first().waitFor();
+  await page.getByRole('button', { name: 'Remove' }).first().click();
+  await page.locator('#radius').selectOption('1000');
+});
+
 await step('opens the data and limitations panel with all datasets, licences and limits, and closes it', async () => {
   await page.getByRole('button', { name: 'Data and limitations' }).click();
   const dialog = page.getByRole('dialog', { name: 'Data and limitations' });
@@ -157,6 +181,35 @@ await step('population grid asks for zoom, then shows the WorldPop attribution',
   await page.getByText('Residents per cell').waitFor();
   await page.getByText(/\d[\d,]* shown/).nth(1).waitFor({ timeout: 20000 });
   await shot(page, '05-popgrid');
+});
+
+await step('demo flow: loads the three labelled demo candidates, compares them, flips the what-if, asks why', async () => {
+  await page.goto(WEB_URL);
+  await page.getByRole('button', { name: /Load demo sites/ }).click();
+  await page.getByText(/Loaded 3 demo candidates/).waitFor({ timeout: 15000 });
+  const expected = [['A', 88, 'Chamkar Mon'], ['B', 35, 'Sen Sok'], ['C', 79, 'Toul Kork']];
+  for (const [letter, total, khan] of expected) {
+    await page.getByRole('button', { name: `Pin ${letter} · ${total}` }).click();
+    await page.getByLabel(`Suitability ${total} out of 100`).waitFor();
+    await page.getByText('Demo candidate', { exact: true }).waitFor();
+    await page.getByText(khan, { exact: true }).first().waitFor();
+    await page.getByLabel(/Include in comparison/).check();
+  }
+  await page.getByRole('tab', { name: /Compare/ }).click();
+  await page.getByRole('button', { name: 'Compare 3 sites' }).click();
+  await page.getByRole('table').waitFor();
+  const order = await page.getByRole('table').locator('tbody tr').evaluateAll((rows) => rows.map((r) => r.querySelectorAll('td')[2].textContent?.trim().slice(0, 2)));
+  if (order.join(',') !== '88,79,35') throw new Error(`stored ranking was ${order.join(',')}`);
+  const sliders = page.locator('input[type=range]');
+  await sliders.nth(0).fill('0');
+  await sliders.nth(4).fill('0');
+  const top = await page.getByRole('list', { name: 'What-if ranking' }).locator('li').first().innerText();
+  if (!/Pin C/.test(top)) throw new Error(`what-if leader was "${top}", expected Pin C (Toul Kork)`);
+  await page.getByRole('button', { name: 'Reset to preset weights' }).click();
+  await page.getByRole('tab', { name: 'Ask why' }).click();
+  await page.getByRole('button', { name: 'Why is Site A better than Site B?' }).click();
+  await page.getByText(/points ahead of Site C/).waitFor({ timeout: 15000 });
+  await shot(page, '07-demo');
 });
 
 await step('works on a phone-sized screen without horizontal scroll', async () => {

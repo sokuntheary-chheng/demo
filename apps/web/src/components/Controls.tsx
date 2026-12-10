@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { radiusNote } from '@where2open/scoring';
 import { POP_STEPS } from '../lib/geo';
+import { RADIUS_OPTIONS, RECOMMENDED_TEXT } from '../lib/radius';
 import type { BusinessType } from '../lib/types';
 import type { LayerName, LayerStatuses } from './MapView';
 import { Section, Spinner } from './ui';
@@ -17,6 +19,8 @@ interface Props {
   statuses: LayerStatuses;
   onScoreCoords: (lng: number, lat: number) => void;
   busy: boolean;
+  onLoadDemo: () => void;
+  demo: { status: 'idle' | 'loading' | 'error'; message?: string };
 }
 
 const LAYER_TEXT: Record<LayerName, string> = {
@@ -26,10 +30,11 @@ const LAYER_TEXT: Record<LayerName, string> = {
   popgrid: 'Population grid (WorldPop)',
 };
 
-export default function Controls({ types, typeId, onType, radiusM, onRadius, layersOn, onLayer, statuses, onScoreCoords, busy }: Props) {
+export default function Controls({ types, typeId, onType, radiusM, onRadius, layersOn, onLayer, statuses, onScoreCoords, busy, onLoadDemo, demo }: Props) {
   const [lat, setLat] = useState('');
   const [lng, setLng] = useState('');
   const [coordError, setCoordError] = useState<string | null>(null);
+  const note = radiusNote(radiusM);
 
   function submitCoords(e: React.FormEvent) {
     e.preventDefault();
@@ -58,10 +63,14 @@ export default function Controls({ types, typeId, onType, radiusM, onRadius, lay
         <div className="mt-3">
           <label htmlFor="radius" className="mb-1 block text-xs font-semibold text-ink-soft">Look around each point within</label>
           <select id="radius" value={radiusM} onChange={(e) => onRadius(Number(e.target.value))} className="w-full rounded-lg border border-line bg-white px-3 py-2">
-            <option value={500}>500 m (a short walk)</option>
-            <option value={1000}>1 km</option>
-            <option value={2000}>2 km</option>
+            {RADIUS_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
           </select>
+          {note && (
+            <p role="note" className="mt-1.5 rounded-md bg-amber-soft px-2 py-1.5 text-xs text-amber">{note.message}</p>
+          )}
+          <p className="mt-1 text-xs text-muted">{RECOMMENDED_TEXT}</p>
         </div>
       </Section>
 
@@ -104,6 +113,11 @@ export default function Controls({ types, typeId, onType, radiusM, onRadius, lay
 
       <Section title="3. Score a point">
         <p className="text-muted">Click the map to drop a pin and score it. Up to eight pins.</p>
+        <button type="button" onClick={onLoadDemo} disabled={demo.status === 'loading'} className="mt-3 w-full rounded-lg border border-brand bg-white px-3 py-2 font-semibold text-brand hover:bg-brand-soft disabled:opacity-60">
+          Load demo sites (3 candidates at 1 km)
+        </button>
+        {demo.status === 'loading' && <p className="mt-1"><Spinner label="Loading demo sites" /></p>}
+        {demo.message && <p role={demo.status === 'error' ? 'alert' : 'status'} className={`mt-1 text-xs ${demo.status === 'error' ? 'text-danger' : 'text-muted'}`}>{demo.message}</p>}
         <form onSubmit={submitCoords} className="mt-3 grid grid-cols-2 gap-2" aria-label="Score coordinates">
           <div>
             <label htmlFor="lat" className="mb-1 block text-xs font-semibold text-ink-soft">Latitude</label>

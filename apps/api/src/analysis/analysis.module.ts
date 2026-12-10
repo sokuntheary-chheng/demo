@@ -4,13 +4,15 @@ import { SpatialModule } from '../spatial/spatial.module.js';
 import { AnalysesController } from './analyses.controller.js';
 import { AnalysisService } from './analysis.service.js';
 import { CityReferenceService } from './city-reference.service.js';
+import { DemoController } from './demo.controller.js';
+import { DemoService } from './demo.service.js';
 import { EvidenceService } from './evidence.service.js';
 import { GuestWorkspaceService } from './guest-workspace.service.js';
 
 @Module({
   imports: [SpatialModule, CatalogModule],
-  controllers: [AnalysesController],
-  providers: [AnalysisService, CityReferenceService, EvidenceService, GuestWorkspaceService],
-  exports: [AnalysisService, GuestWorkspaceService],
+  controllers: [AnalysesController, DemoController],
+  providers: [AnalysisService, CityReferenceService, DemoService, EvidenceService, GuestWorkspaceService],
+  exports: [AnalysisService, DemoService, GuestWorkspaceService],
 })
 export class AnalysisModule {}

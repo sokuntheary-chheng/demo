@@ -52,6 +52,8 @@ export interface NearbyPlace {
 
 export interface AnalysisResult {
   id: string;
+  /** Set for demo candidates ("Demo candidate: Sen Sok"). */
+  label?: string | null;
   class: 'calculated';
   modelVersion: string;
   location: { lng: number; lat: number };

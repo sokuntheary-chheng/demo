@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { evidenceText, flagText, missingText, num, scoreBand } from './format';
 import { parseRichText } from './richtext';
 import { bboxParam, popColor, POP_STEPS } from './geo';
-import { freeLetter, inPinOrder, type Site } from './sites';
+import { freeLetter, inPinOrder, sitesFromResults, type Site } from './sites';
 import type { AnalysisResult, FactorView } from './types';
 
 const view = (over: Partial<FactorView>): FactorView => ({ score: 50, status: 'ok', weight: 20, effectiveWeight: 0.2, raw: 10, flags: [], missingReason: null, ...over });
@@ -76,5 +76,35 @@ describe('pins', () => {
   it('orders compared sites by pin letter and ignores unscored pins', () => {
     const sites = [site('C', 'c'), site('A', 'a'), site('B', null)];
     expect(inPinOrder(sites, ['c', 'a', 'b']).map((s) => s.letter)).toEqual(['A', 'C']);
+  });
+});
+
+describe('sitesFromResults', () => {
+  const result = (id: string, lng = 104.9): AnalysisResult =>
+    ({ id, label: `Demo candidate: ${id}`, radiusM: 1000, location: { lng, lat: 11.55 }, businessType: { id: 'specialty-cafe', name: 'Specialty Café', isTuned: true } }) as AnalysisResult;
+  const key = () => {
+    let n = 0;
+    return () => `k${++n}`;
+  };
+
+  it('adds ready pins with the next free letters and keeps the result', () => {
+    const { added, skipped } = sitesFromResults([], [result('a'), result('b'), result('c')], key());
+    expect(added.map((s) => [s.letter, s.status, s.radiusM, s.typeId])).toEqual([['A', 'ready', 1000, 'specialty-cafe'], ['B', 'ready', 1000, 'specialty-cafe'], ['C', 'ready', 1000, 'specialty-cafe']]);
+    expect(added[0].result?.id).toBe('a');
+    expect(skipped).toBe(0);
+  });
+
+  it('skips analyses that are already on the map, so loading twice adds nothing', () => {
+    const first = sitesFromResults([], [result('a'), result('b')], key());
+    const again = sitesFromResults(first.added, [result('a'), result('b'), result('c')], key());
+    expect(again.added.map((s) => [s.letter, s.result?.id])).toEqual([['C', 'c']]);
+    expect(again.skipped).toBe(2);
+  });
+
+  it('stops when all eight letters are used', () => {
+    const full = sitesFromResults([], Array.from({ length: 8 }, (_, i) => result(`x${i}`)), key()).added;
+    const more = sitesFromResults(full, [result('extra')], key());
+    expect(more.added).toEqual([]);
+    expect(more.skipped).toBe(1);
   });
 });

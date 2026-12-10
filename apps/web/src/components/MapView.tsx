@@ -34,6 +34,8 @@ interface Props {
   onMapClick: (lng: number, lat: number) => void;
   onPinClick: (key: string) => void;
   onStatus: (statuses: LayerStatuses) => void;
+  /** Bumping `id` moves the map to show these [lat, lng] points. */
+  fit?: { id: number; points: Array<[number, number]> } | null;
 }
 
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -53,7 +55,7 @@ function pinIcon(p: Pin): L.DivIcon {
   return L.divIcon({ className: '', html: `<span class="${cls}">${text}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] });
 }
 
-export default function MapView({ businessType, layersOn, pins, onMapClick, onPinClick, onStatus }: Props) {
+export default function MapView({ businessType, layersOn, pins, onMapClick, onPinClick, onStatus, fit }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const dataLayers = useRef<Partial<Record<LayerName, L.Layer>>>({});
@@ -183,6 +185,14 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
     if (layersOn.popgrid) map.attributionControl.addAttribution(WORLDPOP_ATTRIBUTION);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layersOn.competitors, layersOn.education, layersOn.khans, layersOn.popgrid, businessType?.id]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !fit || fit.points.length === 0) return;
+    map.fitBounds(L.latLngBounds(fit.points), { padding: [70, 70], maxZoom: 14 });
+    // Only a new fit id moves the map; the points are read from the same render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fit?.id]);
 
   useEffect(() => {
     const group = pinLayer.current;

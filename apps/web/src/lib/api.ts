@@ -52,6 +52,7 @@ export async function request<T>(path: string, init: { method?: string; body?: u
 export const api = {
   businessTypes: () => request<{ items: BusinessType[] }>('/business-types').then((r) => r.items),
   datasets: () => request<{ items: DatasetInfo[] }>('/datasets').then((r) => r.items),
+  demoSites: () => request<{ items: AnalysisResult[]; note: string }>('/demo/sites'),
   analyse: (body: { lng: number; lat: number; radiusM: number; businessTypeId: string }) =>
     request<AnalysisResult>('/analyses', { method: 'POST', body }),
   compare: (analysisIds: string[]) => request<ComparisonResult>('/comparisons', { method: 'POST', body: { analysisIds } }),
