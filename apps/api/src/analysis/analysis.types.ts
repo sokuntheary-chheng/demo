@@ -37,6 +37,8 @@ export interface NearbyView {
 
 export interface AnalysisResult {
   id: string;
+  /** Set only for demo candidates ("Demo candidate: Sen Sok"); null for analyses a visitor made. */
+  label: string | null;
   class: 'calculated';
   modelVersion: string;
   createdAt: string;

@@ -2,5 +2,16 @@ export * from './types.js';
 export { DEFAULT_WEIGHTS, MODEL_VERSION, validateWeights } from './weights.js';
 export { cityReference, relativeScore } from './reference.js';
 export { combine } from './combine.js';
+export {
+  DEFAULT_RADIUS_M,
+  PARITY_RADII_M,
+  SUPPORTED_RADII_M,
+  isParityRadius,
+  isSupportedRadius,
+  radiusLabel,
+  radiusNote,
+  type RadiusM,
+  type RadiusNote,
+} from './radius.js';
 export { rankByWeights, type RankInput, type RankedItem } from './rank.js';
 export { normalizeRadius, scoreFactors, scorePoint } from './score.js';

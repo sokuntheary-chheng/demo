@@ -649,3 +649,26 @@ model AiMessage {
   @@index([conversationId])
   @@map("ai_messages")
 }
+
+/// City percentiles used to scale a factor, one row per model version, dataset versions, metric and radius.
+/// Stored so that analyses stay reproducible and a radius never borrows another radius's reference (D-29).
+model CityReference {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key             String   @unique
+  modelVersion    String   @map("model_version") @db.VarChar(50)
+  metric          String   @db.VarChar(40)
+  subcategories   String[] @default([])
+  radiusM         Int      @map("radius_m")
+  datasetVersions Json     @default("{}") @map("dataset_versions")
+  sampleSize      Int      @map("sample_size")
+  p10             Float
+  p50             Float
+  p75             Float
+  p90             Float
+  p98             Float
+  n               Int
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([radiusM])
+  @@map("city_references")
+}

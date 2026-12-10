@@ -13,6 +13,12 @@
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset --force",
     "db:status": "prisma migrate status",
+    "references:build": "nest build && node dist/cli/build-references.js",
+    "vectors:extended": "nest build && node dist/cli/extract-extended-vectors.js",
+    "backtest": "nest build && node dist/cli/backtest.js",
+    "demo:seed": "nest build && node dist/cli/demo.js seed",
+    "demo:reset": "nest build && node dist/cli/demo.js reset",
+    "demo:status": "nest build && node dist/cli/demo.js status",
     "test:db": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.int.json"
   },
   "dependencies": {

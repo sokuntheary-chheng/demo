@@ -1,4 +1,4 @@
-import type { FactorKey, ScoreResult } from '@where2open/scoring';
+import { radiusNote, type FactorKey, type ScoreResult } from '@where2open/scoring';
 import type { Warning } from './analysis.types.js';
 
 const LABEL: Record<FactorKey, string> = {
@@ -54,6 +54,8 @@ export function buildWarnings(result: ScoreResult): Warning[] {
   if (result.confidenceReason === 'custom-generic-model') {
     warnings.push({ code: 'generic_model', message: 'This business type uses a generic model, not one tuned for it.' });
   }
+  const radius = radiusNote(result.radius);
+  if (radius) warnings.push({ code: radius.code, message: radius.message });
   warnings.push({
     code: 'population_is_estimate',
     factor: 'population',

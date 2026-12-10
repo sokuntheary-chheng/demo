@@ -42,3 +42,21 @@ describe('buildWarnings', () => {
     expect(custom.map((x) => x.code)).toContain('generic_model');
   });
 });
+
+describe('buildWarnings radius notes', () => {
+  const codes = (radius: number) => buildWarnings(scorePoint({ ...base, radius })).map((w) => w.code);
+
+  it('adds the data-resolution warning at 100 m', () => {
+    const w = buildWarnings(scorePoint({ ...base, radius: 100 })).find((x) => x.code === 'radius_below_resolution');
+    expect(w?.message).toMatch(/Below the population data resolution.*very noisy/);
+  });
+
+  it.each([5000, 10000])('adds the wide-catchment warning at %i m', (radius) => {
+    const w = buildWarnings(scorePoint({ ...base, radius })).find((x) => x.code === 'radius_wide_catchment');
+    expect(w?.message).toBe('Larger than a typical walking or short-ride catchment; scores across the city become similar.');
+  });
+
+  it.each([300, 500, 1000, 2000, 3000])('adds no radius warning at %i m', (radius) => {
+    expect(codes(radius).filter((c) => c.startsWith('radius_'))).toEqual([]);
+  });
+});

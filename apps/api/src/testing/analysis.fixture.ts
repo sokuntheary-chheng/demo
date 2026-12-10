@@ -36,6 +36,7 @@ export function analysisFrom(id: string, input: ScoringInput, over: Partial<Anal
   }
   return {
     id,
+    label: null,
     class: 'calculated',
     modelVersion: scored.modelVersion,
     createdAt: '2026-12-10T00:00:00.000Z',

@@ -8,6 +8,7 @@ import type { ResolvedBusinessType } from '../catalog/business-types.service.js'
 import type { ScoringInput } from '@where2open/scoring';
 import { FACTOR_KEYS } from '@where2open/scoring';
 
+export const DEMO_LABEL_PREFIX = 'Demo candidate:';
 const WORKSPACE_NAME = 'Guest research';
 const SEARCH_NAME = 'Point analyses';
 
@@ -85,8 +86,9 @@ export class GuestWorkspaceService {
         }));
 
       const candidate = await tx.$queryRaw<{ id: string }[]>`
-        INSERT INTO candidate_locations (discovery_search_id, location, generation_method)
+        INSERT INTO candidate_locations (discovery_search_id, label, location, generation_method)
         VALUES (${search.id}::uuid,
+                ${result.label}::text,
                 ST_SetSRID(ST_MakePoint(${result.location.lng}::float8, ${result.location.lat}::float8), 4326)::geography,
                 'manual'::"GenerationMethod")
         RETURNING id::text AS id`;
@@ -133,6 +135,38 @@ export class GuestWorkspaceService {
     const row = await this.prisma.locationAnalysis.findUnique({ where: { id }, select: { inputSnapshot: true } });
     const snapshot = row?.inputSnapshot as { result?: AnalysisResult } | null | undefined;
     return snapshot?.result ?? null;
+  }
+
+  /** Demo candidates, best known by their label prefix. Sorted by label so the pin letters are stable. */
+  async listDemo(): Promise<AnalysisResult[]> {
+    const rows = await this.prisma.locationAnalysis.findMany({
+      where: { candidate: { label: { startsWith: DEMO_LABEL_PREFIX } } },
+      select: { inputSnapshot: true, candidate: { select: { label: true } } },
+    });
+    return rows
+      .flatMap((r) => {
+        const result = (r.inputSnapshot as { result?: AnalysisResult } | null)?.result;
+        return result ? [{ label: r.candidate.label ?? '', result }] : [];
+      })
+      .sort((a, b) => a.label.localeCompare(b.label))
+      .map((r) => r.result);
+  }
+
+  /** Removes the demo candidates, the comparisons that used them and nothing else. */
+  async deleteDemo(): Promise<{ analyses: number; comparisons: number }> {
+    return this.prisma.$transaction(async (tx) => {
+      const rows = await tx.locationAnalysis.findMany({
+        where: { candidate: { label: { startsWith: DEMO_LABEL_PREFIX } } },
+        select: { id: true, candidateLocationId: true },
+      });
+      const analysisIds = rows.map((r) => r.id);
+      const items = await tx.comparisonItem.findMany({ where: { locationAnalysisId: { in: analysisIds } }, select: { comparisonId: true } });
+      const comparisonIds = [...new Set(items.map((i) => i.comparisonId))];
+      await tx.locationComparison.deleteMany({ where: { id: { in: comparisonIds } } });
+      await tx.locationAnalysis.deleteMany({ where: { id: { in: analysisIds } } });
+      await tx.candidateLocation.deleteMany({ where: { id: { in: rows.map((r) => r.candidateLocationId) } } });
+      return { analyses: analysisIds.length, comparisons: comparisonIds.length };
+    });
   }
 
   async findMany(ids: string[]): Promise<StoredAnalysis[]> {

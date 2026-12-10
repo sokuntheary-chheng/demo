@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
-import { scorePoint, type FactorKey } from '@where2open/scoring';
+import { scorePoint, SUPPORTED_RADII_M, type FactorKey } from '@where2open/scoring';
 import { ApiError } from '../common/api-error.js';
 import { parseOrThrow } from '../common/zod.js';
 import { BusinessTypesService } from '../catalog/business-types.service.js';
@@ -15,7 +15,6 @@ import { EvidenceService } from './evidence.service.js';
 import { GuestWorkspaceService } from './guest-workspace.service.js';
 import { buildWarnings } from './warnings.js';
 
-const RADII = [500, 1000, 2000];
 const USAGE: Record<string, string> = {
   [DATASET.places]: 'Competitors, customer-magnet places, facilities and bus stops',
   [DATASET.population]: 'Residents within the radius (area-weighted) and city reference sample',
@@ -43,7 +42,10 @@ export class AnalysisService implements OnApplicationBootstrap {
     this.warmUp().catch((error: unknown) => this.logger.warn(`Warm-up failed: ${String(error)}`));
   }
 
-  /** Pre-computes the city reference percentiles so the first request is as fast as the rest. */
+  /**
+   * Computes (or loads) and stores the city reference percentiles for every supported radius and active business
+   * type, so the first request at any radius is as fast as the rest. Safe to run again: stored references are reused.
+   */
   async warmUp(): Promise<void> {
     const started = Date.now();
     const current = await this.datasets.current();
@@ -52,12 +54,17 @@ export class AnalysisService implements OnApplicationBootstrap {
     if (!places || !pop) return;
     const probe = { lng: 104.9255, lat: 11.5528 };
     for (const item of await this.types.listActive()) {
-      for (const radiusM of RADII) await this.evidence.collect(probe, radiusM, item, current);
+      for (const radiusM of SUPPORTED_RADII_M) {
+        const radiusStarted = Date.now();
+        await this.evidence.collect(probe, radiusM, item, current);
+        this.logger.log(`References for ${item.id} at ${radiusM} m ready in ${Date.now() - radiusStarted} ms`);
+      }
     }
     this.logger.log(`City references ready in ${Date.now() - started} ms`);
   }
 
-  async create(body: unknown): Promise<AnalysisResult> {
+  /** `options.label` is for internal callers (the demo seed). The HTTP schema does not accept it. */
+  async create(body: unknown, options: { label?: string } = {}): Promise<AnalysisResult> {
     const req = parseOrThrow(createAnalysisSchema, body);
     if (req.weights !== undefined && req.weights !== null) {
       throw new ApiError(403, 'custom_weights_require_account', 'Custom weights need an account. Guests use the preset weights.');
@@ -99,6 +106,7 @@ export class AnalysisService implements OnApplicationBootstrap {
 
     const result: AnalysisResult = {
       id: randomUUID(),
+      label: options.label ?? null,
       class: 'calculated',
       modelVersion: scored.modelVersion,
       createdAt: new Date().toISOString(),

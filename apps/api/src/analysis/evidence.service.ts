@@ -37,8 +37,9 @@ export class EvidenceService {
     const roads = datasets.get(DATASET.roads);
 
     const commercial = this.commercialSubcategories(places);
-    const [population, target, competition, facilities, accessibility, competitors, magnets] = await Promise.all([
+    const [population, populationReference, target, competition, facilities, accessibility, competitors, magnets] = await Promise.all([
       pop ? this.population.residentsWithin(pop.id, at, radiusM) : Promise.resolve(null),
+      pop ? this.references.residents(pop.id, radiusM) : Promise.resolve(null),
       this.countEvidence(places, pop, at, radiusM, type.driverCategories),
       this.countEvidence(places, pop, at, radiusM, type.competitorCategories),
       this.countEvidence(places, pop, at, radiusM, commercial),
@@ -52,7 +53,7 @@ export class EvidenceService {
     ]);
 
     return {
-      input: { radius: radiusM, typeTuned: type.isTuned, population, target, competition, accessibility, facilities },
+      input: { radius: radiusM, typeTuned: type.isTuned, population, populationReference, target, competition, accessibility, facilities },
       context: { competitors, customerMagnets: magnets },
     };
   }

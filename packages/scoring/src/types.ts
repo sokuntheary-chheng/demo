@@ -3,8 +3,6 @@ export type FactorKey = (typeof FACTOR_KEYS)[number];
 
 export type Weights = Record<FactorKey, number>;
 
-export const SUPPORTED_RADII = [500, 1000, 2000] as const;
-
 export interface CityReference {
   p10: number;
   p50: number;
@@ -38,6 +36,8 @@ export interface ScoringInput {
   radius: number;
   typeTuned: boolean;
   population: number | null;
+  /** City percentiles of residents within the radius. Needed only for radii without fixed 0proto bounds. */
+  populationReference?: CityReference | null;
   target: CountEvidence;
   competition: CountEvidence;
   accessibility: AccessibilityEvidence;

@@ -1,6 +1,7 @@
 import { clamp, relativeScore } from './reference.js';
 import type {
   AccessibilityEvidence,
+  CityReference,
   CountEvidence,
   FactorFlag,
   FactorScore,
@@ -25,11 +26,22 @@ function real(value: number, raw: FactorScore['raw'], flags: FactorFlag[] = []):
   return { status: 'real', value: Math.round(value), raw, missingReason: null, flags };
 }
 
-export function populationFactor(population: number | null, radius: number): FactorScore {
+/**
+ * 500 m, 1 km and 2 km keep 0proto's fixed bounds so they match its scores. Every other radius is scaled
+ * against the city's own 10th-98th percentile of residents at that radius (the method the other factors use).
+ */
+export function populationFactor(population: number | null, radius: number, reference?: CityReference | null): FactorScore {
   if (population === null) return missing({ code: 'no-data' });
-  const [lo, hi] = POP_BOUNDS[radius];
-  const v = (100 * (Math.log(1 + population) - Math.log(1 + lo))) / (Math.log(1 + hi) - Math.log(1 + lo));
-  return real(clamp(v, 0, 100), population);
+  const fixed = POP_BOUNDS[radius];
+  if (fixed) {
+    const [lo, hi] = fixed;
+    const v = (100 * (Math.log(1 + population) - Math.log(1 + lo))) / (Math.log(1 + hi) - Math.log(1 + lo));
+    return real(clamp(v, 0, 100), population);
+  }
+  if (!reference) return missing({ code: 'no-reference' });
+  const v = relativeScore(population, reference);
+  if (v === null) return missing({ code: 'no-variation' });
+  return real(v, population);
 }
 
 function thinOrMissing(e: CountEvidence): FactorScore | null {

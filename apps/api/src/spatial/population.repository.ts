@@ -41,4 +41,25 @@ export class PopulationRepository {
        ORDER BY lat, lng`;
     return rows;
   }
+
+  /** Residents within the radius of each point (same area-weighted method as residentsWithin), in point order. */
+  async residentsAround(versionId: string, points: Point[], radiusM: number): Promise<number[]> {
+    if (!points.length) return [];
+    const lngs = points.map((p) => p.lng);
+    const lats = points.map((p) => p.lat);
+    const rows = await this.prisma.$queryRaw<{ i: number; residents: number }[]>`
+      SELECT p.i::int AS i,
+             COALESCE(SUM(
+               CASE WHEN ST_CoveredBy(c.geometry, b.g) THEN c.population_estimate
+                    ELSE c.population_estimate * ST_Area(ST_Intersection(c.geometry, b.g)) / ST_Area(c.geometry) END
+             ), 0)::float8 AS residents
+        FROM unnest(${lngs}::float8[], ${lats}::float8[]) WITH ORDINALITY AS p(lng, lat, i)
+        CROSS JOIN LATERAL (
+          SELECT ST_Buffer(ST_SetSRID(ST_MakePoint(p.lng, p.lat), 4326)::geography, ${radiusM}::float8)::geometry AS g
+        ) b
+        LEFT JOIN population_grid_cells c
+          ON c.dataset_version_id = ${versionId}::uuid AND c.geometry && b.g AND ST_Intersects(c.geometry, b.g)
+       GROUP BY p.i ORDER BY p.i`;
+    return rows.map((r) => r.residents);
+  }
 }

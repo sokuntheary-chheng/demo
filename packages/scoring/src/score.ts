@@ -6,10 +6,10 @@ import {
   populationFactor,
   targetFactor,
 } from './factors.js';
+import { DEFAULT_RADIUS_M, isSupportedRadius } from './radius.js';
 import { DEFAULT_WEIGHTS, MODEL_VERSION } from './weights.js';
 import {
   FACTOR_KEYS,
-  SUPPORTED_RADII,
   type Confidence,
   type ConfidenceReason,
   type FactorKey,
@@ -23,13 +23,13 @@ import {
 const THIN_CONFIDENCE_CITYWIDE = 60;
 
 export function normalizeRadius(radius: number): number {
-  return (SUPPORTED_RADII as readonly number[]).includes(radius) ? radius : 1000;
+  return isSupportedRadius(radius) ? radius : DEFAULT_RADIUS_M;
 }
 
 export function scoreFactors(input: ScoringInput): Record<FactorKey, FactorScore> {
   const radius = normalizeRadius(input.radius);
   return {
-    population: populationFactor(input.population, radius),
+    population: populationFactor(input.population, radius, input.populationReference),
     target: targetFactor(input.target),
     competition: competitionFactor(input.competition),
     accessibility: accessibilityFactor(input.accessibility),
