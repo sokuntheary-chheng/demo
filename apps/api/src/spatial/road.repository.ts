@@ -57,4 +57,34 @@ export class RoadRepository {
        GROUP BY p.i ORDER BY p.i`;
     return rows.map((r) => r.metres);
   }
+
+  /** Nearest mapped major road within maxM of each point, in point order (null when none). */
+  async nearestAround(versionId: string, points: Point[], maxM: number): Promise<Array<NearestRoad | null>> {
+    if (!points.length) return [];
+    const lngs = points.map((p) => p.lng);
+    const lats = points.map((p) => p.lat);
+    const rows = await this.prisma.$queryRaw<{ i: number; road_type: string | null; name: string | null; distance_m: number | null }[]>`
+      SELECT p.i::int AS i, n.road_type, n.name, n.distance_m
+        FROM unnest(${lngs}::float8[], ${lats}::float8[]) WITH ORDINALITY AS p(lng, lat, i)
+        LEFT JOIN LATERAL (
+          SELECT r.road_type, r.name,
+                 ST_Distance(r.geometry::geography, ST_SetSRID(ST_MakePoint(p.lng, p.lat), 4326)::geography)::float8 AS distance_m
+            FROM road_segments r
+           WHERE r.dataset_version_id = ${versionId}::uuid
+             AND ST_DWithin(r.geometry::geography, ST_SetSRID(ST_MakePoint(p.lng, p.lat), 4326)::geography, ${maxM}::float8)
+           ORDER BY distance_m
+           LIMIT 1
+        ) n ON TRUE
+       ORDER BY p.i`;
+    return rows.map((r) =>
+      r.road_type === null || r.distance_m === null
+        ? null
+        : {
+            distanceM: r.distance_m,
+            classIndex: ROAD_CLASSES.indexOf(r.road_type as (typeof ROAD_CLASSES)[number]),
+            roadType: r.road_type,
+            name: r.name,
+          },
+    );
+  }
 }
