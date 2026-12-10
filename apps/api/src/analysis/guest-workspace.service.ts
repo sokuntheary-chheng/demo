@@ -1,0 +1,129 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Prisma } from '../generated/prisma/client.js';
+import { ApiError } from '../common/api-error.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type { AnalysisResult } from './analysis.types.js';
+import type { ResolvedBusinessType } from '../catalog/business-types.service.js';
+import type { ScoringInput } from '@where2open/scoring';
+import { FACTOR_KEYS } from '@where2open/scoring';
+
+const WORKSPACE_NAME = 'Guest research';
+const SEARCH_NAME = 'Point analyses';
+
+export interface SaveAnalysisArgs {
+  result: AnalysisResult;
+  type: ResolvedBusinessType;
+  evidence: ScoringInput;
+  datasetVersionIds: Array<{ id: string; usage: string }>;
+  request: unknown;
+}
+
+/**
+ * Hackathon mode (D-22, E-4): guests have no account, so analyses are stored under the single demo user.
+ * Real ownership checks arrive with authentication in Phase 4.
+ */
+@Injectable()
+export class GuestWorkspaceService {
+  private readonly demoEmail: string;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    config: ConfigService,
+  ) {
+    this.demoEmail = config.get<string>('DEMO_USER_EMAIL') ?? 'demo@where2open.local';
+  }
+
+  async save({ result, type, evidence, datasetVersionIds, request }: SaveAnalysisArgs): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { email: this.demoEmail }, select: { id: true } });
+    if (!user) throw new ApiError(503, 'demo_user_missing', 'The demo user is missing. Run the database seed.');
+
+    await this.prisma.$transaction(async (tx) => {
+      const profile =
+        (await tx.businessProfile.findFirst({
+          where: { userId: user.id, categoryId: type.categoryId, name: WORKSPACE_NAME, deletedAt: null },
+          select: { id: true },
+        })) ??
+        (await tx.businessProfile.create({
+          data: { userId: user.id, categoryId: type.categoryId, name: WORKSPACE_NAME },
+          select: { id: true },
+        }));
+
+      const project =
+        (await tx.researchProject.findFirst({
+          where: { userId: user.id, businessProfileId: profile.id, name: WORKSPACE_NAME, deletedAt: null },
+          select: { id: true },
+        })) ??
+        (await tx.researchProject.create({
+          data: { userId: user.id, businessProfileId: profile.id, name: WORKSPACE_NAME },
+          select: { id: true },
+        }));
+
+      const search =
+        (await tx.discoverySearch.findFirst({
+          where: { projectId: project.id, searchName: SEARCH_NAME },
+          select: { id: true },
+        })) ??
+        (await tx.discoverySearch.create({
+          data: {
+            projectId: project.id,
+            userId: user.id,
+            businessProfileId: profile.id,
+            searchName: SEARCH_NAME,
+            radiusM: result.radiusM,
+            status: 'completed',
+          },
+          select: { id: true },
+        }));
+
+      const candidate = await tx.$queryRaw<{ id: string }[]>`
+        INSERT INTO candidate_locations (discovery_search_id, location, generation_method)
+        VALUES (${search.id}::uuid,
+                ST_SetSRID(ST_MakePoint(${result.location.lng}::float8, ${result.location.lat}::float8), 4326)::geography,
+                'manual'::"GenerationMethod")
+        RETURNING id::text AS id`;
+
+      const factorRows = FACTOR_KEYS.map((key) => {
+        const f = result.factors[key];
+        return {
+          scoringFactorId: type.factorIds[key],
+          rawValue: typeof f.raw === 'number' ? f.raw : null,
+          normalizedScore: f.score,
+          weightUsed: f.effectiveWeight,
+          weightedContribution: f.score === null ? null : f.effectiveWeight * f.score,
+          dataStatus: f.status === 'ok' ? ('available' as const) : ('missing' as const),
+          calculationDetails: { raw: f.raw, flags: f.flags, missingReason: f.missingReason } as Prisma.InputJsonValue,
+        };
+      });
+
+      await tx.locationAnalysis.create({
+        data: {
+          id: result.id,
+          candidateLocationId: candidate[0].id,
+          discoverySearchId: search.id,
+          scoringConfigId: type.scoringConfigId,
+          analysisRadiusM: result.radiusM,
+          overallScore: result.total,
+          confidenceLevel: result.confidence,
+          analysisStatus: 'completed',
+          analysisMethodVersion: result.modelVersion,
+          strengths: FACTOR_KEYS.filter((k) => (result.factors[k].score ?? 0) >= 65),
+          risks: FACTOR_KEYS.filter((k) => result.factors[k].score !== null && (result.factors[k].score as number) < 45),
+          limitations: result.warnings.map((w) => w.message),
+          inputSnapshot: { request, evidence, weights: result.weights, result } as unknown as Prisma.InputJsonValue,
+          completedAt: new Date(),
+          factors: { create: factorRows },
+          datasetReferences: {
+            create: datasetVersionIds.map((d) => ({ datasetVersionId: d.id, usageDescription: d.usage })),
+          },
+        },
+      });
+    });
+  }
+
+  async find(id: string): Promise<AnalysisResult | null> {
+    const row = await this.prisma.locationAnalysis.findUnique({ where: { id }, select: { inputSnapshot: true } });
+    const snapshot = row?.inputSnapshot as { result?: AnalysisResult } | null | undefined;
+    return snapshot?.result ?? null;
+  }
+}

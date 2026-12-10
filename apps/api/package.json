@@ -12,7 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset --force",
-    "db:status": "prisma migrate status"
+    "db:status": "prisma migrate status",
+    "test:db": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.int.json"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
@@ -25,7 +26,8 @@
     "dotenv": "^18.0.10",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@jest/globals": "^30.5.2",

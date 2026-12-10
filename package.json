@@ -2,11 +2,15 @@
   "name": "where2open",
   "private": true,
   "packageManager": "pnpm@12.28.0",
-  "engines": { "node": ">=24.15" },
+  "engines": {
+    "node": ">=24.15"
+  },
   "scripts": {
     "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
     "build": "pnpm -r build",
     "test": "pnpm -r --if-present test",
-    "lint": "pnpm -r --if-present typecheck"
+    "lint": "pnpm -r --if-present typecheck",
+    "postinstall": "pnpm --filter @where2open/api db:generate",
+    "test:db": "pnpm --filter @where2open/api test:db"
   }
 }
