@@ -1,9 +1,12 @@
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { ApiExceptionFilter } from './common/api-exception.filter.js';
+import { parseTrustProxy } from './common/trust-proxy.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  app.set('trust proxy', parseTrustProxy(process.env.TRUST_PROXY));
   app.useGlobalFilters(new ApiExceptionFilter());
   const origins = (process.env.CORS_ORIGINS ?? '')
     .split(',')

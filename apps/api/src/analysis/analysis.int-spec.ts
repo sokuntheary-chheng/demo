@@ -10,6 +10,7 @@ import { AnalysisService } from './analysis.service.js';
 
 // Needs the Docker database with migrations, seed and data/pipeline/load_bundles.py applied (see README).
 process.env.WARMUP = 'false';
+process.env.RATE_LIMIT_ENABLED = 'false';
 
 const root = new URL('../../../../', import.meta.url);
 const sites = Object.fromEntries(
