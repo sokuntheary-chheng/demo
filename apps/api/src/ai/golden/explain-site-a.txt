@@ -1,0 +1,10 @@
+**Site A** (Boeng Keng Kang): suitability 93/100, high confidence, 1000 m radius.
+• **Population** 86/100 (weight 25%): about 90,000 residents within 1000 m (WorldPop 2020 estimate, not foot traffic).
+• **Target customers** 100/100 (weight 25%): 40 customer-magnet places within 1000 m.
+• **Competition** 100/100 (weight 20%): 18 mapped competitors within 1000 m.
+• **Accessibility** 78/100 (weight 15%): nearest major road 40 m away, 3 km of major road within 1000 m, 4 mapped bus stops within 1000 m.
+• **Commercial facilities** 100/100 (weight 15%): 40 mapped commercial places within 1000 m.
+
+Strongest: Target customers (100/100). Weakest: Accessibility (78/100).
+
+This is a location suitability score from open data, not a prediction of sales, profit or success.

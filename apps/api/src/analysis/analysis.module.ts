@@ -11,5 +11,6 @@ import { GuestWorkspaceService } from './guest-workspace.service.js';
   imports: [SpatialModule, CatalogModule],
   controllers: [AnalysesController],
   providers: [AnalysisService, CityReferenceService, EvidenceService, GuestWorkspaceService],
+  exports: [AnalysisService, GuestWorkspaceService],
 })
 export class AnalysisModule {}

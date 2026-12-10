@@ -11,6 +11,14 @@ import { FACTOR_KEYS } from '@where2open/scoring';
 const WORKSPACE_NAME = 'Guest research';
 const SEARCH_NAME = 'Point analyses';
 
+export interface StoredAnalysis {
+  result: AnalysisResult;
+  candidateLocationId: string;
+  projectId: string;
+  userId: string;
+  businessProfileId: string;
+}
+
 export interface SaveAnalysisArgs {
   result: AnalysisResult;
   type: ResolvedBusinessType;
@@ -125,5 +133,23 @@ export class GuestWorkspaceService {
     const row = await this.prisma.locationAnalysis.findUnique({ where: { id }, select: { inputSnapshot: true } });
     const snapshot = row?.inputSnapshot as { result?: AnalysisResult } | null | undefined;
     return snapshot?.result ?? null;
+  }
+
+  async findMany(ids: string[]): Promise<StoredAnalysis[]> {
+    const rows = await this.prisma.locationAnalysis.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true,
+        candidateLocationId: true,
+        inputSnapshot: true,
+        search: { select: { projectId: true, userId: true, businessProfileId: true } },
+      },
+    });
+    return rows.flatMap((r) => {
+      const result = (r.inputSnapshot as { result?: AnalysisResult } | null)?.result;
+      return result
+        ? [{ result, candidateLocationId: r.candidateLocationId, projectId: r.search.projectId, userId: r.search.userId, businessProfileId: r.search.businessProfileId }]
+        : [];
+    });
   }
 }

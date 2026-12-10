@@ -1,0 +1,10 @@
+**Site A**: suitability 47/100, medium confidence, 1000 m radius.
+• **Population**: left out, because the required data is not loaded. The other weights were re-normalized.
+• **Target customers** 37/100 (weight 25%): 3 customer-magnet places within 1000 m.
+• **Competition** 4/100 (weight 20%): 0 mapped competitors within 1000 m. None are mapped, which can mean untapped demand or no demand, so it scores low on purpose.
+• **Accessibility** 78/100 (weight 15%): nearest major road 40 m away, 3 km of major road within 1000 m, 4 mapped bus stops within 1000 m.
+• **Commercial facilities** 92/100 (weight 15%): 30 mapped commercial places within 1000 m.
+
+Strongest: Commercial facilities (92/100). Weakest: Competition (4/100).
+
+This is a location suitability score from open data, not a prediction of sales, profit or success.
