@@ -34,3 +34,5 @@ AGENTS.md
 project-notes-old/
 
 project-notes/
+# Prisma generated client
+apps/api/src/generated/
