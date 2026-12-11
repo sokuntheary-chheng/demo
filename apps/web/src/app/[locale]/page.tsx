@@ -1,12 +1,14 @@
 import { setRequestLocale } from 'next-intl/server';
-import Workbench from '../../components/Workbench';
+import LandingView from '../../components/pages/LandingView';
+import PublicHeader from '../../components/pages/PublicHeader';
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <main>
-      <Workbench />
-    </main>
+    <>
+      <PublicHeader />
+      <LandingView />
+    </>
   );
 }

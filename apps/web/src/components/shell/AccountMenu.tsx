@@ -1,0 +1,66 @@
+'use client';
+
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import { useTranslations } from 'next-intl';
+import { useRouter } from '../../i18n/navigation';
+import { useAuth } from '../../lib/auth';
+
+export default function AccountMenu() {
+  const t = useTranslations('Shell');
+  const router = useRouter();
+  const { state, signOut } = useAuth();
+  if (state.status !== 'signedIn') return null;
+  const { user } = state;
+  const initial = user.fullName.trim().charAt(0).toUpperCase() || '?';
+
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger
+        aria-label={t('accountMenu')}
+        className="flex w-full items-center gap-2 rounded-lg border border-line bg-white p-2 text-left hover:bg-brand-soft"
+      >
+        <span
+          aria-hidden
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand font-bold text-white"
+        >
+          {initial}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate font-semibold">{user.fullName}</span>
+          <span className="block truncate text-xs text-muted">{user.email}</span>
+        </span>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          side="top"
+          align="start"
+          sideOffset={6}
+          className="z-[2000] min-w-52 rounded-lg border border-line bg-white p-1 shadow-lg"
+        >
+          <DropdownMenu.Item
+            onSelect={() => router.push('/settings')}
+            className="cursor-pointer rounded-md px-3 py-1.5 outline-none data-[highlighted]:bg-brand-soft"
+          >
+            {t('settings')}
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            onSelect={() => router.push('/help')}
+            className="cursor-pointer rounded-md px-3 py-1.5 outline-none data-[highlighted]:bg-brand-soft"
+          >
+            {t('help')}
+          </DropdownMenu.Item>
+          <DropdownMenu.Separator className="my-1 h-px bg-line" />
+          <DropdownMenu.Item
+            onSelect={async () => {
+              await signOut();
+              router.replace('/login');
+            }}
+            className="cursor-pointer rounded-md px-3 py-1.5 font-semibold text-danger outline-none data-[highlighted]:bg-danger-soft"
+          >
+            {t('logout')}
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}

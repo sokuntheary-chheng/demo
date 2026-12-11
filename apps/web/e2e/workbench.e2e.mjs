@@ -38,9 +38,53 @@ async function scoreCoords(lat, lng) {
   await page.getByRole('button', { name: 'Score these coordinates' }).click();
 }
 
+const account = { email: `e2e-${Date.now()}@where2open.test`, password: 'e2e-password-123', name: 'E2E Tester' };
+
+async function signIn() {
+  const post = (path, body) => fetch(`${WEB_URL}/api${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const registered = await post('/auth/register', { fullName: account.name, email: account.email, password: account.password, acceptTerms: true });
+  if (registered.status !== 202) throw new Error(`register answered ${registered.status}`);
+  const inbox = await (await fetch(`${WEB_URL}/api/dev/inbox?email=${encodeURIComponent(account.email)}`)).json();
+  const token = new URL(inbox.items[0].link).searchParams.get('token');
+  const verified = await post('/auth/verify-email', { token });
+  if (verified.status !== 200) throw new Error(`verify answered ${verified.status}`);
+  await page.goto(`${WEB_URL}/login`);
+  await page.getByLabel('Email').fill(account.email);
+  await page.getByLabel('Password').fill(account.password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL(/\/onboarding$/);
+  await page.getByRole('button', { name: 'Continue to dashboard' }).click();
+  await page.waitForURL(/\/dashboard$/);
+}
+
+async function openWorkbench() {
+  await page.goto(`${WEB_URL}/analyze`);
+}
+
+await step('registers, confirms by the dev inbox, signs in and finishes onboarding', signIn);
+
+await step('the shell shows the left navigation and a signed-in account menu', async () => {
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  for (const name of ['Dashboard', 'Site analysis', 'Favorites', 'Reports', 'Notifications', 'Subscription', 'Settings', 'Help'])
+    await nav.getByRole('link', { name }).waitFor();
+  await page.getByText('Create your first analysis').first().waitFor();
+});
+
+await step('logging out returns to sign-in and protects the app', async () => {
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await page.waitForURL(/\/login$/);
+  await page.goto(`${WEB_URL}/dashboard`);
+  await page.waitForURL(/\/login\?next=/);
+  await page.getByLabel('Email').fill(account.email);
+  await page.getByLabel('Password').fill(account.password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL(/\/dashboard$/);
+});
+
 await step('loads with a map, the business type and the empty state', async () => {
-  await page.goto(WEB_URL);
-  await page.getByRole('heading', { name: 'Where2Open' }).waitFor();
+  await openWorkbench();
+  await page.getByRole('heading', { name: 'Site analysis' }).waitFor();
   await page.locator('.leaflet-container').waitFor();
   await page.getByLabel('Business type').waitFor();
   await page.getByText('Nothing scored yet').waitFor();
@@ -126,7 +170,7 @@ await step('reports an error clearly for a point outside Phnom Penh', async () =
 
 await step('rejects nonsense coordinates in the form', async () => {
   await scoreCoords(500, 104);
-  await page.getByText(/latitude between -90 and 90/).waitFor();
+  await page.getByText(/Latitude must be between -90 and 90/).waitFor();
 });
 
 await step('compares the selected sites and re-ranks with what-if sliders without changing stored scores', async () => {
@@ -184,7 +228,7 @@ await step('population grid asks for zoom, then shows the WorldPop attribution',
 });
 
 await step('demo flow: loads the three labelled demo candidates, compares them, flips the what-if, asks why', async () => {
-  await page.goto(WEB_URL);
+  await openWorkbench();
   await page.getByRole('button', { name: /Load demo sites/ }).click();
   await page.getByText(/Loaded 3 demo candidates/).waitFor({ timeout: 15000 });
   const expected = [['A', 88, 'Chamkar Mon'], ['B', 35, 'Sen Sok'], ['C', 79, 'Toul Kork']];

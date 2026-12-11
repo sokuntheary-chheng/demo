@@ -1,0 +1,33 @@
+import { Link } from '../../i18n/navigation';
+import LanguageSwitcher from '../LanguageSwitcher';
+
+export default function AuthCard({
+  title,
+  subtitle,
+  children,
+  footer,
+}: {
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
+  return (
+    <main className="grid min-h-screen place-items-center bg-canvas p-4">
+      <div className="w-full max-w-md">
+        <div className="mb-4 flex items-center justify-between">
+          <Link href="/" className="text-lg font-bold text-ink">
+            Where2Open
+          </Link>
+          <LanguageSwitcher />
+        </div>
+        <section className="rounded-xl border border-line bg-white p-6 shadow-sm">
+          <h1 className="text-xl font-bold">{title}</h1>
+          {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
+          <div className="mt-4 grid gap-3">{children}</div>
+        </section>
+        {footer && <p className="mt-4 text-center text-muted">{footer}</p>}
+      </div>
+    </main>
+  );
+}

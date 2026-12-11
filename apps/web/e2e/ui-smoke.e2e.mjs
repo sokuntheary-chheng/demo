@@ -48,11 +48,18 @@ const page = await browser.newPage({ viewport: { width: 1360, height: 860 } });
 const consoleErrors = [];
 page.on(
   'console',
-  (m) => m.type() === 'error' && !/tile|openstreetmap|ERR_|favicon/i.test(m.text()) && consoleErrors.push(m.text()),
+  (m) => m.type() === 'error' && !/tile|openstreetmap|ERR_|favicon|401 \(Unauthorized\)/i.test(m.text()) && consoleErrors.push(m.text()),
 );
 page.on('pageerror', (e) => consoleErrors.push(String(e)));
 
 const json = (body) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+let signedIn = true;
+const user = { id: 'u1', email: 'owner@example.com', fullName: 'Sok Owner', role: 'user', emailVerified: true, onboarded: true, language: 'en' };
+await page.route('**/api/me', (r) =>
+  signedIn
+    ? r.fulfill(json({ user }))
+    : r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: { code: 'unauthenticated', message: 'Sign in to continue.' } }) }),
+);
 await page.route('**/api/business-types', (r) => r.fulfill(json({ items: types })));
 await page.route('**/api/datasets', (r) => r.fulfill(json({ items: datasets })));
 await page.route('**/api/layers/**', (r) =>
@@ -66,9 +73,38 @@ await page.route('**/api/layers/**', (r) =>
 );
 await page.route('**/*tile.openstreetmap.org/**', (r) => r.abort());
 
-await step('English page loads with the three tabs', async () => {
+await step('landing page is public and links to sign-in and pricing', async () => {
+  signedIn = false;
   await page.goto(WEB_URL);
-  await page.getByRole('heading', { name: 'Where2Open' }).waitFor();
+  await page.getByRole('heading', { name: 'Find where your business should open' }).waitFor();
+  await page.getByRole('link', { name: 'Sign in' }).waitFor();
+  await page.getByRole('link', { name: 'Pricing' }).click();
+  await page.getByRole('heading', { name: 'Plans' }).waitFor();
+  await page.getByText('Concept: no online payment in this version').waitFor();
+});
+
+await step('the app sends a visitor without a session to sign-in', async () => {
+  await page.goto(WEB_URL + '/analyze');
+  await page.waitForURL(/\/login\?next=/);
+});
+
+await step('sign-in and register validate before calling the server', async () => {
+  await page.goto(WEB_URL + '/login');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('alert').first().waitFor();
+  await page.goto(WEB_URL + '/register');
+  await page.getByLabel('Email').fill('not-an-email');
+  await page.getByLabel('Password').fill('short');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByText('Enter a valid email address.').waitFor();
+  await page.getByText('Use at least 10 characters.').first().waitFor();
+  await page.getByText('You need to accept the terms to continue.').waitFor();
+});
+
+await step('English page loads with the three tabs', async () => {
+  signedIn = true;
+  await page.goto(WEB_URL + '/analyze');
+  await page.getByRole('heading', { name: 'Site analysis' }).waitFor();
   await page.getByRole('combobox', { name: 'Business type' }).waitFor();
   for (const name of ['Analysis', 'Compare', 'Ask why']) await page.getByRole('tab', { name }).waitFor();
   if ((await page.locator('html').getAttribute('lang')) !== 'en') throw new Error('html lang is not en');
@@ -107,7 +143,7 @@ await step('the coordinates form shares the API limits and shows translated erro
 await step('the language menu switches to Khmer and back, keeping the page working', async () => {
   await page.getByRole('button', { name: /Language: English/ }).click();
   await page.getByRole('menuitemradio', { name: /ខ្មែរ/ }).click();
-  await page.waitForURL(/\/km$/);
+  await page.waitForURL(/\/km\/analyze$/);
   if ((await page.locator('html').getAttribute('lang')) !== 'km') throw new Error('html lang is not km');
   await page.getByRole('button', { name: 'ទិន្នន័យ និងដែនកំណត់' }).waitFor();
   await page.getByRole('tab', { name: 'ប្រៀបធៀប' }).waitFor();
@@ -120,7 +156,7 @@ await step('the language menu switches to Khmer and back, keeping the page worki
 
 await step('mobile width has no horizontal scroll in Khmer', async () => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto(`${WEB_URL}/km`);
+  await page.goto(`${WEB_URL}/km/analyze`);
   await page.getByRole('tab', { name: 'ការវិភាគ' }).waitFor();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

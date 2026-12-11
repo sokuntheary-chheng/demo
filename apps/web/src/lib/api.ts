@@ -1,3 +1,4 @@
+import type { SessionUser } from '@where2open/contracts';
 import type {
   AnalysisResult,
   BusinessType,
@@ -26,7 +27,10 @@ export class ApiRequestError extends Error {
 const BASE = (process.env.NEXT_PUBLIC_API_URL || '/api').replace(/\/+$/, '');
 const TIMEOUT_MS = 20_000;
 
-export async function request<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+export async function request<T>(
+  path: string,
+  init: { method?: string; body?: unknown; signal?: AbortSignal } = {},
+): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   init.signal?.addEventListener('abort', () => controller.abort());
@@ -37,18 +41,28 @@ export async function request<T>(path: string, init: { method?: string; body?: u
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
       signal: controller.signal,
       cache: 'no-store',
+      credentials: 'include',
     });
     const payload: unknown = await res.json().catch(() => null);
     if (!res.ok) {
       const err = (payload as { error?: { code?: string; message?: string } } | null)?.error;
-      throw new ApiRequestError(err?.code ?? 'request_failed', err?.message ?? `The server answered ${res.status}.`, res.status);
+      throw new ApiRequestError(
+        err?.code ?? 'request_failed',
+        err?.message ?? `The server answered ${res.status}.`,
+        res.status,
+      );
     }
     return payload as T;
   } catch (e) {
     if (e instanceof ApiRequestError) throw e;
     if (init.signal?.aborted) throw e;
-    if ((e as Error).name === 'AbortError') throw new ApiRequestError('timeout', 'The request took too long. Please try again.', 0);
-    throw new ApiRequestError('network_error', 'Could not reach the Where2Open server. Check that the API is running.', 0);
+    if ((e as Error).name === 'AbortError')
+      throw new ApiRequestError('timeout', 'The request took too long. Please try again.', 0);
+    throw new ApiRequestError(
+      'network_error',
+      'Could not reach the Where2Open server. Check that the API is running.',
+      0,
+    );
   } finally {
     clearTimeout(timer);
   }
@@ -60,10 +74,56 @@ export const api = {
   demoSites: () => request<{ items: AnalysisResult[]; note: string }>('/demo/sites'),
   analyse: (body: { lng: number; lat: number; radiusM: number; businessTypeId: string }) =>
     request<AnalysisResult>('/analyses', { method: 'POST', body }),
-  compare: (analysisIds: string[]) => request<ComparisonResult>('/comparisons', { method: 'POST', body: { analysisIds } }),
-  explain: (analysisIds: string[], question: string) => request<ExplainResult>('/ai/explain', { method: 'POST', body: { analysisIds, question } }),
+  compare: (analysisIds: string[]) =>
+    request<ComparisonResult>('/comparisons', { method: 'POST', body: { analysisIds } }),
+  explain: (analysisIds: string[], question: string) =>
+    request<ExplainResult>('/ai/explain', { method: 'POST', body: { analysisIds, question } }),
   layer: (name: string, params: Record<string, string | number>, signal?: AbortSignal) => {
     const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
     return request<LayerCollection>(`/layers/${name}?${qs.toString()}`, { signal });
   },
+};
+
+export interface DevMailItem {
+  id: string;
+  subject: string;
+  body: string;
+  link: string | null;
+  createdAt: string;
+}
+
+export interface SessionItem {
+  id: string;
+  current: boolean;
+  createdAt: string;
+  lastSeenAt: string;
+  userAgent: string | null;
+  ip: string | null;
+}
+
+export const authApi = {
+  me: () => request<{ user: SessionUser }>('/me').then((r) => r.user),
+  register: (body: { fullName: string; email: string; password: string; acceptTerms: true }) =>
+    request<{ status: string }>('/auth/register', { method: 'POST', body }),
+  verifyEmail: (token: string) =>
+    request<{ status: string }>('/auth/verify-email', { method: 'POST', body: { token } }),
+  resendVerification: (email: string) =>
+    request<{ status: string }>('/auth/resend-verification', { method: 'POST', body: { email } }),
+  login: (body: { email: string; password: string }) =>
+    request<{ user: SessionUser }>('/auth/login', { method: 'POST', body }).then((r) => r.user),
+  logout: () => request<null>('/auth/logout', { method: 'POST' }),
+  forgotPassword: (email: string) =>
+    request<{ status: string }>('/auth/forgot-password', { method: 'POST', body: { email } }),
+  resetPassword: (token: string, password: string) =>
+    request<{ status: string }>('/auth/reset-password', { method: 'POST', body: { token, password } }),
+  onboarding: (body: { language: 'en' | 'km'; businessInterests: string[] }) =>
+    request<{ user: SessionUser }>('/me/onboarding', { method: 'POST', body }).then((r) => r.user),
+  updateProfile: (body: { fullName: string; language?: 'en' | 'km' }) =>
+    request<{ user: SessionUser }>('/me/profile', { method: 'PUT', body }).then((r) => r.user),
+  changePassword: (body: { currentPassword: string; newPassword: string }) =>
+    request<null>('/me/password', { method: 'POST', body }),
+  sessions: () => request<{ items: SessionItem[] }>('/me/sessions').then((r) => r.items),
+  revokeSession: (id: string) => request<null>(`/me/sessions/${id}`, { method: 'DELETE' }),
+  devInbox: (email: string) =>
+    request<{ items: DevMailItem[] }>(`/dev/inbox?email=${encodeURIComponent(email)}`).then((r) => r.items),
 };

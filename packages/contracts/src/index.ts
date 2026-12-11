@@ -35,3 +35,65 @@ export const createComparisonSchema = z.object({
 });
 
 export type CreateComparisonRequest = z.infer<typeof createComparisonSchema>;
+
+export const PASSWORD_MIN = 10;
+export const PASSWORD_MAX = 128;
+
+export const emailSchema = z.string().trim().toLowerCase().email().max(255);
+export const passwordSchema = z.string().min(PASSWORD_MIN).max(PASSWORD_MAX);
+
+export const registerSchema = z.object({
+  fullName: z.string().trim().min(1).max(150),
+  email: emailSchema,
+  password: passwordSchema,
+  acceptTerms: z.literal(true),
+});
+
+export type RegisterRequest = z.infer<typeof registerSchema>;
+
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1).max(PASSWORD_MAX),
+});
+
+export type LoginRequest = z.infer<typeof loginSchema>;
+
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+export const tokenSchema = z.string().trim().min(20).max(200);
+
+export const verifyEmailSchema = z.object({ token: tokenSchema });
+
+export const resetPasswordSchema = z.object({ token: tokenSchema, password: passwordSchema });
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(PASSWORD_MAX),
+  newPassword: passwordSchema,
+});
+
+export const LANGUAGES = ['en', 'km'] as const;
+
+export const onboardingSchema = z.object({
+  language: z.enum(LANGUAGES),
+  businessInterests: z.array(z.string().trim().min(1).max(100)).max(10),
+});
+
+export type OnboardingRequest = z.infer<typeof onboardingSchema>;
+
+export const updateProfileSchema = z.object({
+  fullName: z.string().trim().min(1).max(150),
+  language: z.enum(LANGUAGES).optional(),
+});
+
+export const USER_ROLES = ['user', 'admin', 'super_admin'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export interface SessionUser {
+  id: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+  emailVerified: boolean;
+  onboarded: boolean;
+  language: 'en' | 'km';
+}

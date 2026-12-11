@@ -44,7 +44,8 @@
     "demoNone": "No demo sites are stored yet. Run: pnpm --filter @where2open/api demo:seed",
     "demoLoaded": "Loaded {count} demo candidates at 1 km. They are labelled \"Demo candidate\" and are not real listings.",
     "demoAlready": "The demo sites are already on the map.",
-    "demoFailed": "Could not load the demo sites."
+    "demoFailed": "Could not load the demo sites.",
+    "pageTitle": "Site analysis"
   },
   "Controls": {
     "step1": "1. What are you opening?",
@@ -267,5 +268,234 @@
     "number": "Enter a number.",
     "latRange": "Latitude must be between -90 and 90.",
     "lngRange": "Longitude must be between -180 and 180."
+  },
+  "Shell": {
+    "navLabel": "Main navigation",
+    "menu": "Menu",
+    "checkingSession": "Checking your session…",
+    "accountMenu": "Account menu",
+    "settings": "Settings",
+    "help": "Help",
+    "logout": "Log out",
+    "nav": {
+      "dashboard": "Dashboard",
+      "analyze": "Site analysis",
+      "favorites": "Favorites",
+      "reports": "Reports",
+      "notifications": "Notifications",
+      "subscription": "Subscription",
+      "settings": "Settings",
+      "help": "Help",
+      "admin": "Admin"
+    }
+  },
+  "Auth": {
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "resend": "Resend confirmation email",
+    "resent": "A new link was sent.",
+    "errors": {
+      "email": "Enter a valid email address.",
+      "passwordShort": "Use at least {min} characters.",
+      "invalidCredentials": "The email or password is not correct.",
+      "notVerified": "Confirm your email first. Check your inbox for the link.",
+      "locked": "Too many failed attempts. Try again in a few minutes.",
+      "rateLimited": "Too many requests. Wait a moment and try again.",
+      "terms": "You need to accept the terms to continue.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Welcome back to Where2Open.",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "noAccount": "New to Where2Open?",
+      "register": "Create an account"
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Free to start. No payment needed.",
+      "submit": "Create account",
+      "passwordHint": "At least {min} characters.",
+      "terms": "I accept the terms of use and the privacy notice.",
+      "haveAccount": "Already have an account?",
+      "checkTitle": "Check your email",
+      "checkBody": "We sent a confirmation link to {email}. Open it to activate your account.",
+      "toLogin": "Back to sign in"
+    },
+    "verify": {
+      "working": "Confirming your email…",
+      "done": "Email confirmed",
+      "failed": "This link did not work",
+      "workingBody": "One moment.",
+      "failedBody": "This link is invalid or has expired. Request a new one.",
+      "goLogin": "Go to sign in"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "intro": "Enter your email and we will send you a link to choose a new password.",
+      "submit": "Send reset link",
+      "sentTitle": "Check your email",
+      "sentBody": "If an account exists for {email}, a reset link is on its way. It works for one hour."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "newPassword": "New password",
+      "submit": "Save new password",
+      "done": "Your password was changed",
+      "askAgain": "Request a new link"
+    },
+    "devInbox": {
+      "title": "Dev inbox",
+      "intro": "While email sending is not connected, messages from Where2Open appear here.",
+      "badge": "Development only",
+      "email": "Email address",
+      "load": "Show messages",
+      "empty": "No messages for this address yet.",
+      "disabled": "The dev inbox is turned off on this server.",
+      "open": "Open the dev inbox",
+      "openLink": "Open the link",
+      "note": "No real email is sent in this version. Your confirmation link is in the dev inbox."
+    }
+  },
+  "Landing": {
+    "nav": {
+      "pricing": "Pricing",
+      "login": "Sign in",
+      "register": "Get started",
+      "dashboard": "Dashboard"
+    },
+    "hero": {
+      "title": "Find where your business should open",
+      "body": "Compare candidate sites in Phnom Penh using open data on population, competitors, roads and nearby places. Clear scores, with the data behind every number.",
+      "cta": "Get started free",
+      "secondary": "See plans"
+    },
+    "how": {
+      "title": "How it works",
+      "s1": {
+        "title": "Describe your business",
+        "body": "Pick a business type and the area you are considering."
+      },
+      "s2": {
+        "title": "Compare sites",
+        "body": "Drop pins on the map. Each site gets a score from open data, and missing data is shown, never guessed."
+      },
+      "s3": {
+        "title": "Decide with evidence",
+        "body": "Ask the advisor why a site scores as it does. It only explains numbers from your analysis."
+      }
+    },
+    "trust": {
+      "title": "Suitability, not a sales forecast",
+      "body": "Scores show how well a site fits your business type using public data. They are a starting point for a site visit, not a promise of revenue. Map data © OpenStreetMap contributors; population from WorldPop."
+    },
+    "footer": "Where2Open · Built on open data for small businesses in Phnom Penh"
+  },
+  "Pricing": {
+    "title": "Plans",
+    "intro": "Start free. Upgrade when you need more analyses.",
+    "concept": "Concept: no online payment in this version",
+    "note": "Plans are managed by request. When you need more, you send an upgrade request and the team activates your plan. Prices are not published yet.",
+    "free": {
+      "name": "Free",
+      "tagline": "To try Where2Open on your first sites.",
+      "f1": "A limited number of analyses",
+      "f2": "Map, scores and the data panel",
+      "f3": "Compare up to 3 sites",
+      "cta": "Start free"
+    },
+    "business": {
+      "name": "Business",
+      "tagline": "For owners comparing many locations.",
+      "f1": "A larger analysis quota",
+      "f2": "Saved favorites and notes",
+      "f3": "Reports in PDF and CSV",
+      "f4": "Priority help",
+      "cta": "Request an upgrade"
+    }
+  },
+  "Planned": {
+    "badge": "Planned · {task}",
+    "note": "This page is part of the next build phase. The screen and its data are not available yet.",
+    "pages": {
+      "favorites": {
+        "title": "Favorites",
+        "body": "Saved locations with their scores and your notes, ready to open or compare."
+      },
+      "reports": {
+        "title": "Reports",
+        "body": "Versioned reports from a finished analysis, as PDF and CSV, with sources and limitations."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "body": "Analysis finished or failed, and quota warnings."
+      },
+      "subscription": {
+        "title": "Subscription",
+        "body": "Your plan, quota use and upgrade requests."
+      },
+      "help": {
+        "title": "Help",
+        "body": "FAQ, contact, and a way to report incorrect data."
+      }
+    }
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome, {name}.",
+    "create": "New analysis",
+    "listTitle": "Your analyses",
+    "planned": "Saved list: planned",
+    "emptyTitle": "Create your first analysis",
+    "emptyBody": "Pick a business type, drop pins on the map and compare the sites.",
+    "stepsTitle": "How to start",
+    "steps": {
+      "s1": "Open Site analysis and choose your business type.",
+      "s2": "Click the map to score a site, or load the demo candidates.",
+      "s3": "Compare sites and ask the advisor about the numbers."
+    }
+  },
+  "Onboarding": {
+    "title": "Set up your workspace",
+    "intro": "Two quick choices. You can change them later in Settings.",
+    "language": "Language",
+    "interests": "Business types you care about",
+    "interestsHint": "Choose up to {max}. This only sets your starting view.",
+    "guideTitle": "How an analysis works",
+    "guide": {
+      "g1": "You choose a business type and click a location.",
+      "g2": "Where2Open scores five factors from open data. A factor with no data is left out and the others are re-weighted.",
+      "g3": "Every score shows its sources, so you can check it."
+    },
+    "submit": "Continue to dashboard"
+  },
+  "Settings": {
+    "title": "Settings",
+    "profile": {
+      "title": "Profile",
+      "language": "Language",
+      "emailNote": "Signed in as {email}. Changing the email address is planned.",
+      "save": "Save profile",
+      "saved": "Profile saved."
+    },
+    "password": {
+      "title": "Password",
+      "current": "Current password",
+      "new": "New password",
+      "submit": "Change password",
+      "done": "Password changed. Other devices were signed out.",
+      "wrong": "The current password is not correct."
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "intro": "Devices signed in to your account. Sign out any you do not recognise.",
+      "current": "This device",
+      "revoke": "Sign out",
+      "lastSeen": "last active {date}",
+      "unknownDevice": "Unknown device",
+      "failed": "Could not load your sessions."
+    }
   }
 }

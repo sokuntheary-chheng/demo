@@ -14,7 +14,6 @@ import AskPanel from './AskPanel';
 import ComparePanel, { type CompareState } from './ComparePanel';
 import Controls from './Controls';
 import DataPanel from './DataPanel';
-import LanguageSwitcher from './LanguageSwitcher';
 import type { LayerName, LayerStatuses, Pin } from './MapView';
 import { EmptyState, ErrorBox, Spinner } from './ui';
 
@@ -194,16 +193,15 @@ export default function Workbench() {
   }));
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex h-full flex-col">
       <header className="flex items-center justify-between border-b border-line bg-white px-4 py-2.5">
         <div>
-          <h1 className="text-lg font-extrabold tracking-tight text-ink">Where2Open</h1>
+          <h1 className="text-lg font-extrabold tracking-tight text-ink">{t('Workbench.pageTitle')}</h1>
           <p className="text-xs text-muted">{t('Header.tagline')}</p>
         </div>
         <div className="flex items-center gap-3">
           <p className="hidden text-xs text-muted xl:block">{t('Header.attribution')}</p>
           <DataPanel />
-          <LanguageSwitcher />
         </div>
       </header>
 

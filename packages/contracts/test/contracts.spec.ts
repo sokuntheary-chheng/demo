@@ -4,6 +4,8 @@ import {
   analystRequestSchema,
   createAnalysisSchema,
   createComparisonSchema,
+  onboardingSchema,
+  registerSchema,
 } from '../src/index.js';
 
 const id = '3f2b8c1e-5d4a-4e7b-9a6c-1b2c3d4e5f60';
@@ -35,5 +37,25 @@ describe('analyst and comparison contracts', () => {
     expect(analystRequestSchema.safeParse({ analysisIds: [id], question: 'q' }).success).toBe(true);
     expect(createComparisonSchema.safeParse({ analysisIds: [id] }).success).toBe(false);
     expect(createComparisonSchema.safeParse({ analysisIds: [id, id2] }).success).toBe(true);
+  });
+});
+
+describe('account schemas', () => {
+  const base = { fullName: ' Sok ', email: ' Sok@Example.COM ', password: 'correct horse battery', acceptTerms: true };
+
+  it('normalizes the email and trims the name on register', () => {
+    const r = registerSchema.parse(base);
+    expect(r.email).toBe('sok@example.com');
+    expect(r.fullName).toBe('Sok');
+  });
+
+  it('rejects short passwords and unaccepted terms', () => {
+    expect(registerSchema.safeParse({ ...base, password: 'short' }).success).toBe(false);
+    expect(registerSchema.safeParse({ ...base, acceptTerms: false }).success).toBe(false);
+  });
+
+  it('limits onboarding to the supported languages', () => {
+    expect(onboardingSchema.safeParse({ language: 'fr', businessInterests: [] }).success).toBe(false);
+    expect(onboardingSchema.safeParse({ language: 'km', businessInterests: ['specialty-cafe'] }).success).toBe(true);
   });
 });

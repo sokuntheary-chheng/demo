@@ -1,0 +1,149 @@
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req, Res } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import {
+  changePasswordSchema,
+  emailSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  onboardingSchema,
+  registerSchema,
+  resetPasswordSchema,
+  updateProfileSchema,
+  verifyEmailSchema,
+} from '@where2open/contracts';
+import type { Request, Response } from 'express';
+import { ApiError } from '../common/api-error.js';
+import { positiveInt } from '../common/env.js';
+import { RateLimit } from '../common/rate-limit.guard.js';
+import { parseOrThrow } from '../common/zod.js';
+import { IdentityService, type AuthContext } from './identity.service.js';
+import { Auth, Authenticated, SESSION_COOKIE } from './session.guard.js';
+
+@Controller()
+export class IdentityController {
+  constructor(
+    private readonly identity: IdentityService,
+    private readonly config: ConfigService,
+  ) {}
+
+  @Post('auth/register')
+  @RateLimit('auth')
+  @HttpCode(202)
+  async register(@Body() body: unknown) {
+    await this.identity.register(parseOrThrow(registerSchema, body));
+    return { status: 'check_email' };
+  }
+
+  @Post('auth/resend-verification')
+  @RateLimit('auth')
+  @HttpCode(202)
+  async resend(@Body() body: unknown) {
+    await this.identity.resendVerification(parseOrThrow(forgotPasswordSchema, body).email);
+    return { status: 'check_email' };
+  }
+
+  @Post('auth/verify-email')
+  @RateLimit('auth')
+  @HttpCode(200)
+  async verify(@Body() body: unknown) {
+    await this.identity.verifyEmail(parseOrThrow(verifyEmailSchema, body).token);
+    return { status: 'verified' };
+  }
+
+  @Post('auth/login')
+  @RateLimit('auth')
+  @HttpCode(200)
+  async login(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const { email, password } = parseOrThrow(loginSchema, body);
+    const { token, user } = await this.identity.login(email, password, {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+    res.cookie(SESSION_COOKIE, token, this.cookieOptions());
+    return { user };
+  }
+
+  @Post('auth/logout')
+  @Authenticated()
+  @HttpCode(204)
+  async logout(@Auth() auth: AuthContext, @Res({ passthrough: true }) res: Response) {
+    await this.identity.logout(auth.sessionId);
+    res.clearCookie(SESSION_COOKIE, { ...this.cookieOptions(), maxAge: undefined });
+  }
+
+  @Post('auth/forgot-password')
+  @RateLimit('auth')
+  @HttpCode(202)
+  async forgot(@Body() body: unknown) {
+    await this.identity.forgotPassword(parseOrThrow(forgotPasswordSchema, body).email);
+    return { status: 'check_email' };
+  }
+
+  @Post('auth/reset-password')
+  @RateLimit('auth')
+  @HttpCode(200)
+  async reset(@Body() body: unknown) {
+    const { token, password } = parseOrThrow(resetPasswordSchema, body);
+    await this.identity.resetPassword(token, password);
+    return { status: 'password_changed' };
+  }
+
+  @Get('me')
+  @Authenticated()
+  me(@Auth() auth: AuthContext) {
+    return { user: auth.user };
+  }
+
+  @Put('me/profile')
+  @Authenticated()
+  async profile(@Auth() auth: AuthContext, @Body() body: unknown) {
+    return { user: await this.identity.updateProfile(auth, parseOrThrow(updateProfileSchema, body)) };
+  }
+
+  @Post('me/onboarding')
+  @Authenticated()
+  @HttpCode(200)
+  async onboarding(@Auth() auth: AuthContext, @Body() body: unknown) {
+    return { user: await this.identity.completeOnboarding(auth, parseOrThrow(onboardingSchema, body)) };
+  }
+
+  @Post('me/password')
+  @Authenticated()
+  @RateLimit('auth')
+  @HttpCode(204)
+  async password(@Auth() auth: AuthContext, @Body() body: unknown) {
+    const { currentPassword, newPassword } = parseOrThrow(changePasswordSchema, body);
+    await this.identity.changePassword(auth, currentPassword, newPassword);
+  }
+
+  @Get('me/sessions')
+  @Authenticated()
+  async sessions(@Auth() auth: AuthContext) {
+    return { items: await this.identity.listSessions(auth) };
+  }
+
+  @Delete('me/sessions/:id')
+  @Authenticated()
+  @HttpCode(204)
+  async revoke(@Auth() auth: AuthContext, @Param('id') id: string) {
+    await this.identity.revokeSession(auth, id);
+  }
+
+  @Get('dev/inbox')
+  async inbox(@Query('email') email: string | undefined) {
+    if (
+      this.config.get<string>('MAIL_TRANSPORT', 'dev') !== 'dev' ||
+      this.config.get<string>('NODE_ENV') === 'production'
+    ) {
+      throw new ApiError(404, 'not_found', 'Not found.');
+    }
+    return { items: await this.identity.devInbox(parseOrThrow(emailSchema, email)) };
+  }
+
+  private cookieOptions() {
+    const secure =
+      this.config.get<string>('COOKIE_SECURE') === 'true' || this.config.get<string>('NODE_ENV') === 'production';
+    const days = positiveInt(this.config.get<string>('SESSION_TTL_DAYS'), 30);
+    return { httpOnly: true, secure, sameSite: 'lax' as const, path: '/', maxAge: days * 24 * 60 * 60 * 1000 };
+  }
+}

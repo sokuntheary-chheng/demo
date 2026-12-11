@@ -20,3 +20,17 @@ export function fieldErrorText(
   if (kind === 'invalid_type') return t('Form.number');
   return error.message ?? t('Form.required');
 }
+
+export function authFieldErrorText(
+  t: Translate,
+  error: FieldError | undefined,
+  field: 'email' | 'password' | 'text',
+): string | null {
+  if (!error) return null;
+  const kind = error.type;
+  if (field === 'email' && kind === 'invalid_format') return t('Auth.errors.email');
+  if (field === 'password' && kind === 'too_small') return t('Auth.errors.passwordShort', { min: 10 });
+  if (kind === 'too_big') return t('Form.tooLong', { max: field === 'password' ? 128 : 150 });
+  if (kind === 'too_small' || kind === 'invalid_value' || kind === 'invalid_literal') return t('Form.required');
+  return t('Form.required');
+}
