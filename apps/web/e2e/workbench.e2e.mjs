@@ -70,6 +70,19 @@ await step('the shell shows the left navigation and a signed-in account menu', a
   await page.getByText('Create your first analysis').first().waitFor();
 });
 
+await step('subscription shows the Free plan and meter, and an upgrade request can be sent and cancelled', async () => {
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Subscription' }).click();
+  await page.getByRole('heading', { name: 'Current plan: Free' }).waitFor();
+  const meter = page.getByRole('meter', { name: 'Analyses used this month' });
+  await meter.waitFor();
+  if ((await meter.getAttribute('aria-valuemax')) !== '5') throw new Error('the Free quota is not 5');
+  await page.getByLabel('Anything we should know? (optional)').fill('Testing the flow');
+  await page.getByRole('button', { name: 'Send upgrade request' }).click();
+  await page.getByText(/Your request for Business is waiting/).waitFor();
+  await page.getByRole('button', { name: 'Cancel request' }).click();
+  await page.getByRole('button', { name: 'Send upgrade request' }).waitFor();
+});
+
 await step('logging out returns to sign-in and protects the app', async () => {
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();

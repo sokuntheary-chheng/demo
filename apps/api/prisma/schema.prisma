@@ -131,6 +131,9 @@ model User {
 
   sessions    Session[]
   emailTokens EmailToken[]
+  subscriptions   Subscription[]
+  usageRecords    UsageRecord[]
+  upgradeRequests UpgradeRequest[] @relation("UpgradeRequester")
 
   preferences      UserPreference?
   businessProfiles BusinessProfile[]
@@ -735,4 +738,108 @@ model DevMail {
 
   @@index([toEmail, createdAt])
   @@map("dev_mails")
+}
+
+enum SubscriptionStatus {
+  active
+  pending
+  expired
+  cancelled
+  suspended
+}
+
+enum UpgradeRequestStatus {
+  pending
+  approved
+  rejected
+  cancelled
+}
+
+enum UsageStatus {
+  reserved
+  committed
+  released
+}
+
+model Plan {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                 String   @unique @db.VarChar(40)
+  name                 String   @db.VarChar(80)
+  monthlyAnalysisQuota Int?     @map("monthly_analysis_quota")
+  features             Json     @default("[]")
+  isRequestable        Boolean  @default(true) @map("is_requestable")
+  sortOrder            Int      @default(0) @map("sort_order")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  subscriptions   Subscription[]
+  upgradeRequests UpgradeRequest[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String             @map("user_id") @db.Uuid
+  planId    String             @map("plan_id") @db.Uuid
+  status    SubscriptionStatus @default(active)
+  startsAt  DateTime           @default(now()) @map("starts_at") @db.Timestamptz(6)
+  expiresAt DateTime?          @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan   Plan              @relation(fields: [planId], references: [id])
+  events SubscriptionEvent[]
+
+  @@index([userId, status])
+  @@map("subscriptions")
+}
+
+model UsageRecord {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String      @map("user_id") @db.Uuid
+  kind        String      @db.VarChar(40)
+  status      UsageStatus @default(reserved)
+  periodStart DateTime    @map("period_start") @db.Timestamptz(6)
+  refId       String?     @map("ref_id") @db.VarChar(100)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  settledAt   DateTime?   @map("settled_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, periodStart])
+  @@map("usage_records")
+}
+
+model UpgradeRequest {
+  id              String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String               @map("user_id") @db.Uuid
+  requestedPlanId String               @map("requested_plan_id") @db.Uuid
+  message         String?              @db.VarChar(500)
+  status          UpgradeRequestStatus @default(pending)
+  decidedById     String?              @map("decided_by_id") @db.Uuid
+  decidedAt       DateTime?            @map("decided_at") @db.Timestamptz(6)
+  decisionNote    String?              @map("decision_note") @db.VarChar(500)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user          User @relation("UpgradeRequester", fields: [userId], references: [id], onDelete: Cascade)
+  requestedPlan Plan @relation(fields: [requestedPlanId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("upgrade_requests")
+}
+
+model SubscriptionEvent {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  subscriptionId String?  @map("subscription_id") @db.Uuid
+  type           String   @db.VarChar(60)
+  actorId        String?  @map("actor_id") @db.Uuid
+  data           Json     @default("{}")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@map("subscription_events")
 }

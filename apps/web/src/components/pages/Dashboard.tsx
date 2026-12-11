@@ -1,14 +1,27 @@
 'use client';
 
+import type { SubscriptionView } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 import { Link } from '../../i18n/navigation';
+import { billingApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { Badge, EmptyState } from '../ui';
+import UsageMeter from './UsageMeter';
 
 export default function Dashboard() {
   const t = useTranslations('Dashboard');
+  const tp = useTranslations('Subscription');
   const { state } = useAuth();
   const name = state.status === 'signedIn' ? state.user.fullName : '';
+  const [plan, setPlan] = useState<SubscriptionView | null>(null);
+
+  useEffect(() => {
+    billingApi
+      .subscription()
+      .then(setPlan)
+      .catch(() => setPlan(null));
+  }, []);
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -20,6 +33,22 @@ export default function Dashboard() {
           {t('create')}
         </Link>
       </div>
+
+      {plan && (
+        <section aria-labelledby="dash-plan" className="rounded-xl border border-line bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="dash-plan" className="text-lg font-semibold">
+              {t('plan', { plan: tp(`planNames.${plan.plan.code}`) })}
+            </h2>
+            <Link href="/subscription" className="font-semibold text-brand">
+              {t('managePlan')}
+            </Link>
+          </div>
+          <div className="mt-2 max-w-md">
+            <UsageMeter usage={plan.usage} />
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="dash-list" className="space-y-2">
         <div className="flex items-center gap-2">

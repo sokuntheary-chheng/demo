@@ -5,7 +5,7 @@ export default function PlannedPage({
   page,
   task,
 }: {
-  page: 'favorites' | 'reports' | 'notifications' | 'subscription' | 'help';
+  page: 'favorites' | 'reports' | 'notifications' | 'help';
   task: string;
 }) {
   const t = useTranslations('Planned');

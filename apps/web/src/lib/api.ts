@@ -1,4 +1,4 @@
-import type { SessionUser } from '@where2open/contracts';
+import type { AdminUpgradeRequestView, SessionUser, SubscriptionView, UpgradeRequestView } from '@where2open/contracts';
 import type {
   AnalysisResult,
   BusinessType,
@@ -126,4 +126,17 @@ export const authApi = {
   revokeSession: (id: string) => request<null>(`/me/sessions/${id}`, { method: 'DELETE' }),
   devInbox: (email: string) =>
     request<{ items: DevMailItem[] }>(`/dev/inbox?email=${encodeURIComponent(email)}`).then((r) => r.items),
+};
+
+export const billingApi = {
+  subscription: () => request<SubscriptionView>('/me/subscription'),
+  requestUpgrade: (body: { planCode: 'business' | 'enterprise'; message?: string }) =>
+    request<UpgradeRequestView>('/me/upgrade-requests', { method: 'POST', body }),
+  cancelRequest: (id: string) => request<null>(`/me/upgrade-requests/${id}`, { method: 'DELETE' }),
+  adminRequests: (status: 'pending' | 'approved' | 'rejected' | 'cancelled' = 'pending') =>
+    request<{ items: AdminUpgradeRequestView[] }>(`/admin/upgrade-requests?status=${status}`).then((r) => r.items),
+  approve: (id: string, body: { expiresAt: string; note?: string }) =>
+    request<null>(`/admin/upgrade-requests/${id}/approve`, { method: 'POST', body }),
+  reject: (id: string, note: string) =>
+    request<null>(`/admin/upgrade-requests/${id}/reject`, { method: 'POST', body: { note } }),
 };

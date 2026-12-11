@@ -60,6 +60,18 @@ await page.route('**/api/me', (r) =>
     ? r.fulfill(json({ user }))
     : r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: { code: 'unauthenticated', message: 'Sign in to continue.' } }) }),
 );
+await page.route('**/api/me/subscription', (r) =>
+  r.fulfill(
+    json({
+      plan: { code: 'free', name: 'Free', monthlyAnalysisQuota: 5, features: ['analyses_limited', 'map_and_scores'], requestable: false },
+      status: 'active',
+      expiresAt: null,
+      usage: { used: 2, quota: 5, remaining: 3, periodStart: '2026-12-01T00:00:00.000Z', periodEnd: '2027-01-01T00:00:00.000Z' },
+      pendingRequest: null,
+      requests: [],
+    }),
+  ),
+);
 await page.route('**/api/business-types', (r) => r.fulfill(json({ items: types })));
 await page.route('**/api/datasets', (r) => r.fulfill(json({ items: datasets })));
 await page.route('**/api/layers/**', (r) =>
@@ -99,6 +111,16 @@ await step('sign-in and register validate before calling the server', async () =
   await page.getByText('Enter a valid email address.').waitFor();
   await page.getByText('Use at least 10 characters.').first().waitFor();
   await page.getByText('You need to accept the terms to continue.').waitFor();
+});
+
+await step('subscription page shows the plan meter and the admin page refuses a normal user', async () => {
+  signedIn = true;
+  await page.goto(WEB_URL + '/subscription');
+  await page.getByRole('heading', { name: 'Current plan: Free' }).waitFor();
+  await page.getByRole('meter', { name: 'Analyses used this month' }).waitFor();
+  await page.getByText('Concept: there is no online payment in this version.').first().waitFor();
+  await page.goto(WEB_URL + '/admin');
+  await page.getByRole('alert').filter({ hasText: 'You do not have access to this page.' }).waitFor();
 });
 
 await step('English page loads with the three tabs', async () => {

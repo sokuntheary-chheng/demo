@@ -4,7 +4,10 @@ import {
   analystRequestSchema,
   createAnalysisSchema,
   createComparisonSchema,
+  approveUpgradeRequestSchema,
+  createUpgradeRequestSchema,
   onboardingSchema,
+  rejectUpgradeRequestSchema,
   registerSchema,
 } from '../src/index.js';
 
@@ -57,5 +60,18 @@ describe('account schemas', () => {
   it('limits onboarding to the supported languages', () => {
     expect(onboardingSchema.safeParse({ language: 'fr', businessInterests: [] }).success).toBe(false);
     expect(onboardingSchema.safeParse({ language: 'km', businessInterests: ['specialty-cafe'] }).success).toBe(true);
+  });
+});
+
+describe('billing schemas', () => {
+  it('accepts only requestable plans and trims the message', () => {
+    expect(createUpgradeRequestSchema.safeParse({ planCode: 'free' }).success).toBe(false);
+    expect(createUpgradeRequestSchema.parse({ planCode: 'business', message: '  more sites  ' }).message).toBe('more sites');
+  });
+
+  it('requires a date for approval and a note for rejection', () => {
+    expect(approveUpgradeRequestSchema.safeParse({}).success).toBe(false);
+    expect(approveUpgradeRequestSchema.parse({ expiresAt: '2027-03-01' }).expiresAt).toBeInstanceOf(Date);
+    expect(rejectUpgradeRequestSchema.safeParse({ note: '  ' }).success).toBe(false);
   });
 });

@@ -78,7 +78,12 @@ export class IdentityService {
     }
     const passwordHash = await hashPassword(input.password);
     const user = await this.prisma.user.create({
-      data: { email: input.email, fullName: input.fullName, passwordHash },
+      data: {
+        email: input.email,
+        fullName: input.fullName,
+        passwordHash,
+        subscriptions: { create: { plan: { connect: { code: 'free' } } } },
+      },
       select: { id: true },
     });
     await this.sendVerification(user.id, input.email);

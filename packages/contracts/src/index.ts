@@ -97,3 +97,60 @@ export interface SessionUser {
   onboarded: boolean;
   language: 'en' | 'km';
 }
+
+export const REQUESTABLE_PLANS = ['business', 'enterprise'] as const;
+
+export const createUpgradeRequestSchema = z.object({
+  planCode: z.enum(REQUESTABLE_PLANS),
+  message: z.string().trim().max(500).optional(),
+});
+
+export const approveUpgradeRequestSchema = z.object({
+  expiresAt: z.coerce.date(),
+  note: z.string().trim().max(500).optional(),
+});
+
+export const rejectUpgradeRequestSchema = z.object({
+  note: z.string().trim().min(1).max(500),
+});
+
+export interface PlanSummary {
+  code: string;
+  name: string;
+  monthlyAnalysisQuota: number | null;
+  features: string[];
+  requestable: boolean;
+}
+
+export interface UsageSummary {
+  used: number;
+  quota: number | null;
+  remaining: number | null;
+  periodStart: string;
+  periodEnd: string;
+}
+
+export interface UpgradeRequestView {
+  id: string;
+  planCode: string;
+  planName: string;
+  message: string | null;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  decisionNote: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+export interface SubscriptionView {
+  plan: PlanSummary;
+  status: 'active' | 'expired';
+  expiresAt: string | null;
+  usage: UsageSummary;
+  pendingRequest: UpgradeRequestView | null;
+  requests: UpgradeRequestView[];
+}
+
+export interface AdminUpgradeRequestView extends UpgradeRequestView {
+  user: { id: string; email: string; fullName: string };
+  currentPlanCode: string;
+}

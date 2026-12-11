@@ -432,10 +432,6 @@
         "title": "Notifications",
         "body": "Analysis finished or failed, and quota warnings."
       },
-      "subscription": {
-        "title": "Subscription",
-        "body": "Your plan, quota use and upgrade requests."
-      },
       "help": {
         "title": "Help",
         "body": "FAQ, contact, and a way to report incorrect data."
@@ -455,7 +451,9 @@
       "s1": "Open Site analysis and choose your business type.",
       "s2": "Click the map to score a site, or load the demo candidates.",
       "s3": "Compare sites and ask the advisor about the numbers."
-    }
+    },
+    "plan": "Your plan: {plan}",
+    "managePlan": "Manage plan"
   },
   "Onboarding": {
     "title": "Set up your workspace",
@@ -497,5 +495,66 @@
       "unknownDevice": "Unknown device",
       "failed": "Could not load your sessions."
     }
+  },
+  "Subscription": {
+    "title": "Subscription",
+    "current": "Current plan: {plan}",
+    "lapsed": "Your paid plan ended. You are back on Free.",
+    "until": "Active until {date}",
+    "used": "{used} of {quota} analyses used this month",
+    "usedUnlimited": "{used} analyses this month",
+    "meterLabel": "Analyses used this month",
+    "resets": "The count resets on {date}.",
+    "planNames": {
+      "free": "Free",
+      "business": "Business",
+      "enterprise": "Enterprise"
+    },
+    "features": {
+      "analyses_limited": "A limited number of analyses each month",
+      "map_and_scores": "Map, scores and the data panel",
+      "compare_three": "Compare up to 3 sites",
+      "analyses_larger": "A larger monthly analysis quota",
+      "favorites_notes": "Saved favorites and notes",
+      "reports_pdf_csv": "Reports in PDF and CSV",
+      "priority_help": "Priority help",
+      "custom_quota": "A quota agreed with you",
+      "contact_us": "Contact the team to set it up"
+    },
+    "request": {
+      "title": "Need more analyses?",
+      "intro": "Send an upgrade request. The team reviews it and activates your plan for an agreed period.",
+      "plan": "Plan you want",
+      "message": "Anything we should know? (optional)",
+      "submit": "Send upgrade request",
+      "waiting": "Your request for {plan} is waiting for a decision.",
+      "cancel": "Cancel request",
+      "top": "You are on the highest plan."
+    },
+    "noPayment": "Concept: there is no online payment in this version. Payment is arranged with the team outside the app, and your plan only changes when the team activates it.",
+    "history": "Your requests",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Not approved",
+      "cancelled": "Cancelled"
+    },
+    "errors": {
+      "load": "Could not load your subscription.",
+      "pending": "You already have a request waiting for a decision."
+    }
+  },
+  "Admin": {
+    "title": "Admin",
+    "queue": "Upgrade requests waiting",
+    "empty": "No requests are waiting.",
+    "wants": "Wants {to} (now {from}) · sent {date}",
+    "expires": "Active until",
+    "note": "Note",
+    "approve": "Approve and activate",
+    "reject": "Reject",
+    "rejectNeedsNote": "Write a note to reject.",
+    "failed": "Could not complete that. Reload the list and try again.",
+    "noAccess": "You do not have access to this page."
   }
 }
