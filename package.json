@@ -6,12 +6,24 @@
     "node": ">=24.15"
   },
   "scripts": {
-    "dev": "pnpm --filter @where2open/scoring build && pnpm -r --parallel --filter \"./apps/*\" dev",
+    "dev": "pnpm --filter @where2open/scoring build && pnpm --filter @where2open/contracts build && pnpm -r --parallel --filter \"./apps/*\" dev",
     "build": "pnpm -r build",
-    "test": "pnpm --filter @where2open/scoring build && pnpm -r --if-present test",
-    "lint": "pnpm --filter @where2open/scoring build && pnpm -r --if-present typecheck",
+    "test": "pnpm --filter @where2open/scoring build && pnpm --filter @where2open/contracts build && pnpm -r --if-present test",
+    "lint": "eslint .",
+    "typecheck": "pnpm --filter @where2open/scoring build && pnpm --filter @where2open/contracts build && pnpm -r --if-present typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "postinstall": "pnpm --filter @where2open/api db:generate",
-    "test:db": "pnpm --filter @where2open/scoring build && pnpm --filter @where2open/api test:db",
+    "test:db": "pnpm --filter @where2open/scoring build && pnpm --filter @where2open/contracts build && pnpm --filter @where2open/api test:db",
     "e2e": "pnpm --filter @where2open/web e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "^16.5.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.75.0"
   }
 }

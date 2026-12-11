@@ -1,0 +1,271 @@
+{
+  "Meta": {
+    "title": "Where2Open: compare sites in Phnom Penh",
+    "description": "Compare candidate sites for your business in Phnom Penh using open data."
+  },
+  "Common": {
+    "tryAgain": "Try again",
+    "close": "Close",
+    "remove": "Remove",
+    "loading": "Loading",
+    "noData": "no data",
+    "outOf100": "{score}/100",
+    "pin": "Pin {letter}"
+  },
+  "Language": {
+    "label": "Language",
+    "en": "English",
+    "km": "ខ្មែរ (draft)"
+  },
+  "Header": {
+    "tagline": "Compare candidate sites in Phnom Penh with open data. Suitability, not a sales forecast.",
+    "attribution": "Map data © OpenStreetMap contributors (ODbL) · Population: WorldPop (CC BY 4.0)",
+    "dataButton": "Data and limitations"
+  },
+  "Workbench": {
+    "loadingMap": "Loading the map…",
+    "connecting": "Connecting to the Where2Open server…",
+    "controlsAndResults": "Controls and results",
+    "resultsNav": "Results",
+    "tabs": {
+      "site": "Analysis",
+      "compare": "Compare",
+      "ask": "Ask why"
+    },
+    "yourPins": "Your pins",
+    "pinStatusFailed": "!",
+    "emptyTitle": "Nothing scored yet",
+    "emptyBody": "Click anywhere on the map to drop a pin. Where2Open will score that point with open data and show how it got there.",
+    "chooseType": "Choose a business type first.",
+    "maxPins": "You can keep {max} pins at once. Remove one to add another.",
+    "loadTypesFailed": "Could not load business types.",
+    "scoreFailed": "This point could not be scored.",
+    "compareFailed": "The comparison failed.",
+    "demoNone": "No demo sites are stored yet. Run: pnpm --filter @where2open/api demo:seed",
+    "demoLoaded": "Loaded {count} demo candidates at 1 km. They are labelled \"Demo candidate\" and are not real listings.",
+    "demoAlready": "The demo sites are already on the map.",
+    "demoFailed": "Could not load the demo sites."
+  },
+  "Controls": {
+    "step1": "1. What are you opening?",
+    "businessType": "Business type",
+    "presetNote": "Preset weights are heuristics, not validated business models. More business types are added after the coffee-shop model is checked.",
+    "radiusLabel": "Look around each point within",
+    "radiusRecommended": "Our recommended catchment for cafés is {radius}. Other radii are for exploring, and the app warns where the score is less reliable.",
+    "step2": "2. Map layers",
+    "layers": {
+      "competitors": "Competitors (cafés)",
+      "education": "Universities and schools",
+      "khans": "Khan boundaries",
+      "popgrid": "Population grid (WorldPop)"
+    },
+    "layerLoading": "Loading",
+    "layerShown": "{count} shown",
+    "layerTruncated": " (more here: zoom in)",
+    "legendLabel": "Population legend",
+    "legendTitle": "Residents per cell (about 220 m)",
+    "popSteps": {
+      "p0": "under 10",
+      "p10": "10-39",
+      "p40": "40-99",
+      "p100": "100-199",
+      "p200": "200 and more"
+    },
+    "step3": "3. Score a point",
+    "clickToScore": "Click the map to drop a pin and score it. Up to eight pins.",
+    "loadDemo": "Load demo sites (3 candidates at 1 km)",
+    "loadingDemo": "Loading demo sites",
+    "coordsForm": "Score coordinates",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "scoreCoords": "Score these coordinates"
+  },
+  "Radius": {
+    "hint100": "very small",
+    "hint300": "a few minutes on foot",
+    "hint500": "a short walk",
+    "hint1000": "recommended for cafés",
+    "hint5000": "very wide",
+    "hint10000": "very wide"
+  },
+  "Analysis": {
+    "scoring": "Scoring this point from open data…",
+    "removePin": "Remove this pin",
+    "khanName": "{name} khan",
+    "outsideKhans": "Outside the mapped khans",
+    "demoBadge": "Demo candidate",
+    "demoNote": ": a reference point for the demonstration, not a listing or a recommendation.",
+    "noScoreLabel": "No score",
+    "suitabilityLabel": "Suitability {score} out of 100",
+    "confidence": "{level} confidence",
+    "calculated": "Calculated",
+    "calculatedNote": "suitability from open data, model {model}. It is not a prediction of sales, profit or success.",
+    "includeInComparison": "Include in comparison",
+    "maxCompare": "(4 is the maximum)",
+    "noFactorData": "No factor had usable data, so there is no score.",
+    "whyTitle": "Why this score",
+    "readBefore": "Read before relying on this",
+    "nearbyTitle": "Nearby places",
+    "nearestCompetitors": "Nearest competitors",
+    "nearestMagnets": "Nearest customer-magnet places",
+    "noPlaces": "No mapped places in range.",
+    "unnamed": "Unnamed {kind}",
+    "openDataUsed": "Open data used",
+    "openData": "Open data",
+    "weight": "weight {weight}%",
+    "reNormalized": ", re-normalized",
+    "factorScore": "{factor} score",
+    "leftOut": "left out, no usable data",
+    "scoreText": "{score} out of 100",
+    "provenanceRest": ": {source}, {licence}, retrieved {date}"
+  },
+  "Factors": {
+    "population": "Population",
+    "target": "Target customers",
+    "competition": "Competition",
+    "accessibility": "Accessibility",
+    "facilities": "Commercial facilities"
+  },
+  "FactorsShort": {
+    "population": "Pop.",
+    "target": "Cust.",
+    "competition": "Comp.",
+    "accessibility": "Acc.",
+    "facilities": "Fac."
+  },
+  "Evidence": {
+    "leftOut": "Left out: {reason}.",
+    "population": "About {value} residents within {radius} m (WorldPop 2020 estimate).",
+    "target": "{value} customer-magnet places within {radius} m.",
+    "competition": "{value} mapped competitors within {radius} m.",
+    "facilities": "{value} mapped commercial places within {radius} m.",
+    "noRoad": "No mapped major road within 500 m",
+    "nearestRoad": "Nearest major road {value} m away",
+    "roadKm": "{value} km of major road within {radius} m",
+    "busStops": "{count} mapped bus stops",
+    "missing": {
+      "no-data": "the required data is not loaded",
+      "no-types-configured": "this business type has no place types defined for it",
+      "thin-coverage": "too few places of this kind are mapped citywide",
+      "no-variation": "the city data has too little variation to scale it",
+      "no-reference": "no city reference could be computed",
+      "other": "there is no usable data"
+    },
+    "flags": {
+      "none-mapped": "None mapped: that can mean untapped demand or no demand, so it scores low on purpose.",
+      "crowded": "Well above the city busy level: crowded."
+    },
+    "confidence": {
+      "all-open-data": "All five factors come from open data.",
+      "thin-osm": "All five factors are present, but OpenStreetMap is thin for some place types.",
+      "one-factor-missing": "One factor had no usable data and was left out.",
+      "many-factors-missing": "Several factors had no usable data, so this rests on partial evidence.",
+      "custom-generic-model": "This business type uses a generic model."
+    }
+  },
+  "Compare": {
+    "title": "Compare sites",
+    "pickTitle": "Pick two to four sites",
+    "pickBody": "Score at least two pins, then tick “Include in comparison” on each. Selected now: {count}.",
+    "selectedPins": "Selected pins: {pins}. The comparison ranks the stored scores. It does not rescore anything.",
+    "compareButton": "Compare {count} sites",
+    "comparing": "Comparing…",
+    "storedRanking": "Stored ranking",
+    "tableCaption": "Sites ranked by suitability, with factor scores",
+    "colRank": "#",
+    "colPin": "Pin",
+    "colTotal": "Total",
+    "noKhan": "No khan",
+    "whatIfTitle": "What if the weights were different?",
+    "whatIfBadge": "What-if, not saved",
+    "whatIfHelp": "Move a slider to see the ranking change. The stored scores above never change. Weights are relative.",
+    "reset": "Reset to preset weights",
+    "needWeight": "Give at least one factor a weight above zero.",
+    "whatIfRanking": "What-if ranking"
+  },
+  "Ask": {
+    "title": "Ask why",
+    "scoreFirstTitle": "Score a point first",
+    "scoreFirstBody": "The assistant explains stored analyses. Drop a pin and come back.",
+    "asking": "Asking about: {scope}.",
+    "siteMap": "Site {site} = pin {pin}",
+    "yourQuestion": "Your question",
+    "placeholder": "Why is Site A better than Site B?",
+    "submit": "Ask",
+    "suggestionsLabel": "Suggested questions",
+    "suggestions": {
+      "s1": "Why does Site A score that way?",
+      "s2": "Why is Site A better than Site B?",
+      "s3": "Why is competition low?",
+      "s4": "Who are the competitors?",
+      "s5": "What if population mattered more?",
+      "s6": "How reliable is this data?"
+    },
+    "reading": "Reading the stored analyses…",
+    "failed": "The question could not be answered.",
+    "answer": "Answer",
+    "providerLlm": "Language model, checked",
+    "providerRules": "Rule-based, no language model",
+    "youAsked": "You asked: {question}",
+    "rejected": "The language model’s answer was rejected ({reason}), so this is the rule-based answer.",
+    "cited": "Fields this answer cites ({count})",
+    "citedNone": "None: this reply uses no stored numbers."
+  },
+  "Data": {
+    "title": "Data and limitations",
+    "subtitle": "What every score is built from, where it came from, and what it cannot tell you.",
+    "threeKinds": "Three kinds of data, kept apart",
+    "classes": {
+      "open": {
+        "name": "Open data",
+        "text": "From public sources (OpenStreetMap, WorldPop). Stored with source, licence, retrieval date and version."
+      },
+      "calculated": {
+        "name": "Calculated",
+        "text": "Scores and comparisons the engine computes from open data. Stored with the model version, weights and dataset versions."
+      },
+      "yours": {
+        "name": "Yours",
+        "text": "Anything you type, such as notes or corrections. It never overwrites open data. Guest mode saves nothing per user yet."
+      }
+    },
+    "datasetsInUse": "Datasets in use",
+    "loadingDatasets": "Loading datasets…",
+    "loadFailed": "Could not load the dataset list.",
+    "tableCaption": "Datasets with source, licence, retrieval date and known limits",
+    "colDataset": "Dataset",
+    "colSource": "Source and licence",
+    "colRetrieved": "Retrieved",
+    "colRows": "Rows",
+    "version": "v {version}",
+    "bundledNote": "Mode “bundled” means a snapshot loaded from files, not a live query.",
+    "osmCredit": "Map tiles and place data: © OpenStreetMap contributors, ODbL 1.0 (",
+    "osmLink": "copyright",
+    "popCredit": "). Population: WorldPop, CC BY 4.0 (",
+    "keepInMind": "What to keep in mind",
+    "limits": {
+      "l1": "The score measures location suitability from open data. It is not a forecast of sales, profit or success.",
+      "l2": "Where2Open has no rent, price, sales or foot-traffic data, so it cannot judge budgets or returns.",
+      "l3": "OpenStreetMap coverage in Cambodia is uneven: central khans are better mapped than peripheral ones. A mapped place is not proof it is open, and a missing place is not proof nothing is there. Competitor counts may be too low.",
+      "l4": "Population is a WorldPop 2020 model estimate of residents on a grid of about 220 m cells, not a live count and not foot traffic. Empty cells mean under 0.5 people or no data, not a measured zero.",
+      "l5": "Preset weights (25/25/20/15/15) are heuristics, not an empirically validated business model. The back-test is our first evidence.",
+      "l6": "A factor with no usable data is left out and the remaining weights are re-normalized. It is never counted as zero, and the result says which factors were left out.",
+      "l7": "An empty area is weak evidence of demand, not proof of an opening, so no competitors scores low on purpose.",
+      "l8": "Scores are scaled against the inhabited parts of Phnom Penh, so \"high\" means high for this city.",
+      "l9": "The assistant only explains stored analyses. It is rule-based by default and never computes or invents scores."
+    },
+    "modelNote": "Model where2open-5f-v1: population, target customers, competition, accessibility and facilities, with weights set per business type."
+  },
+  "Map": {
+    "layerFailed": "Could not load this layer.",
+    "zoomForPopgrid": "Zoom in to level {zoom} to see the population grid.",
+    "pin": "Pin {letter}"
+  },
+  "Form": {
+    "required": "This field is required.",
+    "tooLong": "Keep it under {max} characters.",
+    "number": "Enter a number.",
+    "latRange": "Latitude must be between -90 and 90.",
+    "lngRange": "Longitude must be between -180 and 180."
+  }
+}

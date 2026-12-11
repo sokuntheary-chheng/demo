@@ -11,12 +11,15 @@ COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY packages/scoring/package.json packages/scoring/package.json
+COPY packages/contracts/package.json packages/contracts/package.json
 RUN pnpm install --frozen-lockfile --ignore-scripts --filter "@where2open/api..."
 
 COPY packages/scoring packages/scoring
+COPY packages/contracts packages/contracts
 COPY apps/api apps/api
 RUN pnpm --filter @where2open/scoring build \
- && pnpm --filter @where2open/api exec prisma generate \
+ && pnpm --filter @where2open/contracts build \
+ && DATABASE_URL="postgresql://build:build@localhost:5432/build" pnpm --filter @where2open/api exec prisma generate \
  && pnpm --filter @where2open/api build \
  && pnpm --filter @where2open/api deploy --prod --legacy /out
 

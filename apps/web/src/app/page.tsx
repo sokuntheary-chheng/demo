@@ -1,9 +1,5 @@
-import Workbench from '../components/Workbench';
+import { notFound } from 'next/navigation';
 
-export default function Home() {
-  return (
-    <main>
-      <Workbench />
-    </main>
-  );
+export default function Unused() {
+  notFound();
 }

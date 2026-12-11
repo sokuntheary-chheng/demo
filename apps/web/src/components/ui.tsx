@@ -1,3 +1,6 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 export function Spinner({ label }: { label: string }) {
@@ -10,12 +13,17 @@ export function Spinner({ label }: { label: string }) {
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const t = useTranslations('Common');
   return (
     <div role="alert" className="rounded-lg border border-danger/30 bg-danger-soft p-3 text-danger">
       <p>{message}</p>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="mt-2 rounded-md border border-danger/40 bg-white px-3 py-1 font-medium text-danger hover:bg-danger-soft">
-          Try again
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-2 rounded-md border border-danger/40 bg-white px-3 py-1 font-medium text-danger hover:bg-danger-soft"
+        >
+          {t('tryAgain')}
         </button>
       )}
     </div>
@@ -31,7 +39,13 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   );
 }
 
-export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'brand' | 'teal' | 'amber' | 'danger' }) {
+export function Badge({
+  children,
+  tone = 'neutral',
+}: {
+  children: ReactNode;
+  tone?: 'neutral' | 'brand' | 'teal' | 'amber' | 'danger';
+}) {
   const tones = {
     neutral: 'bg-canvas text-ink-soft',
     brand: 'bg-brand-soft text-brand-dark',
@@ -39,7 +53,9 @@ export function Badge({ children, tone = 'neutral' }: { children: ReactNode; ton
     amber: 'bg-amber-soft text-amber',
     danger: 'bg-danger-soft text-danger',
   };
-  return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
+  return (
+    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${tones[tone]}`}>{children}</span>
+  );
 }
 
 export function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-ink: #172554;
@@ -15,7 +15,7 @@
   --color-amber-soft: #fbf3e4;
   --color-danger: #b04535;
   --color-danger-soft: #fceded;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 html,
@@ -62,7 +62,9 @@ textarea:focus-visible,
 }
 
 .w2o-pin-selected {
-  box-shadow: 0 0 0 3px #0d9488, 0 2px 8px rgba(15, 23, 42, 0.35);
+  box-shadow:
+    0 0 0 3px #0d9488,
+    0 2px 8px rgba(15, 23, 42, 0.35);
 }
 
 .w2o-pin-error {
@@ -78,4 +80,17 @@ textarea:focus-visible,
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+html[lang='km'] body {
+  font-family: 'Noto Sans Khmer', 'Khmer UI', 'Leelawadee UI', 'Khmer OS System', var(--font-sans);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+html[lang='km'] button,
+html[lang='km'] input,
+html[lang='km'] select,
+html[lang='km'] textarea {
+  font-family: inherit;
 }

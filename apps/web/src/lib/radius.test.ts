@@ -1,6 +1,14 @@
 import { DEFAULT_RADIUS_M, SUPPORTED_RADII_M, radiusNote } from '@where2open/scoring';
+import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
-import { RADIUS_OPTIONS, RECOMMENDED_TEXT } from './radius';
+import en from '../../messages/en.json';
+import { radiusOptions, recommendedText } from './radius';
+
+const t = createTranslator({ locale: 'en', messages: en }) as unknown as (
+  key: string,
+  values?: Record<string, string | number>,
+) => string;
+const RADIUS_OPTIONS = radiusOptions(t);
 
 describe('radius options', () => {
   it('come from the shared constant, in order, so the web and the API cannot disagree', () => {
@@ -20,7 +28,7 @@ describe('radius options', () => {
       '10 km (very wide)',
     ]);
     expect(RADIUS_OPTIONS.find((o) => o.value === DEFAULT_RADIUS_M)?.label).toMatch(/recommended/);
-    expect(RECOMMENDED_TEXT).toMatch(/1 km/);
+    expect(recommendedText(t)).toMatch(/1 km/);
   });
 
   it('show a warning for 100 m, 5 km and 10 km only', () => {

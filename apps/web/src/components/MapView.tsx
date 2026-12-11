@@ -2,6 +2,7 @@
 
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { api, ApiRequestError } from '../lib/api';
 import { bboxParam, MIN_ZOOM, PHNOM_PENH_CENTER, popColor, POPGRID_MIN_ZOOM, type Viewport } from '../lib/geo';
@@ -51,8 +52,18 @@ function viewportOf(map: L.Map): Viewport {
 
 function pinIcon(p: Pin): L.DivIcon {
   const text = p.status === 'loading' ? '…' : p.status === 'error' ? '!' : p.letter;
-  const cls = ['w2o-pin', p.active ? 'w2o-pin-active' : '', p.selected ? 'w2o-pin-selected' : '', p.status === 'error' ? 'w2o-pin-error' : ''].join(' ');
-  return L.divIcon({ className: '', html: `<span class="${cls}">${text}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] });
+  const cls = [
+    'w2o-pin',
+    p.active ? 'w2o-pin-active' : '',
+    p.selected ? 'w2o-pin-selected' : '',
+    p.status === 'error' ? 'w2o-pin-error' : '',
+  ].join(' ');
+  return L.divIcon({
+    className: '',
+    html: `<span class="${cls}">${text}</span>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+  });
 }
 
 export default function MapView({ businessType, layersOn, pins, onMapClick, onPinClick, onStatus, fit }: Props) {
@@ -65,8 +76,9 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
   const radiusLayer = useRef<L.Circle | null>(null);
   const viewportTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const viewport = useRef<Viewport | null>(null);
-  const latest = useRef({ businessType, layersOn, onMapClick, onPinClick, onStatus });
-  latest.current = { businessType, layersOn, onMapClick, onPinClick, onStatus };
+  const t = useTranslations('Map');
+  const latest = useRef({ businessType, layersOn, onMapClick, onPinClick, onStatus, t });
+  latest.current = { businessType, layersOn, onMapClick, onPinClick, onStatus, t };
 
   function setStatus(name: LayerName, status: LayerStatus) {
     statuses.current = { ...statuses.current, [name]: status };
@@ -86,7 +98,12 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
     const v = viewport.current;
     const { layersOn: on, businessType: type } = latest.current;
 
-    const load = (name: LayerName, enabled: boolean, build: (signal: AbortSignal) => Promise<L.Layer & { meta?: unknown }>, gate?: string) => {
+    const load = (
+      name: LayerName,
+      enabled: boolean,
+      build: (signal: AbortSignal) => Promise<L.Layer & { meta?: unknown }>,
+      gate?: string,
+    ) => {
       if (!enabled) {
         clearLayer(name);
         setStatus(name, OFF);
@@ -108,18 +125,36 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
           if (old) map.removeLayer(old);
           layer.addTo(map);
           dataLayers.current[name] = layer;
-          const meta = (layer as { meta?: { count: number; truncated: boolean } }).meta ?? { count: 0, truncated: false };
+          const meta = (layer as { meta?: { count: number; truncated: boolean } }).meta ?? {
+            count: 0,
+            truncated: false,
+          };
           setStatus(name, { state: 'ready', count: meta.count, truncated: meta.truncated, message: undefined });
         })
         .catch((e: unknown) => {
           if (controller.signal.aborted) return;
-          setStatus(name, { state: 'error', count: 0, truncated: false, message: e instanceof ApiRequestError ? e.message : 'Could not load this layer.' });
+          setStatus(name, {
+            state: 'error',
+            count: 0,
+            truncated: false,
+            message: e instanceof ApiRequestError ? e.message : latest.current.t('layerFailed'),
+          });
         });
     };
 
     const bbox = bboxParam(v);
     const points = (color: string) => (data: GeoJSON.FeatureCollection) =>
-      L.geoJSON(data, { pointToLayer: (_f, latlng) => L.circleMarker(latlng, { radius: 4, color: '#fff', weight: 1, fillColor: color, fillOpacity: 0.9, interactive: false }) });
+      L.geoJSON(data, {
+        pointToLayer: (_f, latlng) =>
+          L.circleMarker(latlng, {
+            radius: 4,
+            color: '#fff',
+            weight: 1,
+            fillColor: color,
+            fillOpacity: 0.9,
+            interactive: false,
+          }),
+      });
 
     load('competitors', on.competitors && !!type, async (signal) => {
       const r = await api.layer('competitors', { bbox, businessType: type!.id, limit: 2000 }, signal);
@@ -132,7 +167,12 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
     load('khans', on.khans, async (signal) => {
       if (dataLayers.current.khans) return dataLayers.current.khans as L.Layer & { meta?: unknown };
       const r = await api.layer('khans', {}, signal);
-      return Object.assign(L.geoJSON(r, { style: { color: '#172554', weight: 1.5, dashArray: '5 4', fill: false, interactive: false } as L.PathOptions }), { meta: r.meta });
+      return Object.assign(
+        L.geoJSON(r, {
+          style: { color: '#172554', weight: 1.5, dashArray: '5 4', fill: false, interactive: false } as L.PathOptions,
+        }),
+        { meta: r.meta },
+      );
     });
     load(
       'popgrid',
@@ -141,11 +181,17 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
         const r = await api.layer('popgrid', { bbox, limit: 5000 }, signal);
         const layer = L.geoJSON(r, {
           renderer: L.canvas(),
-          style: (f) => ({ stroke: false, fillColor: popColor((f?.properties as { residents: number }).residents), fillOpacity: 0.55, interactive: false }) as L.PathOptions,
+          style: (f) =>
+            ({
+              stroke: false,
+              fillColor: popColor((f?.properties as { residents: number }).residents),
+              fillOpacity: 0.55,
+              interactive: false,
+            }) as L.PathOptions,
         } as L.GeoJSONOptions);
         return Object.assign(layer, { meta: r.meta });
       },
-      v.zoom < POPGRID_MIN_ZOOM ? `Zoom in to level ${POPGRID_MIN_ZOOM} to see the population grid.` : undefined,
+      v.zoom < POPGRID_MIN_ZOOM ? latest.current.t('zoomForPopgrid', { zoom: POPGRID_MIN_ZOOM }) : undefined,
     );
   }
 
@@ -153,7 +199,9 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
     const el = containerRef.current;
     if (!el || mapRef.current) return;
     const map = L.map(el, { center: PHNOM_PENH_CENTER, zoom: 12, minZoom: MIN_ZOOM, maxZoom: 18, zoomControl: true });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM_ATTRIBUTION }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM_ATTRIBUTION }).addTo(
+      map,
+    );
     pinLayer.current = L.layerGroup().addTo(map);
     map.on('click', (e: L.LeafletMouseEvent) => latest.current.onMapClick(e.latlng.lng, e.latlng.lat));
     map.on('moveend', () => {
@@ -202,14 +250,32 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
     radiusLayer.current?.remove();
     radiusLayer.current = null;
     for (const p of pins) {
-      const marker = L.marker([p.lat, p.lng], { icon: pinIcon(p), title: `Pin ${p.letter}`, keyboard: true });
+      const marker = L.marker([p.lat, p.lng], {
+        icon: pinIcon(p),
+        title: latest.current.t('pin', { letter: p.letter }),
+        keyboard: true,
+      });
       marker.on('click', () => latest.current.onPinClick(p.key));
       marker.addTo(group);
       if (p.active) {
-        radiusLayer.current = L.circle([p.lat, p.lng], { radius: p.radiusM, color: '#2563EB', weight: 1.5, fillColor: '#2563EB', fillOpacity: 0.07, interactive: false }).addTo(map);
+        radiusLayer.current = L.circle([p.lat, p.lng], {
+          radius: p.radiusM,
+          color: '#2563EB',
+          weight: 1.5,
+          fillColor: '#2563EB',
+          fillOpacity: 0.07,
+          interactive: false,
+        }).addTo(map);
       }
     }
   }, [pins]);
 
-  return <div ref={containerRef} className="h-full w-full" role="application" aria-label="Map of Phnom Penh. Click to score a point." />;
+  return (
+    <div
+      ref={containerRef}
+      className="h-full w-full"
+      role="application"
+      aria-label="Map of Phnom Penh. Click to score a point."
+    />
+  );
 }

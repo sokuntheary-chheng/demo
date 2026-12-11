@@ -17,11 +17,11 @@ export function bboxParam(v: Viewport): string {
 
 /** Residents per 0.002-degree cell, in five steps for the legend. */
 export const POP_STEPS = [
-  { min: 0, color: '#DBEAFE', label: 'under 10' },
-  { min: 10, color: '#93C5FD', label: '10-39' },
-  { min: 40, color: '#3B82F6', label: '40-99' },
-  { min: 100, color: '#1D4ED8', label: '100-199' },
-  { min: 200, color: '#172554', label: '200 and more' },
+  { min: 0, color: '#DBEAFE', key: 'p0' },
+  { min: 10, color: '#93C5FD', key: 'p10' },
+  { min: 40, color: '#3B82F6', key: 'p40' },
+  { min: 100, color: '#1D4ED8', key: 'p100' },
+  { min: 200, color: '#172554', key: 'p200' },
 ];
 
 export function popColor(residents: number): string {

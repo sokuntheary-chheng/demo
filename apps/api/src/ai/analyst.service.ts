@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { z } from 'zod';
+import { analystRequestSchema } from '@where2open/contracts';
 import { GuestWorkspaceService } from '../analysis/guest-workspace.service.js';
 import { ApiError } from '../common/api-error.js';
 import { parseOrThrow } from '../common/zod.js';
@@ -9,11 +9,6 @@ import { buildFacts } from './facts.js';
 import { classify, type Intent } from './intent.js';
 import { LlmProvider } from './llm.provider.js';
 import { RuleBasedProvider, type AnalystProvider } from './rule-based.provider.js';
-
-const requestSchema = z.object({
-  analysisIds: z.array(z.string().uuid()).min(1).max(4).refine((ids) => new Set(ids).size === ids.length, 'analysisIds must be unique'),
-  question: z.string().trim().min(1).max(500),
-});
 
 export interface ExplainResponse {
   answer: string;
@@ -59,7 +54,7 @@ export class AnalystService {
   }
 
   async explain(body: unknown): Promise<ExplainResponse> {
-    const req = parseOrThrow(requestSchema, body);
+    const req = parseOrThrow(analystRequestSchema, body);
     const stored = await this.workspace.findMany(req.analysisIds);
     const missing = req.analysisIds.filter((id) => !stored.some((s) => s.result.id === id));
     if (missing.length) throw new ApiError(404, 'analysis_not_found', 'Some analyses were not found.', { missing });
@@ -79,7 +74,12 @@ export class AnalystService {
         const reason = error instanceof Error ? error.message : String(error);
         this.logger.warn(`LLM answer rejected, using rules: ${reason}`);
         const out = await this.rules.explain(input);
-        return { ...out, provider: 'rules', intent: input.intent, fallback: { from: 'llm', reason: reason.slice(0, 200) } };
+        return {
+          ...out,
+          provider: 'rules',
+          intent: input.intent,
+          fallback: { from: 'llm', reason: reason.slice(0, 200) },
+        };
       }
     }
     const out = await this.rules.explain(input);

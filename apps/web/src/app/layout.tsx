@@ -1,14 +1,10 @@
-import type { Metadata } from 'next';
+import { getLocale } from 'next-intl/server';
 import './globals.css';
 
-export const metadata: Metadata = {
-  title: 'Where2Open: compare sites in Phnom Penh',
-  description: 'Compare candidate sites for your business in Phnom Penh using open data.',
-};
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body>{children}</body>
     </html>
   );
