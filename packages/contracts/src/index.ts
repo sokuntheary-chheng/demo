@@ -210,7 +210,7 @@ export const updateRunSchema = z
   })
   .refine((v) => v.name !== undefined || v.step !== undefined || v.inputs !== undefined, { message: 'nothing to update' });
 
-export const RUN_STATUSES = ['draft', 'queued', 'running', 'done', 'failed', 'archived'] as const;
+export const RUN_STATUSES = ['draft', 'queued', 'running', 'done', 'failed', 'archived', 'cancelled'] as const;
 export type RunStatus = (typeof RUN_STATUSES)[number];
 
 export interface RunView {
@@ -223,8 +223,14 @@ export interface RunView {
   businessTypeName: string;
   inputs: DraftInputs;
   bestScore: number | null;
+  stage: RunStage | null;
+  progress: number;
+  errorCode: string | null;
+  summary: RunSummary;
   createdAt: string;
   updatedAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
 }
 
 export interface BusinessView {
@@ -308,3 +314,48 @@ export interface CandidateSummary {
 export interface WaitlistView {
   cityCodes: string[];
 }
+
+
+export const RUN_STAGES = ['grid', 'evidence', 'score', 'rank', 'details'] as const;
+export type RunStage = (typeof RUN_STAGES)[number];
+
+export const TOP_SITES = 10;
+export const MIN_SITE_SPACING_M = 500;
+
+export interface RunSummary {
+  cells?: { total: number; water: number; noRoad: number; kept: number; scored: number; dropped: number };
+  top?: number;
+  radiusM?: number;
+  weights?: Record<string, number>;
+  coverage?: CoverageLevel;
+  datasets?: string[];
+}
+
+export interface RunSite {
+  rank: number;
+  analysisId: string;
+  lng: number;
+  lat: number;
+  score: number | null;
+  confidence: 'high' | 'medium' | 'low' | null;
+  khan: string | null;
+}
+
+export interface RunResultsView {
+  run: RunView;
+  sites: RunSite[];
+}
+
+export const NOTIFICATION_TYPES = ['run_done', 'run_failed', 'run_cancelled', 'quota_80', 'quota_100'] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+export interface NotificationView {
+  id: string;
+  type: NotificationType;
+  runId: string | null;
+  data: Record<string, unknown>;
+  read: boolean;
+  createdAt: string;
+}
+
+export const markReadSchema = z.object({ ids: z.array(z.string().uuid()).max(100).optional() });

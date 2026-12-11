@@ -11,6 +11,12 @@ const COMMERCIAL_CATEGORIES = ['food', 'retail', 'personal_care', 'professional'
 const ROAD_SEARCH_M = 500;
 const CONTEXT_LIMIT = 8;
 
+/** Sub-categories of the shops, services and places to eat that make a street commercially busy. */
+export function commercialSubcategories(places: DatasetInfo | undefined): string[] {
+  const taxonomy = places?.metadata.taxonomy as { subs?: Array<{ id: string; cat: string }> } | undefined;
+  return (taxonomy?.subs ?? []).filter((s) => COMMERCIAL_CATEGORIES.includes(s.cat)).map((s) => s.id);
+}
+
 export interface BusinessTypeSpec {
   isTuned: boolean;
   competitorCategories: string[];
@@ -59,8 +65,7 @@ export class EvidenceService {
   }
 
   private commercialSubcategories(places: DatasetInfo | undefined): string[] {
-    const taxonomy = places?.metadata.taxonomy as { subs?: Array<{ id: string; cat: string }> } | undefined;
-    return (taxonomy?.subs ?? []).filter((s) => COMMERCIAL_CATEGORIES.includes(s.cat)).map((s) => s.id);
+    return commercialSubcategories(places);
   }
 
   private async countEvidence(

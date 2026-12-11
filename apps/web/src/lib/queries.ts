@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, coverageApi, runsApi } from './api';
+import { api, coverageApi, notificationsApi, runsActionsApi, runsApi } from './api';
 
 export const keys = {
   runs: ['runs'] as const,
@@ -93,5 +93,74 @@ export function useWaitlistToggle() {
       else await coverageApi.joinWaitlist(cityCode);
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ['waitlist'] }),
+  });
+}
+
+const ACTIVE = ['queued', 'running'];
+
+/** Reloads a run every two seconds while it is queued or running, so the progress screen stays live. */
+export function useRunLive(id: string) {
+  return useQuery({
+    queryKey: keys.run(id),
+    queryFn: () => runsApi.get(id),
+    refetchInterval: (query) => (query.state.data && ACTIVE.includes(query.state.data.status) ? 2000 : false),
+  });
+}
+
+export function useRunResults(id: string, enabled: boolean) {
+  return useQuery({ queryKey: ['run-results', id], queryFn: () => runsActionsApi.results(id), enabled });
+}
+
+export function useGenerateRun() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: runsActionsApi.generate,
+    onSuccess: (run) => {
+      client.setQueryData(keys.run(run.id), run);
+      void client.invalidateQueries({ queryKey: keys.runs });
+    },
+  });
+}
+
+export function useCancelRun() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: runsActionsApi.cancel,
+    onSuccess: (run) => {
+      client.setQueryData(keys.run(run.id), run);
+      void client.invalidateQueries({ queryKey: keys.runs });
+    },
+  });
+}
+
+export function useDuplicateRun() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: runsActionsApi.duplicate,
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.runs }),
+  });
+}
+
+export function useNotifications() {
+  return useQuery({ queryKey: ['notifications'], queryFn: notificationsApi.list });
+}
+
+export function useUnreadCount() {
+  return useQuery({
+    queryKey: ['notifications-unread'],
+    queryFn: notificationsApi.unread,
+    refetchInterval: 30_000,
+    staleTime: 15_000,
+  });
+}
+
+export function useMarkRead() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (ids?: string[]) => notificationsApi.markRead(ids),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['notifications'] });
+      void client.invalidateQueries({ queryKey: ['notifications-unread'] });
+    },
   });
 }

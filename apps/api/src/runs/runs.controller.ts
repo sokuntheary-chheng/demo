@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { analysisIdSchema, createRunSchema, RUN_STATUSES, updateRunSchema } from '@where2open/contracts';
 import { z } from 'zod';
+import { RateLimit } from '../common/rate-limit.guard.js';
 import { parseOrThrow } from '../common/zod.js';
 import type { AuthContext } from '../identity/identity.service.js';
 import { Auth, Authenticated } from '../identity/session.guard.js';
@@ -50,6 +51,34 @@ export class RunsController {
   @Authenticated()
   update(@Auth() auth: AuthContext, @Param('id') id: string, @Body() body: unknown) {
     return this.runs.update(auth.user.id, parseOrThrow(analysisIdSchema, id), parseOrThrow(updateRunSchema, body));
+  }
+
+  @Post('analysis-runs/:id/generate')
+  @Authenticated()
+  @RateLimit('analyses')
+  @HttpCode(202)
+  generate(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return this.runs.generate(auth.user.id, parseOrThrow(analysisIdSchema, id));
+  }
+
+  @Post('analysis-runs/:id/cancel')
+  @Authenticated()
+  @HttpCode(200)
+  cancel(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return this.runs.cancel(auth.user.id, parseOrThrow(analysisIdSchema, id));
+  }
+
+  @Post('analysis-runs/:id/duplicate')
+  @Authenticated()
+  @HttpCode(201)
+  duplicate(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return this.runs.duplicate(auth.user.id, parseOrThrow(analysisIdSchema, id));
+  }
+
+  @Get('analysis-runs/:id/results')
+  @Authenticated()
+  results(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return this.runs.results(auth.user.id, parseOrThrow(analysisIdSchema, id));
   }
 
   @Delete('analysis-runs/:id')

@@ -137,7 +137,7 @@ await step('wizard: creates a draft, validates each step, keeps answers across a
   await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
   for (const text of ['E2E Cafe', 'Students, Tourists', '9000 – 20000 USD', 'Daun Penh, Phnom Penh', 'Near a school'])
     await page.getByText(text).first().waitFor();
-  if (!(await page.getByRole('button', { name: 'Generate analysis' }).isDisabled())) throw new Error('generate should be disabled');
+  if (await page.getByRole('button', { name: 'Generate analysis' }).isDisabled()) throw new Error('generate should be enabled for a complete draft');
 
   await page.getByRole('button', { name: 'Save as draft' }).click();
   await page.waitForURL(/\/dashboard$/);
@@ -150,6 +150,44 @@ await step('wizard: creates a draft, validates each step, keeps answers across a
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await page.waitForURL(/\/dashboard$/);
   await page.getByText('Create your first analysis').first().waitFor();
+});
+
+await step('run: generates an analysis, shows progress and the top sites, lists it, notifies and uses one unit', async () => {
+  await page.goto(`${WEB_URL}/analyses/new`);
+  await page.getByLabel('Business name').fill('E2E Run');
+  await page.getByRole('button', { name: 'Create draft and continue' }).click();
+  await page.getByRole('heading', { name: 'Who are your customers?' }).waitFor();
+  await page.getByText('Students', { exact: true }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('heading', { name: 'What is your budget?' }).waitFor();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('heading', { name: 'Where do you want to look?' }).waitFor();
+  await page.getByLabel('District').selectOption({ label: 'Daun Penh' });
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('heading', { name: 'Optional preferences' }).waitFor();
+  await page.getByRole('button', { name: 'Review' }).last().click();
+  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+  await page.getByRole('button', { name: 'Generate analysis' }).click();
+  await page.waitForURL(/\/analyses\/[0-9a-f-]+$/);
+  await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 90000 });
+  await page.getByText(/Best site scores \d+ out of 100/).waitFor();
+  const rows = await page.getByRole('table').locator('tbody tr').count();
+  if (rows < 1 || rows > 10) throw new Error(`expected 1 to 10 top sites, got ${rows}`);
+
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /Dashboard/ }).click();
+  await page.getByText('E2E Run').first().waitFor();
+  await page.getByText('Done', { exact: true }).first().waitFor();
+  await page.getByLabel('1 unread').waitFor({ timeout: 40000 });
+
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /Notifications/ }).click();
+  await page.getByText(/Your analysis "E2E Run" is finished/).waitFor();
+  await page.getByRole('button', { name: 'Mark all as read' }).click();
+  await page.getByLabel('1 unread').waitFor({ state: 'detached' });
+
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Subscription' }).click();
+  const meter = page.getByRole('meter', { name: 'Analyses used this month' });
+  await meter.waitFor();
+  if ((await meter.getAttribute('aria-valuenow')) !== '1') throw new Error('the run did not use exactly one analysis');
 });
 
 await step('logging out returns to sign-in and protects the app', async () => {

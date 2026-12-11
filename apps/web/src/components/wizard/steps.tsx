@@ -8,7 +8,7 @@ import { radiusOptions } from '../../lib/radius';
 import type { BusinessType } from '../../lib/types';
 import { incompleteSteps, STEP_IDS, type FormErrors, type StepId, type WizardForm } from '../../lib/wizard';
 import { useWaitlist, useWaitlistToggle } from '../../lib/queries';
-import { Badge } from '../ui';
+import { Link } from '../../i18n/navigation';
 import CoveragePanel from './CoveragePanel';
 
 export interface StepProps {
@@ -289,12 +289,18 @@ export function ReviewStep({
   type,
   onGo,
   onSaveClose,
+  onGenerate,
+  generating,
+  generateError,
 }: {
   form: WizardForm;
   areas: AreasView | undefined;
   type: BusinessType | undefined;
   onGo: (step: number) => void;
   onSaveClose: () => void;
+  onGenerate: () => void;
+  generating: boolean;
+  generateError: 'quota' | 'failed' | null;
 }) {
   const t = useTranslations('Wizard');
   const segments = useTranslations('Wizard.segments');
@@ -340,6 +346,20 @@ export function ReviewStep({
           </ul>
         </div>
       )}
+      {generateError === 'quota' && (
+        <div role="alert" className="rounded-lg border border-amber/40 bg-amber-soft p-3">
+          <p className="font-semibold">{t('review.quotaTitle')}</p>
+          <p>{t('review.quotaBody')}</p>
+          <Link href="/subscription" className="mt-1 inline-block font-semibold text-brand">
+            {t('review.upgrade')}
+          </Link>
+        </div>
+      )}
+      {generateError === 'failed' && (
+        <p role="alert" className="text-danger">
+          {t('review.generateFailed')}
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -350,14 +370,14 @@ export function ReviewStep({
         </button>
         <button
           type="button"
-          disabled
+          disabled={missing.length > 0 || generating}
           aria-describedby="generate-note"
-          className="rounded-lg bg-brand px-4 py-2 font-semibold text-white opacity-50"
+          onClick={onGenerate}
+          className="rounded-lg bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark disabled:opacity-50"
         >
-          {t('review.generate')}
+          {generating ? t('review.generating') : t('review.generate')}
         </button>
-        <span id="generate-note" className="flex items-center gap-2 text-muted">
-          <Badge tone="amber">{t('review.generatePlanned')}</Badge>
+        <span id="generate-note" className="text-muted">
           {t('review.generateNote')}
         </span>
       </div>

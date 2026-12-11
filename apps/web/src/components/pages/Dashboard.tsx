@@ -11,27 +11,46 @@ import { Badge, EmptyState, ErrorBox, Spinner } from '../ui';
 import DeleteDraftDialog from '../wizard/DeleteDraftDialog';
 import UsageMeter from './UsageMeter';
 
-function DraftRow({ run }: { run: RunView }) {
+const STATUS_TONE = {
+  draft: 'amber',
+  queued: 'amber',
+  running: 'amber',
+  done: 'teal',
+  failed: 'danger',
+  cancelled: 'neutral',
+  archived: 'neutral',
+} as const;
+
+function RunRow({ run }: { run: RunView }) {
   const t = useTranslations('Dashboard');
   const remove = useDeleteRun();
+  const active = run.status === 'queued' || run.status === 'running';
+  const draft = run.status === 'draft';
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-white p-3">
       <div className="min-w-0">
         <p className="truncate font-semibold">{run.name}</p>
         <p className="text-xs text-muted">
-          {run.businessTypeName} · {t('draftStep', { step: run.step, total: WIZARD_STEPS })} ·{' '}
-          {t('updated', { date: new Date(run.updatedAt).toLocaleDateString() })}
+          {run.businessTypeName} ·{' '}
+          {draft
+            ? t('draftStep', { step: run.step, total: WIZARD_STEPS })
+            : run.status === 'running'
+              ? t('runningPercent', { percent: run.progress })
+              : run.status === 'done' && run.bestScore !== null
+                ? t('bestScore', { score: Math.round(run.bestScore) })
+                : t(`status.${run.status}`)}{' '}
+          · {t('updated', { date: new Date(run.updatedAt).toLocaleDateString() })}
         </p>
       </div>
       <div className="flex items-center gap-2">
-        <Badge tone="amber">{t('draft')}</Badge>
+        <Badge tone={STATUS_TONE[run.status]}>{t(`status.${run.status}`)}</Badge>
         <Link
-          href={`/analyses/${run.id}/edit`}
+          href={draft ? `/analyses/${run.id}/edit` : `/analyses/${run.id}`}
           className="rounded-lg bg-brand px-3 py-1.5 font-semibold text-white hover:bg-brand-dark"
         >
-          {t('continue')}
+          {draft ? t('continue') : t('open')}
         </Link>
-        <DeleteDraftDialog busy={remove.isPending} onConfirm={() => remove.mutate(run.id)} />
+        {!active && <DeleteDraftDialog busy={remove.isPending} onConfirm={() => remove.mutate(run.id)} />}
       </div>
     </li>
   );
@@ -101,10 +120,9 @@ export default function Dashboard() {
         )}
         <ul className="grid gap-2">
           {items.map((run) => (
-            <DraftRow key={run.id} run={run} />
+            <RunRow key={run.id} run={run} />
           ))}
         </ul>
-        <p className="text-xs text-muted">{t('finishedNote')}</p>
       </section>
 
       <section aria-labelledby="dash-steps" className="rounded-xl border border-line bg-white p-4">

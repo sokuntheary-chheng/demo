@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, usePathname, useRouter } from '../../i18n/navigation';
 import { useAuth } from '../../lib/auth';
+import { useUnreadCount } from '../../lib/queries';
 import LanguageSwitcher from '../LanguageSwitcher';
 import { Spinner } from '../ui';
 import AccountMenu from './AccountMenu';
@@ -20,6 +21,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const unread = useUnreadCount().data ?? 0;
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -75,6 +77,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
               >
                 <Icon name={item.icon} />
                 {t(`nav.${item.key}`)}
+                {item.key === 'notifications' && unread > 0 && (
+                  <span
+                    className="ml-auto rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-white"
+                    aria-label={t('unread', { count: unread })}
+                  >
+                    {unread}
+                  </span>
+                )}
               </Link>
             );
           })}

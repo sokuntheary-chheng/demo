@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CatalogModule } from '../catalog/catalog.module.js';
+import { IdentityModule } from '../identity/identity.module.js';
 import { SpatialModule } from '../spatial/spatial.module.js';
 import { AnalysesController } from './analyses.controller.js';
 import { AnalysisService } from './analysis.service.js';
@@ -10,9 +11,9 @@ import { EvidenceService } from './evidence.service.js';
 import { GuestWorkspaceService } from './guest-workspace.service.js';
 
 @Module({
-  imports: [SpatialModule, CatalogModule],
+  imports: [SpatialModule, CatalogModule, IdentityModule],
   controllers: [AnalysesController, DemoController],
   providers: [AnalysisService, CityReferenceService, DemoService, EvidenceService, GuestWorkspaceService],
-  exports: [AnalysisService, DemoService, GuestWorkspaceService],
+  exports: [AnalysisService, CityReferenceService, DemoService, GuestWorkspaceService],
 })
 export class AnalysisModule {}

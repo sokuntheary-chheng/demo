@@ -287,7 +287,8 @@
       "settings": "Settings",
       "help": "Help",
       "admin": "Admin"
-    }
+    },
+    "unread": "{count} unread"
   },
   "Auth": {
     "email": "Email",
@@ -428,10 +429,6 @@
         "title": "Reports",
         "body": "Versioned reports from a finished analysis, as PDF and CSV, with sources and limitations."
       },
-      "notifications": {
-        "title": "Notifications",
-        "body": "Analysis finished or failed, and quota warnings."
-      },
       "help": {
         "title": "Help",
         "body": "FAQ, contact, and a way to report incorrect data."
@@ -450,7 +447,7 @@
     "steps": {
       "s1": "Choose New analysis and describe your business.",
       "s2": "Answer the four steps. Your answers are saved as you go.",
-      "s3": "Review it. Running the analysis comes in the next phase."
+      "s3": "Review it and press Generate. You can leave while it runs, and it shows here when it is done."
     },
     "plan": "Your plan: {plan}",
     "managePlan": "Manage plan",
@@ -460,7 +457,18 @@
     "draftStep": "Step {step} of {total}",
     "updated": "updated {date}",
     "continue": "Continue",
-    "finishedNote": "Finished analyses will appear here once runs are available."
+    "open": "Open",
+    "runningPercent": "running, {percent}%",
+    "bestScore": "best site scores {score}",
+    "status": {
+      "draft": "Draft",
+      "queued": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "archived": "Archived"
+    }
   },
   "Onboarding": {
     "title": "Set up your workspace",
@@ -649,8 +657,12 @@
       "missing": "These steps still need an answer before you can run the analysis:",
       "saveDraft": "Save as draft",
       "generate": "Generate analysis",
-      "generatePlanned": "Planned: R-05",
-      "generateNote": "Running the analysis, with the quota check, arrives in the next phase."
+      "generateNote": "A run uses one analysis from your monthly plan. A run that fails or is cancelled does not.",
+      "generating": "Starting…",
+      "quotaTitle": "You have used this month's analyses",
+      "quotaBody": "Your plan has no analyses left until next month. You can ask for more on the Subscription page.",
+      "upgrade": "Go to Subscription",
+      "generateFailed": "Could not start the analysis. Your draft is safe. Try again."
     },
     "delete": {
       "trigger": "Delete draft",
@@ -705,6 +717,87 @@
       "failed": "Could not build the candidate grid.",
       "body": "About {kept} of {total} {cell} m cells are usable. {water} were removed for water and {noRoad} for having no major road within {access} m.",
       "noWater": "The water layer is not loaded, so cells on water were not removed."
+    }
+  },
+  "Run": {
+    "loading": "Loading the analysis…",
+    "notFound": "This analysis was not found.",
+    "loadFailed": "Could not load this analysis.",
+    "toDashboard": "Back to the dashboard",
+    "status": {
+      "draft": "Draft",
+      "queued": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "archived": "Archived"
+    },
+    "queued": "Waiting for a free worker…",
+    "running": "Analysing candidate sites…",
+    "progressLabel": "Analysis progress",
+    "percent": "{percent}% complete",
+    "stages": {
+      "grid": "Build the candidate grid and remove water and sites without road access",
+      "evidence": "Collect competitors, places, roads and population for every site",
+      "score": "Score every site",
+      "rank": "Rank and keep the best, well-spaced sites",
+      "details": "Prepare the evidence for each top site"
+    },
+    "leave": "You can leave this page. The analysis keeps running and its status shows on the dashboard.",
+    "cancel": "Cancel analysis",
+    "done": "Analysis finished",
+    "coverage": {
+      "high": "High data coverage",
+      "medium": "Medium data coverage",
+      "low": "Low data coverage"
+    },
+    "summary": "{scored} of {kept} usable sites scored (from {total} grid cells). The best {top} are listed below.",
+    "best": "Best site scores {score} out of 100.",
+    "sitesTitle": "Top sites",
+    "loadingSites": "Loading the top sites…",
+    "sitesFailed": "Could not load the top sites.",
+    "col": {
+      "rank": "Rank",
+      "area": "District",
+      "place": "Location",
+      "score": "Score",
+      "confidence": "Data confidence"
+    },
+    "confidence": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "nextPhase": "Site details, live weights, comparison and the advisor arrive in the next phases.",
+    "failed": "The analysis could not finish",
+    "errors": {
+      "datasets_missing": "A required dataset is not loaded on this server.",
+      "no_candidates": "No usable sites were found in the chosen area. Try a larger area.",
+      "no_scores": "No site had enough data to be scored.",
+      "stalled": "The analysis stopped responding and was ended.",
+      "internal_error": "Something went wrong on our side. Try again in a moment."
+    },
+    "noQuotaUsed": "This did not use any of your monthly analyses.",
+    "cancelled": "This analysis was cancelled",
+    "editCopy": "Edit as a new draft"
+  },
+  "Notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "markRead": "Mark as read",
+    "open": "Open",
+    "loading": "Loading notifications…",
+    "failed": "Could not load your notifications.",
+    "empty": "Nothing yet",
+    "emptyBody": "You will see here when an analysis finishes or fails, and when you are close to your monthly limit.",
+    "emailNote": "Email notices are planned. For now they appear here.",
+    "types": {
+      "run_done": "Your analysis \"{name}\" is finished. The best site scores {score}.",
+      "run_failed": "Your analysis \"{name}\" could not finish. It did not use any of your monthly analyses.",
+      "run_cancelled": "Your analysis \"{name}\" was cancelled. It did not use any of your monthly analyses.",
+      "quota_80": "You have used {used} of your {quota} analyses this month.",
+      "quota_100": "You have used all {quota} analyses this month. Ask for more on the Subscription page."
     }
   }
 }

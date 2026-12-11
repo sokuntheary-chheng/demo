@@ -5,9 +5,14 @@ import {
   type AreasView,
   type BusinessView,
   type DraftInputs,
+  type RunResultsView,
+  type RunStage,
   type RunStatus,
+  type RunSummary,
   type RunView,
 } from '@where2open/contracts';
+import type { AnalysisResult } from '../analysis/analysis.types.js';
+import { EntitlementService } from '../billing/entitlement.service.js';
 import { ApiError } from '../common/api-error.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -34,8 +39,14 @@ function toView(row: RunRow): RunView {
     businessTypeName: row.business.category.name,
     inputs: row.inputs as DraftInputs,
     bestScore: row.bestScore,
+    stage: row.stage as RunStage | null,
+    progress: row.progress,
+    errorCode: row.status === 'failed' ? row.errorMessage : null,
+    summary: row.summary as RunSummary,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    startedAt: row.startedAt?.toISOString() ?? null,
+    completedAt: row.completedAt?.toISOString() ?? null,
   };
 }
 
@@ -44,7 +55,10 @@ const notFound = () => new ApiError(404, 'run_not_found', 'Analysis not found.')
 /** Every query here filters by the signed-in user's id, so one account can never read or change another's work. */
 @Injectable()
 export class RunsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly entitlements: EntitlementService,
+  ) {}
 
   async create(userId: string, input: { name: string; businessTypeId: string; businessId?: string }): Promise<RunView> {
     const category = await this.prisma.businessCategory.findUnique({ where: { slug: input.businessTypeId } });
@@ -142,6 +156,83 @@ export class RunsService {
       throw new ApiError(409, 'run_active', 'Wait for the analysis to finish before deleting it.');
     }
     await this.prisma.analysisRun.update({ where: { id }, data: { deletedAt: new Date() } });
+  }
+
+  /** Queues a finished draft. The monthly quota is reserved first, so a run never starts without a unit to pay for it. */
+  async generate(userId: string, id: string): Promise<RunView> {
+    const run = await this.prisma.analysisRun.findFirst({ where: { id, userId, deletedAt: null } });
+    if (!run) throw notFound();
+    if (run.status !== 'draft') throw new ApiError(409, 'run_not_draft', 'Only a draft can be run.');
+    const inputs = run.inputs as DraftInputs;
+    const missing: string[] = [];
+    if (!run.name.trim()) missing.push('name');
+    if (!inputs.targetCustomers?.length) missing.push('customers');
+    if (missing.length) throw new ApiError(422, 'run_incomplete', 'Finish the draft before running it.', { missing });
+
+    const usageId = await this.entitlements.reserve(userId, run.id);
+    const moved = await this.prisma.analysisRun.updateMany({
+      where: { id, userId, status: 'draft' },
+      data: { status: 'queued', step: 6, stage: null, progress: 0, usageRecordId: usageId, cancelRequested: false, errorMessage: null },
+    });
+    if (moved.count !== 1) {
+      await this.entitlements.release(usageId);
+      throw new ApiError(409, 'run_not_draft', 'Only a draft can be run.');
+    }
+    return this.get(userId, id);
+  }
+
+  /** A queued run stops at once; a running one stops at its next checkpoint. Either way the quota unit comes back. */
+  async cancel(userId: string, id: string): Promise<RunView> {
+    const run = await this.prisma.analysisRun.findFirst({ where: { id, userId, deletedAt: null } });
+    if (!run) throw notFound();
+    if (run.status === 'queued') {
+      const moved = await this.prisma.analysisRun.updateMany({
+        where: { id, status: 'queued' },
+        data: { status: 'cancelled', completedAt: new Date(), cancelRequested: true },
+      });
+      if (moved.count === 1 && run.usageRecordId) await this.entitlements.release(run.usageRecordId);
+    } else if (run.status === 'running') {
+      await this.prisma.analysisRun.updateMany({ where: { id, status: 'running' }, data: { cancelRequested: true } });
+    } else {
+      throw new ApiError(409, 'run_not_active', 'This analysis is not running.');
+    }
+    return this.get(userId, id);
+  }
+
+  /** A new draft with the same answers, so a finished, failed or cancelled analysis can be changed and run again. */
+  async duplicate(userId: string, id: string): Promise<RunView> {
+    const source = await this.prisma.analysisRun.findFirst({ where: { id, userId, deletedAt: null }, include: runInclude });
+    if (!source) throw notFound();
+    const draft = await this.create(userId, {
+      name: source.name,
+      businessTypeId: source.business.category.slug,
+      businessId: source.businessProfileId,
+    });
+    return this.update(userId, draft.id, { step: 1, inputs: source.inputs as DraftInputs });
+  }
+
+  async results(userId: string, id: string): Promise<RunResultsView> {
+    const run = await this.get(userId, id);
+    const rows = await this.prisma.locationAnalysis.findMany({
+      where: { analysisRunId: id, run: { userId } },
+      orderBy: { rank: 'asc' },
+      select: { id: true, rank: true, overallScore: true, confidenceLevel: true, inputSnapshot: true },
+    });
+    return {
+      run,
+      sites: rows.map((r) => {
+        const result = (r.inputSnapshot as { result?: AnalysisResult } | null)?.result;
+        return {
+          rank: r.rank ?? 0,
+          analysisId: r.id,
+          lng: result?.location.lng ?? 0,
+          lat: result?.location.lat ?? 0,
+          score: r.overallScore === null ? null : Number(r.overallScore),
+          confidence: r.confidenceLevel,
+          khan: result?.khan?.name ?? null,
+        };
+      }),
+    };
   }
 
   async businesses(userId: string): Promise<BusinessView[]> {

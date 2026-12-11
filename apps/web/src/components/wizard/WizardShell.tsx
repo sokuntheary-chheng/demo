@@ -7,7 +7,7 @@ import { Link, useRouter } from '../../i18n/navigation';
 import { ApiRequestError } from '../../lib/api';
 import { useAutosave } from '../../lib/autosave';
 import type { Translate } from '../../lib/format';
-import { useAreas, useBusinessTypes, useDeleteRun, useRun, useUpdateRun } from '../../lib/queries';
+import { useAreas, useBusinessTypes, useDeleteRun, useGenerateRun, useRun, useUpdateRun } from '../../lib/queries';
 import { formFromRun, STEP_IDS, toInputs, validateStep, type FormErrors, type WizardForm } from '../../lib/wizard';
 import { ErrorBox, Spinner } from '../ui';
 import DeleteDraftDialog from './DeleteDraftDialog';
@@ -26,6 +26,8 @@ function Wizard({ run, initialStep }: { run: RunView; initialStep: number }) {
   const areas = useAreas();
   const update = useUpdateRun(run.id);
   const remove = useDeleteRun();
+  const generate = useGenerateRun();
+  const [generateError, setGenerateError] = useState<'quota' | 'failed' | null>(null);
   const [form, setForm] = useState<WizardForm>(() => formFromRun(run));
   const [step, setStep] = useState(initialStep);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -79,6 +81,17 @@ function Wizard({ run, initialStep }: { run: RunView; initialStep: number }) {
     }
   }
 
+  async function generateRun() {
+    setGenerateError(null);
+    try {
+      await update.mutateAsync(payload(form, STEP_IDS.length));
+      await generate.mutateAsync(run.id);
+      router.push(`/analyses/${run.id}`);
+    } catch (e) {
+      setGenerateError(e instanceof ApiRequestError && e.code === 'quota_exceeded' ? 'quota' : 'failed');
+    }
+  }
+
   const stepProps = { form, errors, update: change };
   const statusText =
     status === 'saving'
@@ -118,6 +131,9 @@ function Wizard({ run, initialStep }: { run: RunView; initialStep: number }) {
             type={type}
             onGo={(n) => void goTo(n, false)}
             onSaveClose={() => void saveAndClose()}
+            onGenerate={() => void generateRun()}
+            generating={generate.isPending}
+            generateError={generateError}
           />
         )}
       </section>

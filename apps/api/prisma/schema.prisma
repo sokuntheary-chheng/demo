@@ -135,6 +135,7 @@ model User {
   usageRecords    UsageRecord[]
   upgradeRequests UpgradeRequest[] @relation("UpgradeRequester")
   analysisRuns    AnalysisRun[]
+  notifications   Notification[]
   waitlistRequests WaitlistRequest[]
 
   preferences      UserPreference?
@@ -540,6 +541,8 @@ model LocationAnalysis {
   analysisStatus        AnalysisStatus @default(pending) @map("analysis_status")
   analysisMethodVersion String?        @map("analysis_method_version") @db.VarChar(100)
   analysisSummary       String?        @map("analysis_summary")
+  analysisRunId         String?        @map("analysis_run_id") @db.Uuid
+  rank                  Int?
   strengths             Json           @default("[]")
   risks                 Json           @default("[]")
   limitations           Json           @default("[]")
@@ -550,6 +553,7 @@ model LocationAnalysis {
   candidate         CandidateLocation          @relation(fields: [candidateLocationId], references: [id])
   search            DiscoverySearch            @relation(fields: [discoverySearchId], references: [id])
   scoringConfig     ScoringConfig              @relation(fields: [scoringConfigId], references: [id])
+  run               AnalysisRun?               @relation(fields: [analysisRunId], references: [id], onDelete: SetNull)
   factors           AnalysisFactor[]
   datasetReferences AnalysisDatasetReference[]
   comparisonItems   ComparisonItem[]
@@ -558,6 +562,7 @@ model LocationAnalysis {
 
   @@index([candidateLocationId])
   @@index([discoverySearchId])
+  @@index([analysisRunId])
   @@map("location_analyses")
 }
 
@@ -855,6 +860,7 @@ enum RunStatus {
   done
   failed
   archived
+  cancelled
 }
 
 model AnalysisRun {
@@ -867,6 +873,15 @@ model AnalysisRun {
   inputs            Json      @default("{}")
   bestScore         Float?    @map("best_score")
   errorMessage      String?   @map("error_message") @db.VarChar(500)
+  stage             String?   @db.VarChar(30)
+  progress          Int       @default(0)
+  startedAt         DateTime? @map("started_at") @db.Timestamptz(6)
+  heartbeatAt       DateTime? @map("heartbeat_at") @db.Timestamptz(6)
+  cancelRequested   Boolean   @default(false) @map("cancel_requested")
+  attempts          Int       @default(0)
+  usageRecordId     String?   @map("usage_record_id") @db.Uuid
+  discoverySearchId String?   @map("discovery_search_id") @db.Uuid
+  summary           Json      @default("{}")
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   completedAt       DateTime? @map("completed_at") @db.Timestamptz(6)
@@ -874,8 +889,11 @@ model AnalysisRun {
 
   user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   business BusinessProfile @relation(fields: [businessProfileId], references: [id])
+  cells    RunCell[]
+  analyses LocationAnalysis[]
 
   @@index([userId, status, updatedAt])
+  @@index([status, createdAt])
   @@map("analysis_runs")
 }
 
@@ -908,4 +926,39 @@ model WaitlistRequest {
 
   @@unique([userId, cityCode])
   @@map("waitlist_requests")
+}
+
+model RunCell {
+  runId         String @map("run_id") @db.Uuid
+  cellIndex     Int    @map("cell_index")
+  lng           Float
+  lat           Float
+  population    Float?
+  target        Float?
+  competition   Float?
+  accessibility Float?
+  facilities    Float?
+  score         Float?
+
+  run AnalysisRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@id([runId, cellIndex])
+  @@map("run_cells")
+}
+
+model Notification {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      String    @db.VarChar(40)
+  runId     String?   @map("run_id") @db.Uuid
+  data      Json      @default("{}")
+  dedupeKey String?   @map("dedupe_key") @db.VarChar(100)
+  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
 }

@@ -85,9 +85,19 @@ export class GuestWorkspaceService {
           select: { id: true },
         }));
 
+      await this.insertAnalysis(tx, search.id, { result, type, evidence, datasetVersionIds, request });
+    });
+  }
+
+  private async insertAnalysis(
+    tx: Prisma.TransactionClient,
+    searchId: string,
+    { result, type, evidence, datasetVersionIds, request }: SaveAnalysisArgs,
+    run?: { analysisRunId: string; rank: number },
+  ): Promise<void> {
       const candidate = await tx.$queryRaw<{ id: string }[]>`
         INSERT INTO candidate_locations (discovery_search_id, label, location, generation_method)
-        VALUES (${search.id}::uuid,
+        VALUES (${searchId}::uuid,
                 ${result.label}::text,
                 ST_SetSRID(ST_MakePoint(${result.location.lng}::float8, ${result.location.lat}::float8), 4326)::geography,
                 'manual'::"GenerationMethod")
@@ -110,7 +120,8 @@ export class GuestWorkspaceService {
         data: {
           id: result.id,
           candidateLocationId: candidate[0].id,
-          discoverySearchId: search.id,
+          discoverySearchId: searchId,
+          ...(run ? { analysisRunId: run.analysisRunId, rank: run.rank } : {}),
           scoringConfigId: type.scoringConfigId,
           analysisRadiusM: result.radiusM,
           overallScore: result.total,
@@ -128,11 +139,30 @@ export class GuestWorkspaceService {
           },
         },
       });
+  }
+
+  /** Stores one top site of an analysis run under the run's owner. */
+  async saveForRun(args: SaveAnalysisArgs, owner: { runId: string; searchId: string; rank: number }): Promise<void> {
+    await this.prisma.$transaction((tx) => this.insertAnalysis(tx, owner.searchId, args, { analysisRunId: owner.runId, rank: owner.rank }));
+  }
+
+  /** An analysis that belongs to one of the user's runs. Anyone else gets null, as if it did not exist. */
+  async findForUser(id: string, userId: string): Promise<AnalysisResult | null> {
+    const row = await this.prisma.locationAnalysis.findFirst({ where: { id, run: { userId } }, select: { inputSnapshot: true } });
+    const snapshot = row?.inputSnapshot as { result?: AnalysisResult } | null | undefined;
+    return snapshot?.result ?? null;
+  }
+
+  /** Removes what a run stored, so a retried run starts clean. */
+  async deleteRunOutputs(runId: string, searchId: string | null): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.locationAnalysis.deleteMany({ where: { analysisRunId: runId } });
+      if (searchId) await tx.candidateLocation.deleteMany({ where: { discoverySearchId: searchId } });
     });
   }
 
   async find(id: string): Promise<AnalysisResult | null> {
-    const row = await this.prisma.locationAnalysis.findUnique({ where: { id }, select: { inputSnapshot: true } });
+    const row = await this.prisma.locationAnalysis.findFirst({ where: { id, analysisRunId: null }, select: { inputSnapshot: true } });
     const snapshot = row?.inputSnapshot as { result?: AnalysisResult } | null | undefined;
     return snapshot?.result ?? null;
   }
@@ -171,7 +201,7 @@ export class GuestWorkspaceService {
 
   async findMany(ids: string[]): Promise<StoredAnalysis[]> {
     const rows = await this.prisma.locationAnalysis.findMany({
-      where: { id: { in: ids } },
+      where: { id: { in: ids }, analysisRunId: null },
       select: {
         id: true,
         candidateLocationId: true,

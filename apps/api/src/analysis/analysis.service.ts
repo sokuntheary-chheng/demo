@@ -1,13 +1,13 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
-import { scorePoint, SUPPORTED_RADII_M, type FactorKey } from '@where2open/scoring';
+import { scorePoint, SUPPORTED_RADII_M, type FactorKey, type ScoringInput } from '@where2open/scoring';
 import { ApiError } from '../common/api-error.js';
 import { parseOrThrow } from '../common/zod.js';
-import { BusinessTypesService } from '../catalog/business-types.service.js';
+import { BusinessTypesService, type ResolvedBusinessType } from '../catalog/business-types.service.js';
 import { AreaRepository, type Bounds } from '../spatial/area.repository.js';
 import { DatasetRepository } from '../spatial/dataset.repository.js';
-import { DATASET, type DatasetInfo } from '../spatial/datasets.js';
+import { DATASET, type DatasetInfo, type Point } from '../spatial/datasets.js';
 import { analysisIdSchema, createAnalysisSchema } from './analysis.schemas.js';
 import type { AnalysisResult, FactorView, ProvenanceEntry } from './analysis.types.js';
 import { CityReferenceService } from './city-reference.service.js';
@@ -81,9 +81,30 @@ export class AnalysisService implements OnApplicationBootstrap {
       throw new ApiError(422, 'outside_service_area', 'That point is outside the mapped Phnom Penh area.');
     }
 
+    const { result, evidence, used } = await this.computeAt(at, req.radiusM, type, current, khans.id, options.label ?? null);
+
+    await this.workspace.save({
+      result,
+      type,
+      evidence,
+      datasetVersionIds: used.map((d) => ({ id: d.id, usage: USAGE[d.name] ?? d.name })),
+      request: { lng: req.lng, lat: req.lat, radiusM: req.radiusM, businessTypeId: req.businessTypeId },
+    });
+    return result;
+  }
+
+  /** Scores one point and builds the full result. Shared by the single-point route and the analysis runs. */
+  async computeAt(
+    at: Point,
+    radiusM: number,
+    type: ResolvedBusinessType,
+    current: Map<string, DatasetInfo>,
+    khansId: string,
+    label: string | null,
+  ): Promise<{ result: AnalysisResult; evidence: ScoringInput; used: DatasetInfo[] }> {
     const [khan, collected] = await Promise.all([
-      this.areas.khanAt(khans.id, at),
-      this.evidence.collect(at, req.radiusM, type, current),
+      this.areas.khanAt(khansId, at),
+      this.evidence.collect(at, radiusM, type, current),
     ]);
 
     const scored = scorePoint(collected.input, type.weights);
@@ -106,7 +127,7 @@ export class AnalysisService implements OnApplicationBootstrap {
 
     const result: AnalysisResult = {
       id: randomUUID(),
-      label: options.label ?? null,
+      label,
       class: 'calculated',
       modelVersion: scored.modelVersion,
       createdAt: new Date().toISOString(),
@@ -129,19 +150,12 @@ export class AnalysisService implements OnApplicationBootstrap {
       provenance: used.map(toProvenance),
     };
 
-    await this.workspace.save({
-      result,
-      type,
-      evidence: collected.input,
-      datasetVersionIds: used.map((d) => ({ id: d.id, usage: USAGE[d.name] ?? d.name })),
-      request: { lng: req.lng, lat: req.lat, radiusM: req.radiusM, businessTypeId: req.businessTypeId },
-    });
-    return result;
+    return { result, evidence: collected.input, used };
   }
 
-  async get(id: string): Promise<AnalysisResult> {
+  async get(id: string, userId?: string): Promise<AnalysisResult> {
     const parsed = parseOrThrow(analysisIdSchema, id);
-    const found = await this.workspace.find(parsed);
+    const found = (await this.workspace.find(parsed)) ?? (userId ? await this.workspace.findForUser(parsed, userId) : null);
     if (!found) throw new ApiError(404, 'analysis_not_found', 'No analysis with that id.');
     return found;
   }

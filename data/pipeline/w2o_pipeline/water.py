@@ -123,18 +123,21 @@ def load(conn: psycopg.Connection, features: list[WaterFeature], raw_path: Path,
         if _already_loaded(cur, version_id) and not force:
             return "skipped", 0
         cur.execute("DELETE FROM water_bodies WHERE dataset_version_id = %s", (version_id,))
-        inserted = 0
-        for f in features:
-            cur.execute(
-                """INSERT INTO water_bodies (dataset_version_id, source_element_type, source_element_id, name, water_type, geometry)
+        statement = """INSERT INTO water_bodies (dataset_version_id, source_element_type, source_element_id, name, water_type, geometry)
                    SELECT %(v)s, %(t)s::"ElementType", %(i)s, %(n)s, %(w)s, ST_Multi(ST_CollectionExtract(ST_MakeValid(g), 3))
                      FROM (SELECT ST_BuildArea(ST_Collect(ARRAY(SELECT ST_GeomFromText(x, 4326) FROM unnest(%(rings)s::text[]) AS x))) AS g) b
                     WHERE g IS NOT NULL AND NOT ST_IsEmpty(g) AND NOT ST_IsEmpty(ST_CollectionExtract(ST_MakeValid(g), 3))
-                   ON CONFLICT (dataset_version_id, source_element_type, source_element_id) DO NOTHING""",
+                   ON CONFLICT (dataset_version_id, source_element_type, source_element_id) DO NOTHING"""
+        # executemany runs in pipeline mode: one network round trip per batch instead of one per row.
+        cur.executemany(
+            statement,
+            [
                 {"v": version_id, "t": f.element_type, "i": f.element_id, "n": f.name, "w": f.water_type,
-                 "rings": [to_wkt(r) for r in f.rings]},
-            )
-            inserted += cur.rowcount
+                 "rings": [to_wkt(r) for r in f.rings]}
+                for f in features
+            ],
+        )
+        inserted = cur.rowcount
         _record_job(cur, version_id, "water_load", inserted, {"features": len(features), "checksum": version["checksum"]})
         return "loaded", inserted
 

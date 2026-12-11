@@ -5,6 +5,8 @@ import type {
   CandidateSummary,
   CoverageView,
   DraftInputs,
+  NotificationView,
+  RunResultsView,
   RunView,
   SessionUser,
   SubscriptionView,
@@ -181,4 +183,17 @@ export const coverageApi = {
   joinWaitlist: (cityCode: string) =>
     request<WaitlistView>('/me/waitlist', { method: 'POST', body: { cityCode } }).then((r) => r.cityCodes),
   leaveWaitlist: (cityCode: string) => request<null>(`/me/waitlist/${cityCode}`, { method: 'DELETE' }),
+};
+
+export const runsActionsApi = {
+  generate: (id: string) => request<RunView>(`/analysis-runs/${id}/generate`, { method: 'POST' }),
+  cancel: (id: string) => request<RunView>(`/analysis-runs/${id}/cancel`, { method: 'POST' }),
+  duplicate: (id: string) => request<RunView>(`/analysis-runs/${id}/duplicate`, { method: 'POST' }),
+  results: (id: string) => request<RunResultsView>(`/analysis-runs/${id}/results`),
+};
+
+export const notificationsApi = {
+  list: () => request<{ items: NotificationView[]; unread: number }>('/me/notifications'),
+  unread: () => request<{ unread: number }>('/me/notifications/unread-count').then((r) => r.unread),
+  markRead: (ids?: string[]) => request<null>('/me/notifications/read', { method: 'POST', body: ids ? { ids } : {} }),
 };
