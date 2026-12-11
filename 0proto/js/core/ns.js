@@ -1,4 +1,4 @@
-/* UrbanScope foundation — namespace + tiny shared helpers.
+/* Where2Open foundation — namespace + tiny shared helpers.
  * Classic script (no modules) so the prototype still opens from file://.
  * Works in the browser (window) and in Node tests (globalThis). */
 (function (root) {

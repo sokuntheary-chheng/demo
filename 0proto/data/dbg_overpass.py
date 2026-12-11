@@ -11,7 +11,7 @@ print("--- QL ---"); print(ql)
 body = urllib.parse.urlencode({"data": ql}).encode()
 req = urllib.request.Request("https://overpass-api.de/api/interpreter", data=body,
     headers={"Content-Type":"application/x-www-form-urlencoded",
-             "User-Agent":"UrbanScope-prototype-dataprep/1.0"})
+             "User-Agent":"Where2Open-prototype-dataprep/1.0"})
 try:
     with urllib.request.urlopen(req, timeout=60) as r:
         raw = r.read().decode()

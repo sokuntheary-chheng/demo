@@ -1,0 +1,199 @@
+import type {
+  AdminUpgradeRequestView,
+  AreasView,
+  BusinessView,
+  CandidateSummary,
+  CoverageView,
+  DraftInputs,
+  NotificationView,
+  RunResultsView,
+  RunView,
+  SessionUser,
+  SubscriptionView,
+  UpgradeRequestView,
+  WaitlistView,
+} from '@where2open/contracts';
+import type {
+  AnalysisResult,
+  BusinessType,
+  ComparisonResult,
+  DatasetInfo,
+  ExplainResult,
+  LayerCollection,
+} from './types';
+
+export class ApiRequestError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+    this.name = 'ApiRequestError';
+  }
+}
+
+/**
+ * Locally, and by default, the browser calls /api and Next rewrites it to the API. In the hosted setup the browser
+ * calls the API directly (NEXT_PUBLIC_API_URL, set at build time and not secret), so the API sees each visitor's
+ * own IP address for its rate limits and there is no extra hop through the web host.
+ */
+const BASE = (process.env.NEXT_PUBLIC_API_URL || '/api').replace(/\/+$/, '');
+const TIMEOUT_MS = 20_000;
+
+export async function request<T>(
+  path: string,
+  init: { method?: string; body?: unknown; signal?: AbortSignal } = {},
+): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  init.signal?.addEventListener('abort', () => controller.abort());
+  try {
+    const res = await fetch(`${BASE}${path}`, {
+      method: init.method ?? 'GET',
+      headers: init.body === undefined ? undefined : { 'content-type': 'application/json' },
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      signal: controller.signal,
+      cache: 'no-store',
+      credentials: 'include',
+    });
+    const payload: unknown = await res.json().catch(() => null);
+    if (!res.ok) {
+      const err = (payload as { error?: { code?: string; message?: string } } | null)?.error;
+      throw new ApiRequestError(
+        err?.code ?? 'request_failed',
+        err?.message ?? `The server answered ${res.status}.`,
+        res.status,
+      );
+    }
+    return payload as T;
+  } catch (e) {
+    if (e instanceof ApiRequestError) throw e;
+    if (init.signal?.aborted) throw e;
+    if ((e as Error).name === 'AbortError')
+      throw new ApiRequestError('timeout', 'The request took too long. Please try again.', 0);
+    throw new ApiRequestError(
+      'network_error',
+      'Could not reach the Where2Open server. Check that the API is running.',
+      0,
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export const api = {
+  businessTypes: () => request<{ items: BusinessType[] }>('/business-types').then((r) => r.items),
+  datasets: () => request<{ items: DatasetInfo[] }>('/datasets').then((r) => r.items),
+  demoSites: () => request<{ items: AnalysisResult[]; note: string }>('/demo/sites'),
+  analyse: (body: { lng: number; lat: number; radiusM: number; businessTypeId: string }) =>
+    request<AnalysisResult>('/analyses', { method: 'POST', body }),
+  compare: (analysisIds: string[]) =>
+    request<ComparisonResult>('/comparisons', { method: 'POST', body: { analysisIds } }),
+  explain: (analysisIds: string[], question: string) =>
+    request<ExplainResult>('/ai/explain', { method: 'POST', body: { analysisIds, question } }),
+  layer: (name: string, params: Record<string, string | number>, signal?: AbortSignal) => {
+    const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
+    return request<LayerCollection>(`/layers/${name}?${qs.toString()}`, { signal });
+  },
+};
+
+export interface DevMailItem {
+  id: string;
+  subject: string;
+  body: string;
+  link: string | null;
+  createdAt: string;
+}
+
+export interface SessionItem {
+  id: string;
+  current: boolean;
+  createdAt: string;
+  lastSeenAt: string;
+  userAgent: string | null;
+  ip: string | null;
+}
+
+export const authApi = {
+  me: () => request<{ user: SessionUser }>('/me').then((r) => r.user),
+  register: (body: { fullName: string; email: string; password: string; acceptTerms: true }) =>
+    request<{ status: string }>('/auth/register', { method: 'POST', body }),
+  verifyEmail: (token: string) =>
+    request<{ status: string }>('/auth/verify-email', { method: 'POST', body: { token } }),
+  resendVerification: (email: string) =>
+    request<{ status: string }>('/auth/resend-verification', { method: 'POST', body: { email } }),
+  login: (body: { email: string; password: string }) =>
+    request<{ user: SessionUser }>('/auth/login', { method: 'POST', body }).then((r) => r.user),
+  logout: () => request<null>('/auth/logout', { method: 'POST' }),
+  forgotPassword: (email: string) =>
+    request<{ status: string }>('/auth/forgot-password', { method: 'POST', body: { email } }),
+  resetPassword: (token: string, password: string) =>
+    request<{ status: string }>('/auth/reset-password', { method: 'POST', body: { token, password } }),
+  onboarding: (body: { language: 'en' | 'km'; businessInterests: string[] }) =>
+    request<{ user: SessionUser }>('/me/onboarding', { method: 'POST', body }).then((r) => r.user),
+  updateProfile: (body: { fullName: string; language?: 'en' | 'km' }) =>
+    request<{ user: SessionUser }>('/me/profile', { method: 'PUT', body }).then((r) => r.user),
+  changePassword: (body: { currentPassword: string; newPassword: string }) =>
+    request<null>('/me/password', { method: 'POST', body }),
+  sessions: () => request<{ items: SessionItem[] }>('/me/sessions').then((r) => r.items),
+  revokeSession: (id: string) => request<null>(`/me/sessions/${id}`, { method: 'DELETE' }),
+  devInbox: (email: string) =>
+    request<{ items: DevMailItem[] }>(`/dev/inbox?email=${encodeURIComponent(email)}`).then((r) => r.items),
+};
+
+export const billingApi = {
+  subscription: () => request<SubscriptionView>('/me/subscription'),
+  requestUpgrade: (body: { planCode: 'business' | 'enterprise'; message?: string }) =>
+    request<UpgradeRequestView>('/me/upgrade-requests', { method: 'POST', body }),
+  cancelRequest: (id: string) => request<null>(`/me/upgrade-requests/${id}`, { method: 'DELETE' }),
+  adminRequests: (status: 'pending' | 'approved' | 'rejected' | 'cancelled' = 'pending') =>
+    request<{ items: AdminUpgradeRequestView[] }>(`/admin/upgrade-requests?status=${status}`).then((r) => r.items),
+  approve: (id: string, body: { expiresAt: string; note?: string }) =>
+    request<null>(`/admin/upgrade-requests/${id}/approve`, { method: 'POST', body }),
+  reject: (id: string, note: string) =>
+    request<null>(`/admin/upgrade-requests/${id}/reject`, { method: 'POST', body: { note } }),
+};
+
+export const runsApi = {
+  list: (params: { status?: string; q?: string; sort?: string } = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
+    return request<{ items: RunView[] }>(`/analysis-runs${qs ? `?${qs}` : ''}`).then((r) => r.items);
+  },
+  get: (id: string) => request<RunView>(`/analysis-runs/${id}`),
+  create: (body: { name: string; businessTypeId: string; businessId?: string }) =>
+    request<RunView>('/analysis-runs', { method: 'POST', body }),
+  update: (id: string, body: { name?: string; step?: number; inputs?: DraftInputs }) =>
+    request<RunView>(`/analysis-runs/${id}`, { method: 'PATCH', body }),
+  remove: (id: string) => request<null>(`/analysis-runs/${id}`, { method: 'DELETE' }),
+  businesses: () => request<{ items: BusinessView[] }>('/businesses').then((r) => r.items),
+  areas: () => request<AreasView>('/areas'),
+};
+
+export const coverageApi = {
+  coverage: (params: { districtId?: string; businessTypeId?: string }) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
+    return request<CoverageView>(`/coverage${qs ? `?${qs}` : ''}`);
+  },
+  candidates: (params: { districtId?: string }) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
+    return request<CandidateSummary>(`/candidates/preview${qs ? `?${qs}` : ''}`);
+  },
+  waitlist: () => request<WaitlistView>('/me/waitlist').then((r) => r.cityCodes),
+  joinWaitlist: (cityCode: string) =>
+    request<WaitlistView>('/me/waitlist', { method: 'POST', body: { cityCode } }).then((r) => r.cityCodes),
+  leaveWaitlist: (cityCode: string) => request<null>(`/me/waitlist/${cityCode}`, { method: 'DELETE' }),
+};
+
+export const runsActionsApi = {
+  generate: (id: string) => request<RunView>(`/analysis-runs/${id}/generate`, { method: 'POST' }),
+  cancel: (id: string) => request<RunView>(`/analysis-runs/${id}/cancel`, { method: 'POST' }),
+  duplicate: (id: string) => request<RunView>(`/analysis-runs/${id}/duplicate`, { method: 'POST' }),
+  results: (id: string) => request<RunResultsView>(`/analysis-runs/${id}/results`),
+};
+
+export const notificationsApi = {
+  list: () => request<{ items: NotificationView[]; unread: number }>('/me/notifications'),
+  unread: () => request<{ unread: number }>('/me/notifications/unread-count').then((r) => r.unread),
+  markRead: (ids?: string[]) => request<null>('/me/notifications/read', { method: 'POST', body: ids ? { ids } : {} }),
+};

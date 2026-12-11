@@ -116,7 +116,7 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failure
   const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#exportDataBtn").click()]);
   const fs = require("fs"); const fp = await dl.path();
   const dump = JSON.parse(fs.readFileSync(fp, "utf8"));
-  ok(dump.app === "urbanscope" && dump.user === "legacy@example.com" && /Legacy Café/.test(dump.data.userBusinesses), "export downloads this user's data only: " + dl.suggestedFilename());
+  ok(dump.app === "where2open" && dump.user === "legacy@example.com" && /Legacy Café/.test(dump.data.userBusinesses), "export downloads this user's data only: " + dl.suggestedFilename());
   ok(!Object.keys(dump.data).some((k) => k === "userEmail"), "export never contains the session identity");
   await page.screenshot({ path: path.join(TMP, "us-shot-settings-account.png"), fullPage: false });
 

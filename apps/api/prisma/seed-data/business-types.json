@@ -1,0 +1,455 @@
+{
+  "source": "0proto js/core/types.js",
+  "types": [
+    {
+      "id": "specialty_cafe",
+      "slug": "specialty-cafe",
+      "name": "Specialty Café",
+      "parentCategory": "food",
+      "competitorCategories": [
+        "cafe"
+      ],
+      "driverCategories": [
+        "university",
+        "school",
+        "office",
+        "coworking",
+        "bank"
+      ],
+      "customerSegments": [
+        "students",
+        "office_workers"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "bakery",
+      "slug": "bakery",
+      "name": "Bakery",
+      "parentCategory": "food",
+      "competitorCategories": [
+        "bakery",
+        "cafe"
+      ],
+      "driverCategories": [
+        "office",
+        "school",
+        "supermarket",
+        "marketplace"
+      ],
+      "customerSegments": [
+        "residents",
+        "office_workers"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "restaurant",
+      "slug": "restaurant",
+      "name": "Restaurant",
+      "parentCategory": "food",
+      "competitorCategories": [
+        "restaurant"
+      ],
+      "driverCategories": [
+        "office",
+        "hotel",
+        "university",
+        "mall",
+        "attraction"
+      ],
+      "customerSegments": [
+        "families",
+        "tourists"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "fast_casual",
+      "slug": "fast-casual",
+      "name": "Fast-Casual Dining",
+      "parentCategory": "food",
+      "competitorCategories": [
+        "fast_food",
+        "restaurant"
+      ],
+      "driverCategories": [
+        "school",
+        "university",
+        "office",
+        "mall"
+      ],
+      "customerSegments": [
+        "students",
+        "office_workers"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "fast_food",
+      "slug": "fast-food",
+      "name": "Fast Food",
+      "parentCategory": "food",
+      "competitorCategories": [
+        "fast_food"
+      ],
+      "driverCategories": [
+        "school",
+        "university",
+        "mall",
+        "bus_stop"
+      ],
+      "customerSegments": [
+        "students",
+        "general_public"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "bubble_tea",
+      "slug": "bubble-tea",
+      "name": "Bubble Tea",
+      "parentCategory": "food",
+      "competitorCategories": [
+        "tea_shop",
+        "cafe",
+        "ice_cream"
+      ],
+      "driverCategories": [
+        "school",
+        "university",
+        "mall"
+      ],
+      "customerSegments": [
+        "students"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "boutique",
+      "slug": "boutique",
+      "name": "Boutique Retail",
+      "parentCategory": "retail",
+      "competitorCategories": [
+        "clothing"
+      ],
+      "driverCategories": [
+        "mall",
+        "hotel",
+        "cafe",
+        "attraction"
+      ],
+      "customerSegments": [
+        "tourists",
+        "general_public"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "grocery",
+      "slug": "grocery",
+      "name": "Grocery",
+      "parentCategory": "retail",
+      "competitorCategories": [
+        "supermarket",
+        "convenience",
+        "marketplace"
+      ],
+      "driverCategories": [
+        "apartment",
+        "school",
+        "bus_stop"
+      ],
+      "customerSegments": [
+        "residents",
+        "families"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "convenience",
+      "slug": "convenience",
+      "name": "Convenience Store",
+      "parentCategory": "retail",
+      "competitorCategories": [
+        "convenience",
+        "supermarket"
+      ],
+      "driverCategories": [
+        "apartment",
+        "office",
+        "school",
+        "bus_stop"
+      ],
+      "customerSegments": [
+        "residents",
+        "students"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "beauty_retail",
+      "slug": "beauty-retail",
+      "name": "Beauty Retail",
+      "parentCategory": "retail",
+      "competitorCategories": [
+        "beauty_retail",
+        "beauty_salon"
+      ],
+      "driverCategories": [
+        "mall",
+        "office",
+        "university"
+      ],
+      "customerSegments": [
+        "general_public"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "electronics",
+      "slug": "electronics",
+      "name": "Electronics",
+      "parentCategory": "retail",
+      "competitorCategories": [
+        "electronics"
+      ],
+      "driverCategories": [
+        "mall",
+        "university",
+        "marketplace"
+      ],
+      "customerSegments": [
+        "students",
+        "general_public"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "salon",
+      "slug": "salon",
+      "name": "Salon",
+      "parentCategory": "personal_care",
+      "competitorCategories": [
+        "hair_salon",
+        "beauty_salon"
+      ],
+      "driverCategories": [
+        "office",
+        "mall",
+        "university"
+      ],
+      "customerSegments": [
+        "general_public"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "barbershop",
+      "slug": "barbershop",
+      "name": "Barbershop",
+      "parentCategory": "personal_care",
+      "competitorCategories": [
+        "hair_salon"
+      ],
+      "driverCategories": [
+        "office",
+        "university",
+        "bus_stop"
+      ],
+      "customerSegments": [
+        "general_public"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "spa",
+      "slug": "spa",
+      "name": "Spa",
+      "parentCategory": "personal_care",
+      "competitorCategories": [
+        "spa"
+      ],
+      "driverCategories": [
+        "hotel",
+        "attraction",
+        "office"
+      ],
+      "customerSegments": [
+        "tourists",
+        "office_workers"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "nail_salon",
+      "slug": "nail-salon",
+      "name": "Nail Salon",
+      "parentCategory": "personal_care",
+      "competitorCategories": [
+        "beauty_salon"
+      ],
+      "driverCategories": [
+        "mall",
+        "office",
+        "university"
+      ],
+      "customerSegments": [
+        "general_public"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "coworking",
+      "slug": "coworking",
+      "name": "Co-working & Studio",
+      "parentCategory": "professional",
+      "competitorCategories": [
+        "coworking"
+      ],
+      "driverCategories": [
+        "university",
+        "office",
+        "cafe",
+        "bank"
+      ],
+      "customerSegments": [
+        "office_workers",
+        "students"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "training_center",
+      "slug": "training-center",
+      "name": "Training Center",
+      "parentCategory": "professional",
+      "competitorCategories": [
+        "training_center"
+      ],
+      "driverCategories": [
+        "school",
+        "university",
+        "bus_stop"
+      ],
+      "customerSegments": [
+        "students"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "clinic",
+      "slug": "clinic",
+      "name": "Clinic",
+      "parentCategory": "health",
+      "competitorCategories": [
+        "clinic",
+        "hospital"
+      ],
+      "driverCategories": [
+        "pharmacy",
+        "school",
+        "marketplace"
+      ],
+      "customerSegments": [
+        "residents",
+        "families"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "dental_clinic",
+      "slug": "dental-clinic",
+      "name": "Dental Clinic",
+      "parentCategory": "health",
+      "competitorCategories": [
+        "dentist"
+      ],
+      "driverCategories": [
+        "office",
+        "school",
+        "mall"
+      ],
+      "customerSegments": [
+        "residents",
+        "office_workers"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "pharmacy",
+      "slug": "pharmacy",
+      "name": "Pharmacy",
+      "parentCategory": "health",
+      "competitorCategories": [
+        "pharmacy"
+      ],
+      "driverCategories": [
+        "clinic",
+        "hospital",
+        "school"
+      ],
+      "customerSegments": [
+        "residents"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "hotel",
+      "slug": "hotel",
+      "name": "Hotel",
+      "parentCategory": "hospitality",
+      "competitorCategories": [
+        "hotel",
+        "guesthouse"
+      ],
+      "driverCategories": [
+        "attraction",
+        "mall",
+        "entertainment",
+        "bus_stop"
+      ],
+      "customerSegments": [
+        "tourists"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "guesthouse",
+      "slug": "guesthouse",
+      "name": "Guesthouse",
+      "parentCategory": "hospitality",
+      "competitorCategories": [
+        "guesthouse",
+        "hotel"
+      ],
+      "driverCategories": [
+        "attraction",
+        "bus_stop",
+        "cafe"
+      ],
+      "customerSegments": [
+        "tourists"
+      ],
+      "isTuned": true
+    },
+    {
+      "id": "serviced_apartment",
+      "slug": "serviced-apartment",
+      "name": "Serviced Apartment",
+      "parentCategory": "hospitality",
+      "competitorCategories": [
+        "apartment"
+      ],
+      "driverCategories": [
+        "office",
+        "bank",
+        "university"
+      ],
+      "customerSegments": [
+        "office_workers"
+      ],
+      "isTuned": true
+    }
+  ]
+}

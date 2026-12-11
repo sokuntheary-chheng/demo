@@ -1,0 +1,395 @@
+// End-to-end check of the Where2Open workbench in a real browser.
+// Needs the API, the database with data loaded, and the web app running (the owner starts `pnpm dev` in WSL).
+// Uses Playwright's Chromium (install once: pnpm --filter @where2open/web exec playwright install --with-deps chromium).
+//   WEB_URL=http://localhost:3000 SHOTS=./shots pnpm e2e
+import { chromium } from 'playwright';
+import { readFileSync, mkdirSync } from 'node:fs';
+
+const WEB_URL = process.env.WEB_URL ?? 'http://localhost:3000';
+const SHOTS = process.env.SHOTS;
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+
+const sites = Object.fromEntries(
+  JSON.parse(readFileSync(new URL('../../../0proto/data/pop_multi.json', import.meta.url), 'utf8')).map((s) => [s.id, s]),
+);
+
+let failures = 0;
+const log = [];
+async function step(name, fn) {
+  try {
+    await fn();
+    log.push(`ok   ${name}`);
+  } catch (e) {
+    failures++;
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/fail-${failures}.png` }).catch(() => undefined);
+    log.push(`FAIL ${name}\n     ${String(e.message).split('\n').slice(0, 4).join(' | ')}`);
+  }
+}
+const shot = async (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png` });
+
+const browser = await chromium.launch({ headless: true, ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
+const page = await browser.newPage({ viewport: { width: 1360, height: 860 } });
+const consoleErrors = [];
+page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
+page.on('pageerror', (e) => consoleErrors.push(String(e)));
+
+async function scoreCoords(lat, lng) {
+  await page.getByLabel('Latitude').fill(String(lat));
+  await page.getByLabel('Longitude').fill(String(lng));
+  await page.getByRole('button', { name: 'Score these coordinates' }).click();
+}
+
+const account = { email: `e2e-${Date.now()}@where2open.test`, password: 'e2e-password-123', name: 'E2E Tester' };
+
+async function signIn() {
+  const post = (path, body) => fetch(`${WEB_URL}/api${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const registered = await post('/auth/register', { fullName: account.name, email: account.email, password: account.password, acceptTerms: true });
+  if (registered.status !== 202) throw new Error(`register answered ${registered.status}`);
+  const inbox = await (await fetch(`${WEB_URL}/api/dev/inbox?email=${encodeURIComponent(account.email)}`)).json();
+  const token = new URL(inbox.items[0].link).searchParams.get('token');
+  const verified = await post('/auth/verify-email', { token });
+  if (verified.status !== 200) throw new Error(`verify answered ${verified.status}`);
+  await page.goto(`${WEB_URL}/login`);
+  await page.getByLabel('Email').fill(account.email);
+  await page.getByLabel('Password').fill(account.password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL(/\/onboarding$/);
+  await page.getByRole('button', { name: 'Continue to dashboard' }).click();
+  await page.waitForURL(/\/dashboard$/);
+}
+
+async function openWorkbench() {
+  await page.goto(`${WEB_URL}/analyze`);
+}
+
+await step('registers, confirms by the dev inbox, signs in and finishes onboarding', signIn);
+
+await step('the shell shows the left navigation and a signed-in account menu', async () => {
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  for (const name of ['Dashboard', 'Site analysis', 'Favorites', 'Reports', 'Notifications', 'Subscription', 'Settings', 'Help'])
+    await nav.getByRole('link', { name }).waitFor();
+  await page.getByText('Create your first analysis').first().waitFor();
+});
+
+await step('subscription shows the Free plan and meter, and an upgrade request can be sent and cancelled', async () => {
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Subscription' }).click();
+  await page.getByRole('heading', { name: 'Current plan: Free' }).waitFor();
+  const meter = page.getByRole('meter', { name: 'Analyses used this month' });
+  await meter.waitFor();
+  if ((await meter.getAttribute('aria-valuemax')) !== '5') throw new Error('the Free quota is not 5');
+  await page.getByLabel('Anything we should know? (optional)').fill('Testing the flow');
+  await page.getByRole('button', { name: 'Send upgrade request' }).click();
+  await page.getByText(/Your request for Business is waiting/).waitFor();
+  await page.getByRole('button', { name: 'Cancel request' }).click();
+  await page.getByRole('button', { name: 'Send upgrade request' }).waitFor();
+});
+
+await step('wizard: creates a draft, validates each step, keeps answers across a reload, lists and deletes the draft', async () => {
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Dashboard' }).click();
+  await page.getByRole('link', { name: 'New analysis' }).first().click();
+  await page.waitForURL(/\/analyses\/new$/);
+  await page.getByRole('button', { name: 'Create draft and continue' }).click();
+  await page.getByRole('alert').filter({ hasText: 'Enter a name.' }).waitFor();
+  await page.getByLabel('Business name').fill('E2E Cafe');
+  await page.getByRole('button', { name: 'Create draft and continue' }).click();
+  await page.waitForURL(/\/analyses\/[0-9a-f-]+\/edit\?step=2$/);
+  await page.getByRole('heading', { name: 'Who are your customers?' }).waitFor();
+
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('alert').filter({ hasText: 'Choose or add at least one customer group.' }).waitFor();
+  await page.getByText('Students', { exact: true }).click();
+  await page.getByLabel('Add a customer group').fill('Tourists');
+  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('heading', { name: 'What is your budget?' }).waitFor();
+  await page.getByLabel('Lowest').fill('9000');
+  await page.getByLabel('Highest').fill('1000');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('alert').filter({ hasText: 'The highest amount must not be below the lowest.' }).waitFor();
+  await page.getByLabel('Highest').fill('20000');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('heading', { name: 'Where do you want to look?' }).waitFor();
+  await page.getByLabel('District').selectOption({ label: 'Daun Penh' });
+  await page.getByRole('heading', { name: 'Data coverage for this area' }).waitFor();
+  await page.getByText(/(High|Medium|Low) coverage/).first().waitFor();
+  await page.getByRole('rowheader', { name: 'Mapped places' }).waitFor();
+  await page.getByRole('rowheader', { name: 'Water layer' }).waitFor();
+  await page.getByText(/Daun Penh, about [\d.]+ km²/).waitFor();
+  await page.getByText(/cells are usable/).waitFor({ timeout: 60000 });
+  await page.getByRole('button', { name: 'Notify me' }).first().click();
+  await page.getByRole('button', { name: 'On the list ✓' }).waitFor();
+  await page.getByRole('button', { name: 'On the list ✓' }).click();
+  await page.getByRole('button', { name: 'Notify me' }).first().waitFor();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('heading', { name: 'What is your budget?' }).waitFor();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('heading', { name: 'Where do you want to look?' }).waitFor();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('heading', { name: 'Optional preferences' }).waitFor();
+  await page.getByLabel('A note for yourself').fill('Near a school');
+  await page.getByText('All changes saved').waitFor();
+  await page.getByRole('button', { name: 'Review' }).last().click();
+  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+
+  await page.reload();
+  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+  for (const text of ['E2E Cafe', 'Students, Tourists', '9000 – 20000 USD', 'Daun Penh, Phnom Penh', 'Near a school'])
+    await page.getByText(text).first().waitFor();
+  if (await page.getByRole('button', { name: 'Generate analysis' }).isDisabled()) throw new Error('generate should be enabled for a complete draft');
+
+  await page.getByRole('button', { name: 'Save as draft' }).click();
+  await page.waitForURL(/\/dashboard$/);
+  await page.getByText('E2E Cafe').waitFor();
+  await page.getByText('Step 6 of 6').waitFor();
+
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+  await page.getByRole('button', { name: 'Delete draft' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await page.waitForURL(/\/dashboard$/);
+  await page.getByText('Create your first analysis').first().waitFor();
+});
+
+await step('run: generates an analysis, shows progress and the top sites, lists it, notifies and uses one unit', async () => {
+  await page.goto(`${WEB_URL}/analyses/new`);
+  await page.getByLabel('Business name').fill('E2E Run');
+  await page.getByRole('button', { name: 'Create draft and continue' }).click();
+  await page.getByRole('heading', { name: 'Who are your customers?' }).waitFor();
+  await page.getByText('Students', { exact: true }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('heading', { name: 'What is your budget?' }).waitFor();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('heading', { name: 'Where do you want to look?' }).waitFor();
+  await page.getByLabel('District').selectOption({ label: 'Daun Penh' });
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('heading', { name: 'Optional preferences' }).waitFor();
+  await page.getByRole('button', { name: 'Review' }).last().click();
+  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+  await page.getByRole('button', { name: 'Generate analysis' }).click();
+  await page.waitForURL(/\/analyses\/[0-9a-f-]+$/);
+  await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 90000 });
+  await page.getByText(/Best site scores \d+ out of 100/).waitFor();
+  const rows = await page.getByRole('table').locator('tbody tr').count();
+  if (rows < 1 || rows > 10) throw new Error(`expected 1 to 10 top sites, got ${rows}`);
+
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /Dashboard/ }).click();
+  await page.getByText('E2E Run').first().waitFor();
+  await page.getByText('Done', { exact: true }).first().waitFor();
+  await page.getByLabel('1 unread').waitFor({ timeout: 40000 });
+
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /Notifications/ }).click();
+  await page.getByText(/Your analysis "E2E Run" is finished/).waitFor();
+  await page.getByRole('button', { name: 'Mark all as read' }).click();
+  await page.getByLabel('1 unread').waitFor({ state: 'detached' });
+
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Subscription' }).click();
+  const meter = page.getByRole('meter', { name: 'Analyses used this month' });
+  await meter.waitFor();
+  if ((await meter.getAttribute('aria-valuenow')) !== '1') throw new Error('the run did not use exactly one analysis');
+});
+
+await step('logging out returns to sign-in and protects the app', async () => {
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await page.waitForURL(/\/login$/);
+  await page.goto(`${WEB_URL}/dashboard`);
+  await page.waitForURL(/\/login\?next=/);
+  await page.getByLabel('Email').fill(account.email);
+  await page.getByLabel('Password').fill(account.password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL(/\/dashboard$/);
+});
+
+await step('loads with a map, the business type and the empty state', async () => {
+  await openWorkbench();
+  await page.getByRole('heading', { name: 'Site analysis' }).waitFor();
+  await page.locator('.leaflet-container').waitFor();
+  await page.getByLabel('Business type').waitFor();
+  await page.getByText('Nothing scored yet').waitFor();
+  const chosen = await page.locator('#type').evaluate((el) => el.selectedOptions[0]?.textContent);
+  if (chosen !== 'Specialty Café') throw new Error(`business type is ${chosen}`);
+});
+
+await step('offers the eight radii, defaults to 1 km and warns outside the reliable range', async () => {
+  const options = await page.locator('#radius option').allTextContents();
+  const expected = ['100 m (very small)', '300 m (a few minutes on foot)', '500 m (a short walk)', '1 km (recommended for cafés)', '2 km', '3 km', '5 km (very wide)', '10 km (very wide)'];
+  if (JSON.stringify(options) !== JSON.stringify(expected)) throw new Error(`radius options were ${JSON.stringify(options)}`);
+  if ((await page.locator('#radius').inputValue()) !== '1000') throw new Error('the default radius is not 1 km');
+  if (await page.getByRole('note').count()) throw new Error('a radius warning is shown at 1 km');
+  await page.locator('#radius').selectOption('100');
+  await page.getByRole('note').filter({ hasText: 'Below the population data resolution' }).waitFor();
+  await page.locator('#radius').selectOption('10000');
+  await page.getByRole('note').filter({ hasText: 'Larger than a typical walking or short-ride catchment' }).waitFor();
+  await page.locator('#radius').selectOption('1000');
+  await page.getByRole('note').waitFor({ state: 'detached' });
+});
+
+await step('scores at 10 km and shows the wide-catchment warning', async () => {
+  await page.locator('#radius').selectOption('10000');
+  await scoreCoords(sites['bkk1-st282'].lat, sites['bkk1-st282'].lng);
+  await page.getByRole('heading', { name: 'Pin A' }).waitFor({ timeout: 60000 });
+  await page.getByLabel(/Suitability \d+ out of 100/).waitFor({ timeout: 60000 });
+  await page.getByText('scores across the city become similar').first().waitFor();
+  await page.getByRole('button', { name: 'Remove' }).first().click();
+  await page.locator('#radius').selectOption('1000');
+});
+
+await step('opens the data and limitations panel with all datasets, licences and limits, and closes it', async () => {
+  await page.getByRole('button', { name: 'Data and limitations' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Data and limitations' });
+  await dialog.waitFor();
+  await dialog.getByRole('cell', { name: /OpenStreetMap contributors, ODbL 1\.0/ }).first().waitFor({ timeout: 15000 });
+  const rows = await dialog.getByRole('table').locator('tbody tr').count();
+  if (rows !== 5) throw new Error(`expected 5 datasets, got ${rows}`);
+  for (const name of ['places', 'khan_boundaries', 'major_roads', 'population_grid_2020', 'osm_water']) await dialog.getByRole('rowheader', { name: new RegExp(name) }).waitFor();
+  await dialog.getByText(/CC BY 4\.0/).first().waitFor();
+  await dialog.getByText(/not a forecast of sales, profit or success/).waitFor();
+  await dialog.getByText(/never counted as zero/).waitFor();
+  await shot(page, '00-data-panel');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+});
+
+await step('shows OpenStreetMap attribution and competitor and khan layers', async () => {
+  await page.locator('.leaflet-control-attribution', { hasText: 'OpenStreetMap' }).waitFor();
+  await page.getByText(/\d+ shown/).first().waitFor({ timeout: 15000 });
+  await page.waitForFunction(() => document.querySelectorAll('.leaflet-overlay-pane path, .leaflet-overlay-pane canvas').length > 0);
+});
+
+await step('clicking the map drops a pin and scores it with five factor bars', async () => {
+  const box = await page.locator('.leaflet-container').boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.getByRole('heading', { name: 'Pin A' }).waitFor({ timeout: 20000 });
+  await page.getByLabel(/Suitability \d+ out of 100/).waitFor({ timeout: 20000 });
+  const meters = await page.getByRole('meter').count();
+  if (meters !== 5) throw new Error(`expected 5 factor meters, got ${meters}`);
+  await page.getByText('Why this score').waitFor();
+  await page.getByText('Open data used').waitFor();
+  await page.getByText('Read before relying on this').waitFor();
+  await page.locator('.w2o-pin', { hasText: 'A' }).waitFor();
+  await shot(page, '01-scored');
+});
+
+await step('scores Sen Sok by coordinates and matches the known score', async () => {
+  await scoreCoords(sites['sensok-st1003'].lat, sites['sensok-st1003'].lng);
+  await page.getByRole('heading', { name: 'Pin B' }).waitFor({ timeout: 20000 });
+  await page.getByLabel('Suitability 35 out of 100').waitFor({ timeout: 20000 });
+  await page.getByText('Sen Sok khan').waitFor();
+  await shot(page, '02-sensok');
+});
+
+await step('reports an error clearly for a point outside Phnom Penh', async () => {
+  await scoreCoords(48.85, 2.35);
+  await page.getByRole('heading', { name: 'Pin C' }).waitFor({ timeout: 20000 });
+  await page.getByRole('alert').filter({ hasText: 'outside the mapped Phnom Penh area' }).waitFor();
+  await page.getByRole('button', { name: 'Remove this pin' }).click();
+  await page.getByRole('button', { name: /^Pin C/ }).waitFor({ state: 'detached' });
+});
+
+await step('rejects nonsense coordinates in the form', async () => {
+  await scoreCoords(500, 104);
+  await page.getByText(/Latitude must be between -90 and 90/).waitFor();
+});
+
+await step('compares the selected sites and re-ranks with what-if sliders without changing stored scores', async () => {
+  await page.getByRole('button', { name: /^Pin A/ }).click();
+  await page.getByLabel(/Include in comparison/).check();
+  await page.getByRole('button', { name: /^Pin B/ }).click();
+  await page.getByLabel(/Include in comparison/).check();
+  await page.getByRole('tab', { name: /Compare/ }).click();
+  await page.getByRole('button', { name: 'Compare 2 sites' }).click();
+  await page.getByRole('table').waitFor();
+  const rows = await page.getByRole('table').locator('tbody tr').count();
+  if (rows !== 2) throw new Error(`expected 2 comparison rows, got ${rows}`);
+  const firstTotal = await page.getByRole('table').locator('tbody tr').first().locator('td').nth(2).innerText();
+  await page.getByLabel('Population', { exact: false }).first().waitFor();
+  const before = await page.getByRole('list', { name: 'What-if ranking' }).innerText();
+  for (const name of ['Population', 'Target customers', 'Accessibility', 'Commercial facilities']) {
+    await page.locator(`input[type=range]`).nth(['Population', 'Target customers', 'Competition', 'Accessibility', 'Commercial facilities'].indexOf(name)).fill('0');
+  }
+  const after = await page.getByRole('list', { name: 'What-if ranking' }).innerText();
+  if (before === after) throw new Error('what-if ranking did not react to the sliders');
+  const storedAfter = await page.getByRole('table').locator('tbody tr').first().locator('td').nth(2).innerText();
+  if (storedAfter !== firstTotal) throw new Error('stored totals changed while moving sliders');
+  await page.getByRole('button', { name: 'Reset to preset weights' }).click();
+  await shot(page, '03-compare');
+});
+
+await step('answers "why is A better than B" with cited fields and caveats', async () => {
+  await page.getByRole('tab', { name: 'Ask why' }).click();
+  await page.getByText(/Site A = pin A, Site B = pin B/).waitFor();
+  await page.getByRole('button', { name: 'Why is Site A better than Site B?' }).click();
+  await page.getByText(/points ahead of Site B/).waitFor({ timeout: 15000 });
+  await page.getByText('Rule-based, no language model').waitFor();
+  await page.getByText(/Fields this answer cites \(\d+\)/).click();
+  await page.locator('code', { hasText: 'comparison.gapToSecond' }).waitFor();
+  await page.getByText(/not a prediction of sales, profit or success/).first().waitFor();
+  await shot(page, '04-ask');
+});
+
+await step('refuses questions the data cannot answer', async () => {
+  await page.getByLabel('Your question').fill('How much rent can I afford?');
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await page.getByText(/no rent, price, sales or profit data/).waitFor();
+});
+
+await step('population grid asks for zoom, then shows the WorldPop attribution', async () => {
+  await page.getByLabel('Population grid (WorldPop)').check();
+  await page.getByText(/Zoom in to level 14/).waitFor();
+  await page.locator('.leaflet-control-attribution', { hasText: 'WorldPop' }).waitFor();
+  const box = await page.locator('.leaflet-container').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -400);
+  await page.getByText('Residents per cell').waitFor();
+  await page.getByText(/\d[\d,]* shown/).nth(1).waitFor({ timeout: 20000 });
+  await shot(page, '05-popgrid');
+});
+
+await step('demo flow: loads the three labelled demo candidates, compares them, flips the what-if, asks why', async () => {
+  await openWorkbench();
+  await page.getByRole('button', { name: /Load demo sites/ }).click();
+  await page.getByText(/Loaded 3 demo candidates/).waitFor({ timeout: 15000 });
+  const expected = [['A', 88, 'Chamkar Mon'], ['B', 35, 'Sen Sok'], ['C', 79, 'Toul Kork']];
+  for (const [letter, total, khan] of expected) {
+    await page.getByRole('button', { name: `Pin ${letter} · ${total}` }).click();
+    await page.getByLabel(`Suitability ${total} out of 100`).waitFor();
+    await page.getByText('Demo candidate', { exact: true }).waitFor();
+    await page.getByText(khan, { exact: true }).first().waitFor();
+    await page.getByLabel(/Include in comparison/).check();
+  }
+  await page.getByRole('tab', { name: /Compare/ }).click();
+  await page.getByRole('button', { name: 'Compare 3 sites' }).click();
+  await page.getByRole('table').waitFor();
+  const order = await page.getByRole('table').locator('tbody tr').evaluateAll((rows) => rows.map((r) => r.querySelectorAll('td')[2].textContent?.trim().slice(0, 2)));
+  if (order.join(',') !== '88,79,35') throw new Error(`stored ranking was ${order.join(',')}`);
+  const sliders = page.locator('input[type=range]');
+  await sliders.nth(0).fill('0');
+  await sliders.nth(4).fill('0');
+  const top = await page.getByRole('list', { name: 'What-if ranking' }).locator('li').first().innerText();
+  if (!/Pin C/.test(top)) throw new Error(`what-if leader was "${top}", expected Pin C (Toul Kork)`);
+  await page.getByRole('button', { name: 'Reset to preset weights' }).click();
+  await page.getByRole('tab', { name: 'Ask why' }).click();
+  await page.getByRole('button', { name: 'Why is Site A better than Site B?' }).click();
+  await page.getByText(/points ahead of Site C/).waitFor({ timeout: 15000 });
+  await shot(page, '07-demo');
+});
+
+await step('works on a phone-sized screen without horizontal scroll', async () => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.waitForTimeout(400);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (overflow > 1) throw new Error(`page scrolls sideways by ${overflow}px`);
+  await shot(page, '06-mobile');
+});
+
+const realErrors = consoleErrors.filter((e) => !/tile\.openstreetmap|favicon|ERR_BLOCKED|Failed to load resource/.test(e));
+if (realErrors.length) {
+  failures++;
+  log.push(`FAIL browser console errors:\n     ${realErrors.slice(0, 5).join('\n     ')}`);
+} else log.push('ok   no browser console errors');
+
+await browser.close();
+console.log(log.join('\n'));
+process.exit(failures ? 1 : 0);

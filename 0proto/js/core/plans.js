@@ -1,4 +1,4 @@
-/* UrbanScope — plans, entitlements and DEMO billing.
+/* Where2Open — plans, entitlements and DEMO billing.
  *
  * Everything here is a model of the real thing:
  *  - Prices and limits are invented demo values, not a commercial decision.

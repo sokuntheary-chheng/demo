@@ -1,4 +1,4 @@
-/* UrbanScope — business workspace tabs for running the search: Competitors, Visits, Reminders,
+/* Where2Open — business workspace tabs for running the search: Competitors, Visits, Reminders,
  * Checklist, Planner. Registered into US.ui.businesses; the data layer is US.manage / US.planner.
  * Everything typed here is Yours; everything computed (trends, break-even, payback) is Calculated and
  * recomputed from the inputs, never stored.
@@ -159,7 +159,7 @@
   }
   function planResult(b, values) {
     var r = US.planner.calc(values), st = planState(b), site = st.siteId ? US.sites.get(st.siteId) : null;
-    if (!r.ok) return '<p class="ex-muted">Fill in the highlighted numbers to see the result. Nothing is pre-filled: UrbanScope has no verified rent, wage or price data.</p>';
+    if (!r.ok) return '<p class="ex-muted">Fill in the highlighted numbers to see the result. Nothing is pre-filled: Where2Open has no verified rent, wage or price data.</p>';
     var residents = site ? US.open.populationWithin(site.lat, site.lng, site.analysis.radius) : null, share = US.planner.catchmentShare(r, residents);
     function tile(l, v, n) { return '<div class="viz-tile"><div class="viz-tile-l">' + l + '</div><div class="viz-tile-v' + (String(v).length > 9 ? " sm" : "") + '">' + v + '</div><div class="viz-tile-n">' + n + "</div></div>"; }
     var sens = [["rent", "Rent"], ["avgTicket", "Spend per customer"], ["customersPerDay", "Customers per day"]].map(function (x) {

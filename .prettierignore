@@ -1,0 +1,15 @@
+node_modules
+dist
+.next
+coverage
+pnpm-lock.yaml
+0proto
+legacy
+data
+project-notes
+project-notes-old
+docs
+README
+apps/api/prisma/migrations
+packages/scoring/fixtures
+*.tsbuildinfo

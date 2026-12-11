@@ -187,7 +187,7 @@ test("reports: built from stored analyses, escaped, caveated; CSV neutralises fo
   assert.equal(r.sites.length, 2); assert.ok(r.sites[0].site.analysis.score >= r.sites[1].site.analysis.score, "ranked by score");
   const html = US.reports.html(r);
   assert.ok(!/<script>x|<img src=x/.test(html), "user text is escaped in the report");
-  assert.match(html, /not a forecast or a probability of success/); assert.match(html, /ODbL/); assert.match(html, /urbanscope-5f-v1/); assert.match(html, /Decision: chosen/);
+  assert.match(html, /not a forecast or a probability of success/); assert.match(html, /ODbL/); assert.match(html, /where2open-5f-v1/); assert.match(html, /Decision: chosen/);
   assert.ok(html.startsWith("<!doctype html>") && /<style>/.test(html), "self-contained file");
   const csv = US.reports.csv(r).split("\r\n");
   assert.equal(csv.length, 3);

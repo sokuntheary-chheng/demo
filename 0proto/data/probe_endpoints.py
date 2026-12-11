@@ -19,7 +19,7 @@ ENDPOINTS = [
 for ep in ENDPOINTS:
     req = urllib.request.Request(ep, data=body, headers={
         "Content-Type":"application/x-www-form-urlencoded",
-        "User-Agent":"UrbanScope-prototype-dataprep/1.0"})
+        "User-Agent":"Where2Open-prototype-dataprep/1.0"})
     t=time.time()
     try:
         with urllib.request.urlopen(req, timeout=70) as r:

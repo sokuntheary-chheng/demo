@@ -1,1 +1,96 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #172554;
+  --color-ink-soft: #334155;
+  --color-muted: #5b6b82;
+  --color-line: #e2e8f0;
+  --color-canvas: #f1f5f9;
+  --color-brand: #2563eb;
+  --color-brand-dark: #1d4ed8;
+  --color-brand-soft: #e7eefc;
+  --color-teal: #0d9488;
+  --color-teal-soft: #e6f6f4;
+  --color-amber: #92610f;
+  --color-amber-soft: #fbf3e4;
+  --color-danger: #b04535;
+  --color-danger-soft: #fceded;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.45);
+  outline-offset: 2px;
+}
+
+.w2o-pin {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  background: #172554;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+}
+
+.w2o-pin-active {
+  background: #2563eb;
+  transform: scale(1.12);
+}
+
+.w2o-pin-selected {
+  box-shadow:
+    0 0 0 3px #0d9488,
+    0 2px 8px rgba(15, 23, 42, 0.35);
+}
+
+.w2o-pin-error {
+  background: #b04535;
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[lang='km'] body {
+  font-family: 'Noto Sans Khmer', 'Khmer UI', 'Leelawadee UI', 'Khmer OS System', var(--font-sans);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+html[lang='km'] button,
+html[lang='km'] input,
+html[lang='km'] select,
+html[lang='km'] textarea {
+  font-family: inherit;
+}

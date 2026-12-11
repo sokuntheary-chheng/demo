@@ -1,4 +1,4 @@
-/* UrbanScope — candidate sites a business is considering.
+/* Where2Open — candidate sites a business is considering.
  *
  * A site keeps the three data classes apart on purpose:
  *   user fields        name, rent, floor area, status, notes, pros, cons, decision    (typed by the person)
@@ -164,7 +164,7 @@
   // ---- plain-text decision brief (also what "Copy brief" copies) ---------------------------------
   function brief(sites, business) {
     var L = [];
-    L.push("UrbanScope decision brief — " + business.name + " (" + (US.types.get(business.typeId) || {}).label + ")");
+    L.push("Where2Open decision brief — " + business.name + " (" + (US.types.get(business.typeId) || {}).label + ")");
     L.push("Budget: " + US.business.describeBudget(business.budget));
     L.push("Scores are suitability scores relative to Phnom Penh, from open data. They are not a probability of success.");
     L.push("");

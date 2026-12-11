@@ -1,4 +1,4 @@
-/* UrbanScope — market intelligence (class: "calculated").
+/* Where2Open — market intelligence (class: "calculated").
  *
  *  benchmark         where a score sits among inhabited Phnom Penh ("better than 78% of where people live")
  *  histogram         the city's score distribution for a business type

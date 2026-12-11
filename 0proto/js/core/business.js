@@ -1,4 +1,4 @@
-/* UrbanScope — business profiles (the user's ventures).
+/* Where2Open — business profiles (the user's ventures).
  *
  * A business is USER-class data. It stores what the person told us: type, mode, budget, area,
  * priorities and hard/soft criteria. It never stores scores (those are calculated, per site).

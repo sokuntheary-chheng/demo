@@ -1,4 +1,4 @@
-/* UrbanScope foundation — boot. Runs after the core modules, before the app.
+/* Where2Open foundation — boot. Runs after the core modules, before the app.
  *  1. migrate pre-namespace storage keys into the current user's namespace (once)
  *  2. start loading the open datasets without blocking first paint
  */

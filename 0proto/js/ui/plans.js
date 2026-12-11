@@ -1,4 +1,4 @@
-/* UrbanScope — modal helper, upgrade guard, Plans & billing page, DEMO checkout.
+/* Where2Open — modal helper, upgrade guard, Plans & billing page, DEMO checkout.
  * Every screen here says it is a demo: prices are placeholders, no payment is taken, limits apply in this browser only.
  */
 (function (root) {

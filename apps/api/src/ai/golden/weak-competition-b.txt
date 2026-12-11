@@ -1,0 +1,4 @@
+For **Site A**:
+• **Competition** 28/100 (weight 20%): 2 mapped competitors within 1000 m.
+
+Competition is an inverted U: no competitors and heavy saturation both score lower than a busy but not crowded area.

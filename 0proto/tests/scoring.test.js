@@ -30,7 +30,7 @@ test("scoring: a real point gets five real factors, frozen weights, renormalised
   const s = at("bkk1-st282");
   const a = US.scoring.analyze({ lat: s.lat, lng: s.lng, radius: 1000, type: cafe(US) });
   assert.equal(a.ok, true);
-  assert.equal(a.modelVersion, "urbanscope-5f-v1");
+  assert.equal(a.modelVersion, "where2open-5f-v1");
   assert.deepEqual(a.factors.map((f) => f.key), ["population", "target", "competition", "accessibility", "facilities"]);
   assert.deepEqual(a.factors.map((f) => f.weight), [0.25, 0.25, 0.20, 0.15, 0.15]);
   assert.ok(a.factors.every((f) => f.status === "real" && f.value >= 0 && f.value <= 100 && f.evidence.length > 10));
@@ -137,6 +137,7 @@ test("scoring: stored analyses go stale when the model or data version changes",
   const a = US.scoring.analyze({ lat: s.lat, lng: s.lng, radius: 1000, type: cafe(US) });
   assert.equal(US.scoring.isStale(a), false);
   assert.equal(US.scoring.isStale(Object.assign({}, a, { modelVersion: "old" })), true);
+  assert.equal(US.scoring.isStale(Object.assign({}, a, { modelVersion: "urbanscope-5f-v1" })), false, "analyses saved before the rename use the same maths");
   assert.equal(US.scoring.isStale(Object.assign({}, a, { datasets: { places: { retrieved: "2020-01-01" } } })), true);
   assert.equal(US.scoring.isStale(null), true);
 });

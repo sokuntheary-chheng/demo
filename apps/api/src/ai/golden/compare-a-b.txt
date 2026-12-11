@@ -1,0 +1,6 @@
+Ranked by suitability, best first:
+• **Site A**: 93/100
+• **Site B**: 55/100 (38 behind the leader)
+
+Site A is 38 points ahead of Site B. It scores higher on Population (43), Target customers (31), Competition (72), Commercial facilities (35).
+The score measures location suitability from open data. It does not know rent, lease terms or how the business will perform.

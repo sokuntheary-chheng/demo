@@ -1,4 +1,4 @@
-/* UrbanScope — Community listings page: browse, post, manage your own, report.
+/* Where2Open — Community listings page: browse, post, manage your own, report.
  * Listings are USER-posted, UNVERIFIED and moderated. The page says so, the cards say so.
  */
 (function (root) {
@@ -33,7 +33,7 @@
     var v = l || {};
     function f(id, label, input, hint) { return '<div class="field"><label for="' + id + '">' + label + (hint ? ' <span class="wz-opt">' + hint + "</span>" : "") + "</label>" + input + '<div class="wz-error" data-lserr="' + id.replace("ls", "").toLowerCase() + '"></div></div>'; }
     return '<form id="lsForm" novalidate class="ls-form"><h3>' + (l ? "Edit listing" : "Post a listing") + " " + userTag() + "</h3>" +
-      '<div class="ex-banner warn">UrbanScope does not verify listings. An admin reviews each one before it is shown. Material changes send an approved listing back for review. The contact you enter is shown to other signed-in users.</div>' +
+      '<div class="ex-banner warn">Where2Open does not verify listings. An admin reviews each one before it is shown. Material changes send an approved listing back for review. The contact you enter is shown to other signed-in users.</div>' +
       f("lsTitle", "Title", '<input id="lsTitle" class="field-input" maxlength="80" value="' + esc(v.title || "") + '" placeholder="e.g. Corner shophouse near Street 51">') +
       '<div class="wz-two">' + f("lsIntent", "For", '<select id="lsIntent" class="field-select"><option value="rent"' + (v.intent === "rent" || !v.intent ? " selected" : "") + '>Rent</option><option value="sale"' + (v.intent === "sale" ? " selected" : "") + ">Sale</option></select>") +
       f("lsType", "Type", '<select id="lsType" class="field-select">' + US.listings.TYPES.map(function (t) { return '<option value="' + t + '"' + (v.propertyType === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select>") + "</div>" +
@@ -48,7 +48,7 @@
 
   function render() {
     var host = $("listingsRoot"); if (!host) return;
-    var head = '<div class="page-heading"><div><div class="eyebrow">Shared layer</div><h1 id="listings-h" tabindex="-1">Community listings</h1><p>Properties posted by people using UrbanScope. Not verified by UrbanScope: always check on site.</p></div>' +
+    var head = '<div class="page-heading"><div><div class="eyebrow">Shared layer</div><h1 id="listings-h" tabindex="-1">Community listings</h1><p>Properties posted by people using Where2Open. Not verified by Where2Open: always check on site.</p></div>' +
       '<div class="page-actions"><button class="btn" data-ls-tab="browse">Browse</button><button class="btn" data-ls-tab="mine">My listings</button><button class="btn btn-primary" data-ls-tab="post">+ Post a listing</button></div></div>';
     if (!me()) { host.innerHTML = head + '<div class="biz-empty"><h3>Sign in to see listings</h3></div>'; return; }
     var body = "";

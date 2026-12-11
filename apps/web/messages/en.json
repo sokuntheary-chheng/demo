@@ -1,0 +1,803 @@
+{
+  "Meta": {
+    "title": "Where2Open: compare sites in Phnom Penh",
+    "description": "Compare candidate sites for your business in Phnom Penh using open data."
+  },
+  "Common": {
+    "tryAgain": "Try again",
+    "close": "Close",
+    "remove": "Remove",
+    "loading": "Loading",
+    "noData": "no data",
+    "outOf100": "{score}/100",
+    "pin": "Pin {letter}"
+  },
+  "Language": {
+    "label": "Language",
+    "en": "English",
+    "km": "ខ្មែរ (draft)"
+  },
+  "Header": {
+    "tagline": "Compare candidate sites in Phnom Penh with open data. Suitability, not a sales forecast.",
+    "attribution": "Map data © OpenStreetMap contributors (ODbL) · Population: WorldPop (CC BY 4.0)",
+    "dataButton": "Data and limitations"
+  },
+  "Workbench": {
+    "loadingMap": "Loading the map…",
+    "connecting": "Connecting to the Where2Open server…",
+    "controlsAndResults": "Controls and results",
+    "resultsNav": "Results",
+    "tabs": {
+      "site": "Analysis",
+      "compare": "Compare",
+      "ask": "Ask why"
+    },
+    "yourPins": "Your pins",
+    "pinStatusFailed": "!",
+    "emptyTitle": "Nothing scored yet",
+    "emptyBody": "Click anywhere on the map to drop a pin. Where2Open will score that point with open data and show how it got there.",
+    "chooseType": "Choose a business type first.",
+    "maxPins": "You can keep {max} pins at once. Remove one to add another.",
+    "loadTypesFailed": "Could not load business types.",
+    "scoreFailed": "This point could not be scored.",
+    "compareFailed": "The comparison failed.",
+    "demoNone": "No demo sites are stored yet. Run: pnpm --filter @where2open/api demo:seed",
+    "demoLoaded": "Loaded {count} demo candidates at 1 km. They are labelled \"Demo candidate\" and are not real listings.",
+    "demoAlready": "The demo sites are already on the map.",
+    "demoFailed": "Could not load the demo sites.",
+    "pageTitle": "Site analysis"
+  },
+  "Controls": {
+    "step1": "1. What are you opening?",
+    "businessType": "Business type",
+    "presetNote": "Preset weights are heuristics, not validated business models. More business types are added after the coffee-shop model is checked.",
+    "radiusLabel": "Look around each point within",
+    "radiusRecommended": "Our recommended catchment for cafés is {radius}. Other radii are for exploring, and the app warns where the score is less reliable.",
+    "step2": "2. Map layers",
+    "layers": {
+      "competitors": "Competitors (cafés)",
+      "education": "Universities and schools",
+      "khans": "Khan boundaries",
+      "popgrid": "Population grid (WorldPop)"
+    },
+    "layerLoading": "Loading",
+    "layerShown": "{count} shown",
+    "layerTruncated": " (more here: zoom in)",
+    "legendLabel": "Population legend",
+    "legendTitle": "Residents per cell (about 220 m)",
+    "popSteps": {
+      "p0": "under 10",
+      "p10": "10-39",
+      "p40": "40-99",
+      "p100": "100-199",
+      "p200": "200 and more"
+    },
+    "step3": "3. Score a point",
+    "clickToScore": "Click the map to drop a pin and score it. Up to eight pins.",
+    "loadDemo": "Load demo sites (3 candidates at 1 km)",
+    "loadingDemo": "Loading demo sites",
+    "coordsForm": "Score coordinates",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "scoreCoords": "Score these coordinates"
+  },
+  "Radius": {
+    "hint100": "very small",
+    "hint300": "a few minutes on foot",
+    "hint500": "a short walk",
+    "hint1000": "recommended for cafés",
+    "hint5000": "very wide",
+    "hint10000": "very wide"
+  },
+  "Analysis": {
+    "scoring": "Scoring this point from open data…",
+    "removePin": "Remove this pin",
+    "khanName": "{name} khan",
+    "outsideKhans": "Outside the mapped khans",
+    "demoBadge": "Demo candidate",
+    "demoNote": ": a reference point for the demonstration, not a listing or a recommendation.",
+    "noScoreLabel": "No score",
+    "suitabilityLabel": "Suitability {score} out of 100",
+    "confidence": "{level} confidence",
+    "calculated": "Calculated",
+    "calculatedNote": "suitability from open data, model {model}. It is not a prediction of sales, profit or success.",
+    "includeInComparison": "Include in comparison",
+    "maxCompare": "(4 is the maximum)",
+    "noFactorData": "No factor had usable data, so there is no score.",
+    "whyTitle": "Why this score",
+    "readBefore": "Read before relying on this",
+    "nearbyTitle": "Nearby places",
+    "nearestCompetitors": "Nearest competitors",
+    "nearestMagnets": "Nearest customer-magnet places",
+    "noPlaces": "No mapped places in range.",
+    "unnamed": "Unnamed {kind}",
+    "openDataUsed": "Open data used",
+    "openData": "Open data",
+    "weight": "weight {weight}%",
+    "reNormalized": ", re-normalized",
+    "factorScore": "{factor} score",
+    "leftOut": "left out, no usable data",
+    "scoreText": "{score} out of 100",
+    "provenanceRest": ": {source}, {licence}, retrieved {date}"
+  },
+  "Factors": {
+    "population": "Population",
+    "target": "Target customers",
+    "competition": "Competition",
+    "accessibility": "Accessibility",
+    "facilities": "Commercial facilities"
+  },
+  "FactorsShort": {
+    "population": "Pop.",
+    "target": "Cust.",
+    "competition": "Comp.",
+    "accessibility": "Acc.",
+    "facilities": "Fac."
+  },
+  "Evidence": {
+    "leftOut": "Left out: {reason}.",
+    "population": "About {value} residents within {radius} m (WorldPop 2020 estimate).",
+    "target": "{value} customer-magnet places within {radius} m.",
+    "competition": "{value} mapped competitors within {radius} m.",
+    "facilities": "{value} mapped commercial places within {radius} m.",
+    "noRoad": "No mapped major road within 500 m",
+    "nearestRoad": "Nearest major road {value} m away",
+    "roadKm": "{value} km of major road within {radius} m",
+    "busStops": "{count} mapped bus stops",
+    "missing": {
+      "no-data": "the required data is not loaded",
+      "no-types-configured": "this business type has no place types defined for it",
+      "thin-coverage": "too few places of this kind are mapped citywide",
+      "no-variation": "the city data has too little variation to scale it",
+      "no-reference": "no city reference could be computed",
+      "other": "there is no usable data"
+    },
+    "flags": {
+      "none-mapped": "None mapped: that can mean untapped demand or no demand, so it scores low on purpose.",
+      "crowded": "Well above the city busy level: crowded."
+    },
+    "confidence": {
+      "all-open-data": "All five factors come from open data.",
+      "thin-osm": "All five factors are present, but OpenStreetMap is thin for some place types.",
+      "one-factor-missing": "One factor had no usable data and was left out.",
+      "many-factors-missing": "Several factors had no usable data, so this rests on partial evidence.",
+      "custom-generic-model": "This business type uses a generic model."
+    }
+  },
+  "Compare": {
+    "title": "Compare sites",
+    "pickTitle": "Pick two to four sites",
+    "pickBody": "Score at least two pins, then tick “Include in comparison” on each. Selected now: {count}.",
+    "selectedPins": "Selected pins: {pins}. The comparison ranks the stored scores. It does not rescore anything.",
+    "compareButton": "Compare {count} sites",
+    "comparing": "Comparing…",
+    "storedRanking": "Stored ranking",
+    "tableCaption": "Sites ranked by suitability, with factor scores",
+    "colRank": "#",
+    "colPin": "Pin",
+    "colTotal": "Total",
+    "noKhan": "No khan",
+    "whatIfTitle": "What if the weights were different?",
+    "whatIfBadge": "What-if, not saved",
+    "whatIfHelp": "Move a slider to see the ranking change. The stored scores above never change. Weights are relative.",
+    "reset": "Reset to preset weights",
+    "needWeight": "Give at least one factor a weight above zero.",
+    "whatIfRanking": "What-if ranking"
+  },
+  "Ask": {
+    "title": "Ask why",
+    "scoreFirstTitle": "Score a point first",
+    "scoreFirstBody": "The assistant explains stored analyses. Drop a pin and come back.",
+    "asking": "Asking about: {scope}.",
+    "siteMap": "Site {site} = pin {pin}",
+    "yourQuestion": "Your question",
+    "placeholder": "Why is Site A better than Site B?",
+    "submit": "Ask",
+    "suggestionsLabel": "Suggested questions",
+    "suggestions": {
+      "s1": "Why does Site A score that way?",
+      "s2": "Why is Site A better than Site B?",
+      "s3": "Why is competition low?",
+      "s4": "Who are the competitors?",
+      "s5": "What if population mattered more?",
+      "s6": "How reliable is this data?"
+    },
+    "reading": "Reading the stored analyses…",
+    "failed": "The question could not be answered.",
+    "answer": "Answer",
+    "providerLlm": "Language model, checked",
+    "providerRules": "Rule-based, no language model",
+    "youAsked": "You asked: {question}",
+    "rejected": "The language model’s answer was rejected ({reason}), so this is the rule-based answer.",
+    "cited": "Fields this answer cites ({count})",
+    "citedNone": "None: this reply uses no stored numbers."
+  },
+  "Data": {
+    "title": "Data and limitations",
+    "subtitle": "What every score is built from, where it came from, and what it cannot tell you.",
+    "threeKinds": "Three kinds of data, kept apart",
+    "classes": {
+      "open": {
+        "name": "Open data",
+        "text": "From public sources (OpenStreetMap, WorldPop). Stored with source, licence, retrieval date and version."
+      },
+      "calculated": {
+        "name": "Calculated",
+        "text": "Scores and comparisons the engine computes from open data. Stored with the model version, weights and dataset versions."
+      },
+      "yours": {
+        "name": "Yours",
+        "text": "Anything you type, such as notes or corrections. It never overwrites open data. Guest mode saves nothing per user yet."
+      }
+    },
+    "datasetsInUse": "Datasets in use",
+    "loadingDatasets": "Loading datasets…",
+    "loadFailed": "Could not load the dataset list.",
+    "tableCaption": "Datasets with source, licence, retrieval date and known limits",
+    "colDataset": "Dataset",
+    "colSource": "Source and licence",
+    "colRetrieved": "Retrieved",
+    "colRows": "Rows",
+    "version": "v {version}",
+    "bundledNote": "Mode “bundled” means a snapshot loaded from files, not a live query.",
+    "osmCredit": "Map tiles and place data: © OpenStreetMap contributors, ODbL 1.0 (",
+    "osmLink": "copyright",
+    "popCredit": "). Population: WorldPop, CC BY 4.0 (",
+    "keepInMind": "What to keep in mind",
+    "limits": {
+      "l1": "The score measures location suitability from open data. It is not a forecast of sales, profit or success.",
+      "l2": "Where2Open has no rent, price, sales or foot-traffic data, so it cannot judge budgets or returns.",
+      "l3": "OpenStreetMap coverage in Cambodia is uneven: central khans are better mapped than peripheral ones. A mapped place is not proof it is open, and a missing place is not proof nothing is there. Competitor counts may be too low.",
+      "l4": "Population is a WorldPop 2020 model estimate of residents on a grid of about 220 m cells, not a live count and not foot traffic. Empty cells mean under 0.5 people or no data, not a measured zero.",
+      "l5": "Preset weights (25/25/20/15/15) are heuristics, not an empirically validated business model. The back-test is our first evidence.",
+      "l6": "A factor with no usable data is left out and the remaining weights are re-normalized. It is never counted as zero, and the result says which factors were left out.",
+      "l7": "An empty area is weak evidence of demand, not proof of an opening, so no competitors scores low on purpose.",
+      "l8": "Scores are scaled against the inhabited parts of Phnom Penh, so \"high\" means high for this city.",
+      "l9": "The assistant only explains stored analyses. It is rule-based by default and never computes or invents scores."
+    },
+    "modelNote": "Model where2open-5f-v1: population, target customers, competition, accessibility and facilities, with weights set per business type."
+  },
+  "Map": {
+    "layerFailed": "Could not load this layer.",
+    "zoomForPopgrid": "Zoom in to level {zoom} to see the population grid.",
+    "pin": "Pin {letter}"
+  },
+  "Form": {
+    "required": "This field is required.",
+    "tooLong": "Keep it under {max} characters.",
+    "number": "Enter a number.",
+    "latRange": "Latitude must be between -90 and 90.",
+    "lngRange": "Longitude must be between -180 and 180."
+  },
+  "Shell": {
+    "navLabel": "Main navigation",
+    "menu": "Menu",
+    "checkingSession": "Checking your session…",
+    "accountMenu": "Account menu",
+    "settings": "Settings",
+    "help": "Help",
+    "logout": "Log out",
+    "nav": {
+      "dashboard": "Dashboard",
+      "analyze": "Site analysis",
+      "favorites": "Favorites",
+      "reports": "Reports",
+      "notifications": "Notifications",
+      "subscription": "Subscription",
+      "settings": "Settings",
+      "help": "Help",
+      "admin": "Admin"
+    },
+    "unread": "{count} unread"
+  },
+  "Auth": {
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "resend": "Resend confirmation email",
+    "resent": "A new link was sent.",
+    "errors": {
+      "email": "Enter a valid email address.",
+      "passwordShort": "Use at least {min} characters.",
+      "invalidCredentials": "The email or password is not correct.",
+      "notVerified": "Confirm your email first. Check your inbox for the link.",
+      "locked": "Too many failed attempts. Try again in a few minutes.",
+      "rateLimited": "Too many requests. Wait a moment and try again.",
+      "terms": "You need to accept the terms to continue.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Welcome back to Where2Open.",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "noAccount": "New to Where2Open?",
+      "register": "Create an account"
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Free to start. No payment needed.",
+      "submit": "Create account",
+      "passwordHint": "At least {min} characters.",
+      "terms": "I accept the terms of use and the privacy notice.",
+      "haveAccount": "Already have an account?",
+      "checkTitle": "Check your email",
+      "checkBody": "We sent a confirmation link to {email}. Open it to activate your account.",
+      "toLogin": "Back to sign in"
+    },
+    "verify": {
+      "working": "Confirming your email…",
+      "done": "Email confirmed",
+      "failed": "This link did not work",
+      "workingBody": "One moment.",
+      "failedBody": "This link is invalid or has expired. Request a new one.",
+      "goLogin": "Go to sign in"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "intro": "Enter your email and we will send you a link to choose a new password.",
+      "submit": "Send reset link",
+      "sentTitle": "Check your email",
+      "sentBody": "If an account exists for {email}, a reset link is on its way. It works for one hour."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "newPassword": "New password",
+      "submit": "Save new password",
+      "done": "Your password was changed",
+      "askAgain": "Request a new link"
+    },
+    "devInbox": {
+      "title": "Dev inbox",
+      "intro": "While email sending is not connected, messages from Where2Open appear here.",
+      "badge": "Development only",
+      "email": "Email address",
+      "load": "Show messages",
+      "empty": "No messages for this address yet.",
+      "disabled": "The dev inbox is turned off on this server.",
+      "open": "Open the dev inbox",
+      "openLink": "Open the link",
+      "note": "No real email is sent in this version. Your confirmation link is in the dev inbox."
+    }
+  },
+  "Landing": {
+    "nav": {
+      "pricing": "Pricing",
+      "login": "Sign in",
+      "register": "Get started",
+      "dashboard": "Dashboard"
+    },
+    "hero": {
+      "title": "Find where your business should open",
+      "body": "Compare candidate sites in Phnom Penh using open data on population, competitors, roads and nearby places. Clear scores, with the data behind every number.",
+      "cta": "Get started free",
+      "secondary": "See plans"
+    },
+    "how": {
+      "title": "How it works",
+      "s1": {
+        "title": "Describe your business",
+        "body": "Pick a business type and the area you are considering."
+      },
+      "s2": {
+        "title": "Compare sites",
+        "body": "Drop pins on the map. Each site gets a score from open data, and missing data is shown, never guessed."
+      },
+      "s3": {
+        "title": "Decide with evidence",
+        "body": "Ask the advisor why a site scores as it does. It only explains numbers from your analysis."
+      }
+    },
+    "trust": {
+      "title": "Suitability, not a sales forecast",
+      "body": "Scores show how well a site fits your business type using public data. They are a starting point for a site visit, not a promise of revenue. Map data © OpenStreetMap contributors; population from WorldPop."
+    },
+    "footer": "Where2Open · Built on open data for small businesses in Phnom Penh"
+  },
+  "Pricing": {
+    "title": "Plans",
+    "intro": "Start free. Upgrade when you need more analyses.",
+    "concept": "Concept: no online payment in this version",
+    "note": "Plans are managed by request. When you need more, you send an upgrade request and the team activates your plan. Prices are not published yet.",
+    "free": {
+      "name": "Free",
+      "tagline": "To try Where2Open on your first sites.",
+      "f1": "A limited number of analyses",
+      "f2": "Map, scores and the data panel",
+      "f3": "Compare up to 3 sites",
+      "cta": "Start free"
+    },
+    "business": {
+      "name": "Business",
+      "tagline": "For owners comparing many locations.",
+      "f1": "A larger analysis quota",
+      "f2": "Saved favorites and notes",
+      "f3": "Reports in PDF and CSV",
+      "f4": "Priority help",
+      "cta": "Request an upgrade"
+    }
+  },
+  "Planned": {
+    "badge": "Planned · {task}",
+    "note": "This page is part of the next build phase. The screen and its data are not available yet.",
+    "pages": {
+      "favorites": {
+        "title": "Favorites",
+        "body": "Saved locations with their scores and your notes, ready to open or compare."
+      },
+      "reports": {
+        "title": "Reports",
+        "body": "Versioned reports from a finished analysis, as PDF and CSV, with sources and limitations."
+      },
+      "help": {
+        "title": "Help",
+        "body": "FAQ, contact, and a way to report incorrect data."
+      }
+    }
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome, {name}.",
+    "create": "New analysis",
+    "listTitle": "Your analyses",
+    "planned": "Saved list: planned",
+    "emptyTitle": "Create your first analysis",
+    "emptyBody": "Describe your business, choose an area and save it as a draft you can finish later.",
+    "stepsTitle": "How to start",
+    "steps": {
+      "s1": "Choose New analysis and describe your business.",
+      "s2": "Answer the four steps. Your answers are saved as you go.",
+      "s3": "Review it and press Generate. You can leave while it runs, and it shows here when it is done."
+    },
+    "plan": "Your plan: {plan}",
+    "managePlan": "Manage plan",
+    "loading": "Loading your analyses…",
+    "loadFailed": "Could not load your analyses.",
+    "draft": "Draft",
+    "draftStep": "Step {step} of {total}",
+    "updated": "updated {date}",
+    "continue": "Continue",
+    "open": "Open",
+    "runningPercent": "running, {percent}%",
+    "bestScore": "best site scores {score}",
+    "status": {
+      "draft": "Draft",
+      "queued": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "archived": "Archived"
+    }
+  },
+  "Onboarding": {
+    "title": "Set up your workspace",
+    "intro": "Two quick choices. You can change them later in Settings.",
+    "language": "Language",
+    "interests": "Business types you care about",
+    "interestsHint": "Choose up to {max}. This only sets your starting view.",
+    "guideTitle": "How an analysis works",
+    "guide": {
+      "g1": "You choose a business type and click a location.",
+      "g2": "Where2Open scores five factors from open data. A factor with no data is left out and the others are re-weighted.",
+      "g3": "Every score shows its sources, so you can check it."
+    },
+    "submit": "Continue to dashboard"
+  },
+  "Settings": {
+    "title": "Settings",
+    "profile": {
+      "title": "Profile",
+      "language": "Language",
+      "emailNote": "Signed in as {email}. Changing the email address is planned.",
+      "save": "Save profile",
+      "saved": "Profile saved."
+    },
+    "password": {
+      "title": "Password",
+      "current": "Current password",
+      "new": "New password",
+      "submit": "Change password",
+      "done": "Password changed. Other devices were signed out.",
+      "wrong": "The current password is not correct."
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "intro": "Devices signed in to your account. Sign out any you do not recognise.",
+      "current": "This device",
+      "revoke": "Sign out",
+      "lastSeen": "last active {date}",
+      "unknownDevice": "Unknown device",
+      "failed": "Could not load your sessions."
+    }
+  },
+  "Subscription": {
+    "title": "Subscription",
+    "current": "Current plan: {plan}",
+    "lapsed": "Your paid plan ended. You are back on Free.",
+    "until": "Active until {date}",
+    "used": "{used} of {quota} analyses used this month",
+    "usedUnlimited": "{used} analyses this month",
+    "meterLabel": "Analyses used this month",
+    "resets": "The count resets on {date}.",
+    "planNames": {
+      "free": "Free",
+      "business": "Business",
+      "enterprise": "Enterprise"
+    },
+    "features": {
+      "analyses_limited": "A limited number of analyses each month",
+      "map_and_scores": "Map, scores and the data panel",
+      "compare_three": "Compare up to 3 sites",
+      "analyses_larger": "A larger monthly analysis quota",
+      "favorites_notes": "Saved favorites and notes",
+      "reports_pdf_csv": "Reports in PDF and CSV",
+      "priority_help": "Priority help",
+      "custom_quota": "A quota agreed with you",
+      "contact_us": "Contact the team to set it up"
+    },
+    "request": {
+      "title": "Need more analyses?",
+      "intro": "Send an upgrade request. The team reviews it and activates your plan for an agreed period.",
+      "plan": "Plan you want",
+      "message": "Anything we should know? (optional)",
+      "submit": "Send upgrade request",
+      "waiting": "Your request for {plan} is waiting for a decision.",
+      "cancel": "Cancel request",
+      "top": "You are on the highest plan."
+    },
+    "noPayment": "Concept: there is no online payment in this version. Payment is arranged with the team outside the app, and your plan only changes when the team activates it.",
+    "history": "Your requests",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Not approved",
+      "cancelled": "Cancelled"
+    },
+    "errors": {
+      "load": "Could not load your subscription.",
+      "pending": "You already have a request waiting for a decision."
+    }
+  },
+  "Admin": {
+    "title": "Admin",
+    "queue": "Upgrade requests waiting",
+    "empty": "No requests are waiting.",
+    "wants": "Wants {to} (now {from}) · sent {date}",
+    "expires": "Active until",
+    "note": "Note",
+    "approve": "Approve and activate",
+    "reject": "Reject",
+    "rejectNeedsNote": "Write a note to reject.",
+    "failed": "Could not complete that. Reload the list and try again.",
+    "noAccess": "You do not have access to this page."
+  },
+  "Wizard": {
+    "newTitle": "New analysis",
+    "newIntro": "Start with the basics. You can leave at any time and finish the draft later.",
+    "name": "Business name",
+    "type": "Business type",
+    "typeIs": "Business type:",
+    "existing": "Use a business you already added",
+    "existingNone": "A new business",
+    "create": "Create draft and continue",
+    "cancelNew": "Cancel",
+    "stepsLabel": "Steps",
+    "stepOf": "Step {n} of {total}",
+    "steps": {
+      "business": "Business",
+      "customers": "Customers",
+      "budget": "Budget",
+      "area": "Area",
+      "preferences": "Preferences",
+      "review": "Review"
+    },
+    "heading": {
+      "business": "Your business",
+      "customers": "Who are your customers?",
+      "budget": "What is your budget?",
+      "area": "Where do you want to look?",
+      "preferences": "Optional preferences",
+      "review": "Review your draft"
+    },
+    "back": "Back",
+    "next": "Next",
+    "toReview": "Review",
+    "cancel": "Save and close",
+    "saving": "Saving…",
+    "saved": "All changes saved",
+    "saveFailed": "Could not save. Your changes stay on this page. Check your connection.",
+    "notFound": "This analysis was not found.",
+    "loadFailed": "Could not load this analysis.",
+    "notEditable": "This analysis can no longer be edited.",
+    "toDashboard": "Back to the dashboard",
+    "draftLimit": "You have reached the draft limit. Finish or delete a draft first.",
+    "errors": {
+      "name_required": "Enter a name.",
+      "customers_required": "Choose or add at least one customer group.",
+      "budget_number": "Enter a number, for example 20000.",
+      "budget_range": "The highest amount must not be below the lowest."
+    },
+    "customers": {
+      "legend": "Pick the groups you want to serve, or add your own (up to 8).",
+      "placeholder": "Another group, for example tourists",
+      "customLabel": "Add a customer group",
+      "add": "Add",
+      "remove": "Remove {name}"
+    },
+    "segments": {
+      "students": "Students",
+      "office_workers": "Office workers"
+    },
+    "budget": {
+      "intro": "A rough range for what you can invest. Leave it blank if you are not sure yet.",
+      "min": "Lowest",
+      "max": "Highest",
+      "currency": "Currency",
+      "hint": "The budget is saved with your business and is not used for scoring yet."
+    },
+    "area": {
+      "city": "City",
+      "cityName": "Phnom Penh",
+      "district": "District",
+      "whole": "The whole city",
+      "comingTitle": "More cities are coming",
+      "comingBody": "Only Phnom Penh has enough open data today. Tell us which city you need and we will let you know.",
+      "notify": "Notify me",
+      "onWaitlist": "On the list ✓"
+    },
+    "prefs": {
+      "intro": "Everything here is optional.",
+      "radius": "Catchment radius",
+      "note": "A note for yourself",
+      "notePlaceholder": "For example: near a university, parking is important"
+    },
+    "review": {
+      "notSet": "Not set",
+      "missing": "These steps still need an answer before you can run the analysis:",
+      "saveDraft": "Save as draft",
+      "generate": "Generate analysis",
+      "generateNote": "A run uses one analysis from your monthly plan. A run that fails or is cancelled does not.",
+      "generating": "Starting…",
+      "quotaTitle": "You have used this month's analyses",
+      "quotaBody": "Your plan has no analyses left until next month. You can ask for more on the Subscription page.",
+      "upgrade": "Go to Subscription",
+      "generateFailed": "Could not start the analysis. Your draft is safe. Try again."
+    },
+    "delete": {
+      "trigger": "Delete draft",
+      "title": "Delete this draft?",
+      "body": "The draft and the answers you saved will be removed.",
+      "keep": "Keep it",
+      "confirm": "Delete"
+    }
+  },
+  "Coverage": {
+    "title": "Data coverage for this area",
+    "checking": "Checking the data…",
+    "failed": "Could not check the data coverage.",
+    "summary": "{area}, about {km2} km². Counted from the open datasets loaded in Where2Open.",
+    "level": {
+      "high": "High coverage",
+      "medium": "Medium coverage",
+      "low": "Low coverage"
+    },
+    "status": {
+      "ok": "Enough",
+      "thin": "Thin",
+      "missing": "Missing"
+    },
+    "col": {
+      "dataset": "Dataset",
+      "amount": "Amount",
+      "status": "Status",
+      "source": "Source and date"
+    },
+    "datasets": {
+      "places": "Mapped places",
+      "roads": "Major roads",
+      "population": "Population",
+      "water": "Water layer",
+      "competitors": "Places like yours"
+    },
+    "units": {
+      "places": "{count} places",
+      "km": "{count} km",
+      "people": "{count} people",
+      "bodies": "{count} water bodies"
+    },
+    "missing": "Missing or too thin to rely on: {list}. Scores that need this data will leave it out and say so.",
+    "notes": {
+      "stale": "Some data is more than a year old.",
+      "major_roads_only": "Only major roads are mapped, so local streets are not counted."
+    },
+    "grid": {
+      "title": "Candidate sites",
+      "building": "Building the candidate grid…",
+      "failed": "Could not build the candidate grid.",
+      "body": "About {kept} of {total} {cell} m cells are usable. {water} were removed for water and {noRoad} for having no major road within {access} m.",
+      "noWater": "The water layer is not loaded, so cells on water were not removed."
+    }
+  },
+  "Run": {
+    "loading": "Loading the analysis…",
+    "notFound": "This analysis was not found.",
+    "loadFailed": "Could not load this analysis.",
+    "toDashboard": "Back to the dashboard",
+    "status": {
+      "draft": "Draft",
+      "queued": "Waiting",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "archived": "Archived"
+    },
+    "queued": "Waiting for a free worker…",
+    "running": "Analysing candidate sites…",
+    "progressLabel": "Analysis progress",
+    "percent": "{percent}% complete",
+    "stages": {
+      "grid": "Build the candidate grid and remove water and sites without road access",
+      "evidence": "Collect competitors, places, roads and population for every site",
+      "score": "Score every site",
+      "rank": "Rank and keep the best, well-spaced sites",
+      "details": "Prepare the evidence for each top site"
+    },
+    "leave": "You can leave this page. The analysis keeps running and its status shows on the dashboard.",
+    "cancel": "Cancel analysis",
+    "done": "Analysis finished",
+    "coverage": {
+      "high": "High data coverage",
+      "medium": "Medium data coverage",
+      "low": "Low data coverage"
+    },
+    "summary": "{scored} of {kept} usable sites scored (from {total} grid cells). The best {top} are listed below.",
+    "best": "Best site scores {score} out of 100.",
+    "sitesTitle": "Top sites",
+    "loadingSites": "Loading the top sites…",
+    "sitesFailed": "Could not load the top sites.",
+    "col": {
+      "rank": "Rank",
+      "area": "District",
+      "place": "Location",
+      "score": "Score",
+      "confidence": "Data confidence"
+    },
+    "confidence": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "nextPhase": "Site details, live weights, comparison and the advisor arrive in the next phases.",
+    "failed": "The analysis could not finish",
+    "errors": {
+      "datasets_missing": "A required dataset is not loaded on this server.",
+      "no_candidates": "No usable sites were found in the chosen area. Try a larger area.",
+      "no_scores": "No site had enough data to be scored.",
+      "stalled": "The analysis stopped responding and was ended.",
+      "internal_error": "Something went wrong on our side. Try again in a moment."
+    },
+    "noQuotaUsed": "This did not use any of your monthly analyses.",
+    "cancelled": "This analysis was cancelled",
+    "editCopy": "Edit as a new draft"
+  },
+  "Notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "markRead": "Mark as read",
+    "open": "Open",
+    "loading": "Loading notifications…",
+    "failed": "Could not load your notifications.",
+    "empty": "Nothing yet",
+    "emptyBody": "You will see here when an analysis finishes or fails, and when you are close to your monthly limit.",
+    "emailNote": "Email notices are planned. For now they appear here.",
+    "types": {
+      "run_done": "Your analysis \"{name}\" is finished. The best site scores {score}.",
+      "run_failed": "Your analysis \"{name}\" could not finish. It did not use any of your monthly analyses.",
+      "run_cancelled": "Your analysis \"{name}\" was cancelled. It did not use any of your monthly analyses.",
+      "quota_80": "You have used {used} of your {quota} analyses this month.",
+      "quota_100": "You have used all {quota} analyses this month. Ask for more on the Subscription page."
+    }
+  }
+}

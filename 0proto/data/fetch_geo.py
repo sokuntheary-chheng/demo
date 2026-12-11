@@ -1,4 +1,4 @@
-"""Fetch real OSM geometry for the UrbanScope layers (data-prep, not runtime).
+"""Fetch real OSM geometry for the Where2Open layers (data-prep, not runtime).
 
 Outputs (bundled into index.html so the app works offline):
   geo_points.json   - facility + competitor POIs within 1000 m of each site,
@@ -42,7 +42,7 @@ def post(query, timeout=90):
     req = urllib.request.Request(
         ENDPOINT, data=body,
         headers={"Content-Type": "application/x-www-form-urlencoded",
-                 "User-Agent": "UrbanScope-prototype-dataprep/1.0"})
+                 "User-Agent": "Where2Open-prototype-dataprep/1.0"})
     last = None
     for attempt in range(1, RETRIES + 1):
         try:

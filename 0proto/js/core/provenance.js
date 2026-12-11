@@ -1,4 +1,4 @@
-/* UrbanScope foundation — data provenance.
+/* Where2Open foundation — data provenance.
  *
  * Every value the UI shows belongs to exactly one CLASS and one MODE:
  *   class: open        sourced data (OSM, WorldPop, boundaries) — read-only for users
@@ -17,7 +17,7 @@
   var CLASSES = {
     open: { label: "Open data", short: "Open", icon: "◎", hint: "Sourced from an open dataset. Read-only." },
     user: { label: "Your data", short: "Yours", icon: "✎", hint: "Entered by you or your team." },
-    calculated: { label: "Calculated", short: "Calc", icon: "∑", hint: "Computed by UrbanScope from the inputs shown." }
+    calculated: { label: "Calculated", short: "Calc", icon: "∑", hint: "Computed by Where2Open from the inputs shown." }
   };
   var MODES = {
     live: "Live", cached: "Cached", bundled: "Bundled snapshot",

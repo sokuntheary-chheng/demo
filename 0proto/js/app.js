@@ -1,4 +1,4 @@
-/* UrbanScope — application shell.
+/* Where2Open — application shell.
  *
  * Everything product-specific lives in js/core (data + logic) and js/ui (screens). This file is only the
  * shell around them: navigation, dialogs, sign-in/out, the assistant chat, settings, and the one

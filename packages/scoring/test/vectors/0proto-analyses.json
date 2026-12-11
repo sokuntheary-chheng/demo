@@ -1,0 +1,9822 @@
+{
+ "source": "0proto js/core/scoring.js (urbanscope-5f-v1)",
+ "generatedAt": "2026-12-09",
+ "cases": [
+  {
+   "name": "bkk1-st282 r=500 specialty_cafe",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 16155.456000000002,
+    "target": {
+     "configured": true,
+     "count": 56,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 18,
+      "p98": 39,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 37,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 7597.734551518045,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 6,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 467,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 81,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 51,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st282 r=500 coworking",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 16155.456000000002,
+    "target": {
+     "configured": true,
+     "count": 84,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 27,
+      "p98": 62,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 1,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 1,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 7597.734551518045,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 6,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 467,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 88,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st282 r=500 custom_no_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 16155.456000000002,
+    "target": {
+     "configured": false,
+     "count": 497,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 37,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 7597.734551518045,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 6,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 467,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 74,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 51,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st282 r=500 custom_with_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 16155.456000000002,
+    "target": {
+     "configured": true,
+     "count": 8,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 2,
+      "p90": 5,
+      "p98": 11,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 37,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 7597.734551518045,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 6,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 467,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 78,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 51,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st282 r=1000 specialty_cafe",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 66809.36,
+    "target": {
+     "configured": true,
+     "count": 163,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 30,
+      "p90": 69,
+      "p98": 139,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 116,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 23186.69019069425,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 20,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1220,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 84,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 68,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st282 r=1000 coworking",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 66809.36,
+    "target": {
+     "configured": true,
+     "count": 246,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 31,
+      "p90": 88,
+      "p98": 215,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 2,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 2,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 23186.69019069425,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 20,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1220,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 88,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st282 r=1000 custom_no_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 66809.36,
+    "target": {
+     "configured": false,
+     "count": 1330,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 116,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 23186.69019069425,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 20,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1220,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 78,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 68,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st282 r=1000 custom_with_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 66809.36,
+    "target": {
+     "configured": true,
+     "count": 31,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 19,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 116,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 23186.69019069425,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 20,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1220,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 83,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 68,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st282 r=2000 specialty_cafe",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 284130.592,
+    "target": {
+     "configured": true,
+     "count": 376,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 29,
+      "p75": 121,
+      "p90": 246,
+      "p98": 374,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 284,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 85520.93051974293,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 83,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 3407,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 92,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 82,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 93,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st282 r=2000 coworking",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 284130.592,
+    "target": {
+     "configured": true,
+     "count": 580,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 27,
+      "p75": 152,
+      "p90": 376,
+      "p98": 565,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 3,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 2,
+      "p98": 3,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 85520.93051974293,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 83,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 3407,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 91,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 82,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st282 r=2000 custom_no_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 284130.592,
+    "target": {
+     "configured": false,
+     "count": 3830,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 284,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 85520.93051974293,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 83,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 3407,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 89,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 82,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 93,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st282 r=2000 custom_with_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 284130.592,
+    "target": {
+     "configured": true,
+     "count": 87,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 11,
+      "p75": 41,
+      "p90": 71,
+      "p98": 97,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 284,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 48.427407723270115,
+      "classIndex": 4
+     },
+     "roadLengthM": 85520.93051974293,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 83,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 3407,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 91,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 82,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 93,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=500 specialty_cafe",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 27907.728000000003,
+    "target": {
+     "configured": true,
+     "count": 22,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 18,
+      "p98": 39,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 38,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 3001.320062758444,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 2,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 310,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 79,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 97,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 85,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 50,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 62,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=500 coworking",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 27907.728000000003,
+    "target": {
+     "configured": true,
+     "count": 51,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 27,
+      "p98": 62,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 1,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 3001.320062758444,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 2,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 310,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 89,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 97,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 62,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=500 custom_no_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 27907.728000000003,
+    "target": {
+     "configured": false,
+     "count": 333,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 38,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 3001.320062758444,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 2,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 310,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 77,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 97,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 50,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 62,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=500 custom_with_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 27907.728000000003,
+    "target": {
+     "configured": true,
+     "count": 10,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 2,
+      "p90": 5,
+      "p98": 11,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 38,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 3001.320062758444,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 2,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 310,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 82,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 97,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 96,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 50,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 62,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=1000 specialty_cafe",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 112684.20799999996,
+    "target": {
+     "configured": true,
+     "count": 74,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 30,
+      "p90": 69,
+      "p98": 139,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 68,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 19560.90174556718,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 13,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 619,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 88,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 94,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 87,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 92,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 90,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=1000 coworking",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 112684.20799999996,
+    "target": {
+     "configured": true,
+     "count": 122,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 31,
+      "p90": 88,
+      "p98": 215,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 2,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 19560.90174556718,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 13,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 619,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 88,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 94,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 90,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 90,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=1000 custom_no_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 112684.20799999996,
+    "target": {
+     "configured": false,
+     "count": 688,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 68,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 19560.90174556718,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 13,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 619,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 89,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 94,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 92,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 90,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=1000 custom_with_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 112684.20799999996,
+    "target": {
+     "configured": true,
+     "count": 21,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 19,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 68,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 19560.90174556718,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 13,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 619,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 89,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 94,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 92,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 90,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=2000 specialty_cafe",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 365805.792,
+    "target": {
+     "configured": true,
+     "count": 256,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 29,
+      "p75": 121,
+      "p90": 246,
+      "p98": 374,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 164,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 67266.9808788834,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 68,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1687,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 93,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 94,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=2000 coworking",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 365805.792,
+    "target": {
+     "configured": true,
+     "count": 352,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 27,
+      "p75": 152,
+      "p90": 376,
+      "p98": 565,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 1,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 2,
+      "p98": 3,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 67266.9808788834,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 68,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1687,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 91,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 93,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=2000 custom_no_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 365805.792,
+    "target": {
+     "configured": false,
+     "count": 1933,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 164,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 67266.9808788834,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 68,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1687,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 92,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "ttp-st155 r=2000 custom_with_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 365805.792,
+    "target": {
+     "configured": true,
+     "count": 72,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 11,
+      "p75": 41,
+      "p90": 71,
+      "p98": 97,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 164,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 74.63626180234722,
+      "classIndex": 4
+     },
+     "roadLengthM": 67266.9808788834,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 68,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1687,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 93,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 94,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=500 specialty_cafe",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 13322.348000000002,
+    "target": {
+     "configured": true,
+     "count": 24,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 18,
+      "p98": 39,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 7,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 4056.6452746029104,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 98,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 80,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 70,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 87,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 66,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=500 coworking",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 13322.348000000002,
+    "target": {
+     "configured": true,
+     "count": 25,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 27,
+      "p98": 62,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 1,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 4056.6452746029104,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 98,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 73,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 70,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 66,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=500 custom_no_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 13322.348000000002,
+    "target": {
+     "configured": false,
+     "count": 117,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 7,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 4056.6452746029104,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 98,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 78,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 70,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 66,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=500 custom_with_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 13322.348000000002,
+    "target": {
+     "configured": true,
+     "count": 7,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 2,
+      "p90": 5,
+      "p98": 11,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 7,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 4056.6452746029104,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 98,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 79,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 70,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 84,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 66,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=1000 specialty_cafe",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 47752.040000000015,
+    "target": {
+     "configured": true,
+     "count": 77,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 30,
+      "p90": 69,
+      "p98": 139,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 34,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 19479.657052786468,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 6,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 273,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 79,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 61,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 68,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=1000 coworking",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 47752.040000000015,
+    "target": {
+     "configured": true,
+     "count": 85,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 31,
+      "p90": 88,
+      "p98": 215,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 2,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 19479.657052786468,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 6,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 273,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 73,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 61,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 68,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=1000 custom_no_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 47752.040000000015,
+    "target": {
+     "configured": false,
+     "count": 344,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 34,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 19479.657052786468,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 6,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 273,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 76,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 61,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 68,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=1000 custom_with_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 47752.040000000015,
+    "target": {
+     "configured": true,
+     "count": 35,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 19,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 34,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 19479.657052786468,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 6,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 273,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 82,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 61,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 68,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=2000 specialty_cafe",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 229833.49999999997,
+    "target": {
+     "configured": true,
+     "count": 144,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 29,
+      "p75": 121,
+      "p90": 246,
+      "p98": 374,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 79,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 75834.41263227485,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 50,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 753,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 78,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 84,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=2000 coworking",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 229833.49999999997,
+    "target": {
+     "configured": true,
+     "count": 179,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 27,
+      "p75": 152,
+      "p90": 376,
+      "p98": 565,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 2,
+      "p98": 3,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 75834.41263227485,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 50,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 753,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 77,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 82,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=2000 custom_no_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 229833.49999999997,
+    "target": {
+     "configured": false,
+     "count": 955,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 79,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 75834.41263227485,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 50,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 753,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 76,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "tk-st315 r=2000 custom_with_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 229833.49999999997,
+    "target": {
+     "configured": true,
+     "count": 59,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 11,
+      "p75": 41,
+      "p90": 71,
+      "p98": 97,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 79,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 85.71530958015157,
+      "classIndex": 4
+     },
+     "roadLengthM": 75834.41263227485,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 50,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 753,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 79,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 89,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=500 specialty_cafe",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 23639.464,
+    "target": {
+     "configured": true,
+     "count": 12,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 18,
+      "p98": 39,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 30,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 4255.487247409197,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 0,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 251,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 74,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 70,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 62,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 51,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=500 coworking",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 23639.464,
+    "target": {
+     "configured": true,
+     "count": 41,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 27,
+      "p98": 62,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 1,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 4255.487247409197,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 0,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 251,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 83,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 90,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 51,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=500 custom_no_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 23639.464,
+    "target": {
+     "configured": false,
+     "count": 278,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 30,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 4255.487247409197,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 0,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 251,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 75,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 62,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 51,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=500 custom_with_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 23639.464,
+    "target": {
+     "configured": true,
+     "count": 3,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 2,
+      "p90": 5,
+      "p98": 11,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 30,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 4255.487247409197,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 0,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 251,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 70,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 56,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 62,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 51,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 91,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=1000 specialty_cafe",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 67568.99200000001,
+    "target": {
+     "configured": true,
+     "count": 77,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 30,
+      "p90": 69,
+      "p98": 139,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 81,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 17921.951663453794,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 12,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1027,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 83,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 85,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 97,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=1000 coworking",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 67568.99200000001,
+    "target": {
+     "configured": true,
+     "count": 142,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 31,
+      "p90": 88,
+      "p98": 215,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 2,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 17921.951663453794,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 12,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1027,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 84,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 92,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 97,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=1000 custom_no_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 67568.99200000001,
+    "target": {
+     "configured": false,
+     "count": 1119,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 81,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 17921.951663453794,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 12,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1027,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 82,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 85,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 97,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=1000 custom_with_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 67568.99200000001,
+    "target": {
+     "configured": true,
+     "count": 18,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 19,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 81,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 17921.951663453794,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 12,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1027,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 82,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 85,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 97,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=2000 specialty_cafe",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 206654.60799999992,
+    "target": {
+     "configured": true,
+     "count": 279,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 29,
+      "p75": 121,
+      "p90": 246,
+      "p98": 374,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 216,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 71124.79898109328,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 78,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 2891,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 87,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 65,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=2000 coworking",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 206654.60799999992,
+    "target": {
+     "configured": true,
+     "count": 444,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 27,
+      "p75": 152,
+      "p90": 376,
+      "p98": 565,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 3,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 2,
+      "p98": 3,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 71124.79898109328,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 78,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 2891,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 84,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 65,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 96,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=2000 custom_no_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 206654.60799999992,
+    "target": {
+     "configured": false,
+     "count": 3252,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 216,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 71124.79898109328,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 78,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 2891,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 84,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 65,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "riverside-st178 r=2000 custom_with_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 206654.60799999992,
+    "target": {
+     "configured": true,
+     "count": 55,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 11,
+      "p75": 41,
+      "p90": 71,
+      "p98": 97,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 216,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 12.370442624241134,
+      "classIndex": 4
+     },
+     "roadLengthM": 71124.79898109328,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 78,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 2891,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 85,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 65,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=500 specialty_cafe",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 4210.272000000001,
+    "target": {
+     "configured": true,
+     "count": 4,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 18,
+      "p98": 39,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 4,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 6908.025492389006,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 0,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 55,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 53,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 27,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 44,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 58,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 66,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=500 coworking",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 4210.272000000001,
+    "target": {
+     "configured": true,
+     "count": 8,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 27,
+      "p98": 62,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 1,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 6908.025492389006,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 0,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 55,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 48,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 27,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 53,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 58,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 66,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=500 custom_no_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 4210.272000000001,
+    "target": {
+     "configured": false,
+     "count": 87,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 4,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 6908.025492389006,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 0,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 55,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 56,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 27,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 58,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 66,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=500 custom_with_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 4210.272000000001,
+    "target": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 2,
+      "p90": 5,
+      "p98": 11,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 4,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 6908.025492389006,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 0,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 55,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 42,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 27,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 0,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 58,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 66,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=1000 specialty_cafe",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 13696.895999999997,
+    "target": {
+     "configured": true,
+     "count": 24,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 30,
+      "p90": 69,
+      "p98": 139,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 8,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 13985.262458549076,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 1,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 121,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 47,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 12,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 65,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 40,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 62,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 67,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=1000 coworking",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 13696.895999999997,
+    "target": {
+     "configured": true,
+     "count": 28,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 31,
+      "p90": 88,
+      "p98": 215,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 2,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 13985.262458549076,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 1,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 121,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 48,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 12,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 63,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 62,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 67,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=1000 custom_no_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 13696.895999999997,
+    "target": {
+     "configured": false,
+     "count": 204,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 8,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 13985.262458549076,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 1,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 121,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 40,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 12,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 40,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 62,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 67,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=1000 custom_with_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 13696.895999999997,
+    "target": {
+     "configured": true,
+     "count": 4,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 19,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 8,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 13985.262458549076,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 1,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 121,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 42,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 12,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 46,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 40,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 62,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 67,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=2000 specialty_cafe",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 84753.27599999994,
+    "target": {
+     "configured": true,
+     "count": 136,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 29,
+      "p75": 121,
+      "p90": 246,
+      "p98": 374,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 82,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 37794.290043005356,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 15,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 898,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 64,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 18,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 69,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=2000 coworking",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 84753.27599999994,
+    "target": {
+     "configured": true,
+     "count": 192,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 27,
+      "p75": 152,
+      "p90": 376,
+      "p98": 565,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 2,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 2,
+      "p98": 3,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 37794.290043005356,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 15,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 898,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 60,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 18,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 69,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=2000 custom_no_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 84753.27599999994,
+    "target": {
+     "configured": false,
+     "count": 1079,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 82,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 37794.290043005356,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 15,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 898,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 57,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 18,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 69,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "kohpich-elysee r=2000 custom_with_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 84753.27599999994,
+    "target": {
+     "configured": true,
+     "count": 25,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 11,
+      "p75": 41,
+      "p90": 71,
+      "p98": 97,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 82,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 9.283101237285624,
+      "classIndex": 3
+     },
+     "roadLengthM": 37794.290043005356,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 15,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 898,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 61,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 18,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 79,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 69,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=500 specialty_cafe",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 15547.440000000002,
+    "target": {
+     "configured": true,
+     "count": 32,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 18,
+      "p98": 39,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 23,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 4998.984822806084,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 4,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 204,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 81,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 75,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 70,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=500 coworking",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 15547.440000000002,
+    "target": {
+     "configured": true,
+     "count": 49,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 27,
+      "p98": 62,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 1,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 4998.984822806084,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 4,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 204,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 83,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 94,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 70,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=500 custom_no_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 15547.440000000002,
+    "target": {
+     "configured": false,
+     "count": 230,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 23,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 4998.984822806084,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 4,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 204,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 77,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 75,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 70,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=500 custom_with_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 15547.440000000002,
+    "target": {
+     "configured": true,
+     "count": 6,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 2,
+      "p90": 5,
+      "p98": 11,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 23,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 4998.984822806084,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 4,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 204,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 77,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 76,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 78,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 75,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 70,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=1000 specialty_cafe",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 79960.42800000001,
+    "target": {
+     "configured": true,
+     "count": 140,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 30,
+      "p90": 69,
+      "p98": 139,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 121,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 23048.239140098784,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 12,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1233,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 85,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 66,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=1000 coworking",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 79960.42800000001,
+    "target": {
+     "configured": true,
+     "count": 236,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 31,
+      "p90": 88,
+      "p98": 215,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 2,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 2,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 23048.239140098784,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 12,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1233,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 89,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=1000 custom_no_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 79960.42800000001,
+    "target": {
+     "configured": false,
+     "count": 1361,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 121,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 23048.239140098784,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 12,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1233,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 79,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 66,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=1000 custom_with_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 79960.42800000001,
+    "target": {
+     "configured": true,
+     "count": 27,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 19,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 121,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 23048.239140098784,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 12,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1233,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 83,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 94,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 66,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=2000 specialty_cafe",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 246394.90399999998,
+    "target": {
+     "configured": true,
+     "count": 351,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 29,
+      "p75": 121,
+      "p90": 246,
+      "p98": 374,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 259,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 85759.82047374615,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 92,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 3328,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 90,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=2000 coworking",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 246394.90399999998,
+    "target": {
+     "configured": true,
+     "count": 536,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 27,
+      "p75": 152,
+      "p90": 376,
+      "p98": 565,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 4,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 2,
+      "p98": 3,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 85759.82047374615,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 92,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 3328,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 88,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=2000 custom_no_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 246394.90399999998,
+    "target": {
+     "configured": false,
+     "count": 3751,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 259,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 85759.82047374615,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 92,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 3328,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 86,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "norodom-st240 r=2000 custom_with_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 246394.90399999998,
+    "target": {
+     "configured": true,
+     "count": 77,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 11,
+      "p75": 41,
+      "p90": 71,
+      "p98": 97,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 259,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 79.18950312311195,
+      "classIndex": 4
+     },
+     "roadLengthM": 85759.82047374615,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 92,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 3328,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 89,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 74,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 83,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=500 specialty_cafe",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 2683.055999999999,
+    "target": {
+     "configured": true,
+     "count": 4,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 18,
+      "p98": 39,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 2807.7260569084515,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 26,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 35,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 11,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 44,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 13,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 54,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=500 coworking",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 2683.055999999999,
+    "target": {
+     "configured": true,
+     "count": 4,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 27,
+      "p98": 62,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 1,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 2807.7260569084515,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 26,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 39,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 11,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 39,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 54,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=500 custom_no_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 2683.055999999999,
+    "target": {
+     "configured": false,
+     "count": 31,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 2807.7260569084515,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 26,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 32,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 11,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 13,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 54,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=500 custom_with_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 2683.055999999999,
+    "target": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 2,
+      "p90": 5,
+      "p98": 11,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 2807.7260569084515,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 26,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 24,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 11,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 0,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 13,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 54,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=1000 specialty_cafe",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 10764.067999999996,
+    "target": {
+     "configured": true,
+     "count": 9,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 30,
+      "p90": 69,
+      "p98": 139,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 4,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 9259.435822348112,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 70,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 35,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 3,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 47,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 17,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 67,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 60,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=1000 coworking",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 10764.067999999996,
+    "target": {
+     "configured": true,
+     "count": 12,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 31,
+      "p90": 88,
+      "p98": 215,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 2,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 9259.435822348112,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 70,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 40,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 3,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 48,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 67,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 60,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=1000 custom_no_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 10764.067999999996,
+    "target": {
+     "configured": false,
+     "count": 81,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 4,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 9259.435822348112,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 70,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 31,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 3,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 17,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 67,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 60,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=1000 custom_with_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 10764.067999999996,
+    "target": {
+     "configured": true,
+     "count": 1,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 19,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 4,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 9259.435822348112,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 3,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 70,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 28,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 3,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 20,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 17,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 67,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 60,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=2000 specialty_cafe",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 68114.09599999998,
+    "target": {
+     "configured": true,
+     "count": 43,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 29,
+      "p75": 121,
+      "p90": 246,
+      "p98": 374,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 27,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 43466.86400490889,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 16,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 204,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 43,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 7,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 64,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 26,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 65,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=2000 coworking",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 68114.09599999998,
+    "target": {
+     "configured": true,
+     "count": 56,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 27,
+      "p75": 152,
+      "p90": 376,
+      "p98": 565,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 2,
+      "p98": 3,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 43466.86400490889,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 16,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 204,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 48,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 7,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 64,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 65,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=2000 custom_no_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 68114.09599999998,
+    "target": {
+     "configured": false,
+     "count": 268,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 27,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 43466.86400490889,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 16,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 204,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 36,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 7,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 26,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 65,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "sensok-st1003 r=2000 custom_with_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 68114.09599999998,
+    "target": {
+     "configured": true,
+     "count": 18,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 11,
+      "p75": 41,
+      "p90": 71,
+      "p98": 97,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 27,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.660631769590346,
+      "classIndex": 3
+     },
+     "roadLengthM": 43466.86400490889,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 16,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 204,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 43,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 7,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 64,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 26,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 65,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=500 specialty_cafe",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 21652.267999999996,
+    "target": {
+     "configured": true,
+     "count": 37,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 18,
+      "p98": 39,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 24,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 6276.822368649589,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 4,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 282,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 86,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 73,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 93,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=500 coworking",
+   "input": {
+    "radius": 500,
+    "typeTuned": true,
+    "population": 21652.267999999996,
+    "target": {
+     "configured": true,
+     "count": 50,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 7,
+      "p90": 27,
+      "p98": 62,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 0,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 1,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 6276.822368649589,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 4,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 282,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 88,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 95,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 93,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=500 custom_no_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 21652.267999999996,
+    "target": {
+     "configured": false,
+     "count": 304,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 24,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 6276.822368649589,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 4,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 282,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 82,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 73,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 93,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=500 custom_with_drivers",
+   "input": {
+    "radius": 500,
+    "typeTuned": false,
+    "population": 21652.267999999996,
+    "target": {
+     "configured": true,
+     "count": 11,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 1,
+      "p75": 2,
+      "p90": 5,
+      "p98": 11,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 24,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 9,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 6276.822368649589,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 2508.0788902634863,
+      "p75": 4070.32372561912,
+      "p90": 5920.659021631009,
+      "p98": 7833.550251025647,
+      "n": 400
+     },
+     "busCount": 4,
+     "busReference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 3,
+      "p90": 7,
+      "p98": 16,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 282,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 6,
+      "p75": 32,
+      "p90": 108,
+      "p98": 432,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 86,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 88,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 73,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 71,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 93,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=1000 specialty_cafe",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 73115.06,
+    "target": {
+     "configured": true,
+     "count": 138,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 30,
+      "p90": 69,
+      "p98": 139,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 97,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 23860.914752142708,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 26,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1095,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 87,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 78,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=1000 coworking",
+   "input": {
+    "radius": 1000,
+    "typeTuned": true,
+    "population": 73115.06,
+    "target": {
+     "configured": true,
+     "count": 204,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 7,
+      "p75": 31,
+      "p90": 88,
+      "p98": 215,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 2,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p98": 2,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 23860.914752142708,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 26,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1095,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 89,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 78,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 99,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=1000 custom_no_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 73115.06,
+    "target": {
+     "configured": false,
+     "count": 1187,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 97,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 23860.914752142708,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 26,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1095,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 82,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 78,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=1000 custom_with_drivers",
+   "input": {
+    "radius": 1000,
+    "typeTuned": false,
+    "population": 73115.06,
+    "target": {
+     "configured": true,
+     "count": 30,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 19,
+      "p98": 33,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 97,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 2,
+      "p75": 11,
+      "p90": 42,
+      "p98": 108,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 23860.914752142708,
+     "roadLengthReference": {
+      "p10": 0,
+      "p50": 9197.505859553754,
+      "p75": 15387.347480348997,
+      "p90": 22187.38900012512,
+      "p98": 28362.57834411116,
+      "n": 400
+     },
+     "busCount": 26,
+     "busReference": {
+      "p10": 0,
+      "p50": 3,
+      "p75": 11,
+      "p90": 24,
+      "p98": 47,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 1095,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 32,
+      "p75": 134,
+      "p90": 491,
+      "p98": 1272,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 86,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 78,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 97,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 77,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 81,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=2000 specialty_cafe",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 308471.35200000036,
+    "target": {
+     "configured": true,
+     "count": 392,
+     "citywideTotal": 1229,
+     "reference": {
+      "p10": 0,
+      "p50": 29,
+      "p75": 121,
+      "p90": 246,
+      "p98": 374,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 271,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 83250.00871128245,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 84,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 2990,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 92,
+    "confidence": "high",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 86,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 94,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 82,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=2000 coworking",
+   "input": {
+    "radius": 2000,
+    "typeTuned": true,
+    "population": 308471.35200000036,
+    "target": {
+     "configured": true,
+     "count": 573,
+     "citywideTotal": 1449,
+     "reference": {
+      "p10": 0,
+      "p50": 27,
+      "p75": 152,
+      "p90": 376,
+      "p98": 565,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 3,
+     "citywideTotal": 5,
+     "reference": {
+      "p10": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 2,
+      "p98": 3,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 83250.00871128245,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 84,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 2990,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 92,
+    "confidence": "medium",
+    "missingFactors": [
+     "competition"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 86,
+      "effectiveWeight": 0.3125
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.3125
+     },
+     "competition": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 82,
+      "effectiveWeight": 0.18749999999999997
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.18749999999999997
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=2000 custom_no_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 308471.35200000036,
+    "target": {
+     "configured": false,
+     "count": 3397,
+     "citywideTotal": null,
+     "reference": null
+    },
+    "competition": {
+     "configured": true,
+     "count": 271,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 83250.00871128245,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 84,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 2990,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 90,
+    "confidence": "medium",
+    "missingFactors": [
+     "target"
+    ],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 86,
+      "effectiveWeight": 0.3333333333333333
+     },
+     "target": {
+      "status": "missing",
+      "value": null,
+      "effectiveWeight": 0
+     },
+     "competition": {
+      "status": "real",
+      "value": 94,
+      "effectiveWeight": 0.26666666666666666
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 82,
+      "effectiveWeight": 0.19999999999999998
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.19999999999999998
+     }
+    }
+   }
+  },
+  {
+   "name": "bkk1-st57 r=2000 custom_with_drivers",
+   "input": {
+    "radius": 2000,
+    "typeTuned": false,
+    "population": 308471.35200000036,
+    "target": {
+     "configured": true,
+     "count": 97,
+     "citywideTotal": 465,
+     "reference": {
+      "p10": 0,
+      "p50": 11,
+      "p75": 41,
+      "p90": 71,
+      "p98": 97,
+      "n": 400
+     }
+    },
+    "competition": {
+     "configured": true,
+     "count": 271,
+     "citywideTotal": 642,
+     "reference": {
+      "p10": 0,
+      "p50": 8,
+      "p75": 64,
+      "p90": 182,
+      "p98": 274,
+      "n": 400
+     }
+    },
+    "accessibility": {
+     "road": {
+      "distanceM": 62.720609038324106,
+      "classIndex": 4
+     },
+     "roadLengthM": 83250.00871128245,
+     "roadLengthReference": {
+      "p10": 2080.6643916334947,
+      "p50": 34946.96542887076,
+      "p75": 58343.769139453434,
+      "p90": 79356.4322626573,
+      "p98": 97009.86796958838,
+      "n": 400
+     },
+     "busCount": 84,
+     "busReference": {
+      "p10": 0,
+      "p50": 14,
+      "p75": 47,
+      "p90": 93,
+      "p98": 128,
+      "n": 400
+     }
+    },
+    "facilities": {
+     "configured": true,
+     "count": 2990,
+     "citywideTotal": 7396,
+     "reference": {
+      "p10": 0,
+      "p50": 119,
+      "p75": 687,
+      "p90": 1988,
+      "p98": 3489,
+      "n": 400
+     }
+    }
+   },
+   "expected": {
+    "score": 92,
+    "confidence": "medium",
+    "missingFactors": [],
+    "factors": {
+     "population": {
+      "status": "real",
+      "value": 86,
+      "effectiveWeight": 0.25
+     },
+     "target": {
+      "status": "real",
+      "value": 100,
+      "effectiveWeight": 0.25
+     },
+     "competition": {
+      "status": "real",
+      "value": 94,
+      "effectiveWeight": 0.2
+     },
+     "accessibility": {
+      "status": "real",
+      "value": 82,
+      "effectiveWeight": 0.15
+     },
+     "facilities": {
+      "status": "real",
+      "value": 98,
+      "effectiveWeight": 0.15
+     }
+    }
+   }
+  }
+ ]
+}

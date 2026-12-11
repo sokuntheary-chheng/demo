@@ -1,0 +1,195 @@
+// Browser check of the interface layer only: tabs, dialog, forms and language switching.
+// The API is mocked in the browser, so this needs the web app running but no API or database.
+//   WEB_URL=http://localhost:3000 pnpm --filter @where2open/web e2e:ui
+import { chromium } from 'playwright';
+
+const WEB_URL = process.env.WEB_URL ?? 'http://localhost:3000';
+
+const types = [
+  {
+    id: 'specialty-cafe',
+    name: 'Specialty Café',
+    competitorCategories: [],
+    driverCategories: [],
+    isTuned: true,
+    weights: { population: 25, target: 25, competition: 20, accessibility: 15, facilities: 15 },
+  },
+];
+const datasets = [
+  {
+    dataset: 'places',
+    source: 'OpenStreetMap contributors',
+    version: null,
+    licence: 'ODbL 1.0',
+    retrievedAt: '2026-12-01',
+    mode: 'bundled',
+    rowCount: 1234,
+    limitations: null,
+  },
+];
+
+let failures = 0;
+const log = [];
+async function step(name, fn) {
+  try {
+    await fn();
+    log.push(`ok   ${name}`);
+  } catch (e) {
+    failures++;
+    log.push(`FAIL ${name}\n     ${String(e.message).split('\n')[0]}`);
+  }
+}
+
+const browser = await chromium.launch({
+  headless: true,
+  ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
+});
+const page = await browser.newPage({ viewport: { width: 1360, height: 860 } });
+const consoleErrors = [];
+page.on(
+  'console',
+  (m) => m.type() === 'error' && !/tile|openstreetmap|ERR_|favicon|401 \(Unauthorized\)/i.test(m.text()) && consoleErrors.push(m.text()),
+);
+page.on('pageerror', (e) => consoleErrors.push(String(e)));
+
+const json = (body) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+let signedIn = true;
+const user = { id: 'u1', email: 'owner@example.com', fullName: 'Sok Owner', role: 'user', emailVerified: true, onboarded: true, language: 'en' };
+await page.route('**/api/me', (r) =>
+  signedIn
+    ? r.fulfill(json({ user }))
+    : r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: { code: 'unauthenticated', message: 'Sign in to continue.' } }) }),
+);
+await page.route('**/api/me/subscription', (r) =>
+  r.fulfill(
+    json({
+      plan: { code: 'free', name: 'Free', monthlyAnalysisQuota: 5, features: ['analyses_limited', 'map_and_scores'], requestable: false },
+      status: 'active',
+      expiresAt: null,
+      usage: { used: 2, quota: 5, remaining: 3, periodStart: '2026-12-01T00:00:00.000Z', periodEnd: '2027-01-01T00:00:00.000Z' },
+      pendingRequest: null,
+      requests: [],
+    }),
+  ),
+);
+await page.route('**/api/business-types', (r) => r.fulfill(json({ items: types })));
+await page.route('**/api/datasets', (r) => r.fulfill(json({ items: datasets })));
+await page.route('**/api/layers/**', (r) =>
+  r.fulfill(
+    json({
+      type: 'FeatureCollection',
+      features: [],
+      meta: { count: 0, truncated: false, source: 'x', licence: null, retrievedAt: '2026-12-01' },
+    }),
+  ),
+);
+await page.route('**/*tile.openstreetmap.org/**', (r) => r.abort());
+
+await step('landing page is public and links to sign-in and pricing', async () => {
+  signedIn = false;
+  await page.goto(WEB_URL);
+  await page.getByRole('heading', { name: 'Find where your business should open' }).waitFor();
+  await page.getByRole('link', { name: 'Sign in' }).waitFor();
+  await page.getByRole('link', { name: 'Pricing' }).click();
+  await page.getByRole('heading', { name: 'Plans' }).waitFor();
+  await page.getByText('Concept: no online payment in this version').waitFor();
+});
+
+await step('the app sends a visitor without a session to sign-in', async () => {
+  await page.goto(WEB_URL + '/analyze');
+  await page.waitForURL(/\/login\?next=/);
+});
+
+await step('sign-in and register validate before calling the server', async () => {
+  await page.goto(WEB_URL + '/login');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('alert').first().waitFor();
+  await page.goto(WEB_URL + '/register');
+  await page.getByLabel('Email').fill('not-an-email');
+  await page.getByLabel('Password').fill('short');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByText('Enter a valid email address.').waitFor();
+  await page.getByText('Use at least 10 characters.').first().waitFor();
+  await page.getByText('You need to accept the terms to continue.').waitFor();
+});
+
+await step('subscription page shows the plan meter and the admin page refuses a normal user', async () => {
+  signedIn = true;
+  await page.goto(WEB_URL + '/subscription');
+  await page.getByRole('heading', { name: 'Current plan: Free' }).waitFor();
+  await page.getByRole('meter', { name: 'Analyses used this month' }).waitFor();
+  await page.getByText('Concept: there is no online payment in this version.').first().waitFor();
+  await page.goto(WEB_URL + '/admin');
+  await page.getByRole('alert').filter({ hasText: 'You do not have access to this page.' }).waitFor();
+});
+
+await step('English page loads with the three tabs', async () => {
+  signedIn = true;
+  await page.goto(WEB_URL + '/analyze');
+  await page.getByRole('heading', { name: 'Site analysis' }).waitFor();
+  await page.getByRole('combobox', { name: 'Business type' }).waitFor();
+  for (const name of ['Analysis', 'Compare', 'Ask why']) await page.getByRole('tab', { name }).waitFor();
+  if ((await page.locator('html').getAttribute('lang')) !== 'en') throw new Error('html lang is not en');
+});
+
+await step('tabs switch by click and by arrow key, and only the active panel is shown', async () => {
+  await page.getByRole('tab', { name: 'Compare' }).click();
+  await page.getByText('Pick two to four sites').waitFor();
+  await page.getByRole('tab', { name: 'Compare' }).press('ArrowRight');
+  await page.getByText('Score a point first').waitFor();
+  if (await page.getByText('Pick two to four sites').count()) throw new Error('an inactive panel is still rendered');
+  await page.getByRole('tab', { name: 'Analysis' }).click();
+});
+
+await step('the data dialog opens with datasets, closes on Escape and returns focus', async () => {
+  const button = page.getByRole('button', { name: 'Data and limitations' });
+  await button.click();
+  const dialog = page.getByRole('dialog', { name: 'Data and limitations' });
+  await dialog.getByRole('cell', { name: /OpenStreetMap contributors, ODbL 1\.0/ }).waitFor();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  if (!(await button.evaluate((el) => el === document.activeElement)))
+    throw new Error('focus did not return to the button');
+});
+
+await step('the coordinates form shares the API limits and shows translated errors', async () => {
+  const submit = page.getByRole('button', { name: 'Score these coordinates' });
+  await submit.click();
+  await page.getByRole('alert').filter({ hasText: 'Enter a number.' }).waitFor();
+  await page.getByLabel('Latitude').fill('95');
+  await page.getByLabel('Longitude').fill('104.9');
+  await submit.click();
+  await page.getByRole('alert').filter({ hasText: 'Latitude must be between -90 and 90.' }).waitFor();
+});
+
+await step('the language menu switches to Khmer and back, keeping the page working', async () => {
+  await page.getByRole('button', { name: /Language: English/ }).click();
+  await page.getByRole('menuitemradio', { name: /ខ្មែរ/ }).click();
+  await page.waitForURL(/\/km\/analyze$/);
+  if ((await page.locator('html').getAttribute('lang')) !== 'km') throw new Error('html lang is not km');
+  await page.getByRole('button', { name: 'ទិន្នន័យ និងដែនកំណត់' }).waitFor();
+  await page.getByRole('tab', { name: 'ប្រៀបធៀប' }).waitFor();
+  await page.getByText('Where2Open has no rent').count();
+  await page.getByRole('button', { name: /ភាសា: / }).click();
+  await page.getByRole('menuitemradio', { name: 'English' }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith('/km'));
+  await page.getByRole('tab', { name: 'Compare' }).waitFor();
+});
+
+await step('mobile width has no horizontal scroll in Khmer', async () => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(`${WEB_URL}/km/analyze`);
+  await page.getByRole('tab', { name: 'ការវិភាគ' }).waitFor();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  if (overflow > 1) throw new Error(`horizontal overflow of ${overflow}px`);
+});
+
+await step('no browser console errors', async () => {
+  if (consoleErrors.length) throw new Error(consoleErrors.slice(0, 3).join(' | '));
+});
+
+await browser.close();
+console.log(log.join('\n'));
+process.exit(failures ? 1 : 0);

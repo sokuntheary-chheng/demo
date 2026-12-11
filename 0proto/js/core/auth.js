@@ -1,4 +1,4 @@
-/* UrbanScope foundation — local accounts.
+/* Where2Open foundation — local accounts.
  *
  * HONEST LIMIT: this is a browser-only prototype. Credentials live in this browser's storage,
  * so this protects against mistakes (wrong password, a second person picking the wrong account),

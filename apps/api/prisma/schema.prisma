@@ -1,0 +1,964 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Spatial columns use Unsupported(...): read and write them with raw PostGIS SQL
+// in repository classes (ADR-0004). Point tables use geography (metre distances);
+// polygon and line tables use geometry.
+
+enum DataMode {
+  live
+  cached
+  bundled
+  synthetic
+}
+
+enum AreaType {
+  country
+  city
+  district
+  commune
+  quarter
+}
+
+enum ElementType {
+  node
+  way
+  relation
+  synthetic
+}
+
+enum ImportJobStatus {
+  pending
+  running
+  completed
+  failed
+  cancelled
+}
+
+enum ProjectStatus {
+  active
+  archived
+  completed
+}
+
+enum SearchStatus {
+  pending
+  processing
+  completed
+  failed
+  cancelled
+}
+
+enum GenerationMethod {
+  curated_demo
+  grid
+  manual
+  imported
+}
+
+enum AnalysisStatus {
+  pending
+  processing
+  completed
+  failed
+}
+
+enum Confidence {
+  high
+  medium
+  low
+}
+
+enum FactorCode {
+  population
+  target
+  competition
+  accessibility
+  facilities
+}
+
+enum FactorDataStatus {
+  available
+  partial
+  missing
+  not_applicable
+  estimated
+}
+
+enum AiRole {
+  user
+  assistant
+  system
+  tool
+}
+
+enum AiMessageStatus {
+  pending
+  completed
+  failed
+}
+
+enum UserRole {
+  user
+  admin
+  super_admin
+}
+
+enum EmailTokenPurpose {
+  verify_email
+  reset_password
+}
+
+model User {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String    @unique @db.VarChar(255)
+  fullName        String    @map("full_name") @db.VarChar(150)
+  isActive        Boolean   @default(true) @map("is_active")
+  passwordHash    String?   @map("password_hash") @db.VarChar(255)
+  role            UserRole  @default(user)
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz(6)
+  onboardedAt     DateTime? @map("onboarded_at") @db.Timestamptz(6)
+  failedLogins    Int       @default(0) @map("failed_logins")
+  lockedUntil     DateTime? @map("locked_until") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  sessions    Session[]
+  emailTokens EmailToken[]
+  subscriptions   Subscription[]
+  usageRecords    UsageRecord[]
+  upgradeRequests UpgradeRequest[] @relation("UpgradeRequester")
+  analysisRuns    AnalysisRun[]
+  notifications   Notification[]
+  waitlistRequests WaitlistRequest[]
+
+  preferences      UserPreference?
+  businessProfiles BusinessProfile[]
+  projects         ResearchProject[]
+  searches         DiscoverySearch[]
+  notes            ResearchNote[]
+  comparisons      LocationComparison[]
+  conversations    AiConversation[]
+  scoringConfigs   ScoringConfig[]
+
+  @@map("users")
+}
+
+model UserPreference {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                  String   @unique @map("user_id") @db.Uuid
+  language                String   @default("en") @db.VarChar(10)
+  defaultRadiusM          Int?     @default(1000) @map("default_radius_m")
+  mapPreferences          Json     @default("{}") @map("map_preferences")
+  notificationPreferences Json     @default("{}") @map("notification_preferences")
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model BusinessCategory {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                 String   @unique @db.VarChar(100)
+  slug                 String   @unique @db.VarChar(100)
+  parentCategory       String?  @map("parent_category") @db.VarChar(50)
+  description          String?
+  competitorCategories String[] @default([]) @map("competitor_categories")
+  driverCategories     String[] @default([]) @map("driver_categories")
+  customerSegments     String[] @default([]) @map("customer_segments")
+  isTuned              Boolean  @default(true) @map("is_tuned")
+  isActive             Boolean  @default(true) @map("is_active")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  profiles       BusinessProfile[]
+  scoringConfigs ScoringConfig[]
+
+  @@map("business_categories")
+}
+
+model BusinessProfile {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                 String    @map("user_id") @db.Uuid
+  categoryId             String    @map("category_id") @db.Uuid
+  name                   String    @db.VarChar(150)
+  description            String?
+  targetCustomers        Json      @default("[]") @map("target_customers")
+  budgetMin              Decimal?  @map("budget_min") @db.Decimal(14, 2)
+  budgetMax              Decimal?  @map("budget_max") @db.Decimal(14, 2)
+  currency               String    @default("USD") @db.VarChar(3)
+  businessSize           String?   @map("business_size") @db.VarChar(50)
+  locationPreferences    Json      @default("{}") @map("location_preferences")
+  additionalRequirements String?   @map("additional_requirements")
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt              DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user          User                 @relation(fields: [userId], references: [id])
+  category      BusinessCategory     @relation(fields: [categoryId], references: [id])
+  projects      ResearchProject[]
+  searches      DiscoverySearch[]
+  comparisons   LocationComparison[]
+  conversations AiConversation[]
+  analysisRuns  AnalysisRun[]
+
+  @@index([userId])
+  @@map("business_profiles")
+}
+
+model ScoringConfig {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessCategoryId String   @map("business_category_id") @db.Uuid
+  ownerId            String?  @map("owner_id") @db.Uuid
+  basedOnId          String?  @map("based_on_id") @db.Uuid
+  isSystem           Boolean  @default(false) @map("is_system")
+  version            Int
+  modelVersion       String   @map("model_version") @db.VarChar(50)
+  name               String   @db.VarChar(150)
+  description        String?
+  totalWeight        Int      @default(100) @map("total_weight")
+  isActive           Boolean  @default(false) @map("is_active")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  category BusinessCategory   @relation(fields: [businessCategoryId], references: [id])
+  owner    User?              @relation(fields: [ownerId], references: [id])
+  basedOn  ScoringConfig?     @relation("ConfigCopies", fields: [basedOnId], references: [id])
+  copies   ScoringConfig[]    @relation("ConfigCopies")
+  factors  ScoringFactor[]
+  analyses LocationAnalysis[]
+
+  @@index([businessCategoryId])
+  @@index([ownerId])
+  @@map("scoring_configs")
+}
+
+model ScoringFactor {
+  id                  String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scoringConfigId     String     @map("scoring_config_id") @db.Uuid
+  factorCode          FactorCode @map("factor_code")
+  name                String     @db.VarChar(150)
+  description         String?
+  weight              Int
+  position            Int        @default(0)
+  normalizationMethod String?    @map("normalization_method") @db.VarChar(80)
+  calculationConfig   Json       @default("{}") @map("calculation_config")
+  isRequired          Boolean    @default(false) @map("is_required")
+
+  scoringConfig   ScoringConfig    @relation(fields: [scoringConfigId], references: [id], onDelete: Cascade)
+  analysisFactors AnalysisFactor[]
+
+  @@unique([scoringConfigId, factorCode])
+  @@index([scoringConfigId])
+  @@map("scoring_factors")
+}
+
+model DataSource {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String   @unique @db.VarChar(200)
+  description     String?
+  websiteUrl      String?  @map("website_url")
+  attributionText String?  @map("attribution_text")
+  licenseName     String?  @map("license_name") @db.VarChar(150)
+  licenseUrl      String?  @map("license_url")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  datasetVersions DatasetVersion[]
+
+  @@map("data_sources")
+}
+
+model DatasetVersion {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dataSourceId       String    @map("data_source_id") @db.Uuid
+  datasetName        String    @map("dataset_name") @db.VarChar(200)
+  versionLabel       String?   @map("version_label") @db.VarChar(100)
+  dataMode           DataMode  @default(bundled) @map("data_mode")
+  sourceUrl          String?   @map("source_url")
+  licenseName        String?   @map("license_name") @db.VarChar(150)
+  licenseUrl         String?   @map("license_url")
+  geographicCoverage Json?     @map("geographic_coverage")
+  referenceYear      Int?      @map("reference_year")
+  publishedAt        DateTime? @map("published_at") @db.Timestamptz(6)
+  retrievedAt        DateTime  @default(now()) @map("retrieved_at") @db.Timestamptz(6)
+  fileFormat         String?   @map("file_format") @db.VarChar(30)
+  storageUri         String?   @map("storage_uri")
+  checksumSha256     String?   @map("checksum_sha256") @db.VarChar(64)
+  limitations        String?
+  metadata           Json      @default("{}")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  dataSource         DataSource                 @relation(fields: [dataSourceId], references: [id])
+  areas              GeographicArea[]
+  pois               PointOfInterest[]
+  populationCells    PopulationGridCell[]
+  roads              RoadSegment[]
+  waterBodies        WaterBody[]
+  importJobs         ImportJob[]
+  analysisReferences AnalysisDatasetReference[]
+
+  @@unique([dataSourceId, datasetName, versionLabel])
+  @@map("dataset_versions")
+}
+
+model GeographicArea {
+  id                     String                                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parentAreaId           String?                                      @map("parent_area_id") @db.Uuid
+  name                   String                                       @db.VarChar(150)
+  areaType               AreaType                                     @map("area_type")
+  code                   String?                                      @db.VarChar(50)
+  boundary               Unsupported("geometry(MultiPolygon, 4326)")?
+  sourceDatasetVersionId String?                                      @map("source_dataset_version_id") @db.Uuid
+  createdAt              DateTime                                     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                                     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  parent        GeographicArea?   @relation("AreaTree", fields: [parentAreaId], references: [id])
+  children      GeographicArea[]  @relation("AreaTree")
+  sourceDataset DatasetVersion?   @relation(fields: [sourceDatasetVersionId], references: [id])
+  projects      ResearchProject[]
+  searches      DiscoverySearch[]
+
+  @@index([boundary], type: Gist)
+  @@index([parentAreaId])
+  @@map("geographic_areas")
+}
+
+model PointOfInterest {
+  id                String                                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  datasetVersionId  String                                   @map("dataset_version_id") @db.Uuid
+  sourceElementType ElementType                              @map("source_element_type")
+  sourceElementId   BigInt                                   @map("source_element_id")
+  name              String?                                  @db.VarChar(255)
+  category          String?                                  @db.VarChar(100)
+  subcategory       String?                                  @db.VarChar(100)
+  sourceTags        Json                                     @default("{}") @map("source_tags")
+  location          Unsupported("geography(Point, 4326)")?
+  geometry          Unsupported("geometry(Geometry, 4326)")?
+  address           String?
+  sourceUpdatedAt   DateTime?                                @map("source_updated_at") @db.Timestamptz(6)
+  importedAt        DateTime                                 @default(now()) @map("imported_at") @db.Timestamptz(6)
+  isActive          Boolean                                  @default(true) @map("is_active")
+
+  datasetVersion DatasetVersion @relation(fields: [datasetVersionId], references: [id])
+
+  @@unique([datasetVersionId, sourceElementType, sourceElementId], map: "uq_poi_source_identity")
+  @@index([datasetVersionId])
+  @@index([category])
+  @@index([location], type: Gist)
+  @@map("points_of_interest")
+}
+
+model PopulationGridCell {
+  id                 String                                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  datasetVersionId   String                                 @map("dataset_version_id") @db.Uuid
+  cellIdentifier     String                                 @map("cell_identifier") @db.VarChar(150)
+  populationEstimate Decimal?                               @map("population_estimate") @db.Decimal(14, 4)
+  referenceYear      Int                                    @map("reference_year")
+  resolutionM        Decimal?                               @map("resolution_m") @db.Decimal(10, 2)
+  geometry           Unsupported("geometry(Polygon, 4326)")
+  importedAt         DateTime                               @default(now()) @map("imported_at") @db.Timestamptz(6)
+
+  datasetVersion DatasetVersion @relation(fields: [datasetVersionId], references: [id])
+
+  @@unique([datasetVersionId, cellIdentifier], map: "uq_population_cells_identity")
+  @@index([datasetVersionId])
+  @@index([geometry], type: Gist)
+  @@map("population_grid_cells")
+}
+
+model RoadSegment {
+  id                String                                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  datasetVersionId  String                                    @map("dataset_version_id") @db.Uuid
+  sourceElementType ElementType                               @map("source_element_type")
+  sourceElementId   BigInt                                    @map("source_element_id")
+  name              String?                                   @db.VarChar(255)
+  roadType          String?                                   @map("road_type") @db.VarChar(100)
+  geometry          Unsupported("geometry(LineString, 4326)")
+  sourceTags        Json                                      @default("{}") @map("source_tags")
+  importedAt        DateTime                                  @default(now()) @map("imported_at") @db.Timestamptz(6)
+
+  datasetVersion DatasetVersion @relation(fields: [datasetVersionId], references: [id])
+
+  @@unique([datasetVersionId, sourceElementType, sourceElementId], map: "uq_road_source_identity")
+  @@index([datasetVersionId])
+  @@index([geometry], type: Gist)
+  @@map("road_segments")
+}
+
+model ImportJob {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  datasetVersionId String          @map("dataset_version_id") @db.Uuid
+  jobType          String          @map("job_type") @db.VarChar(50)
+  status           ImportJobStatus @default(pending)
+  startedAt        DateTime?       @map("started_at") @db.Timestamptz(6)
+  completedAt      DateTime?       @map("completed_at") @db.Timestamptz(6)
+  recordsProcessed BigInt          @default(0) @map("records_processed")
+  recordsInserted  BigInt          @default(0) @map("records_inserted")
+  recordsUpdated   BigInt          @default(0) @map("records_updated")
+  recordsFailed    BigInt          @default(0) @map("records_failed")
+  errorSummary     String?         @map("error_summary")
+  metadata         Json            @default("{}")
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  datasetVersion DatasetVersion @relation(fields: [datasetVersionId], references: [id])
+
+  @@index([datasetVersionId])
+  @@map("import_jobs")
+}
+
+model ResearchProject {
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String        @map("user_id") @db.Uuid
+  businessProfileId String        @map("business_profile_id") @db.Uuid
+  name              String        @db.VarChar(200)
+  description       String?
+  geographicAreaId  String?       @map("geographic_area_id") @db.Uuid
+  status            ProjectStatus @default(active)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  archivedAt        DateTime?     @map("archived_at") @db.Timestamptz(6)
+  deletedAt         DateTime?     @map("deleted_at") @db.Timestamptz(6)
+
+  user            User                 @relation(fields: [userId], references: [id])
+  businessProfile BusinessProfile      @relation(fields: [businessProfileId], references: [id])
+  geographicArea  GeographicArea?      @relation(fields: [geographicAreaId], references: [id])
+  searches        DiscoverySearch[]
+  notes           ResearchNote[]
+  savedLocations  SavedLocation[]
+  comparisons     LocationComparison[]
+  conversations   AiConversation[]
+
+  @@index([userId])
+  @@index([businessProfileId])
+  @@map("research_projects")
+}
+
+model ResearchNote {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId           String    @map("project_id") @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  title               String?   @db.VarChar(200)
+  content             String
+  candidateLocationId String?   @map("candidate_location_id") @db.Uuid
+  locationAnalysisId  String?   @map("location_analysis_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt           DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project           ResearchProject    @relation(fields: [projectId], references: [id])
+  user              User               @relation(fields: [userId], references: [id])
+  candidateLocation CandidateLocation? @relation(fields: [candidateLocationId], references: [id])
+  locationAnalysis  LocationAnalysis?  @relation(fields: [locationAnalysisId], references: [id])
+
+  @@index([projectId])
+  @@index([userId])
+  @@map("research_notes")
+}
+
+model DiscoverySearch {
+  id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId         String       @map("project_id") @db.Uuid
+  userId            String       @map("user_id") @db.Uuid
+  businessProfileId String       @map("business_profile_id") @db.Uuid
+  geographicAreaId  String?      @map("geographic_area_id") @db.Uuid
+  searchName        String?      @map("search_name") @db.VarChar(200)
+  searchParameters  Json         @default("{}") @map("search_parameters")
+  radiusM           Int          @map("radius_m")
+  status            SearchStatus @default(pending)
+  startedAt         DateTime?    @map("started_at") @db.Timestamptz(6)
+  completedAt       DateTime?    @map("completed_at") @db.Timestamptz(6)
+  errorMessage      String?      @map("error_message") @db.VarChar(2000)
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  project         ResearchProject     @relation(fields: [projectId], references: [id])
+  user            User                @relation(fields: [userId], references: [id])
+  businessProfile BusinessProfile     @relation(fields: [businessProfileId], references: [id])
+  geographicArea  GeographicArea?     @relation(fields: [geographicAreaId], references: [id])
+  candidates      CandidateLocation[]
+  analyses        LocationAnalysis[]
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([businessProfileId])
+  @@map("discovery_searches")
+}
+
+model CandidateLocation {
+  id                 String                                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  discoverySearchId  String                                @map("discovery_search_id") @db.Uuid
+  label              String?                               @db.VarChar(200)
+  location           Unsupported("geography(Point, 4326)")
+  generationMethod   GenerationMethod                      @map("generation_method")
+  gridIdentifier     String?                               @map("grid_identifier") @db.VarChar(150)
+  generationMetadata Json                                  @default("{}") @map("generation_metadata")
+  createdAt          DateTime                              @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  search          DiscoverySearch    @relation(fields: [discoverySearchId], references: [id])
+  analyses        LocationAnalysis[]
+  savedLocations  SavedLocation[]
+  comparisonItems ComparisonItem[]
+  notes           ResearchNote[]
+  conversations   AiConversation[]
+
+  @@index([discoverySearchId])
+  @@index([location], type: Gist)
+  @@map("candidate_locations")
+}
+
+model SavedLocation {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId           String   @map("project_id") @db.Uuid
+  candidateLocationId String   @map("candidate_location_id") @db.Uuid
+  locationAnalysisId  String?  @map("location_analysis_id") @db.Uuid
+  label               String?  @db.VarChar(200)
+  notes               String?
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  project           ResearchProject   @relation(fields: [projectId], references: [id])
+  candidateLocation CandidateLocation @relation(fields: [candidateLocationId], references: [id])
+  locationAnalysis  LocationAnalysis? @relation(fields: [locationAnalysisId], references: [id])
+
+  @@unique([projectId, candidateLocationId], map: "uq_saved_locations_project_candidate")
+  @@index([projectId])
+  @@index([candidateLocationId])
+  @@map("saved_locations")
+}
+
+model LocationAnalysis {
+  id                    String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  candidateLocationId   String         @map("candidate_location_id") @db.Uuid
+  discoverySearchId     String         @map("discovery_search_id") @db.Uuid
+  scoringConfigId       String         @map("scoring_config_id") @db.Uuid
+  analysisRadiusM       Int            @map("analysis_radius_m")
+  overallScore          Decimal?       @map("overall_score") @db.Decimal(6, 2)
+  confidenceLevel       Confidence?    @map("confidence_level")
+  analysisStatus        AnalysisStatus @default(pending) @map("analysis_status")
+  analysisMethodVersion String?        @map("analysis_method_version") @db.VarChar(100)
+  analysisSummary       String?        @map("analysis_summary")
+  analysisRunId         String?        @map("analysis_run_id") @db.Uuid
+  rank                  Int?
+  strengths             Json           @default("[]")
+  risks                 Json           @default("[]")
+  limitations           Json           @default("[]")
+  inputSnapshot         Json           @default("{}") @map("input_snapshot")
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt           DateTime?      @map("completed_at") @db.Timestamptz(6)
+
+  candidate         CandidateLocation          @relation(fields: [candidateLocationId], references: [id])
+  search            DiscoverySearch            @relation(fields: [discoverySearchId], references: [id])
+  scoringConfig     ScoringConfig              @relation(fields: [scoringConfigId], references: [id])
+  run               AnalysisRun?               @relation(fields: [analysisRunId], references: [id], onDelete: SetNull)
+  factors           AnalysisFactor[]
+  datasetReferences AnalysisDatasetReference[]
+  comparisonItems   ComparisonItem[]
+  savedLocations    SavedLocation[]
+  notes             ResearchNote[]
+
+  @@index([candidateLocationId])
+  @@index([discoverySearchId])
+  @@index([analysisRunId])
+  @@map("location_analyses")
+}
+
+model AnalysisFactor {
+  id                   String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  locationAnalysisId   String           @map("location_analysis_id") @db.Uuid
+  scoringFactorId      String           @map("scoring_factor_id") @db.Uuid
+  rawValue             Decimal?         @map("raw_value") @db.Decimal(16, 4)
+  normalizedScore      Decimal?         @map("normalized_score") @db.Decimal(6, 2)
+  weightUsed           Decimal          @map("weight_used") @db.Decimal(6, 4)
+  weightedContribution Decimal?         @map("weighted_contribution") @db.Decimal(8, 4)
+  dataStatus           FactorDataStatus @map("data_status")
+  explanation          String?
+  calculationDetails   Json             @default("{}") @map("calculation_details")
+
+  analysis      LocationAnalysis @relation(fields: [locationAnalysisId], references: [id], onDelete: Cascade)
+  scoringFactor ScoringFactor    @relation(fields: [scoringFactorId], references: [id])
+
+  @@unique([locationAnalysisId, scoringFactorId], map: "uq_analysis_factors_pair")
+  @@index([locationAnalysisId])
+  @@map("analysis_factors")
+}
+
+model AnalysisDatasetReference {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  locationAnalysisId String   @map("location_analysis_id") @db.Uuid
+  datasetVersionId   String   @map("dataset_version_id") @db.Uuid
+  usageDescription   String?  @map("usage_description")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  analysis       LocationAnalysis @relation(fields: [locationAnalysisId], references: [id], onDelete: Cascade)
+  datasetVersion DatasetVersion   @relation(fields: [datasetVersionId], references: [id])
+
+  @@unique([locationAnalysisId, datasetVersionId], map: "uq_analysis_dataset_refs_pair")
+  @@index([locationAnalysisId])
+  @@index([datasetVersionId])
+  @@map("analysis_dataset_references")
+}
+
+model LocationComparison {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId         String   @map("project_id") @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  name              String?  @db.VarChar(200)
+  businessProfileId String   @map("business_profile_id") @db.Uuid
+  comparisonSummary String?  @map("comparison_summary")
+  comparisonContext Json     @default("{}") @map("comparison_context")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  project         ResearchProject  @relation(fields: [projectId], references: [id])
+  user            User             @relation(fields: [userId], references: [id])
+  businessProfile BusinessProfile  @relation(fields: [businessProfileId], references: [id])
+  items           ComparisonItem[]
+  conversations   AiConversation[]
+
+  @@index([projectId])
+  @@index([userId])
+  @@map("location_comparisons")
+}
+
+model ComparisonItem {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  comparisonId        String   @map("comparison_id") @db.Uuid
+  candidateLocationId String   @map("candidate_location_id") @db.Uuid
+  locationAnalysisId  String   @map("location_analysis_id") @db.Uuid
+  displayOrder        Int      @map("display_order")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  comparison        LocationComparison @relation(fields: [comparisonId], references: [id], onDelete: Cascade)
+  candidateLocation CandidateLocation  @relation(fields: [candidateLocationId], references: [id])
+  analysis          LocationAnalysis   @relation(fields: [locationAnalysisId], references: [id])
+
+  @@unique([comparisonId, candidateLocationId], map: "uq_comparison_items_pair")
+  @@unique([comparisonId, displayOrder], map: "uq_comparison_items_order")
+  @@index([comparisonId])
+  @@map("comparison_items")
+}
+
+model AiConversation {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId               String   @map("user_id") @db.Uuid
+  projectId            String?  @map("project_id") @db.Uuid
+  businessProfileId    String?  @map("business_profile_id") @db.Uuid
+  candidateLocationId  String?  @map("candidate_location_id") @db.Uuid
+  locationComparisonId String?  @map("location_comparison_id") @db.Uuid
+  title                String?  @db.VarChar(200)
+  contextSnapshot      Json     @default("{}") @map("context_snapshot")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user               User                @relation(fields: [userId], references: [id])
+  project            ResearchProject?    @relation(fields: [projectId], references: [id])
+  businessProfile    BusinessProfile?    @relation(fields: [businessProfileId], references: [id])
+  candidateLocation  CandidateLocation?  @relation(fields: [candidateLocationId], references: [id])
+  locationComparison LocationComparison? @relation(fields: [locationComparisonId], references: [id])
+  messages           AiMessage[]
+
+  @@index([userId])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id                 String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId     String          @map("conversation_id") @db.Uuid
+  role               AiRole
+  content            String
+  modelName          String?         @map("model_name") @db.VarChar(150)
+  providerName       String?         @map("provider_name") @db.VarChar(100)
+  evidenceReferences Json            @default("[]") @map("evidence_references")
+  status             AiMessageStatus @default(completed)
+  tokenUsage         Json?           @map("token_usage")
+  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@map("ai_messages")
+}
+
+/// City percentiles used to scale a factor, one row per model version, dataset versions, metric and radius.
+/// Stored so that analyses stay reproducible and a radius never borrows another radius's reference (D-29).
+model CityReference {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key             String   @unique
+  modelVersion    String   @map("model_version") @db.VarChar(50)
+  metric          String   @db.VarChar(40)
+  subcategories   String[] @default([])
+  radiusM         Int      @map("radius_m")
+  datasetVersions Json     @default("{}") @map("dataset_versions")
+  sampleSize      Int      @map("sample_size")
+  p10             Float
+  p50             Float
+  p75             Float
+  p90             Float
+  p98             Float
+  n               Int
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([radiusM])
+  @@map("city_references")
+}
+
+model Session {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash") @db.VarChar(64)
+  userAgent  String?   @map("user_agent") @db.VarChar(300)
+  ip         String?   @db.VarChar(64)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model EmailToken {
+  id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String            @map("user_id") @db.Uuid
+  purpose   EmailTokenPurpose
+  tokenHash String            @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime          @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime?         @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("email_tokens")
+}
+
+model DevMail {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  toEmail   String   @map("to_email") @db.VarChar(255)
+  subject   String   @db.VarChar(300)
+  body      String
+  link      String?  @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([toEmail, createdAt])
+  @@map("dev_mails")
+}
+
+enum SubscriptionStatus {
+  active
+  pending
+  expired
+  cancelled
+  suspended
+}
+
+enum UpgradeRequestStatus {
+  pending
+  approved
+  rejected
+  cancelled
+}
+
+enum UsageStatus {
+  reserved
+  committed
+  released
+}
+
+model Plan {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                 String   @unique @db.VarChar(40)
+  name                 String   @db.VarChar(80)
+  monthlyAnalysisQuota Int?     @map("monthly_analysis_quota")
+  features             Json     @default("[]")
+  isRequestable        Boolean  @default(true) @map("is_requestable")
+  sortOrder            Int      @default(0) @map("sort_order")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  subscriptions   Subscription[]
+  upgradeRequests UpgradeRequest[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String             @map("user_id") @db.Uuid
+  planId    String             @map("plan_id") @db.Uuid
+  status    SubscriptionStatus @default(active)
+  startsAt  DateTime           @default(now()) @map("starts_at") @db.Timestamptz(6)
+  expiresAt DateTime?          @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan   Plan              @relation(fields: [planId], references: [id])
+  events SubscriptionEvent[]
+
+  @@index([userId, status])
+  @@map("subscriptions")
+}
+
+model UsageRecord {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String      @map("user_id") @db.Uuid
+  kind        String      @db.VarChar(40)
+  status      UsageStatus @default(reserved)
+  periodStart DateTime    @map("period_start") @db.Timestamptz(6)
+  refId       String?     @map("ref_id") @db.VarChar(100)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  settledAt   DateTime?   @map("settled_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, periodStart])
+  @@map("usage_records")
+}
+
+model UpgradeRequest {
+  id              String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String               @map("user_id") @db.Uuid
+  requestedPlanId String               @map("requested_plan_id") @db.Uuid
+  message         String?              @db.VarChar(500)
+  status          UpgradeRequestStatus @default(pending)
+  decidedById     String?              @map("decided_by_id") @db.Uuid
+  decidedAt       DateTime?            @map("decided_at") @db.Timestamptz(6)
+  decisionNote    String?              @map("decision_note") @db.VarChar(500)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user          User @relation("UpgradeRequester", fields: [userId], references: [id], onDelete: Cascade)
+  requestedPlan Plan @relation(fields: [requestedPlanId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("upgrade_requests")
+}
+
+model SubscriptionEvent {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  subscriptionId String?  @map("subscription_id") @db.Uuid
+  type           String   @db.VarChar(60)
+  actorId        String?  @map("actor_id") @db.Uuid
+  data           Json     @default("{}")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@map("subscription_events")
+}
+
+enum RunStatus {
+  draft
+  queued
+  running
+  done
+  failed
+  archived
+  cancelled
+}
+
+model AnalysisRun {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  businessProfileId String    @map("business_profile_id") @db.Uuid
+  name              String    @db.VarChar(150)
+  status            RunStatus @default(draft)
+  step              Int       @default(1)
+  inputs            Json      @default("{}")
+  bestScore         Float?    @map("best_score")
+  errorMessage      String?   @map("error_message") @db.VarChar(500)
+  stage             String?   @db.VarChar(30)
+  progress          Int       @default(0)
+  startedAt         DateTime? @map("started_at") @db.Timestamptz(6)
+  heartbeatAt       DateTime? @map("heartbeat_at") @db.Timestamptz(6)
+  cancelRequested   Boolean   @default(false) @map("cancel_requested")
+  attempts          Int       @default(0)
+  usageRecordId     String?   @map("usage_record_id") @db.Uuid
+  discoverySearchId String?   @map("discovery_search_id") @db.Uuid
+  summary           Json      @default("{}")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  completedAt       DateTime? @map("completed_at") @db.Timestamptz(6)
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business BusinessProfile @relation(fields: [businessProfileId], references: [id])
+  cells    RunCell[]
+  analyses LocationAnalysis[]
+
+  @@index([userId, status, updatedAt])
+  @@index([status, createdAt])
+  @@map("analysis_runs")
+}
+
+model WaterBody {
+  id                String                                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  datasetVersionId  String                                       @map("dataset_version_id") @db.Uuid
+  sourceElementType ElementType                                  @map("source_element_type")
+  sourceElementId   BigInt                                       @map("source_element_id")
+  name              String?                                      @db.VarChar(255)
+  waterType         String?                                      @map("water_type") @db.VarChar(100)
+  geometry          Unsupported("geometry(MultiPolygon, 4326)")
+  sourceTags        Json                                         @default("{}") @map("source_tags")
+  importedAt        DateTime                                     @default(now()) @map("imported_at") @db.Timestamptz(6)
+
+  datasetVersion DatasetVersion @relation(fields: [datasetVersionId], references: [id])
+
+  @@unique([datasetVersionId, sourceElementType, sourceElementId], map: "uq_water_source_identity")
+  @@index([datasetVersionId])
+  @@index([geometry], type: Gist)
+  @@map("water_bodies")
+}
+
+model WaitlistRequest {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  cityCode  String   @map("city_code") @db.VarChar(40)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cityCode])
+  @@map("waitlist_requests")
+}
+
+model RunCell {
+  runId         String @map("run_id") @db.Uuid
+  cellIndex     Int    @map("cell_index")
+  lng           Float
+  lat           Float
+  population    Float?
+  target        Float?
+  competition   Float?
+  accessibility Float?
+  facilities    Float?
+  score         Float?
+
+  run AnalysisRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@id([runId, cellIndex])
+  @@map("run_cells")
+}
+
+model Notification {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      String    @db.VarChar(40)
+  runId     String?   @map("run_id") @db.Uuid
+  data      Json      @default("{}")
+  dedupeKey String?   @map("dedupe_key") @db.VarChar(100)
+  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}

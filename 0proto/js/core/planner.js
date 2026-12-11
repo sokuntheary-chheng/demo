@@ -1,6 +1,6 @@
-/* UrbanScope — lease & break-even planner (class: "calculated" from "user" assumptions).
+/* Where2Open — lease & break-even planner (class: "calculated" from "user" assumptions).
  *
- * Pure arithmetic over numbers the person types. UrbanScope has no verified rent, wage or price data,
+ * Pure arithmetic over numbers the person types. Where2Open has no verified rent, wage or price data,
  * so nothing here is pre-filled with a market figure. Results are labelled as calculated from the
  * assumptions shown; they are a planning aid, not a forecast.
  *

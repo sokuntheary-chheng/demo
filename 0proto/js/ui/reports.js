@@ -1,4 +1,4 @@
-/* UrbanScope — report modal: preview, print, download HTML (shareable) and CSV.
+/* Where2Open — report modal: preview, print, download HTML (shareable) and CSV.
  * Pro feature in the demo. The report is built from stored analyses by US.reports (no second scoring path).
  */
 (function (root) {

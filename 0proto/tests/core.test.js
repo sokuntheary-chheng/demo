@@ -43,12 +43,13 @@ test("storage: export then import round-trips; foreign files are rejected", () =
   US.storage.set("userEmail", "a@example.com");
   US.storage.set("urbanProjects", "[{\"id\":\"p1\"}]");
   const dump = US.storage.exportAll();
-  assert.equal(dump.app, "urbanscope");
+  assert.equal(dump.app, "where2open");
   US.storage.set("userEmail", "b@example.com");
   assert.equal(US.storage.importAll(dump).ok, true);
   assert.equal(US.storage.get("urbanProjects", null), "[{\"id\":\"p1\"}]");
   assert.equal(US.storage.importAll({ app: "other", data: {} }).ok, false);
   assert.equal(US.storage.importAll({ app: "urbanscope", schema: 999, data: {} }).ok, false);
+  assert.equal(US.storage.importAll({ app: "urbanscope", schema: dump.schema, data: {} }).ok, true, "exports made before the rename still import");
 });
 
 test("storage: falls back to memory when localStorage throws", () => {

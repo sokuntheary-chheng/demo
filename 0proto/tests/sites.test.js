@@ -19,7 +19,7 @@ test("sites: create stores user fields and a calculated snapshot separately", ()
   const s = US.sites.get(r.site.id);
   assert.equal(s.cls, "user");
   assert.equal(s.analysis.cls, "calculated");
-  assert.equal(s.analysis.modelVersion, "urbanscope-5f-v1");
+  assert.equal(s.analysis.modelVersion, "where2open-5f-v1");
   assert.equal(s.analysis.factors.length, 5);
   assert.equal(s.khan.id, "boeng_keng_kang");
   assert.equal(s.rent, 2200);

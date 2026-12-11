@@ -1,4 +1,4 @@
-"""Build the bundled WorldPop population dataset for UrbanScope.
+"""Build the bundled WorldPop population dataset for Where2Open.
 
 Produces population_dataset.json containing:
   - per-site catchment population + normalised 0-100 Population score

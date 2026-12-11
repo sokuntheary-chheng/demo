@@ -1,4 +1,4 @@
-/* UrbanScope — Explore: click ANY point in Phnom Penh and see why it scores the way it does.
+/* Where2Open — Explore: click ANY point in Phnom Penh and see why it scores the way it does.
  *
  * Everything shown is traceable: each factor lists the real counts behind it, tagged as open data;
  * the score itself is tagged calculated; the price and area a person types are tagged yours.
@@ -303,7 +303,7 @@
   function listingBox() {
     var l = current && current.listing; if (!l) return "";
     return '<div class="ex-banner warn"><strong>Community listing, unverified.</strong> ' + esc(l.title) + " · $" + Math.round(l.price).toLocaleString("en-US") + (l.intent === "rent" ? " per month" : " for sale") + (l.areaSqm ? " · " + l.areaSqm + " m²" : "") +
-      " · posted by " + esc(l.ownerName) + (l.contact ? " · contact " + esc(l.contact) : "") + ". UrbanScope has not checked the price, size or availability.</div>";
+      " · posted by " + esc(l.ownerName) + (l.contact ? " · contact " + esc(l.contact) : "") + ". Where2Open has not checked the price, size or availability.</div>";
   }
   function drawListings() {
     if (!map || !layers.listings) return; layers.listings.clearLayers();

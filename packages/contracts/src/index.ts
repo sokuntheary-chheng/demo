@@ -1,0 +1,361 @@
+import { DEFAULT_RADIUS_M, isSupportedRadius, SUPPORTED_RADII_M } from '@where2open/scoring';
+import { z } from 'zod';
+
+export const analysisIdSchema = z.string().uuid();
+
+export const createAnalysisSchema = z.object({
+  lng: z.number().finite().min(-180).max(180),
+  lat: z.number().finite().min(-90).max(90),
+  radiusM: z
+    .number()
+    .default(DEFAULT_RADIUS_M)
+    .refine(isSupportedRadius, { message: `radiusM must be one of ${SUPPORTED_RADII_M.join(', ')} (metres)` }),
+  businessTypeId: z.string().trim().min(1).max(100),
+  weights: z.unknown().optional(),
+});
+
+export type CreateAnalysisRequest = z.infer<typeof createAnalysisSchema>;
+
+export const ANALYST_QUESTION_MAX = 500;
+
+export const analystQuestionSchema = z.string().trim().min(1).max(ANALYST_QUESTION_MAX);
+
+const uniqueIds = (ids: string[]) => new Set(ids).size === ids.length;
+
+export const analystRequestSchema = z.object({
+  analysisIds: z.array(analysisIdSchema).min(1).max(4).refine(uniqueIds, 'analysisIds must be unique'),
+  question: analystQuestionSchema,
+});
+
+export type AnalystRequest = z.infer<typeof analystRequestSchema>;
+
+export const createComparisonSchema = z.object({
+  analysisIds: z.array(analysisIdSchema).min(2).max(4).refine(uniqueIds, 'analysisIds must be unique'),
+  name: z.string().trim().min(1).max(200).optional(),
+});
+
+export type CreateComparisonRequest = z.infer<typeof createComparisonSchema>;
+
+export const PASSWORD_MIN = 10;
+export const PASSWORD_MAX = 128;
+
+export const emailSchema = z.string().trim().toLowerCase().email().max(255);
+export const passwordSchema = z.string().min(PASSWORD_MIN).max(PASSWORD_MAX);
+
+export const registerSchema = z.object({
+  fullName: z.string().trim().min(1).max(150),
+  email: emailSchema,
+  password: passwordSchema,
+  acceptTerms: z.literal(true),
+});
+
+export type RegisterRequest = z.infer<typeof registerSchema>;
+
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1).max(PASSWORD_MAX),
+});
+
+export type LoginRequest = z.infer<typeof loginSchema>;
+
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+export const tokenSchema = z.string().trim().min(20).max(200);
+
+export const verifyEmailSchema = z.object({ token: tokenSchema });
+
+export const resetPasswordSchema = z.object({ token: tokenSchema, password: passwordSchema });
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(PASSWORD_MAX),
+  newPassword: passwordSchema,
+});
+
+export const LANGUAGES = ['en', 'km'] as const;
+
+export const onboardingSchema = z.object({
+  language: z.enum(LANGUAGES),
+  businessInterests: z.array(z.string().trim().min(1).max(100)).max(10),
+});
+
+export type OnboardingRequest = z.infer<typeof onboardingSchema>;
+
+export const updateProfileSchema = z.object({
+  fullName: z.string().trim().min(1).max(150),
+  language: z.enum(LANGUAGES).optional(),
+});
+
+export const USER_ROLES = ['user', 'admin', 'super_admin'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export interface SessionUser {
+  id: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+  emailVerified: boolean;
+  onboarded: boolean;
+  language: 'en' | 'km';
+}
+
+export const REQUESTABLE_PLANS = ['business', 'enterprise'] as const;
+
+export const createUpgradeRequestSchema = z.object({
+  planCode: z.enum(REQUESTABLE_PLANS),
+  message: z.string().trim().max(500).optional(),
+});
+
+export const approveUpgradeRequestSchema = z.object({
+  expiresAt: z.coerce.date(),
+  note: z.string().trim().max(500).optional(),
+});
+
+export const rejectUpgradeRequestSchema = z.object({
+  note: z.string().trim().min(1).max(500),
+});
+
+export interface PlanSummary {
+  code: string;
+  name: string;
+  monthlyAnalysisQuota: number | null;
+  features: string[];
+  requestable: boolean;
+}
+
+export interface UsageSummary {
+  used: number;
+  quota: number | null;
+  remaining: number | null;
+  periodStart: string;
+  periodEnd: string;
+}
+
+export interface UpgradeRequestView {
+  id: string;
+  planCode: string;
+  planName: string;
+  message: string | null;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  decisionNote: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+export interface SubscriptionView {
+  plan: PlanSummary;
+  status: 'active' | 'expired';
+  expiresAt: string | null;
+  usage: UsageSummary;
+  pendingRequest: UpgradeRequestView | null;
+  requests: UpgradeRequestView[];
+}
+
+export interface AdminUpgradeRequestView extends UpgradeRequestView {
+  user: { id: string; email: string; fullName: string };
+  currentPlanCode: string;
+}
+
+export const SUPPORTED_CITIES = ['phnom-penh'] as const;
+export const CURRENCIES = ['USD', 'KHR'] as const;
+export const WIZARD_STEPS = 6;
+export const MAX_DRAFTS = 50;
+
+export const targetCustomersSchema = z.array(z.string().trim().min(1).max(60)).max(8);
+
+const money = z.number().finite().nonnegative().max(1_000_000_000);
+
+export const budgetSchema = z
+  .object({
+    min: money.optional(),
+    max: money.optional(),
+    currency: z.enum(CURRENCIES).default('USD'),
+  })
+  .refine((b) => b.min === undefined || b.max === undefined || b.min <= b.max, {
+    message: 'min must not be above max',
+    path: ['max'],
+  });
+
+export const areaSchema = z.object({
+  city: z.enum(SUPPORTED_CITIES),
+  districtId: z.string().uuid().optional(),
+});
+
+export const preferencesSchema = z.object({
+  radiusM: z.number().refine(isSupportedRadius, { message: 'unsupported radius' }).optional(),
+  note: z.string().trim().max(500).optional(),
+});
+
+export const draftInputsSchema = z
+  .object({
+    targetCustomers: targetCustomersSchema,
+    budget: budgetSchema,
+    area: areaSchema,
+    preferences: preferencesSchema,
+  })
+  .partial();
+
+export type DraftInputs = z.infer<typeof draftInputsSchema>;
+
+export const createRunSchema = z.object({
+  name: z.string().trim().min(1).max(150),
+  businessTypeId: z.string().trim().min(1).max(100),
+  businessId: z.string().uuid().optional(),
+});
+
+export const updateRunSchema = z
+  .object({
+    name: z.string().trim().min(1).max(150).optional(),
+    step: z.number().int().min(1).max(WIZARD_STEPS).optional(),
+    inputs: draftInputsSchema.optional(),
+  })
+  .refine((v) => v.name !== undefined || v.step !== undefined || v.inputs !== undefined, { message: 'nothing to update' });
+
+export const RUN_STATUSES = ['draft', 'queued', 'running', 'done', 'failed', 'archived', 'cancelled'] as const;
+export type RunStatus = (typeof RUN_STATUSES)[number];
+
+export interface RunView {
+  id: string;
+  name: string;
+  status: RunStatus;
+  step: number;
+  businessId: string;
+  businessTypeId: string;
+  businessTypeName: string;
+  inputs: DraftInputs;
+  bestScore: number | null;
+  stage: RunStage | null;
+  progress: number;
+  errorCode: string | null;
+  summary: RunSummary;
+  createdAt: string;
+  updatedAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+}
+
+export interface BusinessView {
+  id: string;
+  name: string;
+  businessTypeId: string;
+  businessTypeName: string;
+}
+
+export interface AreaOption {
+  id: string;
+  name: string;
+}
+
+export interface ComingSoonCity {
+  code: string;
+  name: string;
+}
+
+export interface AreasView {
+  city: AreaOption;
+  districts: AreaOption[];
+  comingSoon: ComingSoonCity[];
+}
+
+export const COMING_SOON_CITIES = [
+  { code: 'siem-reap', name: 'Siem Reap' },
+  { code: 'battambang', name: 'Battambang' },
+  { code: 'sihanoukville', name: 'Sihanoukville' },
+] as const;
+
+export const waitlistSchema = z.object({
+  cityCode: z.enum(COMING_SOON_CITIES.map((c) => c.code) as [string, ...string[]]),
+});
+
+export const coverageQuerySchema = z.object({
+  districtId: z.string().uuid().optional(),
+  businessTypeId: z.string().trim().min(1).max(100).optional(),
+});
+
+export const MIN_CELL_M = 100;
+export const MAX_CELL_M = 1000;
+export const DEFAULT_CELL_M = 250;
+
+export const candidateQuerySchema = z.object({
+  districtId: z.string().uuid().optional(),
+  cellM: z.coerce.number().int().min(MIN_CELL_M).max(MAX_CELL_M).default(DEFAULT_CELL_M),
+});
+
+export type CoverageLevel = 'high' | 'medium' | 'low';
+export type CoverageStatus = 'ok' | 'thin' | 'missing';
+export type CoverageKey = 'places' | 'roads' | 'population' | 'water' | 'competitors';
+
+export interface CoverageDataset {
+  key: CoverageKey;
+  status: CoverageStatus;
+  count: number;
+  unit: 'places' | 'km' | 'people' | 'bodies';
+  retrievedAt: string | null;
+  licence: string | null;
+}
+
+export interface CoverageView {
+  area: { id: string | null; name: string; areaKm2: number };
+  level: CoverageLevel;
+  datasets: CoverageDataset[];
+  missing: CoverageKey[];
+  notes: ('stale' | 'major_roads_only')[];
+}
+
+export interface CandidateSummary {
+  cellM: number;
+  accessM: number;
+  total: number;
+  water: number;
+  noRoad: number;
+  kept: number;
+  waterChecked: boolean;
+}
+
+export interface WaitlistView {
+  cityCodes: string[];
+}
+
+
+export const RUN_STAGES = ['grid', 'evidence', 'score', 'rank', 'details'] as const;
+export type RunStage = (typeof RUN_STAGES)[number];
+
+export const TOP_SITES = 10;
+export const MIN_SITE_SPACING_M = 500;
+
+export interface RunSummary {
+  cells?: { total: number; water: number; noRoad: number; kept: number; scored: number; dropped: number };
+  top?: number;
+  radiusM?: number;
+  weights?: Record<string, number>;
+  coverage?: CoverageLevel;
+  datasets?: string[];
+}
+
+export interface RunSite {
+  rank: number;
+  analysisId: string;
+  lng: number;
+  lat: number;
+  score: number | null;
+  confidence: 'high' | 'medium' | 'low' | null;
+  khan: string | null;
+}
+
+export interface RunResultsView {
+  run: RunView;
+  sites: RunSite[];
+}
+
+export const NOTIFICATION_TYPES = ['run_done', 'run_failed', 'run_cancelled', 'quota_80', 'quota_100'] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+export interface NotificationView {
+  id: string;
+  type: NotificationType;
+  runId: string | null;
+  data: Record<string, unknown>;
+  read: boolean;
+  createdAt: string;
+}
+
+export const markReadSchema = z.object({ ids: z.array(z.string().uuid()).max(100).optional() });

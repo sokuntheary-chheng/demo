@@ -1,4 +1,4 @@
-/* UrbanScope — the shared layer: things that belong to the PLATFORM rather than to one account.
+/* Where2Open — the shared layer: things that belong to the PLATFORM rather than to one account.
  *
  *   US.shared  collections visible to every account in this browser (listings, subscriptions, audit)
  *   US.roles   super_admin / admin / user

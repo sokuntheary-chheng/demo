@@ -1,4 +1,4 @@
-/* UrbanScope — business cards, sidebar switcher and the business workspace.
+/* Where2Open — business cards, sidebar switcher and the business workspace.
  *
  * The workspace is the home of ONE business: a tab bar whose tabs other phases register
  * (competitor tracker, visit log, planner, ...). Phase B ships Overview, Brief & requirements, Manage.
@@ -28,7 +28,7 @@
   function emptyState() {
     return '<div class="biz-empty"><div class="biz-empty-icon" aria-hidden="true">🏬</div>' +
       "<h3>Add your first business</h3>" +
-      "<p>Tell UrbanScope what you are opening (or already run) and your budget. Everything else — maps, comparisons, reminders — is organised around it.</p>" +
+      "<p>Tell Where2Open what you are opening (or already run) and your budget. Everything else — maps, comparisons, reminders — is organised around it.</p>" +
       '<div class="biz-empty-actions"><button type="button" class="btn btn-primary" data-biz-action="new">+ Create business</button>' +
       '<button type="button" class="btn" data-biz-action="ideas">I don\'t have an idea yet</button></div></div>';
   }

@@ -10,7 +10,7 @@ for ep in ["https://overpass.osm.ch/api/interpreter",
            "https://overpass-api.de/api/interpreter"]:
     req = urllib.request.Request(ep, data=body, headers={
         "Content-Type":"application/x-www-form-urlencoded",
-        "User-Agent":"UrbanScope-prototype-dataprep/1.0"})
+        "User-Agent":"Where2Open-prototype-dataprep/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=70) as r:
             raw = r.read().decode()

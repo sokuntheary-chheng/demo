@@ -190,7 +190,7 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failure
   await page.locator("[data-open-report]").click();
   await page.waitForSelector("#rpFrame");
   const doc = await page.locator("#rpFrame").getAttribute("srcdoc");
-  ok(/Green Lantern Cafe/.test(doc) && /not a forecast or a probability of success/.test(doc) && /urbanscope-5f-v1/.test(doc) && /Decision: chosen/.test(doc), "report contains the brief, caveat, model and decision");
+  ok(/Green Lantern Cafe/.test(doc) && /not a forecast or a probability of success/.test(doc) && /where2open-5f-v1/.test(doc) && /Decision: chosen/.test(doc), "report contains the brief, caveat, model and decision");
   ok(!/<script>alert/.test(doc) && /&lt;script&gt;/.test(doc), "site names are escaped in the report");
   await shot("f3-report");
   const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("[data-rp-html]").click()]);

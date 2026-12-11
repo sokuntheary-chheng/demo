@@ -10,6 +10,8 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failure
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1344, height: 1000 }, acceptDownloads: true });
+  // OFFLINE=1 blocks every http(s) request, so the journey proves the prototype works without internet (demo plan C).
+  if (process.env.OFFLINE === "1") await ctx.route(/^https?:\/\//, (r) => r.abort());
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
@@ -60,7 +62,7 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) failure
   ok(/Why this score/i.test(panel) && /How it compares/.test(panel), "score, factors and benchmark shown");
   ok(/Who is around/.test(panel) && /residents/.test(panel) && /bus stops/.test(panel), "area profile and getting-there shown");
   ok(/No age, income or household data/.test(panel), "it says what it does not know about people");
-  ok(/Risks & unknowns/i.test(panel) && /What UrbanScope does not cover/.test(panel), "risks and the not-covered list shown");
+  ok(/Risks & unknowns/i.test(panel) && /What Where2Open does not cover/.test(panel), "risks and the not-covered list shown");
   ok(!/low risk|no risk/i.test(panel), "it never says 'low risk'");
   await shot("g1-explore");
   await page.locator("#exSName").fill("BKK1 corner"); await page.locator("#exSRent").fill("2200"); await page.locator("#exSArea").fill("90");
