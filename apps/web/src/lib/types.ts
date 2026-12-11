@@ -6,6 +6,7 @@ export interface BusinessType {
   name: string;
   competitorCategories: string[];
   driverCategories: string[];
+  customerSegments: string[];
   isTuned: boolean;
   weights: Record<FactorKey, number>;
 }

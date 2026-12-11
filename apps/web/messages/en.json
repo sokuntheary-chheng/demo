@@ -445,15 +445,22 @@
     "listTitle": "Your analyses",
     "planned": "Saved list: planned",
     "emptyTitle": "Create your first analysis",
-    "emptyBody": "Pick a business type, drop pins on the map and compare the sites.",
+    "emptyBody": "Describe your business, choose an area and save it as a draft you can finish later.",
     "stepsTitle": "How to start",
     "steps": {
-      "s1": "Open Site analysis and choose your business type.",
-      "s2": "Click the map to score a site, or load the demo candidates.",
-      "s3": "Compare sites and ask the advisor about the numbers."
+      "s1": "Choose New analysis and describe your business.",
+      "s2": "Answer the four steps. Your answers are saved as you go.",
+      "s3": "Review it. Running the analysis comes in the next phase."
     },
     "plan": "Your plan: {plan}",
-    "managePlan": "Manage plan"
+    "managePlan": "Manage plan",
+    "loading": "Loading your analyses…",
+    "loadFailed": "Could not load your analyses.",
+    "draft": "Draft",
+    "draftStep": "Step {step} of {total}",
+    "updated": "updated {date}",
+    "continue": "Continue",
+    "finishedNote": "Finished analyses will appear here once runs are available."
   },
   "Onboarding": {
     "title": "Set up your workspace",
@@ -556,5 +563,148 @@
     "rejectNeedsNote": "Write a note to reject.",
     "failed": "Could not complete that. Reload the list and try again.",
     "noAccess": "You do not have access to this page."
+  },
+  "Wizard": {
+    "newTitle": "New analysis",
+    "newIntro": "Start with the basics. You can leave at any time and finish the draft later.",
+    "name": "Business name",
+    "type": "Business type",
+    "typeIs": "Business type:",
+    "existing": "Use a business you already added",
+    "existingNone": "A new business",
+    "create": "Create draft and continue",
+    "cancelNew": "Cancel",
+    "stepsLabel": "Steps",
+    "stepOf": "Step {n} of {total}",
+    "steps": {
+      "business": "Business",
+      "customers": "Customers",
+      "budget": "Budget",
+      "area": "Area",
+      "preferences": "Preferences",
+      "review": "Review"
+    },
+    "heading": {
+      "business": "Your business",
+      "customers": "Who are your customers?",
+      "budget": "What is your budget?",
+      "area": "Where do you want to look?",
+      "preferences": "Optional preferences",
+      "review": "Review your draft"
+    },
+    "back": "Back",
+    "next": "Next",
+    "toReview": "Review",
+    "cancel": "Save and close",
+    "saving": "Saving…",
+    "saved": "All changes saved",
+    "saveFailed": "Could not save. Your changes stay on this page. Check your connection.",
+    "notFound": "This analysis was not found.",
+    "loadFailed": "Could not load this analysis.",
+    "notEditable": "This analysis can no longer be edited.",
+    "toDashboard": "Back to the dashboard",
+    "draftLimit": "You have reached the draft limit. Finish or delete a draft first.",
+    "errors": {
+      "name_required": "Enter a name.",
+      "customers_required": "Choose or add at least one customer group.",
+      "budget_number": "Enter a number, for example 20000.",
+      "budget_range": "The highest amount must not be below the lowest."
+    },
+    "customers": {
+      "legend": "Pick the groups you want to serve, or add your own (up to 8).",
+      "placeholder": "Another group, for example tourists",
+      "customLabel": "Add a customer group",
+      "add": "Add",
+      "remove": "Remove {name}"
+    },
+    "segments": {
+      "students": "Students",
+      "office_workers": "Office workers"
+    },
+    "budget": {
+      "intro": "A rough range for what you can invest. Leave it blank if you are not sure yet.",
+      "min": "Lowest",
+      "max": "Highest",
+      "currency": "Currency",
+      "hint": "The budget is saved with your business and is not used for scoring yet."
+    },
+    "area": {
+      "city": "City",
+      "cityName": "Phnom Penh",
+      "district": "District",
+      "whole": "The whole city",
+      "comingTitle": "More cities are coming",
+      "comingBody": "Only Phnom Penh has enough open data today. Tell us which city you need and we will let you know.",
+      "notify": "Notify me",
+      "onWaitlist": "On the list ✓"
+    },
+    "prefs": {
+      "intro": "Everything here is optional.",
+      "radius": "Catchment radius",
+      "note": "A note for yourself",
+      "notePlaceholder": "For example: near a university, parking is important"
+    },
+    "review": {
+      "notSet": "Not set",
+      "missing": "These steps still need an answer before you can run the analysis:",
+      "saveDraft": "Save as draft",
+      "generate": "Generate analysis",
+      "generatePlanned": "Planned: R-05",
+      "generateNote": "Running the analysis, with the quota check, arrives in the next phase."
+    },
+    "delete": {
+      "trigger": "Delete draft",
+      "title": "Delete this draft?",
+      "body": "The draft and the answers you saved will be removed.",
+      "keep": "Keep it",
+      "confirm": "Delete"
+    }
+  },
+  "Coverage": {
+    "title": "Data coverage for this area",
+    "checking": "Checking the data…",
+    "failed": "Could not check the data coverage.",
+    "summary": "{area}, about {km2} km². Counted from the open datasets loaded in Where2Open.",
+    "level": {
+      "high": "High coverage",
+      "medium": "Medium coverage",
+      "low": "Low coverage"
+    },
+    "status": {
+      "ok": "Enough",
+      "thin": "Thin",
+      "missing": "Missing"
+    },
+    "col": {
+      "dataset": "Dataset",
+      "amount": "Amount",
+      "status": "Status",
+      "source": "Source and date"
+    },
+    "datasets": {
+      "places": "Mapped places",
+      "roads": "Major roads",
+      "population": "Population",
+      "water": "Water layer",
+      "competitors": "Places like yours"
+    },
+    "units": {
+      "places": "{count} places",
+      "km": "{count} km",
+      "people": "{count} people",
+      "bodies": "{count} water bodies"
+    },
+    "missing": "Missing or too thin to rely on: {list}. Scores that need this data will leave it out and say so.",
+    "notes": {
+      "stale": "Some data is more than a year old.",
+      "major_roads_only": "Only major roads are mapped, so local streets are not counted."
+    },
+    "grid": {
+      "title": "Candidate sites",
+      "building": "Building the candidate grid…",
+      "failed": "Could not build the candidate grid.",
+      "body": "About {kept} of {total} {cell} m cells are usable. {water} were removed for water and {noRoad} for having no major road within {access} m.",
+      "noWater": "The water layer is not loaded, so cells on water were not removed."
+    }
   }
 }

@@ -1,4 +1,16 @@
-import type { AdminUpgradeRequestView, SessionUser, SubscriptionView, UpgradeRequestView } from '@where2open/contracts';
+import type {
+  AdminUpgradeRequestView,
+  AreasView,
+  BusinessView,
+  CandidateSummary,
+  CoverageView,
+  DraftInputs,
+  RunView,
+  SessionUser,
+  SubscriptionView,
+  UpgradeRequestView,
+  WaitlistView,
+} from '@where2open/contracts';
 import type {
   AnalysisResult,
   BusinessType,
@@ -139,4 +151,34 @@ export const billingApi = {
     request<null>(`/admin/upgrade-requests/${id}/approve`, { method: 'POST', body }),
   reject: (id: string, note: string) =>
     request<null>(`/admin/upgrade-requests/${id}/reject`, { method: 'POST', body: { note } }),
+};
+
+export const runsApi = {
+  list: (params: { status?: string; q?: string; sort?: string } = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
+    return request<{ items: RunView[] }>(`/analysis-runs${qs ? `?${qs}` : ''}`).then((r) => r.items);
+  },
+  get: (id: string) => request<RunView>(`/analysis-runs/${id}`),
+  create: (body: { name: string; businessTypeId: string; businessId?: string }) =>
+    request<RunView>('/analysis-runs', { method: 'POST', body }),
+  update: (id: string, body: { name?: string; step?: number; inputs?: DraftInputs }) =>
+    request<RunView>(`/analysis-runs/${id}`, { method: 'PATCH', body }),
+  remove: (id: string) => request<null>(`/analysis-runs/${id}`, { method: 'DELETE' }),
+  businesses: () => request<{ items: BusinessView[] }>('/businesses').then((r) => r.items),
+  areas: () => request<AreasView>('/areas'),
+};
+
+export const coverageApi = {
+  coverage: (params: { districtId?: string; businessTypeId?: string }) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
+    return request<CoverageView>(`/coverage${qs ? `?${qs}` : ''}`);
+  },
+  candidates: (params: { districtId?: string }) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
+    return request<CandidateSummary>(`/candidates/preview${qs ? `?${qs}` : ''}`);
+  },
+  waitlist: () => request<WaitlistView>('/me/waitlist').then((r) => r.cityCodes),
+  joinWaitlist: (cityCode: string) =>
+    request<WaitlistView>('/me/waitlist', { method: 'POST', body: { cityCode } }).then((r) => r.cityCodes),
+  leaveWaitlist: (cityCode: string) => request<null>(`/me/waitlist/${cityCode}`, { method: 'DELETE' }),
 };

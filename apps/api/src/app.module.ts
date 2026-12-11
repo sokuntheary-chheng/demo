@@ -5,9 +5,11 @@ import { AnalysisModule } from './analysis/analysis.module.js';
 import { BillingModule } from './billing/billing.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { ComparisonModule } from './comparison/comparison.module.js';
+import { CoverageModule } from './coverage/coverage.module.js';
 import { HealthModule } from './health/health.module.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { RunsModule } from './runs/runs.module.js';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { PrismaModule } from './prisma/prisma.module.js';
     AiModule,
     IdentityModule,
     BillingModule,
+    RunsModule,
+    CoverageModule,
   ],
 })
 export class AppModule {}

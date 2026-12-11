@@ -21,7 +21,8 @@ async function step(name, fn) {
     log.push(`ok   ${name}`);
   } catch (e) {
     failures++;
-    log.push(`FAIL ${name}\n     ${String(e.message).split('\n')[0]}`);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/fail-${failures}.png` }).catch(() => undefined);
+    log.push(`FAIL ${name}\n     ${String(e.message).split('\n').slice(0, 4).join(' | ')}`);
   }
 }
 const shot = async (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png` });
@@ -83,6 +84,74 @@ await step('subscription shows the Free plan and meter, and an upgrade request c
   await page.getByRole('button', { name: 'Send upgrade request' }).waitFor();
 });
 
+await step('wizard: creates a draft, validates each step, keeps answers across a reload, lists and deletes the draft', async () => {
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Dashboard' }).click();
+  await page.getByRole('link', { name: 'New analysis' }).first().click();
+  await page.waitForURL(/\/analyses\/new$/);
+  await page.getByRole('button', { name: 'Create draft and continue' }).click();
+  await page.getByRole('alert').filter({ hasText: 'Enter a name.' }).waitFor();
+  await page.getByLabel('Business name').fill('E2E Cafe');
+  await page.getByRole('button', { name: 'Create draft and continue' }).click();
+  await page.waitForURL(/\/analyses\/[0-9a-f-]+\/edit\?step=2$/);
+  await page.getByRole('heading', { name: 'Who are your customers?' }).waitFor();
+
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('alert').filter({ hasText: 'Choose or add at least one customer group.' }).waitFor();
+  await page.getByText('Students', { exact: true }).click();
+  await page.getByLabel('Add a customer group').fill('Tourists');
+  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('heading', { name: 'What is your budget?' }).waitFor();
+  await page.getByLabel('Lowest').fill('9000');
+  await page.getByLabel('Highest').fill('1000');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('alert').filter({ hasText: 'The highest amount must not be below the lowest.' }).waitFor();
+  await page.getByLabel('Highest').fill('20000');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await page.getByRole('heading', { name: 'Where do you want to look?' }).waitFor();
+  await page.getByLabel('District').selectOption({ label: 'Daun Penh' });
+  await page.getByRole('heading', { name: 'Data coverage for this area' }).waitFor();
+  await page.getByText(/(High|Medium|Low) coverage/).first().waitFor();
+  await page.getByRole('rowheader', { name: 'Mapped places' }).waitFor();
+  await page.getByRole('rowheader', { name: 'Water layer' }).waitFor();
+  await page.getByText(/Daun Penh, about [\d.]+ km²/).waitFor();
+  await page.getByText(/cells are usable/).waitFor({ timeout: 60000 });
+  await page.getByRole('button', { name: 'Notify me' }).first().click();
+  await page.getByRole('button', { name: 'On the list ✓' }).waitFor();
+  await page.getByRole('button', { name: 'On the list ✓' }).click();
+  await page.getByRole('button', { name: 'Notify me' }).first().waitFor();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('heading', { name: 'What is your budget?' }).waitFor();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('heading', { name: 'Where do you want to look?' }).waitFor();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('heading', { name: 'Optional preferences' }).waitFor();
+  await page.getByLabel('A note for yourself').fill('Near a school');
+  await page.getByText('All changes saved').waitFor();
+  await page.getByRole('button', { name: 'Review' }).last().click();
+  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+
+  await page.reload();
+  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+  for (const text of ['E2E Cafe', 'Students, Tourists', '9000 – 20000 USD', 'Daun Penh, Phnom Penh', 'Near a school'])
+    await page.getByText(text).first().waitFor();
+  if (!(await page.getByRole('button', { name: 'Generate analysis' }).isDisabled())) throw new Error('generate should be disabled');
+
+  await page.getByRole('button', { name: 'Save as draft' }).click();
+  await page.waitForURL(/\/dashboard$/);
+  await page.getByText('E2E Cafe').waitFor();
+  await page.getByText('Step 6 of 6').waitFor();
+
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+  await page.getByRole('button', { name: 'Delete draft' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await page.waitForURL(/\/dashboard$/);
+  await page.getByText('Create your first analysis').first().waitFor();
+});
+
 await step('logging out returns to sign-in and protects the app', async () => {
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();
@@ -135,8 +204,8 @@ await step('opens the data and limitations panel with all datasets, licences and
   await dialog.waitFor();
   await dialog.getByRole('cell', { name: /OpenStreetMap contributors, ODbL 1\.0/ }).first().waitFor({ timeout: 15000 });
   const rows = await dialog.getByRole('table').locator('tbody tr').count();
-  if (rows !== 4) throw new Error(`expected 4 datasets, got ${rows}`);
-  for (const name of ['places', 'khan_boundaries', 'major_roads', 'population_grid_2020']) await dialog.getByRole('rowheader', { name: new RegExp(name) }).waitFor();
+  if (rows !== 5) throw new Error(`expected 5 datasets, got ${rows}`);
+  for (const name of ['places', 'khan_boundaries', 'major_roads', 'population_grid_2020', 'osm_water']) await dialog.getByRole('rowheader', { name: new RegExp(name) }).waitFor();
   await dialog.getByText(/CC BY 4\.0/).first().waitFor();
   await dialog.getByText(/not a forecast of sales, profit or success/).waitFor();
   await dialog.getByText(/never counted as zero/).waitFor();

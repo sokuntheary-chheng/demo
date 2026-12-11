@@ -154,3 +154,157 @@ export interface AdminUpgradeRequestView extends UpgradeRequestView {
   user: { id: string; email: string; fullName: string };
   currentPlanCode: string;
 }
+
+export const SUPPORTED_CITIES = ['phnom-penh'] as const;
+export const CURRENCIES = ['USD', 'KHR'] as const;
+export const WIZARD_STEPS = 6;
+export const MAX_DRAFTS = 50;
+
+export const targetCustomersSchema = z.array(z.string().trim().min(1).max(60)).max(8);
+
+const money = z.number().finite().nonnegative().max(1_000_000_000);
+
+export const budgetSchema = z
+  .object({
+    min: money.optional(),
+    max: money.optional(),
+    currency: z.enum(CURRENCIES).default('USD'),
+  })
+  .refine((b) => b.min === undefined || b.max === undefined || b.min <= b.max, {
+    message: 'min must not be above max',
+    path: ['max'],
+  });
+
+export const areaSchema = z.object({
+  city: z.enum(SUPPORTED_CITIES),
+  districtId: z.string().uuid().optional(),
+});
+
+export const preferencesSchema = z.object({
+  radiusM: z.number().refine(isSupportedRadius, { message: 'unsupported radius' }).optional(),
+  note: z.string().trim().max(500).optional(),
+});
+
+export const draftInputsSchema = z
+  .object({
+    targetCustomers: targetCustomersSchema,
+    budget: budgetSchema,
+    area: areaSchema,
+    preferences: preferencesSchema,
+  })
+  .partial();
+
+export type DraftInputs = z.infer<typeof draftInputsSchema>;
+
+export const createRunSchema = z.object({
+  name: z.string().trim().min(1).max(150),
+  businessTypeId: z.string().trim().min(1).max(100),
+  businessId: z.string().uuid().optional(),
+});
+
+export const updateRunSchema = z
+  .object({
+    name: z.string().trim().min(1).max(150).optional(),
+    step: z.number().int().min(1).max(WIZARD_STEPS).optional(),
+    inputs: draftInputsSchema.optional(),
+  })
+  .refine((v) => v.name !== undefined || v.step !== undefined || v.inputs !== undefined, { message: 'nothing to update' });
+
+export const RUN_STATUSES = ['draft', 'queued', 'running', 'done', 'failed', 'archived'] as const;
+export type RunStatus = (typeof RUN_STATUSES)[number];
+
+export interface RunView {
+  id: string;
+  name: string;
+  status: RunStatus;
+  step: number;
+  businessId: string;
+  businessTypeId: string;
+  businessTypeName: string;
+  inputs: DraftInputs;
+  bestScore: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BusinessView {
+  id: string;
+  name: string;
+  businessTypeId: string;
+  businessTypeName: string;
+}
+
+export interface AreaOption {
+  id: string;
+  name: string;
+}
+
+export interface ComingSoonCity {
+  code: string;
+  name: string;
+}
+
+export interface AreasView {
+  city: AreaOption;
+  districts: AreaOption[];
+  comingSoon: ComingSoonCity[];
+}
+
+export const COMING_SOON_CITIES = [
+  { code: 'siem-reap', name: 'Siem Reap' },
+  { code: 'battambang', name: 'Battambang' },
+  { code: 'sihanoukville', name: 'Sihanoukville' },
+] as const;
+
+export const waitlistSchema = z.object({
+  cityCode: z.enum(COMING_SOON_CITIES.map((c) => c.code) as [string, ...string[]]),
+});
+
+export const coverageQuerySchema = z.object({
+  districtId: z.string().uuid().optional(),
+  businessTypeId: z.string().trim().min(1).max(100).optional(),
+});
+
+export const MIN_CELL_M = 100;
+export const MAX_CELL_M = 1000;
+export const DEFAULT_CELL_M = 250;
+
+export const candidateQuerySchema = z.object({
+  districtId: z.string().uuid().optional(),
+  cellM: z.coerce.number().int().min(MIN_CELL_M).max(MAX_CELL_M).default(DEFAULT_CELL_M),
+});
+
+export type CoverageLevel = 'high' | 'medium' | 'low';
+export type CoverageStatus = 'ok' | 'thin' | 'missing';
+export type CoverageKey = 'places' | 'roads' | 'population' | 'water' | 'competitors';
+
+export interface CoverageDataset {
+  key: CoverageKey;
+  status: CoverageStatus;
+  count: number;
+  unit: 'places' | 'km' | 'people' | 'bodies';
+  retrievedAt: string | null;
+  licence: string | null;
+}
+
+export interface CoverageView {
+  area: { id: string | null; name: string; areaKm2: number };
+  level: CoverageLevel;
+  datasets: CoverageDataset[];
+  missing: CoverageKey[];
+  notes: ('stale' | 'major_roads_only')[];
+}
+
+export interface CandidateSummary {
+  cellM: number;
+  accessM: number;
+  total: number;
+  water: number;
+  noRoad: number;
+  kept: number;
+  waterChecked: boolean;
+}
+
+export interface WaitlistView {
+  cityCodes: string[];
+}

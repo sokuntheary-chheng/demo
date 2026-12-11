@@ -134,6 +134,8 @@ model User {
   subscriptions   Subscription[]
   usageRecords    UsageRecord[]
   upgradeRequests UpgradeRequest[] @relation("UpgradeRequester")
+  analysisRuns    AnalysisRun[]
+  waitlistRequests WaitlistRequest[]
 
   preferences      UserPreference?
   businessProfiles BusinessProfile[]
@@ -204,6 +206,7 @@ model BusinessProfile {
   searches      DiscoverySearch[]
   comparisons   LocationComparison[]
   conversations AiConversation[]
+  analysisRuns  AnalysisRun[]
 
   @@index([userId])
   @@map("business_profiles")
@@ -295,6 +298,7 @@ model DatasetVersion {
   pois               PointOfInterest[]
   populationCells    PopulationGridCell[]
   roads              RoadSegment[]
+  waterBodies        WaterBody[]
   importJobs         ImportJob[]
   analysisReferences AnalysisDatasetReference[]
 
@@ -842,4 +846,66 @@ model SubscriptionEvent {
 
   @@index([userId, createdAt])
   @@map("subscription_events")
+}
+
+enum RunStatus {
+  draft
+  queued
+  running
+  done
+  failed
+  archived
+}
+
+model AnalysisRun {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  businessProfileId String    @map("business_profile_id") @db.Uuid
+  name              String    @db.VarChar(150)
+  status            RunStatus @default(draft)
+  step              Int       @default(1)
+  inputs            Json      @default("{}")
+  bestScore         Float?    @map("best_score")
+  errorMessage      String?   @map("error_message") @db.VarChar(500)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  completedAt       DateTime? @map("completed_at") @db.Timestamptz(6)
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business BusinessProfile @relation(fields: [businessProfileId], references: [id])
+
+  @@index([userId, status, updatedAt])
+  @@map("analysis_runs")
+}
+
+model WaterBody {
+  id                String                                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  datasetVersionId  String                                       @map("dataset_version_id") @db.Uuid
+  sourceElementType ElementType                                  @map("source_element_type")
+  sourceElementId   BigInt                                       @map("source_element_id")
+  name              String?                                      @db.VarChar(255)
+  waterType         String?                                      @map("water_type") @db.VarChar(100)
+  geometry          Unsupported("geometry(MultiPolygon, 4326)")
+  sourceTags        Json                                         @default("{}") @map("source_tags")
+  importedAt        DateTime                                     @default(now()) @map("imported_at") @db.Timestamptz(6)
+
+  datasetVersion DatasetVersion @relation(fields: [datasetVersionId], references: [id])
+
+  @@unique([datasetVersionId, sourceElementType, sourceElementId], map: "uq_water_source_identity")
+  @@index([datasetVersionId])
+  @@index([geometry], type: Gist)
+  @@map("water_bodies")
+}
+
+model WaitlistRequest {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  cityCode  String   @map("city_code") @db.VarChar(40)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cityCode])
+  @@map("waitlist_requests")
 }

@@ -4,6 +4,9 @@ import {
   analystRequestSchema,
   createAnalysisSchema,
   createComparisonSchema,
+  createRunSchema,
+  draftInputsSchema,
+  updateRunSchema,
   approveUpgradeRequestSchema,
   createUpgradeRequestSchema,
   onboardingSchema,
@@ -73,5 +76,26 @@ describe('billing schemas', () => {
     expect(approveUpgradeRequestSchema.safeParse({}).success).toBe(false);
     expect(approveUpgradeRequestSchema.parse({ expiresAt: '2027-03-01' }).expiresAt).toBeInstanceOf(Date);
     expect(rejectUpgradeRequestSchema.safeParse({ note: '  ' }).success).toBe(false);
+  });
+});
+
+describe('draft schemas', () => {
+  it('accepts partial inputs and rejects a budget with min above max', () => {
+    expect(draftInputsSchema.safeParse({}).success).toBe(true);
+    expect(draftInputsSchema.safeParse({ budget: { min: 5000, max: 1000, currency: 'USD' } }).success).toBe(false);
+    expect(draftInputsSchema.parse({ budget: { min: 1000 } }).budget?.currency).toBe('USD');
+  });
+
+  it('limits the area to supported cities and the radius to supported values', () => {
+    expect(draftInputsSchema.safeParse({ area: { city: 'siem-reap' } }).success).toBe(false);
+    expect(draftInputsSchema.safeParse({ preferences: { radiusM: 777 } }).success).toBe(false);
+    expect(draftInputsSchema.safeParse({ preferences: { radiusM: 1000 } }).success).toBe(true);
+  });
+
+  it('requires something to update and a name to create', () => {
+    expect(updateRunSchema.safeParse({}).success).toBe(false);
+    expect(updateRunSchema.safeParse({ step: 7 }).success).toBe(false);
+    expect(updateRunSchema.safeParse({ step: 3 }).success).toBe(true);
+    expect(createRunSchema.safeParse({ name: '  ', businessTypeId: 'specialty-cafe' }).success).toBe(false);
   });
 });

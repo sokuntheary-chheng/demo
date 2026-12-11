@@ -1,13 +1,41 @@
 'use client';
 
-import type { SubscriptionView } from '@where2open/contracts';
+import { WIZARD_STEPS, type RunView, type SubscriptionView } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '../../i18n/navigation';
 import { billingApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { Badge, EmptyState } from '../ui';
+import { useDeleteRun, useRuns } from '../../lib/queries';
+import { Badge, EmptyState, ErrorBox, Spinner } from '../ui';
+import DeleteDraftDialog from '../wizard/DeleteDraftDialog';
 import UsageMeter from './UsageMeter';
+
+function DraftRow({ run }: { run: RunView }) {
+  const t = useTranslations('Dashboard');
+  const remove = useDeleteRun();
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-white p-3">
+      <div className="min-w-0">
+        <p className="truncate font-semibold">{run.name}</p>
+        <p className="text-xs text-muted">
+          {run.businessTypeName} · {t('draftStep', { step: run.step, total: WIZARD_STEPS })} ·{' '}
+          {t('updated', { date: new Date(run.updatedAt).toLocaleDateString() })}
+        </p>
+      </div>
+      <div className="flex items-center gap-2">
+        <Badge tone="amber">{t('draft')}</Badge>
+        <Link
+          href={`/analyses/${run.id}/edit`}
+          className="rounded-lg bg-brand px-3 py-1.5 font-semibold text-white hover:bg-brand-dark"
+        >
+          {t('continue')}
+        </Link>
+        <DeleteDraftDialog busy={remove.isPending} onConfirm={() => remove.mutate(run.id)} />
+      </div>
+    </li>
+  );
+}
 
 export default function Dashboard() {
   const t = useTranslations('Dashboard');
@@ -15,6 +43,7 @@ export default function Dashboard() {
   const { state } = useAuth();
   const name = state.status === 'signedIn' ? state.user.fullName : '';
   const [plan, setPlan] = useState<SubscriptionView | null>(null);
+  const runs = useRuns();
 
   useEffect(() => {
     billingApi
@@ -22,6 +51,9 @@ export default function Dashboard() {
       .then(setPlan)
       .catch(() => setPlan(null));
   }, []);
+
+  const items = runs.data ?? [];
+
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -29,7 +61,10 @@ export default function Dashboard() {
           <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-muted">{t('welcome', { name })}</p>
         </div>
-        <Link href="/analyze" className="rounded-lg bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark">
+        <Link
+          href="/analyses/new"
+          className="rounded-lg bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark"
+        >
           {t('create')}
         </Link>
       </div>
@@ -51,18 +86,25 @@ export default function Dashboard() {
       )}
 
       <section aria-labelledby="dash-list" className="space-y-2">
-        <div className="flex items-center gap-2">
-          <h2 id="dash-list" className="text-lg font-semibold">
-            {t('listTitle')}
-          </h2>
-          <Badge tone="amber">{t('planned')}</Badge>
-        </div>
-        <EmptyState title={t('emptyTitle')}>
-          <p>{t('emptyBody')}</p>
-          <Link href="/analyze" className="mt-3 inline-block font-semibold text-brand">
-            {t('create')}
-          </Link>
-        </EmptyState>
+        <h2 id="dash-list" className="text-lg font-semibold">
+          {t('listTitle')}
+        </h2>
+        {runs.isPending && <Spinner label={t('loading')} />}
+        {runs.isError && <ErrorBox message={t('loadFailed')} onRetry={() => void runs.refetch()} />}
+        {runs.isSuccess && items.length === 0 && (
+          <EmptyState title={t('emptyTitle')}>
+            <p>{t('emptyBody')}</p>
+            <Link href="/analyses/new" className="mt-3 inline-block font-semibold text-brand">
+              {t('create')}
+            </Link>
+          </EmptyState>
+        )}
+        <ul className="grid gap-2">
+          {items.map((run) => (
+            <DraftRow key={run.id} run={run} />
+          ))}
+        </ul>
+        <p className="text-xs text-muted">{t('finishedNote')}</p>
       </section>
 
       <section aria-labelledby="dash-steps" className="rounded-xl border border-line bg-white p-4">
