@@ -26,7 +26,7 @@ function MessageCard({ message }: { message: AdminSupportMessageView }) {
     onSuccess: () => {
       setSaved(true);
       setFailed(false);
-      void client.invalidateQueries({ queryKey: ['admin'] });
+      void client.invalidateQueries({ queryKey: ['admin', 'overview'] });
     },
     onError: () => {
       setSaved(false);
@@ -150,7 +150,7 @@ export default function SupportTab() {
       {query.data?.length === 0 && <EmptyState title={t('Admin.support.empty')} />}
       <ul className="grid gap-3">
         {query.data?.map((m) => (
-          <MessageCard key={`${m.id}-${m.status}-${m.adminNote ?? ''}`} message={m} />
+          <MessageCard key={m.id} message={m} />
         ))}
       </ul>
     </div>

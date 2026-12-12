@@ -19,6 +19,7 @@
     "references:build": "nest build && node dist/cli/build-references.js",
     "vectors:extended": "nest build && node dist/cli/extract-extended-vectors.js",
     "backtest": "nest build && node dist/cli/backtest.js",
+    "load:runs": "node scripts/load-runs.mjs",
     "demo:seed": "nest build && node dist/cli/demo.js seed",
     "demo:reset": "nest build && node dist/cli/demo.js reset",
     "demo:status": "nest build && node dist/cli/demo.js status",
