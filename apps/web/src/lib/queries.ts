@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, coverageApi, notificationsApi, runsActionsApi, runsApi } from './api';
+import { api, coverageApi, dashboardApi, notificationsApi, resultsApi, runsActionsApi, runsApi } from './api';
 
 export const keys = {
   runs: ['runs'] as const,
@@ -23,7 +23,7 @@ export function useBusinesses() {
   return useQuery({ queryKey: keys.businesses, queryFn: runsApi.businesses });
 }
 
-export function useRuns(params: { status?: string; q?: string; sort?: string } = {}) {
+export function useRuns(params: { status?: string; q?: string; sort?: string; businessTypeId?: string } = {}) {
   return useQuery({ queryKey: [...keys.runs, params], queryFn: () => runsApi.list(params) });
 }
 
@@ -162,5 +162,89 @@ export function useMarkRead() {
       void client.invalidateQueries({ queryKey: ['notifications'] });
       void client.invalidateQueries({ queryKey: ['notifications-unread'] });
     },
+  });
+}
+
+export function useRunsSummary() {
+  return useQuery({ queryKey: [...keys.runs, 'summary'], queryFn: dashboardApi.summary, refetchInterval: 15_000 });
+}
+
+function useRunAction(fn: (id: string) => Promise<unknown>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.runs }),
+  });
+}
+
+export const useArchiveRun = () => useRunAction(dashboardApi.archive);
+export const useRestoreRun = () => useRunAction(dashboardApi.restore);
+
+export function useRerunRun() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: dashboardApi.rerun,
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.runs }),
+  });
+}
+
+export function useEvaluate() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: dashboardApi.evaluate,
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: keys.runs });
+      void client.invalidateQueries({ queryKey: keys.businesses });
+    },
+  });
+}
+
+export function useAnalysis(id: string | undefined) {
+  return useQuery({
+    queryKey: ['analysis', id],
+    queryFn: () => dashboardApi.analysis(id as string),
+    enabled: !!id,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useRunCells(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['run-cells', id],
+    queryFn: () => resultsApi.cells(id),
+    enabled,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useOpenDetails(runId: string) {
+  return useMutation({ mutationFn: (cellIndex: number) => resultsApi.details(runId, cellIndex) });
+}
+
+export function useCatchments(analysisId: string | undefined) {
+  return useQuery({
+    queryKey: ['catchments', analysisId],
+    queryFn: () => resultsApi.catchments(analysisId as string),
+    enabled: !!analysisId,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useSavedSite(analysisId: string | undefined) {
+  return useQuery({
+    queryKey: ['saved-site', analysisId],
+    queryFn: () => resultsApi.saved(analysisId as string),
+    enabled: !!analysisId,
+  });
+}
+
+export function useSaveSite(analysisId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { note: string } | null) =>
+      input
+        ? resultsApi.save(analysisId, input.note)
+        : resultsApi.unsave(analysisId).then(() => ({ saved: false, note: null })),
+    onSuccess: (view) => client.setQueryData(['saved-site', analysisId], view),
   });
 }

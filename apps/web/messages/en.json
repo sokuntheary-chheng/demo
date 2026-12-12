@@ -468,6 +468,37 @@
       "failed": "Failed",
       "cancelled": "Cancelled",
       "archived": "Archived"
+    },
+    "kindEvaluate": "Existing location",
+    "rerun": "Run again",
+    "archive": "Archive",
+    "restore": "Restore",
+    "quotaUsed": "You have used this month's analyses.",
+    "actionFailed": "That did not work. Try again.",
+    "yourScore": "your location scores {score}",
+    "evaluate": "Evaluate my location",
+    "noMatchTitle": "No analyses match these filters",
+    "clearFilters": "Clear filters",
+    "tiles": {
+      "label": "Your analyses at a glance",
+      "total": "Analyses",
+      "inProgress": "In progress",
+      "done": "Done",
+      "drafts": "Drafts",
+      "failed": "Failed"
+    },
+    "filters": {
+      "label": "Find an analysis",
+      "search": "Search by name",
+      "searchPlaceholder": "Business name",
+      "status": "Status",
+      "anyStatus": "Any (not archived)",
+      "type": "Business type",
+      "anyType": "Any type",
+      "sort": "Sort by",
+      "sortUpdated": "Last updated",
+      "sortName": "Name",
+      "sortScore": "Best score"
     }
   },
   "Onboarding": {
@@ -762,25 +793,48 @@
       "area": "District",
       "place": "Location",
       "score": "Score",
-      "confidence": "Data confidence"
+      "confidence": "Data confidence",
+      "delta": "Compared with yours"
     },
     "confidence": {
       "high": "High",
       "medium": "Medium",
       "low": "Low"
     },
-    "nextPhase": "Site details, live weights, comparison and the advisor arrive in the next phases.",
+    "nextPhase": "Comparing sites, favorites and the advisor arrive in the next phase.",
     "failed": "The analysis could not finish",
     "errors": {
       "datasets_missing": "A required dataset is not loaded on this server.",
       "no_candidates": "No usable sites were found in the chosen area. Try a larger area.",
       "no_scores": "No site had enough data to be scored.",
       "stalled": "The analysis stopped responding and was ended.",
-      "internal_error": "Something went wrong on our side. Try again in a moment."
+      "internal_error": "Something went wrong on our side. Try again in a moment.",
+      "no_location": "This analysis has no location to evaluate."
     },
     "noQuotaUsed": "This did not use any of your monthly analyses.",
     "cancelled": "This analysis was cancelled",
-    "editCopy": "Edit as a new draft"
+    "editCopy": "Edit as a new draft",
+    "existing": {
+      "title": "Your location",
+      "scoreLabel": "Your location scores {score} out of 100",
+      "residents": "Residents within the radius",
+      "competitors": "Similar places within the radius",
+      "per10k": "Similar places per 10,000 residents",
+      "strengths": "Strengths",
+      "weak": "Weak points",
+      "noneStrong": "No factor stands out as a strength.",
+      "noneWeak": "No factor is clearly weak.",
+      "strong": "{factor} is strong here.",
+      "weakPoint": "{factor} is weak here.",
+      "nearby": "Nearest similar places",
+      "unnamed": "Unnamed place",
+      "metres": "{m} m",
+      "better": "{n} of the best nearby sites score higher than your location. The best scores {best}.",
+      "holdsUp": "Your location scores as well as the best alternatives we found nearby.",
+      "alternatives": "Better places nearby",
+      "reportPlanned": "Planned: R-09",
+      "reportNote": "A written report you can download arrives in a later phase."
+    }
   },
   "Notifications": {
     "title": "Notifications",
@@ -798,6 +852,103 @@
       "run_cancelled": "Your analysis \"{name}\" was cancelled. It did not use any of your monthly analyses.",
       "quota_80": "You have used {used} of your {quota} analyses this month.",
       "quota_100": "You have used all {quota} analyses this month. Ask for more on the Subscription page."
+    }
+  },
+  "Evaluate": {
+    "title": "Evaluate my location",
+    "intro": "Already open? Tell us where. We score that spot with the same open data, show what is around it, and look for better places nearby. It describes suitability, not sales.",
+    "where": "Where is your business?",
+    "whereHint": "Click the map, or type the coordinates.",
+    "mapLabel": "Map for choosing your business location",
+    "searchArea": "Look for better places in",
+    "searchAreaHint": "Alternatives are searched in this area and are always at least 500 m from your location.",
+    "outside": "That point is outside the mapped Phnom Penh area.",
+    "submit": "Evaluate this location"
+  },
+  "Results": {
+    "title": "Top sites",
+    "alternatives": "Better places nearby",
+    "loadingCells": "Loading the scores for every site…",
+    "cellsFailed": "Could not load the data for the weight sliders.",
+    "previewBanner": "Preview only. These sites are re-ranked in your browser with your weights. The saved analysis has not changed.",
+    "listLabel": "Ranked sites",
+    "unknownArea": "Phnom Penh",
+    "noConfidence": "Details not loaded",
+    "vsYours": "{delta} vs yours",
+    "strongAt": "Strong: {list}.",
+    "weakAt": "Weak: {list}.",
+    "balanced": "No factor stands out as strong or weak.",
+    "details": "Open details",
+    "loadDetails": "Load details",
+    "opening": "Opening…",
+    "openFailed": "Could not open the details for that site.",
+    "noSites": "No sites to show.",
+    "mapLabel": "Map of the ranked sites",
+    "legend": "Map legend",
+    "circle500": "500 m around the selected site",
+    "circle1k": "1 km around the selected site",
+    "competitors": "Similar places",
+    "magnets": "Places that bring customers",
+    "weights": {
+      "title": "What matters most to you?",
+      "intro": "Move the sliders to see how the best sites change. This is a preview and does not change the saved analysis.",
+      "preview": "Preview only",
+      "previewNote": "You are looking at a preview with your own weights. Reset to see the saved ranking again.",
+      "reset": "Reset to the saved weights",
+      "share": "{value} ({share}% of the score)",
+      "allZero": "Give at least one factor some weight."
+    }
+  },
+  "Details": {
+    "back": "Back to results",
+    "notFound": "This site was not found.",
+    "yourLocation": "Your location",
+    "siteRank": "Site #{rank}",
+    "siteOther": "Re-ranked site",
+    "rank": "Rank {rank}",
+    "swotTitle": "Strengths, weak points and risks",
+    "risks": "Risks to check",
+    "noRisks": "No data warnings for this site.",
+    "competitionTitle": "Competition",
+    "catchmentsFailed": "Could not load the catchment numbers.",
+    "similarPlaces": "Similar places",
+    "per10k": "Similar places per 10,000 residents",
+    "populationTitle": "Population",
+    "residents": "Residents",
+    "noDemographics": "Only the number of residents is available. Age, income and other demographics are not in the open data used here.",
+    "amenitiesTitle": "Nearby places and amenities",
+    "facilities": "Commercial places (shops, services, food)",
+    "roadsTitle": "Roads and access",
+    "roadsTable": "Major road length within 500 m: {near} km, within 1 km: {wide} km. Bus stops: {busNear} within 500 m, {busWide} within 1 km.",
+    "majorRoadsOnly": "Only major roads are mapped, so local streets are not counted.",
+    "catchmentsTitle": "Catchments at 500 m and 1 km",
+    "col": {
+      "measure": "Measure"
+    },
+    "measures": {
+      "residents": "Residents",
+      "similar": "Similar places",
+      "per10k": "Similar places per 10,000 residents",
+      "magnets": "Places that bring customers",
+      "facilities": "Commercial places",
+      "bus": "Bus stops",
+      "roadKm": "Major road (km)"
+    },
+    "plannedTitle": "Coming next",
+    "plannedBadge": "Planned: R-08",
+    "plannedNote": "Adding this site to a comparison and asking the advisor about it arrive in the next phase.",
+    "save": {
+      "title": "Save this site",
+      "note": "Your note (private)",
+      "placeholder": "For example: landlord asked a fair rent, near the school gate",
+      "save": "Save site",
+      "update": "Update note",
+      "remove": "Remove from saved",
+      "savedBadge": "Saved",
+      "done": "Saved.",
+      "removedDone": "Removed.",
+      "failed": "Could not save. Try again.",
+      "private": "Only you can see this note."
     }
   }
 }

@@ -5,14 +5,22 @@ import {
   type AreasView,
   type BusinessView,
   type DraftInputs,
+  type RunCellsView,
+  type RunKind,
   type RunResultsView,
+  type RunsSummaryView,
   type RunStage,
   type RunStatus,
   type RunSummary,
   type RunView,
 } from '@where2open/contracts';
 import type { AnalysisResult } from '../analysis/analysis.types.js';
+import { FACTOR_KEYS } from '@where2open/scoring';
+import { factorLists } from './existing.js';
 import { EntitlementService } from '../billing/entitlement.service.js';
+import { AreaRepository } from '../spatial/area.repository.js';
+import { DatasetRepository } from '../spatial/dataset.repository.js';
+import { DATASET } from '../spatial/datasets.js';
 import { ApiError } from '../common/api-error.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -24,6 +32,7 @@ export type RunSort = 'updated' | 'name' | 'score';
 
 export interface RunQuery {
   status?: RunStatus;
+  businessTypeId?: string;
   q?: string;
   sort?: RunSort;
 }
@@ -32,6 +41,7 @@ function toView(row: RunRow): RunView {
   return {
     id: row.id,
     name: row.name,
+    kind: row.kind as RunKind,
     status: row.status,
     step: row.step,
     businessId: row.businessProfileId,
@@ -58,9 +68,14 @@ export class RunsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly entitlements: EntitlementService,
+    private readonly areaRepo: AreaRepository,
+    private readonly datasets: DatasetRepository,
   ) {}
 
-  async create(userId: string, input: { name: string; businessTypeId: string; businessId?: string }): Promise<RunView> {
+  async create(
+    userId: string,
+    input: { name: string; businessTypeId: string; businessId?: string; kind?: RunKind; inputs?: DraftInputs },
+  ): Promise<RunView> {
     const category = await this.prisma.businessCategory.findUnique({ where: { slug: input.businessTypeId } });
     if (!category) throw new ApiError(404, 'business_type_not_found', `Unknown business type "${input.businessTypeId}".`);
     if (!category.isActive) throw new ApiError(422, 'business_type_inactive', `"${category.name}" is not available yet.`);
@@ -79,11 +94,25 @@ export class RunsService {
           throw new ApiError(422, 'business_type_mismatch', 'This business has a different type.');
         }
       } else {
-        const created = await tx.businessProfile.create({ data: { userId, categoryId: category.id, name: input.name }, select: { id: true } });
+        const created = await tx.businessProfile.create({
+          data: {
+            userId,
+            categoryId: category.id,
+            name: input.name,
+            ...(input.inputs?.existingLocation ? { locationPreferences: { existing: input.inputs.existingLocation } } : {}),
+          },
+          select: { id: true },
+        });
         businessId = created.id;
       }
       const row = await tx.analysisRun.create({
-        data: { userId, businessProfileId: businessId, name: input.name },
+        data: {
+          userId,
+          businessProfileId: businessId,
+          name: input.name,
+          kind: input.kind ?? 'search',
+          ...(input.inputs ? { inputs: input.inputs as Prisma.InputJsonValue } : {}),
+        },
         include: runInclude,
       });
       return toView(row);
@@ -103,7 +132,8 @@ export class RunsService {
       where: {
         userId,
         deletedAt: null,
-        ...(query.status ? { status: query.status } : {}),
+        status: query.status ?? { not: 'archived' },
+        ...(query.businessTypeId ? { business: { category: { slug: query.businessTypeId } } } : {}),
         ...(query.q ? { name: { contains: query.q, mode: 'insensitive' } } : {}),
       },
       include: runInclude,
@@ -166,7 +196,7 @@ export class RunsService {
     const inputs = run.inputs as DraftInputs;
     const missing: string[] = [];
     if (!run.name.trim()) missing.push('name');
-    if (!inputs.targetCustomers?.length) missing.push('customers');
+    if (run.kind === 'search' && !inputs.targetCustomers?.length) missing.push('customers');
     if (missing.length) throw new ApiError(422, 'run_incomplete', 'Finish the draft before running it.', { missing });
 
     const usageId = await this.entitlements.reserve(userId, run.id);
@@ -207,6 +237,7 @@ export class RunsService {
       name: source.name,
       businessTypeId: source.business.category.slug,
       businessId: source.businessProfileId,
+      kind: source.kind as RunKind,
     });
     return this.update(userId, draft.id, { step: 1, inputs: source.inputs as DraftInputs });
   }
@@ -214,15 +245,22 @@ export class RunsService {
   async results(userId: string, id: string): Promise<RunResultsView> {
     const run = await this.get(userId, id);
     const rows = await this.prisma.locationAnalysis.findMany({
-      where: { analysisRunId: id, run: { userId } },
+      where: { analysisRunId: id, run: { userId }, rank: { gt: 0, lt: 100 } },
       orderBy: { rank: 'asc' },
       select: { id: true, rank: true, overallScore: true, confidenceLevel: true, inputSnapshot: true },
     });
+    const existing = await this.existingView(userId, run);
     return {
       run,
+      existing,
       sites: rows.map((r) => {
         const result = (r.inputSnapshot as { result?: AnalysisResult } | null)?.result;
+        const factors = Object.fromEntries(FACTOR_KEYS.map((k) => [k, result?.factors[k]?.score ?? null]));
+        const lists = factorLists(factors);
         return {
+          strengths: lists.strengths,
+          weaknesses: lists.weaknesses,
+          factors,
           rank: r.rank ?? 0,
           analysisId: r.id,
           lng: result?.location.lng ?? 0,
@@ -233,6 +271,112 @@ export class RunsService {
         };
       }),
     };
+  }
+
+  /** Every scored cell, so the browser can re-rank with other weights without asking again. The server stays the record. */
+  async cells(userId: string, id: string): Promise<RunCellsView> {
+    const run = await this.prisma.analysisRun.findFirst({ where: { id, userId, deletedAt: null } });
+    if (!run) throw notFound();
+    if (run.status !== 'done') throw new ApiError(409, 'run_not_ready', 'This analysis has no results yet.');
+    const rows = await this.prisma.runCell.findMany({ where: { runId: id }, orderBy: { cellIndex: 'asc' } });
+    const summary = run.summary as RunSummary;
+    return {
+      radiusM: summary.radiusM ?? 1000,
+      weights: summary.weights ?? {},
+      cells: rows.map((c) => [c.cellIndex, c.lng, c.lat, c.population, c.target, c.competition, c.accessibility, c.facilities]),
+    };
+  }
+
+  private async existingView(userId: string, run: RunView): Promise<RunResultsView['existing']> {
+    const summary = run.summary.existing;
+    if (run.kind !== 'evaluate' || !summary) return null;
+    const row = await this.prisma.locationAnalysis.findFirst({
+      where: { id: summary.analysisId, run: { userId } },
+      select: { inputSnapshot: true },
+    });
+    const result = (row?.inputSnapshot as { result?: AnalysisResult } | null)?.result;
+    return { ...summary, lng: result?.location.lng ?? 0, lat: result?.location.lat ?? 0 };
+  }
+
+  /** Counts for the dashboard tiles. Archived analyses are counted apart from the total. */
+  async summary(userId: string): Promise<RunsSummaryView> {
+    const groups = await this.prisma.analysisRun.groupBy({ by: ['status'], where: { userId, deletedAt: null }, _count: { _all: true } });
+    const byStatus = { draft: 0, queued: 0, running: 0, done: 0, failed: 0, archived: 0, cancelled: 0 } as RunsSummaryView['byStatus'];
+    for (const g of groups) byStatus[g.status] = g._count._all;
+    return { total: Object.entries(byStatus).filter(([s]) => s !== 'archived').reduce((a, [, n]) => a + n, 0), byStatus };
+  }
+
+  /** Finished, failed and cancelled analyses can be put away; restore puts them back where they were. */
+  async archive(userId: string, id: string): Promise<RunView> {
+    const run = await this.prisma.analysisRun.findFirst({ where: { id, userId, deletedAt: null } });
+    if (!run) throw notFound();
+    if (!['done', 'failed', 'cancelled'].includes(run.status)) {
+      throw new ApiError(409, 'run_not_archivable', 'Only a finished, failed or cancelled analysis can be archived.');
+    }
+    const summary = { ...(run.summary as RunSummary), archivedFrom: run.status };
+    await this.prisma.analysisRun.updateMany({
+      where: { id, status: run.status },
+      data: { status: 'archived', summary: summary as unknown as Prisma.InputJsonValue },
+    });
+    return this.get(userId, id);
+  }
+
+  async restore(userId: string, id: string): Promise<RunView> {
+    const run = await this.prisma.analysisRun.findFirst({ where: { id, userId, deletedAt: null } });
+    if (!run) throw notFound();
+    if (run.status !== 'archived') throw new ApiError(409, 'run_not_archived', 'This analysis is not archived.');
+    const { archivedFrom, ...rest } = run.summary as RunSummary;
+    await this.prisma.analysisRun.updateMany({
+      where: { id, status: 'archived' },
+      data: { status: archivedFrom ?? 'done', summary: rest as unknown as Prisma.InputJsonValue },
+    });
+    return this.get(userId, id);
+  }
+
+  /** Runs a finished analysis again as a new run with the same answers. A refused quota leaves nothing behind. */
+  async rerun(userId: string, id: string): Promise<RunView> {
+    const source = await this.prisma.analysisRun.findFirst({ where: { id, userId, deletedAt: null }, select: { status: true } });
+    if (!source) throw notFound();
+    if (['draft', 'queued', 'running'].includes(source.status)) {
+      throw new ApiError(409, 'run_not_rerunnable', 'Finish or cancel this analysis before running it again.');
+    }
+    const draft = await this.duplicate(userId, id);
+    try {
+      return await this.generate(userId, draft.id);
+    } catch (error) {
+      await this.prisma.analysisRun.updateMany({ where: { id: draft.id }, data: { deletedAt: new Date() } });
+      throw error;
+    }
+  }
+
+  /** Scores the owner's existing location and searches for better places nearby. One analysis from the plan. */
+  async evaluate(
+    userId: string,
+    input: { name: string; businessTypeId: string; businessId?: string; lng: number; lat: number; radiusM?: number; districtId?: string },
+  ): Promise<RunView> {
+    const current = await this.datasets.current();
+    const khans = current.get(DATASET.khans);
+    if (!khans) throw new ApiError(503, 'dataset_unavailable', 'The district boundaries are not loaded.');
+    const khan = await this.areaRepo.khanAt(khans.id, { lng: input.lng, lat: input.lat });
+    if (!khan) throw new ApiError(422, 'outside_service_area', 'That point is outside the mapped Phnom Penh area.');
+
+    const draft = await this.create(userId, {
+      name: input.name,
+      businessTypeId: input.businessTypeId,
+      businessId: input.businessId,
+      kind: 'evaluate',
+      inputs: {
+        existingLocation: { lng: input.lng, lat: input.lat },
+        area: { city: 'phnom-penh', ...(input.districtId ? { districtId: input.districtId } : {}) },
+        preferences: { ...(input.radiusM ? { radiusM: input.radiusM as 1000 } : {}) },
+      },
+    });
+    try {
+      return await this.generate(userId, draft.id);
+    } catch (error) {
+      await this.prisma.analysisRun.updateMany({ where: { id: draft.id }, data: { deletedAt: new Date() } });
+      throw error;
+    }
   }
 
   async businesses(userId: string): Promise<BusinessView[]> {

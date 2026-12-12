@@ -1,21 +1,26 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
-import { analysisIdSchema, createRunSchema, RUN_STATUSES, updateRunSchema } from '@where2open/contracts';
+import { analysisIdSchema, createRunSchema, evaluateRunSchema, runDetailsSchema, RUN_STATUSES, updateRunSchema } from '@where2open/contracts';
 import { z } from 'zod';
 import { RateLimit } from '../common/rate-limit.guard.js';
 import { parseOrThrow } from '../common/zod.js';
 import type { AuthContext } from '../identity/identity.service.js';
 import { Auth, Authenticated } from '../identity/session.guard.js';
+import { RunDetailsService } from './run-details.service.js';
 import { RunsService } from './runs.service.js';
 
 const listQuerySchema = z.object({
   status: z.enum(RUN_STATUSES).optional(),
+  businessTypeId: z.string().trim().min(1).max(100).optional(),
   q: z.string().trim().max(100).optional(),
   sort: z.enum(['updated', 'name', 'score']).optional(),
 });
 
 @Controller()
 export class RunsController {
-  constructor(private readonly runs: RunsService) {}
+  constructor(
+    private readonly runs: RunsService,
+    private readonly details: RunDetailsService,
+  ) {}
 
   @Get('areas')
   areas() {
@@ -39,6 +44,20 @@ export class RunsController {
   @Authenticated()
   async list(@Auth() auth: AuthContext, @Query() query: unknown) {
     return { items: await this.runs.list(auth.user.id, parseOrThrow(listQuerySchema, query)) };
+  }
+
+  @Get('analysis-runs/summary')
+  @Authenticated()
+  summary(@Auth() auth: AuthContext) {
+    return this.runs.summary(auth.user.id);
+  }
+
+  @Post('analysis-runs/evaluate')
+  @Authenticated()
+  @RateLimit('analyses')
+  @HttpCode(202)
+  evaluate(@Auth() auth: AuthContext, @Body() body: unknown) {
+    return this.runs.evaluate(auth.user.id, parseOrThrow(evaluateRunSchema, body));
   }
 
   @Get('analysis-runs/:id')
@@ -66,6 +85,42 @@ export class RunsController {
   @HttpCode(200)
   cancel(@Auth() auth: AuthContext, @Param('id') id: string) {
     return this.runs.cancel(auth.user.id, parseOrThrow(analysisIdSchema, id));
+  }
+
+  @Post('analysis-runs/:id/archive')
+  @Authenticated()
+  @HttpCode(200)
+  archive(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return this.runs.archive(auth.user.id, parseOrThrow(analysisIdSchema, id));
+  }
+
+  @Post('analysis-runs/:id/restore')
+  @Authenticated()
+  @HttpCode(200)
+  restore(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return this.runs.restore(auth.user.id, parseOrThrow(analysisIdSchema, id));
+  }
+
+  @Post('analysis-runs/:id/rerun')
+  @Authenticated()
+  @RateLimit('analyses')
+  @HttpCode(202)
+  rerun(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return this.runs.rerun(auth.user.id, parseOrThrow(analysisIdSchema, id));
+  }
+
+  @Get('analysis-runs/:id/cells')
+  @Authenticated()
+  cells(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return this.runs.cells(auth.user.id, parseOrThrow(analysisIdSchema, id));
+  }
+
+  @Post('analysis-runs/:id/details')
+  @Authenticated()
+  @RateLimit('analyses')
+  @HttpCode(200)
+  detailsFor(@Auth() auth: AuthContext, @Param('id') id: string, @Body() body: unknown) {
+    return this.details.ensure(auth.user.id, parseOrThrow(analysisIdSchema, id), parseOrThrow(runDetailsSchema, body).cellIndex);
   }
 
   @Post('analysis-runs/:id/duplicate')

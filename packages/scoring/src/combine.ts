@@ -22,3 +22,14 @@ export function combine(values: Record<FactorKey, number | null>, weights: Weigh
 
   return { score, coverage: totalWeight > 0 ? presentWeight / totalWeight : 0, effectiveWeights, missing };
 }
+
+/**
+ * The weighted total before rounding, from 0 to 100. `combine` rounds to a whole number for display; ranking thousands
+ * of cells needs the unrounded value so they do not tie. Null when no factor has a value.
+ */
+export function combineExact(values: Record<FactorKey, number | null>, weights: Weights): number | null {
+  const result = combine(values, weights);
+  if (result.score === null) return null;
+  const total = FACTOR_KEYS.reduce((sum, key) => sum + result.effectiveWeights[key] * (values[key] ?? 0), 0);
+  return Math.min(100, Math.max(0, total));
+}

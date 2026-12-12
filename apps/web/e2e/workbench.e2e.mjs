@@ -171,7 +171,7 @@ await step('run: generates an analysis, shows progress and the top sites, lists 
   await page.waitForURL(/\/analyses\/[0-9a-f-]+$/);
   await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 90000 });
   await page.getByText(/Best site scores \d+ out of 100/).waitFor();
-  const rows = await page.getByRole('table').locator('tbody tr').count();
+  const rows = await page.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem').count();
   if (rows < 1 || rows > 10) throw new Error(`expected 1 to 10 top sites, got ${rows}`);
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /Dashboard/ }).click();
@@ -188,6 +188,126 @@ await step('run: generates an analysis, shows progress and the top sites, lists 
   const meter = page.getByRole('meter', { name: 'Analyses used this month' });
   await meter.waitFor();
   if ((await meter.getAttribute('aria-valuenow')) !== '1') throw new Error('the run did not use exactly one analysis');
+});
+
+await step('dashboard: counts, search, filter, archive, restore and run again', async () => {
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await nav.getByRole('link', { name: /Dashboard/ }).click();
+  const tiles = page.getByRole('list', { name: 'Your analyses at a glance' });
+  await tiles.waitFor();
+  await tiles.getByText('Analyses', { exact: true }).waitFor();
+  await page.getByText('E2E Run').first().waitFor();
+
+  const search = page.getByLabel('Search by name');
+  await search.fill('zzz-nothing');
+  await page.getByText('No analyses match these filters').waitFor();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await search.fill('e2e');
+  await page.getByText('E2E Run').first().waitFor();
+  await page.getByLabel('Status').selectOption('done');
+  await page.getByText('E2E Run').first().waitFor();
+
+  await page.getByRole('button', { name: 'Archive' }).first().click();
+  await page.getByText('No analyses match these filters').waitFor();
+  await page.getByLabel('Status').selectOption('archived');
+  await page.getByText('E2E Run').first().waitFor();
+  await page.getByRole('button', { name: 'Restore' }).first().click();
+  await page.getByText('No analyses match these filters').waitFor();
+  await page.getByLabel('Status').selectOption('done');
+  await page.getByText('E2E Run').first().waitFor();
+
+  await page.getByRole('button', { name: 'Run again' }).first().click();
+  await page.waitForURL(/\/analyses\/[0-9a-f-]+$/);
+  await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 90000 });
+});
+
+await step('evaluate my location: scores the spot, explains it and lists better places', async () => {
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /Dashboard/ }).click();
+  await page.getByRole('link', { name: 'Evaluate my location' }).click();
+  await page.waitForURL(/\/evaluate$/);
+  await page.getByRole('button', { name: 'Evaluate this location' }).click();
+  await page.getByRole('alert').first().waitFor();
+  await page.getByLabel('Business name').fill('E2E Existing');
+  await page.getByLabel('Latitude').fill('95');
+  await page.getByLabel('Longitude').fill('104.9255');
+  await page.getByRole('button', { name: 'Evaluate this location' }).click();
+  await page.getByRole('alert').filter({ hasText: 'Latitude must be between -90 and 90.' }).waitFor();
+  await page.getByLabel('Latitude').fill('10');
+  await page.getByLabel('Longitude').fill('100');
+  await page.getByRole('button', { name: 'Evaluate this location' }).click();
+  await page.getByText('That point is outside the mapped Phnom Penh area.').waitFor();
+
+  await page.getByLabel('Latitude').fill('11.5528');
+  await page.getByLabel('Longitude').fill('104.9255');
+  await page.getByLabel('Look for better places in').selectOption({ label: 'Boeng Keng Kang' });
+  await page.getByRole('button', { name: 'Evaluate this location' }).click();
+  await page.waitForURL(/\/analyses\/[0-9a-f-]+$/);
+  await page.getByRole('heading', { name: 'Your location' }).waitFor({ timeout: 90000 });
+  await page.getByLabel(/Your location scores \d+ out of 100/).waitFor();
+  await page.getByText('Similar places per 10,000 residents').waitFor();
+  await page.getByRole('heading', { name: 'Strengths' }).waitFor();
+  await page.getByRole('heading', { name: 'Weak points' }).waitFor();
+  await page.getByText(/score higher than your location|scores as well as the best alternatives/).waitFor();
+  await page.getByRole('heading', { name: 'Better places nearby' }).waitFor();
+
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /Dashboard/ }).click();
+  await page.getByText('E2E Existing').first().waitFor();
+  await page.getByText('Existing location', { exact: true }).first().waitFor();
+});
+
+await step('results: ranked map with circles, live weights, details and a saved note', async () => {
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /Dashboard/ }).click();
+  await page.getByRole('listitem').filter({ hasText: 'E2E Run' }).getByRole('link', { name: 'Open' }).first().click();
+  await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
+  await page.locator('.leaflet-container').waitFor();
+  const items = page.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem');
+  await items.first().waitFor();
+  const count = await items.count();
+  if (count < 1 || count > 10) throw new Error(`expected 1 to 10 ranked sites, got ${count}`);
+  await page.waitForFunction((n) => document.querySelectorAll('.w2o-pin').length >= n, count);
+  await page.waitForFunction(() => document.querySelectorAll('.leaflet-overlay-pane path').length >= 2);
+
+  const sliders = page.getByRole('slider');
+  await sliders.first().waitFor({ timeout: 30000 });
+  if ((await sliders.count()) !== 5) throw new Error('expected five weight sliders');
+  await page.getByRole('slider', { name: /Population/ }).fill('100');
+  await page.getByRole('slider', { name: /Target customers/ }).fill('0');
+  await page.getByRole('slider', { name: /Competition/ }).fill('0');
+  await page.getByRole('slider', { name: /Accessibility/ }).fill('0');
+  await page.getByRole('slider', { name: /Commercial facilities/ }).fill('0');
+  await page.getByText('Preview only', { exact: true }).waitFor();
+  await page.getByText(/These sites are re-ranked in your browser/).waitFor();
+  await page.getByRole('button', { name: 'Reset to the saved weights' }).click();
+  await page.getByText('Preview only', { exact: true }).waitFor({ state: 'detached' });
+  await page.getByRole('slider', { name: /Population/ }).fill('100');
+  await page.getByRole('slider', { name: /Target customers/ }).fill('0');
+  await page.getByRole('slider', { name: /Competition/ }).fill('0');
+  await page.getByRole('slider', { name: /Accessibility/ }).fill('0');
+  await page.getByRole('slider', { name: /Commercial facilities/ }).fill('0');
+  await page.getByText('Preview only', { exact: true }).waitFor();
+  const load = page.getByRole('button', { name: 'Load details' });
+  if (await load.count()) {
+    await load.first().click();
+    await page.waitForURL(/\/sites\/[0-9a-f-]+$/, { timeout: 30000 });
+    await page.getByRole('heading', { name: 'Competition' }).waitFor();
+    await page.goBack();
+    await page.getByRole('heading', { name: 'Analysis finished' }).waitFor();
+  }
+
+  await page.getByRole('link', { name: 'Open details' }).first().click();
+  await page.waitForURL(/\/sites\/[0-9a-f-]+$/);
+  for (const name of ['Competition', 'Population', 'Roads and access', 'Catchments at 500 m and 1 km', 'Strengths, weak points and risks', 'Save this site'])
+    await page.getByRole('heading', { name }).waitFor({ timeout: 30000 });
+  await page.getByRole('rowheader', { name: 'Similar places per 10,000 residents' }).waitFor({ timeout: 30000 });
+
+  await page.getByLabel('Your note (private)').fill('E2E note: near the school');
+  await page.getByRole('button', { name: 'Save site' }).click();
+  await page.getByText('Saved.', { exact: true }).waitFor();
+  await page.reload();
+  await page.getByLabel('Your note (private)').waitFor();
+  await page.waitForFunction(() => document.querySelector('textarea')?.value === 'E2E note: near the school');
+  await page.getByRole('button', { name: 'Remove from saved' }).click();
+  await page.getByText('Removed.', { exact: true }).waitFor();
 });
 
 await step('logging out returns to sign-in and protects the app', async () => {

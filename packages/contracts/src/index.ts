@@ -185,12 +185,18 @@ export const preferencesSchema = z.object({
   note: z.string().trim().max(500).optional(),
 });
 
+export const existingLocationSchema = z.object({
+  lng: z.number().finite().min(-180).max(180),
+  lat: z.number().finite().min(-90).max(90),
+});
+
 export const draftInputsSchema = z
   .object({
     targetCustomers: targetCustomersSchema,
     budget: budgetSchema,
     area: areaSchema,
     preferences: preferencesSchema,
+    existingLocation: existingLocationSchema,
   })
   .partial();
 
@@ -213,9 +219,13 @@ export const updateRunSchema = z
 export const RUN_STATUSES = ['draft', 'queued', 'running', 'done', 'failed', 'archived', 'cancelled'] as const;
 export type RunStatus = (typeof RUN_STATUSES)[number];
 
+export const RUN_KINDS = ['search', 'evaluate'] as const;
+export type RunKind = (typeof RUN_KINDS)[number];
+
 export interface RunView {
   id: string;
   name: string;
+  kind: RunKind;
   status: RunStatus;
   step: number;
   businessId: string;
@@ -322,7 +332,23 @@ export type RunStage = (typeof RUN_STAGES)[number];
 export const TOP_SITES = 10;
 export const MIN_SITE_SPACING_M = 500;
 
+export interface ExistingSummary {
+  analysisId: string;
+  score: number | null;
+  confidence: 'high' | 'medium' | 'low' | null;
+  khan: string | null;
+  residents: number | null;
+  competitors: number | null;
+  competitorsPer10k: number | null;
+  strengths: string[];
+  weaknesses: string[];
+  betterAlternatives: number;
+  bestAlternativeScore: number | null;
+}
+
 export interface RunSummary {
+  existing?: ExistingSummary;
+  archivedFrom?: RunStatus;
   cells?: { total: number; water: number; noRoad: number; kept: number; scored: number; dropped: number };
   top?: number;
   radiusM?: number;
@@ -339,12 +365,31 @@ export interface RunSite {
   score: number | null;
   confidence: 'high' | 'medium' | 'low' | null;
   khan: string | null;
+  strengths: string[];
+  weaknesses: string[];
+  factors: Record<string, number | null>;
 }
 
 export interface RunResultsView {
   run: RunView;
   sites: RunSite[];
+  existing: (ExistingSummary & { lng: number; lat: number }) | null;
 }
+
+export interface RunsSummaryView {
+  total: number;
+  byStatus: Record<RunStatus, number>;
+}
+
+export const evaluateRunSchema = z.object({
+  name: z.string().trim().min(1).max(150),
+  businessTypeId: z.string().trim().min(1).max(100),
+  businessId: z.string().uuid().optional(),
+  lng: z.number().finite().min(-180).max(180),
+  lat: z.number().finite().min(-90).max(90),
+  radiusM: z.number().refine(isSupportedRadius, { message: 'unsupported radius' }).optional(),
+  districtId: z.string().uuid().optional(),
+});
 
 export const NOTIFICATION_TYPES = ['run_done', 'run_failed', 'run_cancelled', 'quota_80', 'quota_100'] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -359,3 +404,34 @@ export interface NotificationView {
 }
 
 export const markReadSchema = z.object({ ids: z.array(z.string().uuid()).max(100).optional() });
+
+/** Every scored cell of a run in one compact array: [index, lng, lat, population, target, competition, accessibility, facilities]. */
+export type RunCellRow = [number, number, number, number | null, number | null, number | null, number | null, number | null];
+
+export interface RunCellsView {
+  radiusM: number;
+  weights: Record<string, number>;
+  cells: RunCellRow[];
+}
+
+export const MAX_EXTRA_DETAILS = 25;
+
+export const runDetailsSchema = z.object({ cellIndex: z.number().int().min(0).max(1_000_000) });
+
+export const saveSiteSchema = z.object({ note: z.string().trim().max(2000).optional() });
+
+export interface SavedSiteView {
+  saved: boolean;
+  note: string | null;
+}
+
+export interface CatchmentView {
+  radiusM: number;
+  residents: number | null;
+  competitors: number | null;
+  competitorsPer10k: number | null;
+  magnets: number | null;
+  facilities: number | null;
+  busStops: number | null;
+  roadKm: number | null;
+}

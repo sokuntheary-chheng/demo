@@ -2,12 +2,16 @@ import type {
   AdminUpgradeRequestView,
   AreasView,
   BusinessView,
+  CatchmentView,
   CandidateSummary,
   CoverageView,
   DraftInputs,
   NotificationView,
+  RunCellsView,
   RunResultsView,
+  RunsSummaryView,
   RunView,
+  SavedSiteView,
   SessionUser,
   SubscriptionView,
   UpgradeRequestView,
@@ -156,7 +160,7 @@ export const billingApi = {
 };
 
 export const runsApi = {
-  list: (params: { status?: string; q?: string; sort?: string } = {}) => {
+  list: (params: { status?: string; q?: string; sort?: string; businessTypeId?: string } = {}) => {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
     return request<{ items: RunView[] }>(`/analysis-runs${qs ? `?${qs}` : ''}`).then((r) => r.items);
   },
@@ -196,4 +200,33 @@ export const notificationsApi = {
   list: () => request<{ items: NotificationView[]; unread: number }>('/me/notifications'),
   unread: () => request<{ unread: number }>('/me/notifications/unread-count').then((r) => r.unread),
   markRead: (ids?: string[]) => request<null>('/me/notifications/read', { method: 'POST', body: ids ? { ids } : {} }),
+};
+
+export const dashboardApi = {
+  summary: () => request<RunsSummaryView>('/analysis-runs/summary'),
+  archive: (id: string) => request<RunView>(`/analysis-runs/${id}/archive`, { method: 'POST' }),
+  restore: (id: string) => request<RunView>(`/analysis-runs/${id}/restore`, { method: 'POST' }),
+  rerun: (id: string) => request<RunView>(`/analysis-runs/${id}/rerun`, { method: 'POST' }),
+  evaluate: (body: {
+    name: string;
+    businessTypeId: string;
+    businessId?: string;
+    lng: number;
+    lat: number;
+    radiusM?: number;
+    districtId?: string;
+  }) => request<RunView>('/analysis-runs/evaluate', { method: 'POST', body }),
+  analysis: (id: string) => request<AnalysisResult>(`/analyses/${id}`),
+};
+
+export const resultsApi = {
+  cells: (id: string) => request<RunCellsView>(`/analysis-runs/${id}/cells`),
+  details: (id: string, cellIndex: number) =>
+    request<{ analysisId: string }>(`/analysis-runs/${id}/details`, { method: 'POST', body: { cellIndex } }),
+  catchments: (analysisId: string) =>
+    request<{ items: CatchmentView[] }>(`/analyses/${analysisId}/catchments`).then((r) => r.items),
+  saved: (analysisId: string) => request<SavedSiteView>(`/analyses/${analysisId}/saved`),
+  save: (analysisId: string, note: string) =>
+    request<SavedSiteView>(`/analyses/${analysisId}/save`, { method: 'PUT', body: note.trim() ? { note } : {} }),
+  unsave: (analysisId: string) => request<null>(`/analyses/${analysisId}/save`, { method: 'DELETE' }),
 };
