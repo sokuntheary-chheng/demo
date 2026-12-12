@@ -594,3 +594,136 @@ export interface SharedReportView {
   sharedBy: string;
   sharedAt: string;
 }
+
+export const emailChangeSchema = z.object({ newEmail: emailSchema, password: z.string().min(1).max(PASSWORD_MAX) });
+
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1).max(PASSWORD_MAX),
+  confirm: z.literal('DELETE'),
+});
+
+export const SUPPORT_KINDS = ['contact', 'data_error', 'feedback'] as const;
+export type SupportKind = (typeof SUPPORT_KINDS)[number];
+
+export const SUPPORT_STATUSES = ['open', 'in_progress', 'resolved', 'dismissed'] as const;
+export type SupportStatus = (typeof SUPPORT_STATUSES)[number];
+
+export const supportContextSchema = z
+  .object({
+    runId: analysisIdSchema.optional(),
+    analysisId: analysisIdSchema.optional(),
+    page: z.string().trim().max(200).optional(),
+    place: z.string().trim().max(200).optional(),
+  })
+  .strict();
+
+export const createSupportMessageSchema = z.object({
+  kind: z.enum(SUPPORT_KINDS),
+  subject: z.string().trim().min(3).max(150),
+  message: z.string().trim().min(10).max(4000),
+  rating: z.number().int().min(1).max(5).optional(),
+  context: supportContextSchema.optional(),
+});
+
+export type CreateSupportMessage = z.infer<typeof createSupportMessageSchema>;
+
+export const updateSupportMessageSchema = z.object({
+  status: z.enum(SUPPORT_STATUSES),
+  adminNote: z.string().trim().max(1000).optional(),
+});
+
+export interface SupportMessageView {
+  id: string;
+  kind: SupportKind;
+  subject: string;
+  message: string;
+  rating: number | null;
+  context: Record<string, unknown>;
+  status: SupportStatus;
+  adminNote: string | null;
+  createdAt: string;
+  handledAt: string | null;
+}
+
+export interface AdminSupportMessageView extends SupportMessageView {
+  user: { id: string; email: string; fullName: string };
+}
+
+export const setUserActiveSchema = z.object({ active: z.boolean(), reason: z.string().trim().max(300).optional() });
+
+export const setUserRoleSchema = z.object({ role: z.enum(USER_ROLES) });
+
+export const updatePlanQuotaSchema = z.object({
+  monthlyAnalysisQuota: z.number().int().min(0).max(100000).nullable(),
+});
+
+export interface AdminOverview {
+  users: { total: number; active: number; suspended: number; newThisWeek: number };
+  pendingUpgrades: number;
+  openSupport: number;
+  runs: { queued: number; running: number; failedLast7d: number; doneLast7d: number };
+}
+
+export interface AdminUserRow {
+  id: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+  isActive: boolean;
+  emailVerified: boolean;
+  planCode: string;
+  createdAt: string;
+  lastSeenAt: string | null;
+  runCount: number;
+}
+
+export interface AdminUserDetail extends AdminUserRow {
+  planExpiresAt: string | null;
+  usedThisMonth: number;
+  quota: number | null;
+  activeSessions: number;
+  recentRuns: { id: string; name: string; status: string; createdAt: string }[];
+  recentEvents: { type: string; createdAt: string }[];
+}
+
+export interface AdminPlanRow {
+  code: string;
+  name: string;
+  monthlyAnalysisQuota: number | null;
+  activeSubscribers: number;
+}
+
+export interface AdminUsageRow {
+  userId: string;
+  email: string;
+  fullName: string;
+  planCode: string;
+  used: number;
+  quota: number | null;
+}
+
+export interface AdminJobRow {
+  id: string;
+  name: string;
+  kind: string;
+  status: string;
+  stage: string | null;
+  progress: number;
+  attempts: number;
+  errorMessage: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  heartbeatAt: string | null;
+  user: { id: string; email: string };
+}
+
+export interface AuditEventView {
+  id: string;
+  actorEmail: string | null;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  details: Record<string, unknown>;
+  createdAt: string;
+}

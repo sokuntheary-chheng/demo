@@ -1,8 +1,8 @@
 import { setRequestLocale } from 'next-intl/server';
-import PlannedPage from '../../../../components/pages/PlannedPage';
+import Help from '../../../../components/pages/Help';
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+export default async function HelpPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PlannedPage page="help" task="R-10" />;
+  return <Help />;
 }

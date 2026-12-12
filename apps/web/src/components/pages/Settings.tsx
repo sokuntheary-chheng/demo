@@ -3,14 +3,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { changePasswordSchema, updateProfileSchema } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
-import { ApiRequestError, authApi, type SessionItem } from '../../lib/api';
+import { accountApi, ApiRequestError, authApi, type SessionItem } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { authFieldErrorText } from '../../lib/form-errors';
 import type { Translate } from '../../lib/format';
 import Field, { SubmitButton } from '../auth/Field';
+import ConfirmDialog from '../ConfirmDialog';
 import { Badge, ErrorBox } from '../ui';
 
 type ProfileValues = z.infer<typeof updateProfileSchema>;
@@ -187,14 +188,159 @@ function SessionsSection() {
   );
 }
 
+function EmailSection() {
+  const t = useTranslations('Settings.email');
+  const tRoot = useTranslations() as Translate;
+  const [newEmail, setNewEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setSent(false);
+    setError(null);
+    try {
+      await accountApi.requestEmailChange({ newEmail: newEmail.trim(), password });
+      setSent(true);
+      setPassword('');
+    } catch (e) {
+      setError(
+        e instanceof ApiRequestError && e.code === 'wrong_password'
+          ? t('wrong')
+          : e instanceof ApiRequestError && e.status === 422
+            ? t('same')
+            : tRoot('Auth.errors.generic'),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="rounded-xl border border-line bg-white p-4">
+      <h2 className="text-lg font-semibold">{t('title')}</h2>
+      <p className="text-muted">{t('intro')}</p>
+      <form onSubmit={submit} className="mt-3 grid max-w-md gap-3">
+        <Field
+          label={t('new')}
+          type="email"
+          autoComplete="email"
+          required
+          value={newEmail}
+          onChange={(e) => setNewEmail(e.target.value)}
+        />
+        <Field
+          label={t('password')}
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        {error && <ErrorBox message={error} />}
+        {sent && (
+          <p role="status" className="text-teal">
+            {t('sent')}
+          </p>
+        )}
+        <SubmitButton busy={busy}>{t('submit')}</SubmitButton>
+      </form>
+    </section>
+  );
+}
+
+function DataSection() {
+  const t = useTranslations('Settings.data');
+  const { signOut } = useAuth();
+  const [password, setPassword] = useState('');
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function remove() {
+    setBusy(true);
+    setError(null);
+    try {
+      await accountApi.deleteAccount(password);
+      await signOut();
+    } catch (e) {
+      setBusy(false);
+      setError(
+        e instanceof ApiRequestError && e.code === 'wrong_password'
+          ? t('wrong')
+          : e instanceof ApiRequestError && e.code === 'last_super_admin'
+            ? t('lastAdmin')
+            : t('failed'),
+      );
+    }
+  }
+
+  return (
+    <section className="rounded-xl border border-line bg-white p-4">
+      <h2 className="text-lg font-semibold">{t('title')}</h2>
+      <p className="text-muted">{t('intro')}</p>
+      <a
+        href={accountApi.exportUrl()}
+        download
+        className="mt-3 inline-block rounded-lg border border-line px-4 py-2 font-semibold hover:bg-brand-soft"
+      >
+        {t('download')}
+      </a>
+      <div className="mt-6 rounded-lg border border-danger/30 p-4">
+        <h3 className="font-semibold text-danger">{t('dangerTitle')}</h3>
+        <p className="text-muted">{t('dangerIntro')}</p>
+        <div className="mt-3 grid max-w-md gap-3">
+          <Field
+            label={t('password')}
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <Field label={t('typeDelete')} value={typed} onChange={(e) => setTyped(e.target.value)} />
+          {error && <ErrorBox message={error} />}
+          {password && typed === 'DELETE' ? (
+            <div>
+              <ConfirmDialog
+                trigger={t('confirm')}
+                title={t('confirmTitle')}
+                body={t('confirmBody')}
+                confirmLabel={t('confirm')}
+                cancelLabel={t('cancel')}
+                busy={busy}
+                onConfirm={remove}
+              />
+            </div>
+          ) : (
+            <div>
+              <button
+                type="button"
+                disabled
+                className="rounded-lg border border-danger/40 px-4 py-2 font-semibold text-danger opacity-60"
+              >
+                {t('confirm')}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Settings() {
   const t = useTranslations('Settings');
   return (
     <div className="mx-auto max-w-4xl space-y-5 p-6">
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       <ProfileSection />
+      <EmailSection />
       <PasswordSection />
       <SessionsSection />
+      <DataSection />
     </div>
   );
 }

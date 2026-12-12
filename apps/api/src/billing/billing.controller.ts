@@ -54,7 +54,7 @@ export class BillingController {
   @HttpCode(204)
   async approve(@Auth() auth: AuthContext, @Param('id') id: string, @Body() body: unknown) {
     const { expiresAt, note } = parseOrThrow(approveUpgradeRequestSchema, body);
-    await this.billing.approve(auth.user.id, parseOrThrow(analysisIdSchema, id), expiresAt, note);
+    await this.billing.approve(auth.user, parseOrThrow(analysisIdSchema, id), expiresAt, note);
   }
 
   @Post('admin/upgrade-requests/:id/reject')
@@ -62,6 +62,6 @@ export class BillingController {
   @HttpCode(204)
   async reject(@Auth() auth: AuthContext, @Param('id') id: string, @Body() body: unknown) {
     const { note } = parseOrThrow(rejectUpgradeRequestSchema, body);
-    await this.billing.reject(auth.user.id, parseOrThrow(analysisIdSchema, id), note);
+    await this.billing.reject(auth.user, parseOrThrow(analysisIdSchema, id), note);
   }
 }

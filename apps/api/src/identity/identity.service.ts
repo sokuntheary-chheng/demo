@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { OnboardingRequest, SessionUser, UserRole } from '@where2open/contracts';
 import { ApiError } from '../common/api-error.js';
 import { positiveInt } from '../common/env.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Mailer } from './mailer.js';
 import { burnPasswordCheck, hashPassword, verifyPassword } from './password.js';
@@ -215,6 +215,71 @@ export class IdentityService {
     ]);
   }
 
+  /** Answers the same way whether or not the new address is already taken, so it cannot be used to probe for accounts. */
+  async requestEmailChange(auth: AuthContext, newEmail: string, password: string): Promise<void> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: auth.user.id },
+      select: { passwordHash: true, email: true },
+    });
+    if (!user.passwordHash || !(await verifyPassword(password, user.passwordHash))) {
+      throw new ApiError(403, 'wrong_password', 'The password is not correct.');
+    }
+    if (newEmail === user.email) throw new ApiError(422, 'validation_failed', 'This is already your email address.');
+    const taken = await this.prisma.user.findUnique({ where: { email: newEmail }, select: { id: true } });
+    if (taken) {
+      await this.mailer.send({
+        to: newEmail,
+        subject: 'Where2Open: this address is already in use',
+        body: 'Someone asked to use this address for another Where2Open account, but it already belongs to an account.',
+        link: `${this.webBase}/login`,
+      });
+      return;
+    }
+    await this.prisma.emailToken.updateMany({
+      where: { userId: auth.user.id, purpose: 'change_email', usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    const { token, hash } = issueToken();
+    await this.prisma.emailToken.create({
+      data: {
+        userId: auth.user.id,
+        purpose: 'change_email',
+        tokenHash: hash,
+        newEmail,
+        expiresAt: new Date(Date.now() + RESET_TTL_MS),
+      },
+    });
+    await this.mailer.send({
+      to: newEmail,
+      subject: 'Where2Open: confirm your new email',
+      body: 'Confirm this address to use it for your Where2Open account. The link works for one hour.',
+      link: `${this.webBase}/confirm-email-change?token=${token}`,
+    });
+  }
+
+  async confirmEmailChange(token: string): Promise<void> {
+    const row = await this.takeToken(token, 'change_email');
+    if (!row.newEmail) throw new ApiError(400, 'invalid_token', 'This link is invalid or has expired.');
+    const previous = await this.prisma.user.findUniqueOrThrow({ where: { id: row.userId }, select: { email: true } });
+    try {
+      await this.prisma.$transaction([
+        this.prisma.user.update({ where: { id: row.userId }, data: { email: row.newEmail, emailVerifiedAt: new Date() } }),
+        this.prisma.session.updateMany({ where: { userId: row.userId, revokedAt: null }, data: { revokedAt: new Date() } }),
+      ]);
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        throw new ApiError(409, 'email_taken', 'This address is already in use.');
+      }
+      throw e;
+    }
+    await this.mailer.send({
+      to: previous.email,
+      subject: 'Where2Open: your email was changed',
+      body: 'The email address for your Where2Open account was changed. If this was not you, contact support right away.',
+      link: `${this.webBase}/login`,
+    });
+  }
+
   async listSessions(auth: AuthContext): Promise<SessionSummary[]> {
     const rows = await this.prisma.session.findMany({
       where: { userId: auth.user.id, revokedAt: null, expiresAt: { gt: new Date() } },
@@ -299,7 +364,10 @@ export class IdentityService {
   }
 
   /** Marks a token used in one atomic update, so a link cannot be replayed even by two parallel requests. */
-  private async takeToken(token: string, purpose: 'verify_email' | 'reset_password'): Promise<{ userId: string }> {
+  private async takeToken(
+    token: string,
+    purpose: 'verify_email' | 'reset_password' | 'change_email',
+  ): Promise<{ userId: string; newEmail: string | null }> {
     const hash = hashToken(token);
     const row = await this.prisma.emailToken.findUnique({ where: { tokenHash: hash } });
     const bad = new ApiError(400, 'invalid_token', 'This link is invalid or has expired.');
@@ -309,7 +377,7 @@ export class IdentityService {
       data: { usedAt: new Date() },
     });
     if (claimed.count !== 1) throw bad;
-    return { userId: row.userId };
+    return { userId: row.userId, newEmail: row.newEmail };
   }
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from '../../i18n/navigation';
 import { confidenceText, evidenceText, scoreBand, type Translate } from '../../lib/format';
 import { useAnalysis, useCatchments, useRunResults, useSavedSite, useSaveSite } from '../../lib/queries';
@@ -19,9 +19,10 @@ function SavePanel({ analysisId }: { analysisId: string }) {
   const save = useSaveSite(analysisId);
   const [note, setNote] = useState('');
   const [message, setMessage] = useState<'saved' | 'removed' | null>(null);
+  const edited = useRef(false);
 
   useEffect(() => {
-    if (saved.data) setNote(saved.data.note ?? '');
+    if (saved.data && !edited.current) setNote(saved.data.note ?? '');
   }, [saved.data]);
 
   return (
@@ -34,6 +35,7 @@ function SavePanel({ analysisId }: { analysisId: string }) {
           value={note}
           placeholder={t('placeholder')}
           onChange={(e) => {
+            edited.current = true;
             setNote(e.target.value);
             setMessage(null);
           }}
@@ -344,6 +346,12 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
             </li>
           ))}
         </ul>
+        <Link
+          href={`/help?kind=data_error&analysis=${analysisId}&run=${runId}`}
+          className="mt-3 inline-block text-xs font-semibold text-brand"
+        >
+          {t('Help.reportLink')}
+        </Link>
       </Section>
 
       <SavePanel analysisId={analysisId} />

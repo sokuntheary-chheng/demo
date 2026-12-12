@@ -1,4 +1,4 @@
-export type NavIcon = 'home' | 'pin' | 'star' | 'doc' | 'bell' | 'card' | 'gear' | 'help' | 'shield';
+export type NavIcon = 'home' | 'pin' | 'star' | 'doc' | 'bell' | 'card' | 'gear' | 'help' | 'shield' | 'flag';
 
 export interface NavItem {
   href: string;
@@ -16,5 +16,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: '/subscription', key: 'subscription', icon: 'card' },
   { href: '/settings', key: 'settings', icon: 'gear' },
   { href: '/help', key: 'help', icon: 'help' },
+  { href: '/roadmap', key: 'roadmap', icon: 'flag' },
   { href: '/admin', key: 'admin', icon: 'shield', admin: true },
 ];

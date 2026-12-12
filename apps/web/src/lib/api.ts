@@ -1,12 +1,25 @@
 import type {
+  AdminJobRow,
+  AdminOverview,
+  AdminPlanRow,
+  AdminSupportMessageView,
   AdminUpgradeRequestView,
+  AdminUsageRow,
+  AdminUserDetail,
+  AdminUserRow,
   AreasView,
+  AuditEventView,
   BusinessView,
   CatchmentView,
   CandidateSummary,
   CoverageView,
+  CreateSupportMessage,
   CreatedShare,
   DraftInputs,
+  SupportKind,
+  SupportMessageView,
+  SupportStatus,
+  UserRole,
   MyComparisonSummary,
   ReportData,
   ReportShareView,
@@ -276,4 +289,52 @@ export const reportsApi = {
   pdfUrl: (id: string) => `${apiBase}/reports/${id}/pdf`,
   csvUrl: (id: string) => `${apiBase}/reports/${id}/csv`,
   sharedPdfUrl: (token: string) => `${apiBase}/shared/${encodeURIComponent(token)}/pdf`,
+};
+
+export const adminApi = {
+  overview: () => request<AdminOverview>('/admin/overview'),
+  users: (params: { q?: string; role?: string; status?: string; limit?: number; offset?: number }) => {
+    const qs = new URLSearchParams(
+      Object.entries(params)
+        .filter(([, v]) => v !== undefined && v !== '')
+        .map(([k, v]) => [k, String(v)]),
+    ).toString();
+    return request<{ items: AdminUserRow[]; total: number }>(`/admin/users${qs ? `?${qs}` : ''}`);
+  },
+  user: (id: string) => request<AdminUserDetail>(`/admin/users/${id}`),
+  setActive: (id: string, body: { active: boolean; reason?: string }) =>
+    request<null>(`/admin/users/${id}/active`, { method: 'POST', body }),
+  setRole: (id: string, role: UserRole) => request<null>(`/admin/users/${id}/role`, { method: 'POST', body: { role } }),
+  plans: () => request<{ items: AdminPlanRow[] }>('/admin/plans').then((r) => r.items),
+  setQuota: (code: string, monthlyAnalysisQuota: number | null) =>
+    request<null>(`/admin/plans/${code}/quota`, { method: 'PUT', body: { monthlyAnalysisQuota } }),
+  usage: () => request<{ items: AdminUsageRow[] }>('/admin/usage').then((r) => r.items),
+  jobs: (filter: 'active' | 'failed' | 'recent') =>
+    request<{ items: AdminJobRow[] }>(`/admin/jobs?filter=${filter}`).then((r) => r.items),
+  cancelJob: (id: string) => request<null>(`/admin/jobs/${id}/cancel`, { method: 'POST' }),
+  audit: (action?: string) =>
+    request<{ items: AuditEventView[] }>(`/admin/audit${action ? `?action=${encodeURIComponent(action)}` : ''}`).then(
+      (r) => r.items,
+    ),
+  support: (status?: SupportStatus, kind?: SupportKind) => {
+    const qs = new URLSearchParams(Object.entries({ status, kind }).filter(([, v]) => v) as [string, string][]).toString();
+    return request<{ items: AdminSupportMessageView[] }>(`/admin/support${qs ? `?${qs}` : ''}`).then((r) => r.items);
+  },
+  updateSupport: (id: string, body: { status: SupportStatus; adminNote?: string }) =>
+    request<null>(`/admin/support/${id}`, { method: 'POST', body }),
+};
+
+export const supportApi = {
+  send: (body: CreateSupportMessage) => request<SupportMessageView>('/me/support', { method: 'POST', body }),
+  mine: () => request<{ items: SupportMessageView[] }>('/me/support').then((r) => r.items),
+};
+
+export const accountApi = {
+  requestEmailChange: (body: { newEmail: string; password: string }) =>
+    request<{ status: string }>('/me/email-change', { method: 'POST', body }),
+  confirmEmailChange: (token: string) =>
+    request<{ status: string }>('/auth/confirm-email-change', { method: 'POST', body: { token } }),
+  exportUrl: () => `${apiBase}/me/export`,
+  deleteAccount: (password: string) =>
+    request<null>('/me/delete', { method: 'POST', body: { password, confirm: 'DELETE' } }),
 };

@@ -346,6 +346,7 @@
       "subscription": "Subscription",
       "settings": "Settings",
       "help": "Help",
+      "roadmap": "Coming next",
       "admin": "Admin"
     },
     "unread": "{count} unread"
@@ -391,6 +392,15 @@
       "failed": "This link did not work",
       "workingBody": "One moment.",
       "failedBody": "This link is invalid or has expired. Request a new one.",
+      "goLogin": "Go to sign in"
+    },
+    "changeEmail": {
+      "working": "Confirming your new email…",
+      "done": "Email changed",
+      "failed": "This link did not work",
+      "workingBody": "One moment.",
+      "doneBody": "Your email address was changed and you were signed out everywhere. Sign in with the new address.",
+      "failedBody": "This link is invalid or has expired. Start the change again from Settings.",
       "goLogin": "Go to sign in"
     },
     "forgot": {
@@ -572,9 +582,35 @@
     "profile": {
       "title": "Profile",
       "language": "Language",
-      "emailNote": "Signed in as {email}. Changing the email address is planned.",
+      "emailNote": "Signed in as {email}.",
       "save": "Save profile",
       "saved": "Profile saved."
+    },
+    "email": {
+      "title": "Email address",
+      "intro": "We send a link to the new address. Your email only changes after you open it, and every device is signed out.",
+      "new": "New email address",
+      "password": "Password to confirm the change",
+      "submit": "Send confirmation link",
+      "sent": "Check the new address for a confirmation link. It works for one hour.",
+      "wrong": "The password is not correct.",
+      "same": "This is already your email address."
+    },
+    "data": {
+      "title": "Your data",
+      "intro": "Download a copy of what you entered and what Where2Open made for you, as one JSON file. It has no passwords or session data.",
+      "download": "Download my data",
+      "dangerTitle": "Delete account",
+      "dangerIntro": "This permanently deletes your account, analyses, favorites, notes, reports, shared links and messages. It cannot be undone. Open data is not affected. Download your data first if you want a copy.",
+      "password": "Password to confirm the deletion",
+      "typeDelete": "Type DELETE to confirm",
+      "confirmTitle": "Delete your account?",
+      "confirmBody": "Everything you created will be removed now and cannot be restored.",
+      "confirm": "Delete my account",
+      "cancel": "Cancel",
+      "wrong": "The password is not correct.",
+      "lastAdmin": "You are the only super admin. Make someone else a super admin first.",
+      "failed": "Could not delete the account. Try again."
     },
     "password": {
       "title": "Password",
@@ -653,7 +689,227 @@
     "reject": "Reject",
     "rejectNeedsNote": "Write a note to reject.",
     "failed": "Could not complete that. Reload the list and try again.",
-    "noAccess": "You do not have access to this page."
+    "noAccess": "You do not have access to this page.",
+    "loading": "Loading…",
+    "refresh": "Refresh",
+    "none": "Nothing to show.",
+    "tabsLabel": "Admin sections",
+    "tabs": {
+      "overview": "Overview",
+      "users": "Users",
+      "upgrades": "Upgrade requests",
+      "plans": "Plans and usage",
+      "jobs": "Jobs",
+      "support": "Support inbox",
+      "audit": "Audit log"
+    },
+    "overview": {
+      "users": "Users",
+      "usersLine": "{active} active, {suspended} suspended, {fresh} new this week",
+      "upgrades": "Upgrade requests waiting",
+      "support": "Messages to answer",
+      "jobs": "Analyses",
+      "jobsLine": "{queued} waiting, {running} running",
+      "week": "Last 7 days",
+      "weekLine": "{done} finished, {failed} failed"
+    },
+    "users": {
+      "search": "Search by name or email",
+      "role": "Role",
+      "anyRole": "Any role",
+      "status": "Status",
+      "anyStatus": "Any status",
+      "active": "Active",
+      "suspended": "Suspended",
+      "total": "{count} users",
+      "more": "Show more",
+      "name": "User",
+      "plan": "Plan",
+      "runs": "Analyses",
+      "lastSeen": "Last active",
+      "never": "never",
+      "unverified": "email not confirmed",
+      "open": "Details",
+      "close": "Close",
+      "joined": "Joined {date}",
+      "usedLine": "{used} of {quota} analyses used this month",
+      "usedUnlimited": "{used} analyses this month",
+      "planUntil": "Plan active until {date}",
+      "sessions": "{count} active sessions",
+      "recentRuns": "Recent analyses",
+      "recentEvents": "Subscription history",
+      "noRuns": "No analyses yet.",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "reason": "Reason (optional)",
+      "suspendTitle": "Suspend this user?",
+      "suspendBody": "They are signed out at once and cannot sign in until you reactivate them. Their data is kept.",
+      "reactivateTitle": "Reactivate this user?",
+      "reactivateBody": "They can sign in again.",
+      "cancel": "Cancel",
+      "changeRole": "Change role",
+      "roleSave": "Save role",
+      "roleOnlySuper": "Only a super admin can change roles.",
+      "cannotSelf": "This is your own account.",
+      "cannotAdmin": "Only a super admin can manage another admin.",
+      "roles": {
+        "user": "User",
+        "admin": "Admin",
+        "super_admin": "Super admin"
+      }
+    },
+    "plans": {
+      "title": "Plans",
+      "quota": "Analyses per month",
+      "unlimited": "unlimited",
+      "subscribers": "{count} active",
+      "editQuota": "Edit quota",
+      "saveQuota": "Save",
+      "quotaHint": "Leave empty for unlimited. Only a super admin can change this, and it applies to everyone on the plan.",
+      "usageTitle": "Usage this month",
+      "usageLine": "{used} of {quota}",
+      "usageUnlimited": "{used}, no limit",
+      "nearLimit": "near the limit",
+      "noUsage": "No analyses have been used this month."
+    },
+    "jobs": {
+      "active": "Waiting and running",
+      "failed": "Failed (7 days)",
+      "recent": "Finished (7 days)",
+      "stage": "stage {stage}",
+      "attempts": "{count} tries",
+      "cancel": "Cancel",
+      "cancelTitle": "Cancel this analysis?",
+      "cancelBody": "A waiting analysis is stopped now and its quota unit is returned. A running one stops at the next safe point.",
+      "keep": "Keep running",
+      "started": "started {date}",
+      "queuedAt": "created {date}",
+      "heartbeat": "last sign of life {date}"
+    },
+    "support": {
+      "status": "Status",
+      "kind": "Type",
+      "anyStatus": "Any status",
+      "anyKind": "Any type",
+      "from": "From {name} · {date}",
+      "context": "Context",
+      "note": "Reply note (the user sees it)",
+      "save": "Save",
+      "saved": "Saved.",
+      "rating": "Rating: {rating} of 5",
+      "empty": "No messages here."
+    },
+    "audit": {
+      "action": "Action",
+      "anyAction": "All actions",
+      "by": "by {who}",
+      "system": "the system",
+      "target": "{type} {id}"
+    }
+  },
+  "Support": {
+    "kinds": {
+      "contact": "Question",
+      "data_error": "Incorrect data",
+      "feedback": "Feedback"
+    },
+    "statuses": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "resolved": "Resolved",
+      "dismissed": "Not actioned"
+    },
+    "actions": {
+      "audit": {
+        "user_suspended": "Suspended a user",
+        "user_reactivated": "Reactivated a user",
+        "user_role_changed": "Changed a role",
+        "plan_quota_changed": "Changed a plan quota",
+        "job_cancelled": "Cancelled an analysis",
+        "upgrade_approved": "Approved an upgrade",
+        "upgrade_rejected": "Rejected an upgrade",
+        "support_updated": "Updated a message",
+        "account_deleted": "Account deleted by its owner"
+      }
+    }
+  },
+  "Help": {
+    "title": "Help",
+    "intro": "Answers to common questions, and a way to reach the team.",
+    "faqTitle": "Common questions",
+    "faq": {
+      "q1": "What does the score mean?",
+      "a1": "It compares a place with the rest of the city on five factors: people nearby, the customers your business needs, competitors, supporting places and road access. 100 is the best place in Phnom Penh for that factor mix, 0 the weakest. It is a guide for comparing sites, not a forecast of sales.",
+      "q2": "Why is a factor left out?",
+      "a2": "When there is no usable data for a factor at a place, it is left out and the other weights are re-balanced. It is never counted as zero. The result says which factors were left out.",
+      "q3": "Where does the data come from?",
+      "a3": "Places and roads come from OpenStreetMap, population from WorldPop and water from OpenStreetMap. Every result shows its sources. Open data can be out of date or incomplete.",
+      "q4": "How many analyses can I run?",
+      "a4": "Each plan has a monthly number, counted from the first of the month in UTC time. A failed or cancelled analysis does not use one. You can see your count on the Subscription page.",
+      "q5": "How do I get a bigger plan?",
+      "a5": "Send an upgrade request from the Subscription page. The team reviews it and activates the plan for an agreed period. There is no online payment in this version.",
+      "q6": "Who can see my reports?",
+      "a6": "Only you, unless you create a share link. A share link works only for people who are signed in, and you can turn it off at any time.",
+      "q7": "Can I delete my data?",
+      "a7": "Yes. Settings has a data download and an account deletion that removes everything you created."
+    },
+    "formTitle": "Contact the team",
+    "kind": "What is this about?",
+    "subject": "Subject",
+    "message": "Message",
+    "place": "Place or business (optional)",
+    "rating": "How useful is Where2Open? (optional)",
+    "ratingOption": "{count} of 5",
+    "noRating": "No rating",
+    "send": "Send",
+    "sent": "Thank you. The team has your message. You can follow it below.",
+    "failed": "Could not send. Try again.",
+    "limit": "You have sent many messages today. Please try again tomorrow.",
+    "dataErrorHint": "Tell us what is wrong and where. Reports are checked by a person. Nothing on the map changes automatically.",
+    "forAnalysis": "About a result you were viewing.",
+    "mineTitle": "Your messages",
+    "mineEmpty": "You have not sent any messages.",
+    "reply": "Reply from the team",
+    "reportLink": "Report incorrect data",
+    "subjectError": "Write a subject of at least 3 characters.",
+    "messageError": "Write at least 10 characters."
+  },
+  "Roadmap": {
+    "title": "Coming next",
+    "intro": "What is planned. Nothing here is available yet, and dates are not promised.",
+    "planned": "Planned",
+    "concept": "Concept",
+    "conceptNote": "A concept is an idea we are exploring. It may change or not be built.",
+    "items": {
+      "lender": {
+        "title": "Location evidence card for lenders",
+        "body": "A one-page card for a loan officer: the score, the five factors, warnings and the data sources for a shop location."
+      },
+      "khmer": {
+        "title": "Khmer explanations and a chat bot",
+        "body": "Plain-language explanations in Khmer, and maybe a Telegram bot where you send a location pin and get a score back."
+      },
+      "gaps": {
+        "title": "Underserved areas map",
+        "body": "Areas with many people and no pharmacy or clinic nearby, from the same open data."
+      },
+      "corrections": {
+        "title": "Place corrections for the map data",
+        "body": "Report that a place has closed or is missing, and have a person review it before anything is sent to OpenStreetMap."
+      },
+      "cities": {
+        "title": "More cities",
+        "body": "Cities beyond Phnom Penh. You can already ask for a city from the area step of an analysis."
+      },
+      "payments": {
+        "title": "Online payments",
+        "body": "Paying for a plan in the app. For now plans are activated by the team."
+      },
+      "khmerPdf": {
+        "title": "Khmer in PDF reports",
+        "body": "Reports in PDF currently show Khmer text as question marks. Support needs an embedded Khmer font."
+      }
+    }
   },
   "Wizard": {
     "newTitle": "New analysis",

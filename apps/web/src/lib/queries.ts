@@ -257,7 +257,10 @@ export function useSaveSite(analysisId: string) {
       input
         ? resultsApi.save(analysisId, input.note)
         : resultsApi.unsave(analysisId).then(() => ({ saved: false, note: null })),
-    onSuccess: (view) => client.setQueryData(['saved-site', analysisId], view),
+    onSuccess: (view) => {
+      client.setQueryData(['saved-site', analysisId], view);
+      void client.invalidateQueries({ queryKey: ['saved-sites'] });
+    },
   });
 }
 

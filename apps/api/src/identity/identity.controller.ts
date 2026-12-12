@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req, 
 import { ConfigService } from '@nestjs/config';
 import {
   changePasswordSchema,
+  emailChangeSchema,
   emailSchema,
   forgotPasswordSchema,
   loginSchema,
@@ -114,6 +115,24 @@ export class IdentityController {
   async password(@Auth() auth: AuthContext, @Body() body: unknown) {
     const { currentPassword, newPassword } = parseOrThrow(changePasswordSchema, body);
     await this.identity.changePassword(auth, currentPassword, newPassword);
+  }
+
+  @Post('me/email-change')
+  @Authenticated()
+  @RateLimit('auth')
+  @HttpCode(202)
+  async emailChange(@Auth() auth: AuthContext, @Body() body: unknown) {
+    const { newEmail, password } = parseOrThrow(emailChangeSchema, body);
+    await this.identity.requestEmailChange(auth, newEmail, password);
+    return { status: 'check_email' };
+  }
+
+  @Post('auth/confirm-email-change')
+  @RateLimit('auth')
+  @HttpCode(200)
+  async confirmEmailChange(@Body() body: unknown) {
+    await this.identity.confirmEmailChange(parseOrThrow(verifyEmailSchema, body).token);
+    return { status: 'email_changed' };
   }
 
   @Get('me/sessions')

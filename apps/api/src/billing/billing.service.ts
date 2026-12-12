@@ -6,6 +6,7 @@ import type {
 } from '@where2open/contracts';
 import { ApiError } from '../common/api-error.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { AuditService, type AuditActor } from '../audit/audit.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EntitlementService, toPlanSummary } from './entitlement.service.js';
 
@@ -32,6 +33,7 @@ export class BillingService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly entitlements: EntitlementService,
+    private readonly audit: AuditService,
   ) {}
 
   async listPlans() {
@@ -107,7 +109,8 @@ export class BillingService {
   }
 
   /** Activates the plan by hand. Payment is arranged outside the app, and a request never marks anyone as paid (D-35). */
-  async approve(adminId: string, requestId: string, expiresAt: Date, note?: string): Promise<void> {
+  async approve(admin: AuditActor, requestId: string, expiresAt: Date, note?: string): Promise<void> {
+    const adminId = admin.id;
     const now = new Date();
     if (expiresAt <= now) throw new ApiError(422, 'validation_failed', 'The end date must be in the future.');
     if (expiresAt.getTime() - now.getTime() > MAX_APPROVAL_DAYS * DAY_MS) {
@@ -138,9 +141,16 @@ export class BillingService {
         },
       });
     });
+    await this.audit.record(admin, {
+      action: 'upgrade.approved',
+      targetType: 'upgrade_request',
+      targetId: requestId,
+      details: { expiresAt: expiresAt.toISOString() },
+    });
   }
 
-  async reject(adminId: string, requestId: string, note: string): Promise<void> {
+  async reject(admin: AuditActor, requestId: string, note: string): Promise<void> {
+    const adminId = admin.id;
     const request = await this.prisma.upgradeRequest.findUnique({ where: { id: requestId } });
     const claimed = await this.prisma.upgradeRequest.updateMany({
       where: { id: requestId, status: 'pending' },
@@ -150,5 +160,6 @@ export class BillingService {
     await this.prisma.subscriptionEvent.create({
       data: { userId: request.userId, type: 'upgrade_rejected', actorId: adminId, data: { requestId, note } },
     });
+    await this.audit.record(admin, { action: 'upgrade.rejected', targetType: 'upgrade_request', targetId: requestId });
   }
 }

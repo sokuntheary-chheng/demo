@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AccountModule } from './account/account.module.js';
+import { AdminModule } from './admin/admin.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { AnalysisModule } from './analysis/analysis.module.js';
 import { BillingModule } from './billing/billing.module.js';
@@ -12,6 +14,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { RunsModule } from './runs/runs.module.js';
+import { SupportModule } from './support/support.module.js';
 
 @Module({
   imports: [
@@ -28,6 +31,9 @@ import { RunsModule } from './runs/runs.module.js';
     CoverageModule,
     NotificationsModule,
     ReportsModule,
+    AdminModule,
+    SupportModule,
+    AccountModule,
   ],
 })
 export class AppModule {}

@@ -425,6 +425,82 @@ await step('reports: create versions, preview, download PDF and CSV, see the pai
   await page.getByText('No reports yet').waitFor();
 });
 
+await step('help: FAQ, send a question and an incorrect-data report, see them in your messages; roadmap marks concepts', async () => {
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await nav.getByRole('link', { name: 'Help' }).click();
+  await page.getByRole('heading', { name: 'Help', exact: true }).waitFor();
+  await page.getByText('What does the score mean?').click();
+  await page.getByText(/not a forecast of sales/).waitFor();
+  await page.getByText('You have not sent any messages.').waitFor();
+
+  await page.getByLabel('Subject').fill('Hi');
+  await page.getByLabel('Message').fill('short');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await page.getByText('Write a subject of at least 3 characters.').waitFor();
+
+  await page.getByLabel('Subject').fill('How do I change my plan?');
+  await page.getByLabel('Message').fill('I would like more analyses each month, what do I do?');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await page.getByText(/The team has your message/).waitFor();
+  await page.getByText('How do I change my plan?').waitFor();
+
+  await page.goto(`${WEB_URL}/help?kind=data_error&place=Central%20Market`);
+  await page.getByLabel('What is this about?').waitFor();
+  if ((await page.getByLabel('What is this about?').inputValue()) !== 'data_error') throw new Error('the report form did not open as incorrect data');
+  if ((await page.getByLabel('Place or business (optional)').inputValue()) !== 'Central Market') throw new Error('the place was not prefilled');
+  await page.getByLabel('Subject').fill('Cafe near the market closed');
+  await page.getByLabel('Message').fill('The cafe on the north side of the market closed last month.');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await page.getByText(/The team has your message/).waitFor();
+  await page.getByText('Cafe near the market closed').waitFor();
+  await page.getByRole('listitem').getByText('Incorrect data', { exact: true }).first().waitFor();
+
+  await nav.getByRole('link', { name: 'Coming next' }).click();
+  await page.getByRole('heading', { name: 'Coming next', exact: true }).waitFor();
+  await page.getByText('Location evidence card for lenders').waitFor();
+  if ((await page.getByText('Concept', { exact: true }).count()) < 3) throw new Error('concept features are not labelled');
+});
+
+await step('settings: change the email by the dev inbox, sign in with it, and download your data', async () => {
+  const oldEmail = account.email;
+  const newEmail = `e2e-moved-${Date.now()}@where2open.test`;
+  await page.goto(`${WEB_URL}/settings`);
+  await page.getByRole('heading', { name: 'Email address' }).waitFor();
+  await page.getByLabel('New email address').fill(newEmail);
+  await page.getByLabel('Password to confirm the change').fill('wrong-password-123');
+  await page.getByRole('button', { name: 'Send confirmation link' }).click();
+  await page.getByText('The password is not correct.').first().waitFor();
+  await page.getByLabel('Password to confirm the change').fill(account.password);
+  await page.getByRole('button', { name: 'Send confirmation link' }).click();
+  await page.getByText(/Check the new address for a confirmation link/).waitFor();
+
+  const inbox = await (await fetch(`${WEB_URL}/api/dev/inbox?email=${encodeURIComponent(newEmail)}`)).json();
+  const link = new URL(inbox.items[0].link);
+  await page.goto(`${WEB_URL}${link.pathname}${link.search}`);
+  await page.getByRole('heading', { name: 'Email changed' }).waitFor({ timeout: 30000 });
+  await page.getByRole('link', { name: 'Go to sign in' }).click();
+  await page.waitForURL(/\/login/);
+  await page.getByLabel('Email').fill(oldEmail);
+  await page.getByLabel('Password').fill(account.password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('alert').waitFor();
+  await page.getByLabel('Email').fill(newEmail);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL(/\/dashboard$/);
+  account.email = newEmail;
+
+  await page.goto(`${WEB_URL}/settings`);
+  const href = await page.getByRole('link', { name: 'Download my data' }).getAttribute('href');
+  const res = await page.request.get(new URL(href, page.url()).toString());
+  if (res.status() !== 200 || !String(res.headers()['content-disposition']).includes('where2open-my-data.json')) throw new Error('the data download did not work');
+  const text = await res.text();
+  const data = JSON.parse(text);
+  if (data.profile.email !== newEmail) throw new Error('the export has the wrong profile');
+  if (!data.runs.some((r) => r.name === 'E2E Run')) throw new Error('the export is missing the analysis');
+  if (data.supportMessages.length !== 2) throw new Error('the export is missing the messages');
+  if (/passwordHash|password_hash|tokenHash|scrypt/i.test(text)) throw new Error('the export has secrets in it');
+});
+
 await step('logging out returns to sign-in and protects the app', async () => {
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();
@@ -617,6 +693,29 @@ await step('works on a phone-sized screen without horizontal scroll', async () =
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 1) throw new Error(`page scrolls sideways by ${overflow}px`);
   await shot(page, '06-mobile');
+});
+
+await step('delete account: needs the password and the word DELETE, removes the account and signs out', async () => {
+  await page.setViewportSize({ width: 1360, height: 860 });
+  await page.goto(`${WEB_URL}/settings`);
+  await page.getByRole('heading', { name: 'Delete account' }).waitFor();
+  const button = page.getByRole('button', { name: 'Delete my account' });
+  if (!(await button.isDisabled())) throw new Error('delete is enabled before confirming');
+  await page.getByLabel('Password to confirm the deletion').fill('wrong-password-123');
+  await page.getByLabel('Type DELETE to confirm').fill('DELETE');
+  await button.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete my account' }).click();
+  await page.getByText('The password is not correct.').last().waitFor();
+  await page.getByLabel('Password to confirm the deletion').fill(account.password);
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete my account' }).click();
+  await page.waitForURL(/\/login|\/$/, { timeout: 30000 });
+  const login = await fetch(`${WEB_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: account.email, password: account.password }),
+  });
+  if (login.status !== 401) throw new Error(`the deleted account could still sign in (${login.status})`);
 });
 
 const realErrors = consoleErrors.filter((e) => !/tile\.openstreetmap|favicon|ERR_BLOCKED|Failed to load resource/.test(e));
