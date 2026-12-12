@@ -10,6 +10,7 @@ import { HealthModule } from './health/health.module.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 import { RunsModule } from './runs/runs.module.js';
 
 @Module({
@@ -26,6 +27,7 @@ import { RunsModule } from './runs/runs.module.js';
     RunsModule,
     CoverageModule,
     NotificationsModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}

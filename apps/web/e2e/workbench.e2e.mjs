@@ -376,6 +376,55 @@ await step('compare, advisor and favorites: compare picked sites, save a choice,
   await page.getByText('Nothing saved yet').waitFor();
 });
 
+await step('reports: create versions, preview, download PDF and CSV, see the paid-plan notice, list and delete', async () => {
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  const openRun = async () => {
+    await nav.getByRole('link', { name: /Dashboard/ }).click();
+    await page.getByRole('listitem').filter({ hasText: 'E2E Run' }).getByRole('link', { name: 'Open' }).first().click();
+    await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
+  };
+  await openRun();
+  await page.getByRole('button', { name: 'Create report' }).click();
+  await page.waitForURL(/\/reports\/[0-9a-f-]+$/, { timeout: 60000 });
+  await page.getByRole('heading', { name: /E2E Run: report v1/ }).waitFor();
+  await page.getByText('Version 1', { exact: true }).waitFor();
+  for (const name of ['About this analysis', 'Key results', 'Site by site', 'Data sources, dates and limitations', 'Share a read-only link'])
+    await page.getByRole('heading', { name }).waitFor({ timeout: 30000 });
+  await page.getByText(/This is a frozen copy/).waitFor();
+
+  const fetchFile = async (linkName) => {
+    const href = await page.getByRole('link', { name: linkName }).getAttribute('href');
+    return page.request.get(new URL(href, page.url()).toString());
+  };
+  const pdf = await fetchFile('Download PDF');
+  if (pdf.status() !== 200 || !String(pdf.headers()['content-type']).includes('application/pdf')) throw new Error('the PDF did not download');
+  if ((await pdf.body()).subarray(0, 5).toString() !== '%PDF-') throw new Error('the download is not a PDF');
+  const csv = await fetchFile('Download CSV');
+  const csvText = await csv.text();
+  if (csv.status() !== 200 || !String(csv.headers()['content-type']).includes('text/csv')) throw new Error('the CSV did not download');
+  if (csvText.trim().split(/\r?\n/).length < 2) throw new Error('the CSV has no rows');
+
+  await page.getByText('Sharing needs a paid plan').waitFor({ timeout: 30000 });
+  await page.getByRole('link', { name: 'Go to Subscription' }).waitFor();
+
+  await page.getByRole('link', { name: 'Back to the analysis' }).click();
+  await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
+  await page.getByRole('button', { name: 'Create report' }).click();
+  await page.waitForURL(/\/reports\/[0-9a-f-]+$/, { timeout: 60000 });
+  await page.getByRole('heading', { name: /E2E Run: report v2/ }).waitFor();
+  await page.getByText('Other versions:').waitFor();
+
+  await nav.getByRole('link', { name: 'Reports' }).click();
+  await page.getByRole('heading', { name: 'Reports', exact: true }).waitFor();
+  await page.getByText('E2E Run: report v1').waitFor();
+  await page.getByText('E2E Run: report v2').waitFor();
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'Delete', exact: true }).first().click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+  }
+  await page.getByText('No reports yet').waitFor();
+});
+
 await step('logging out returns to sign-in and protects the app', async () => {
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();

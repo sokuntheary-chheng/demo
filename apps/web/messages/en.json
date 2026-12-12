@@ -481,10 +481,6 @@
     "badge": "Planned · {task}",
     "note": "This page is part of the next build phase. The screen and its data are not available yet.",
     "pages": {
-      "reports": {
-        "title": "Reports",
-        "body": "Versioned reports from a finished analysis, as PDF and CSV, with sources and limitations."
-      },
       "help": {
         "title": "Help",
         "body": "FAQ, contact, and a way to report incorrect data."
@@ -887,9 +883,7 @@
       "metres": "{m} m",
       "better": "{n} of the best nearby sites score higher than your location. The best scores {best}.",
       "holdsUp": "Your location scores as well as the best alternatives we found nearby.",
-      "alternatives": "Better places nearby",
-      "reportPlanned": "Planned: R-09",
-      "reportNote": "A written report you can download arrives in a later phase."
+      "alternatives": "Better places nearby"
     }
   },
   "Notifications": {
@@ -1063,5 +1057,121 @@
     "deleteComparison": "Delete",
     "deleteComparisonTitle": "Delete this comparison?",
     "deleteComparisonBody": "The comparison and your preferred site are removed. Your analyses stay."
+  },
+  "Reports": {
+    "title": "Reports",
+    "intro": "Written reports of your finished analyses. Each one is a frozen copy: it keeps the numbers as they were when you made it.",
+    "loading": "Loading your reports…",
+    "failed": "Could not load your reports.",
+    "emptyTitle": "No reports yet",
+    "emptyBody": "Open a finished analysis and choose Create report. You can download it as a PDF or a CSV.",
+    "toDashboard": "Go to the dashboard",
+    "open": "Open",
+    "row": "{sites} sites · made {date}",
+    "shared": "Active links: {count}",
+    "delete": "Delete",
+    "deleteTitle": "Delete this report?",
+    "deleteBody": "The report and its share links are removed. The analysis stays.",
+    "deleteConfirm": "Delete",
+    "keep": "Keep it"
+  },
+  "Report": {
+    "loading": "Loading the report…",
+    "notFound": "This report was not found.",
+    "toReports": "Back to reports",
+    "toDashboard": "Go to the dashboard",
+    "toAnalysis": "Back to the analysis",
+    "version": "Version {version}",
+    "generated": "generated {date}",
+    "downloadPdf": "Download PDF",
+    "downloadCsv": "Download CSV",
+    "frozenNote": "This is a frozen copy made on the date above. It does not change if the data or the weights change later. Make a new version to see the latest.",
+    "otherVersions": "Other versions:",
+    "about": "About this analysis",
+    "business": "Business",
+    "type": "Business type",
+    "area": "Area",
+    "wholeCity": "All of {city}",
+    "radius": "Catchment radius",
+    "kind": "Type of analysis",
+    "kindEvaluate": "Evaluation of an existing location",
+    "kindSearch": "Search for the best places",
+    "finished": "Analysis finished",
+    "howFound": "A grid of 250 m squares was laid over the area: {total} squares. {water} were dropped for water and {noRoad} for having no major road within 300 m, which left {kept} usable sites. {scored} had enough data to be scored.",
+    "weights": "Every site was scored with these weights: {list}.",
+    "keyResults": "Key results",
+    "yours": "Your location scores {score} out of 100. {better} of the best sites nearby score higher; the best scores {best}.",
+    "noSites": "This analysis has no sites.",
+    "col": {
+      "rank": "Rank",
+      "district": "District",
+      "score": "Score",
+      "confidence": "Confidence"
+    },
+    "you": "You",
+    "unknownArea": "Phnom Penh",
+    "sitesTitle": "Site by site",
+    "yourLocation": "Your location",
+    "siteTitle": "Site #{rank}",
+    "weight": "weight {weight}%",
+    "noData": "No data",
+    "residents": "Residents",
+    "per10k": "Similar places per 10,000 residents",
+    "nearest": "Nearest similar places",
+    "unnamed": "Unnamed place",
+    "sourcesTitle": "Data sources, dates and limitations",
+    "openData": "Open data",
+    "src": {
+      "dataset": "Dataset",
+      "source": "Source",
+      "licence": "Licence",
+      "retrieved": "Retrieved"
+    },
+    "limitsTitle": "Limitations",
+    "sharedInvalid": "This link is not valid any more. Ask the sender for a new one.",
+    "sharedBy": "{name} shared this report with you on {date}.",
+    "sharedReadOnly": "You can read and download it. You cannot change it, and it does not show their private notes.",
+    "delete": {
+      "trigger": "Delete report",
+      "title": "Delete this report?",
+      "body": "The report and its share links are removed. The analysis stays.",
+      "confirm": "Delete",
+      "keep": "Keep it"
+    },
+    "actions": {
+      "title": "Report",
+      "intro": "Make a written report of this analysis. It is a frozen copy you can download as a PDF or a CSV, and share with a link on a paid plan.",
+      "create": "Create report",
+      "creating": "Creating…",
+      "existing": "Reports made from this analysis:",
+      "versionLink": "Version {version}",
+      "limit": "This analysis already has the most reports allowed. Delete an old one first.",
+      "failed": "Could not create the report. Try again."
+    },
+    "share": {
+      "title": "Share a read-only link",
+      "paid": "Paid plan",
+      "intro": "People you send the link to must sign in to Where2Open to read it. They can read and download the report but cannot change anything.",
+      "planTitle": "Sharing needs a paid plan",
+      "planBody": "You can still download the PDF and the CSV on the free plan. To share by link, ask for an upgrade.",
+      "planLink": "Go to Subscription",
+      "create": "Create a link",
+      "limit": "This report already has the most active links allowed. Revoke one first.",
+      "failed": "Could not create the link. Try again.",
+      "created": "Your link is ready",
+      "linkLabel": "Link",
+      "copy": "Copy link",
+      "copied": "Copied.",
+      "once": "Copy it now. For safety the link is shown only once.",
+      "listTitle": "Active links: {count}",
+      "none": "No links yet.",
+      "row": "Made {date} · opened {views} times",
+      "revoked": "(revoked)",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke this link?",
+      "revokeBody": "Anyone using it will lose access at once.",
+      "revokeConfirm": "Revoke",
+      "keep": "Keep it"
+    }
   }
 }

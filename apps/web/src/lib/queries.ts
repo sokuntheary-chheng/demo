@@ -8,6 +8,7 @@ import {
   coverageApi,
   dashboardApi,
   notificationsApi,
+  reportsApi,
   resultsApi,
   runsActionsApi,
   runsApi,
@@ -339,5 +340,62 @@ export function useUnsaveSite() {
       void client.invalidateQueries({ queryKey: ['saved-sites'] });
       client.setQueryData(['saved-site', analysisId], { saved: false, note: null });
     },
+  });
+}
+
+export function useReportsForRun(runId: string) {
+  return useQuery({ queryKey: ['reports', 'run', runId], queryFn: () => reportsApi.listForRun(runId) });
+}
+
+export function useMyReports() {
+  return useQuery({ queryKey: ['reports', 'all'], queryFn: reportsApi.list });
+}
+
+export function useReport(id: string) {
+  return useQuery({ queryKey: ['report', id], queryFn: () => reportsApi.get(id), staleTime: Infinity });
+}
+
+export function useCreateReport() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: reportsApi.create,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['reports'] }),
+  });
+}
+
+export function useDeleteReport() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: reportsApi.remove,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['reports'] }),
+  });
+}
+
+export function useShares(reportId: string) {
+  return useQuery({ queryKey: ['shares', reportId], queryFn: () => reportsApi.shares(reportId) });
+}
+
+export function useCreateShare(reportId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => reportsApi.createShare(reportId),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['shares', reportId] }),
+  });
+}
+
+export function useRevokeShare(reportId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (shareId: string) => reportsApi.revokeShare(reportId, shareId),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['shares', reportId] }),
+  });
+}
+
+export function useSharedReport(token: string) {
+  return useQuery({
+    queryKey: ['shared', token],
+    queryFn: () => reportsApi.shared(token),
+    retry: false,
+    staleTime: Infinity,
   });
 }

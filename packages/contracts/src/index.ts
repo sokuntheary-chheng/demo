@@ -490,3 +490,107 @@ export interface SavedItemView {
   note: string | null;
   savedAt: string;
 }
+
+export const REPORT_SCHEMA_VERSION = 1;
+export const MAX_REPORTS_PER_RUN = 20;
+export const MAX_SHARES_PER_REPORT = 5;
+
+export interface ReportFactor {
+  key: string;
+  score: number | null;
+  weight: number;
+  effectiveWeight: number;
+  status: 'ok' | 'missing';
+  evidence: string;
+}
+
+export interface ReportPlace {
+  name: string | null;
+  distanceM: number;
+}
+
+export interface ReportSite {
+  /** 0 is the owner's own location in an evaluation; 1 and up are the best sites found. */
+  rank: number;
+  label: string;
+  khan: string | null;
+  lng: number;
+  lat: number;
+  score: number | null;
+  confidence: 'high' | 'medium' | 'low';
+  confidenceReason: string;
+  factors: ReportFactor[];
+  strengths: string[];
+  weaknesses: string[];
+  competitors: ReportPlace[];
+  magnets: ReportPlace[];
+  catchments: CatchmentView[];
+  warnings: Array<{ code: string; message: string }>;
+}
+
+export interface ReportSource {
+  dataset: string;
+  source: string;
+  version: string | null;
+  licence: string | null;
+  retrievedAt: string;
+  limitations: string | null;
+}
+
+export interface ReportData {
+  schema: number;
+  generatedAt: string;
+  version: number;
+  title: string;
+  business: { name: string; type: string };
+  run: {
+    id: string;
+    name: string;
+    kind: RunKind;
+    radiusM: number | null;
+    district: string | null;
+    city: string;
+    createdAt: string;
+    completedAt: string | null;
+    weights: Record<string, number> | null;
+    coverage: CoverageLevel | null;
+    cells: RunSummary['cells'] | null;
+  };
+  /** Only for an evaluation: the owner's own location, scored like the other sites. */
+  yourLocation: ReportSite | null;
+  existing: Omit<ExistingSummary, 'analysisId' | 'strengths' | 'weaknesses'> | null;
+  sites: ReportSite[];
+  sources: ReportSource[];
+  limitations: string[];
+}
+
+export interface ReportSummary {
+  id: string;
+  runId: string;
+  runName: string;
+  version: number;
+  title: string;
+  createdAt: string;
+  siteCount: number;
+  activeShares: number;
+}
+
+export interface ReportShareView {
+  id: string;
+  createdAt: string;
+  revokedAt: string | null;
+  viewCount: number;
+  lastViewedAt: string | null;
+}
+
+export interface CreatedShare {
+  id: string;
+  token: string;
+  path: string;
+}
+
+export interface SharedReportView {
+  report: ReportData;
+  sharedBy: string;
+  sharedAt: string;
+}

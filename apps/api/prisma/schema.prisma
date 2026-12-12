@@ -136,6 +136,7 @@ model User {
   upgradeRequests UpgradeRequest[] @relation("UpgradeRequester")
   analysisRuns    AnalysisRun[]
   notifications   Notification[]
+  reports         Report[]
   waitlistRequests WaitlistRequest[]
 
   preferences      UserPreference?
@@ -868,6 +869,7 @@ model AnalysisRun {
   userId            String    @map("user_id") @db.Uuid
   businessProfileId String    @map("business_profile_id") @db.Uuid
   name              String    @db.VarChar(150)
+  kind              String    @default("search") @db.VarChar(20)
   status            RunStatus @default(draft)
   step              Int       @default(1)
   inputs            Json      @default("{}")
@@ -891,6 +893,7 @@ model AnalysisRun {
   business BusinessProfile @relation(fields: [businessProfileId], references: [id])
   cells    RunCell[]
   analyses LocationAnalysis[]
+  reports  Report[]
 
   @@index([userId, status, updatedAt])
   @@index([status, createdAt])
@@ -961,4 +964,37 @@ model Notification {
   @@unique([userId, dedupeKey])
   @@index([userId, readAt, createdAt])
   @@map("notifications")
+}
+
+model Report {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  runId     String   @map("run_id") @db.Uuid
+  version   Int
+  title     String   @db.VarChar(200)
+  data      Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  run    AnalysisRun   @relation(fields: [runId], references: [id], onDelete: Cascade)
+  shares ReportShare[]
+
+  @@unique([runId, version], map: "uq_reports_run_version")
+  @@index([userId, createdAt])
+  @@map("reports")
+}
+
+model ReportShare {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reportId     String    @map("report_id") @db.Uuid
+  tokenHash    String    @unique @map("token_hash") @db.VarChar(64)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(6)
+  viewCount    Int       @default(0) @map("view_count")
+  lastViewedAt DateTime? @map("last_viewed_at") @db.Timestamptz(6)
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@map("report_shares")
 }

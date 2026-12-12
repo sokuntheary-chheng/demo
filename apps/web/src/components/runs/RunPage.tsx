@@ -7,6 +7,7 @@ import { Link, useRouter } from '../../i18n/navigation';
 import { ApiRequestError } from '../../lib/api';
 import { useAnalysis, useCancelRun, useDuplicateRun, useRunLive, useRunResults } from '../../lib/queries';
 import { Badge, ErrorBox, Spinner } from '../ui';
+import ReportActions from './ReportActions';
 import ResultsExplorer from './ResultsExplorer';
 
 function Progress({ run }: { run: RunView }) {
@@ -151,11 +152,6 @@ function ExistingCard({ existing }: { existing: NonNullable<RunResultsView['exis
           ))}
         </ul>
       )}
-
-      <p className="mt-3 flex items-center gap-2 text-sm text-muted">
-        <Badge tone="amber">{t('existing.reportPlanned')}</Badge>
-        {t('existing.reportNote')}
-      </p>
     </section>
   );
 }
@@ -197,6 +193,7 @@ function Results({ run }: { run: RunView }) {
 
       {existing && <ExistingCard existing={existing} />}
 
+      <ReportActions runId={run.id} />
       {results.isPending && <Spinner label={t('loadingSites')} />}
       {results.isError && <ErrorBox message={t('sitesFailed')} onRetry={() => void results.refetch()} />}
       {results.data && <ResultsExplorer run={run} results={results.data} />}

@@ -5,8 +5,12 @@ import type {
   CatchmentView,
   CandidateSummary,
   CoverageView,
+  CreatedShare,
   DraftInputs,
   MyComparisonSummary,
+  ReportData,
+  ReportShareView,
+  ReportSummary,
   NotificationView,
   RunCellsView,
   RunResultsView,
@@ -15,6 +19,7 @@ import type {
   SavedItemView,
   SavedSiteView,
   SessionUser,
+  SharedReportView,
   SubscriptionView,
   UpgradeRequestView,
   WaitlistView,
@@ -45,6 +50,9 @@ export class ApiRequestError extends Error {
  * own IP address for its rate limits and there is no extra hop through the web host.
  */
 const BASE = (process.env.NEXT_PUBLIC_API_URL || '/api').replace(/\/+$/, '');
+
+/** Where downloads are fetched from. A plain link keeps the browser's own save dialog and the session cookie. */
+export const apiBase = BASE;
 const TIMEOUT_MS = 20_000;
 
 export async function request<T>(
@@ -252,4 +260,20 @@ export const advisorApi = {
 
 export const savedApi = {
   list: () => request<{ items: SavedItemView[] }>('/me/saved').then((r) => r.items),
+};
+
+export const reportsApi = {
+  create: (runId: string) => request<ReportSummary>(`/analysis-runs/${runId}/reports`, { method: 'POST' }),
+  listForRun: (runId: string) =>
+    request<{ items: ReportSummary[] }>(`/analysis-runs/${runId}/reports`).then((r) => r.items),
+  list: () => request<{ items: ReportSummary[] }>('/me/reports').then((r) => r.items),
+  get: (id: string) => request<ReportData>(`/reports/${id}`),
+  remove: (id: string) => request<null>(`/reports/${id}`, { method: 'DELETE' }),
+  createShare: (id: string) => request<CreatedShare>(`/reports/${id}/shares`, { method: 'POST' }),
+  shares: (id: string) => request<{ items: ReportShareView[] }>(`/reports/${id}/shares`).then((r) => r.items),
+  revokeShare: (id: string, shareId: string) => request<null>(`/reports/${id}/shares/${shareId}`, { method: 'DELETE' }),
+  shared: (token: string) => request<SharedReportView>(`/shared/${encodeURIComponent(token)}`),
+  pdfUrl: (id: string) => `${apiBase}/reports/${id}/pdf`,
+  csvUrl: (id: string) => `${apiBase}/reports/${id}/csv`,
+  sharedPdfUrl: (token: string) => `${apiBase}/shared/${encodeURIComponent(token)}/pdf`,
 };
