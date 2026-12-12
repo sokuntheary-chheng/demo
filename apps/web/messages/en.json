@@ -394,6 +394,11 @@
       "failedBody": "This link is invalid or has expired. Request a new one.",
       "goLogin": "Go to sign in"
     },
+    "emailDisabled": {
+      "title": "Sign-up is closed in this pilot",
+      "body": "Email confirmation is disabled in this pilot, so accounts cannot be created or recovered here. Use the demo accounts you were given, or ask the team.",
+      "toLogin": "Go to sign in"
+    },
     "changeEmail": {
       "working": "Confirming your new email…",
       "done": "Email changed",
@@ -594,7 +599,8 @@
       "submit": "Send confirmation link",
       "sent": "Check the new address for a confirmation link. It works for one hour.",
       "wrong": "The password is not correct.",
-      "same": "This is already your email address."
+      "same": "This is already your email address.",
+      "disabled": "Changing the email address is closed in this pilot because email confirmation is disabled."
     },
     "data": {
       "title": "Your data",

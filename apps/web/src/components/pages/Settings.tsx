@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { accountApi, ApiRequestError, authApi, type SessionItem } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { useEmailDisabled } from '../../lib/queries';
 import { authFieldErrorText } from '../../lib/form-errors';
 import type { Translate } from '../../lib/format';
 import Field, { SubmitButton } from '../auth/Field';
@@ -191,6 +192,7 @@ function SessionsSection() {
 function EmailSection() {
   const t = useTranslations('Settings.email');
   const tRoot = useTranslations() as Translate;
+  const emailDisabled = useEmailDisabled();
   const [newEmail, setNewEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -217,6 +219,15 @@ function EmailSection() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (emailDisabled) {
+    return (
+      <section className="rounded-xl border border-line bg-white p-4">
+        <h2 className="text-lg font-semibold">{t('title')}</h2>
+        <p className="text-muted">{t('disabled')}</p>
+      </section>
+    );
   }
 
   return (

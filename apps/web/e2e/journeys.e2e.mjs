@@ -3,6 +3,7 @@
 // Needs the API, web app and the local Docker database (the script promotes one test user to admin through psql).
 // Never run it against a shared or hosted database.
 //   WEB_URL=http://localhost:3100 pnpm --filter @where2open/web e2e:journeys
+import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 
@@ -33,9 +34,15 @@ async function step(name, fn) {
 
 const browser = await chromium.launch({ headless: true, ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
 const consoleErrors = [];
+const cspViolations = [];
+let runId;
 async function newPerson() {
   const context = await browser.newContext({ viewport: { width: 1360, height: 860 } });
   const page = await context.newPage();
+  await page.exposeFunction('__reportCsp', (text) => cspViolations.push(text));
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (e) => window.__reportCsp(`${e.violatedDirective} ${e.blockedURI} on ${location.pathname}`));
+  });
   page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
   return page;
@@ -134,7 +141,13 @@ await step('business user: sees the new plan, a bigger quota, and the wall is go
   const draft = dash.body.items.find((r) => r.name === 'Quota wall');
   const queued = await api(user, `/analysis-runs/${draft.id}/generate`, { method: 'POST' });
   if (queued.status !== 202) throw new Error(`generate answered ${queued.status}`);
-  await api(user, `/analysis-runs/${draft.id}/cancel`, { method: 'POST' });
+  let status = 'queued';
+  for (let i = 0; i < 180 && !['done', 'failed', 'cancelled'].includes(status); i++) {
+    await user.waitForTimeout(1000);
+    status = (await api(user, `/analysis-runs/${draft.id}`)).body.status;
+  }
+  if (status !== 'done') throw new Error(`the analysis ended as ${status}`);
+  runId = draft.id;
 });
 
 await step('support: the user writes a message, the admin answers it, the user reads the reply', async () => {
@@ -211,6 +224,96 @@ await step('accessibility basics hold on every signed-in page: language, one h1,
     for (const f of found) problems.push(`${path}: ${f}`);
   }
   if (problems.length) throw new Error(problems.slice(0, 6).join(' ; '));
+});
+
+async function axeIssues(page, label) {
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  return result.violations
+    .filter((v) => ['serious', 'critical'].includes(v.impact))
+    .map((v) => `${label}: ${v.id} (${v.impact}), ${v.nodes.length} place(s), for example ${v.nodes[0].target.join(' ')}`);
+}
+
+await step('axe: no serious or critical issues on landing, dashboard, wizard, results, details, compare and admin', async () => {
+  const problems = [];
+  const check = async (page, label) => problems.push(...(await axeIssues(page, label)));
+
+  await user.goto(`${WEB_URL}/`);
+  await user.getByRole('heading').first().waitFor();
+  await check(user, 'landing');
+
+  await user.goto(`${WEB_URL}/dashboard`);
+  await user.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
+  await user.getByText('Quota wall').first().waitFor();
+  await check(user, 'dashboard');
+
+  const draft = await api(user, '/analysis-runs', { method: 'POST', body: { name: 'Axe draft', businessTypeId: 'specialty-cafe' } });
+  await user.goto(`${WEB_URL}/analyses/${draft.body.id}`);
+  await user.getByRole('heading', { name: 'Your business' }).waitFor({ timeout: 30000 });
+  await check(user, 'wizard');
+  await api(user, `/analysis-runs/${draft.body.id}`, { method: 'DELETE' });
+
+  await user.goto(`${WEB_URL}/analyses/${runId}`);
+  await user.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
+  await user.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem').first().waitFor();
+  await user.waitForTimeout(1000);
+  await check(user, 'results');
+
+  const results = (await api(user, `/analysis-runs/${runId}/results`)).body;
+  await user.goto(`${WEB_URL}/analyses/${runId}/sites/${results.sites[0].analysisId}`);
+  await user.getByRole('heading', { name: 'Save this site' }).waitFor({ timeout: 30000 });
+  await user.waitForTimeout(1000);
+  await check(user, 'details');
+
+  await user.goto(`${WEB_URL}/analyses/${runId}`);
+  await user.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem').first().waitFor({ timeout: 30000 });
+  const boxes = user.getByRole('checkbox', { name: /^Compare #/ });
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  await user.getByRole('complementary', { name: 'Sites picked for comparison' }).getByRole('link', { name: 'Compare sites' }).click();
+  await user.getByRole('heading', { name: 'Side by side' }).waitFor({ timeout: 30000 });
+  await user.waitForTimeout(1000);
+  await check(user, 'compare');
+  await user.getByRole('complementary', { name: 'Sites picked for comparison' }).getByRole('button', { name: 'Clear' }).click();
+
+  await admin.goto(`${WEB_URL}/admin`);
+  for (const tab of ['Overview', 'Users', 'Upgrade requests', 'Plans and usage', 'Jobs', 'Support inbox', 'Audit log']) {
+    await admin.getByRole('tab', { name: tab }).click();
+    await admin.waitForTimeout(700);
+    await check(admin, `admin ${tab}`);
+  }
+  if (problems.length) throw new Error(`${problems.length} issue(s): ${problems.slice(0, 8).join(' ; ')}`);
+});
+
+await step('content security policy: report, shared report and downloads raise no violations', async () => {
+  await user.goto(`${WEB_URL}/analyses/${runId}`);
+  await user.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
+  await user.getByRole('button', { name: 'Create report' }).click();
+  await user.waitForURL(/\/reports\/[0-9a-f-]+$/, { timeout: 60000 });
+  await user.getByRole('heading', { name: 'Key results' }).waitFor({ timeout: 30000 });
+  const reportId = user.url().split('/').pop();
+
+  const [pdf] = await Promise.all([user.waitForEvent('download'), user.getByRole('link', { name: 'Download PDF' }).click()]);
+  if (!pdf.suggestedFilename().endsWith('.pdf')) throw new Error('the PDF download has the wrong name');
+  const [csv] = await Promise.all([user.waitForEvent('download'), user.getByRole('link', { name: 'Download CSV' }).click()]);
+  if (!csv.suggestedFilename().endsWith('.csv')) throw new Error('the CSV download has the wrong name');
+
+  const share = await api(user, `/reports/${reportId}/shares`, { method: 'POST' });
+  if (share.status !== 201) throw new Error(`share answered ${share.status}`);
+  await user.goto(`${WEB_URL}${share.body.path}`);
+  await user.getByRole('heading', { name: 'Key results' }).waitFor({ timeout: 30000 });
+  const sharedAxe = await axeIssues(user, 'shared report');
+
+  await user.goto(`${WEB_URL}/reports`);
+  await user.getByRole('heading', { name: 'Reports', exact: true }).waitFor();
+  await user.goto(`${WEB_URL}/reports/${reportId}`);
+  await user.getByRole('heading', { name: 'Key results' }).waitFor({ timeout: 30000 });
+  const reportAxe = await axeIssues(user, 'report preview');
+
+  const problems = [...sharedAxe, ...reportAxe];
+  const messages = [];
+  if (cspViolations.length) messages.push(`${cspViolations.length} policy violation(s): ${[...new Set(cspViolations)].slice(0, 6).join(' ; ')}`);
+  if (problems.length) messages.push(`accessibility: ${problems.slice(0, 6).join(' ; ')}`);
+  if (messages.length) throw new Error(messages.join(' || '));
 });
 
 const realErrors = consoleErrors.filter((e) => !/tile\.openstreetmap|favicon|ERR_BLOCKED|Failed to load resource/.test(e));

@@ -36,6 +36,7 @@ const PUBLIC_ROUTES = [
   '0 /comparisons/:id',
   '0 /datasets',
   '0 /demo/sites',
+  '0 /features',
   '0 /dev/inbox',
   '0 /health',
   '0 /layers/:name',

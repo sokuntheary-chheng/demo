@@ -4,6 +4,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import {
   advisorApi,
   api,
+  authApi,
   compareApi,
   coverageApi,
   dashboardApi,
@@ -91,6 +92,11 @@ export function useCandidatePreview(params: { districtId?: string }) {
     queryFn: () => coverageApi.candidates(params),
     staleTime: 10 * 60_000,
   });
+}
+
+export function useEmailDisabled(): boolean {
+  const query = useQuery({ queryKey: ['features'], queryFn: authApi.features, staleTime: 5 * 60_000 });
+  return query.data?.emailDelivery === 'disabled';
 }
 
 export function useWaitlist() {

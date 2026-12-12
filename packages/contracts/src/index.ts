@@ -1,6 +1,12 @@
 import { DEFAULT_RADIUS_M, isSupportedRadius, SUPPORTED_RADII_M } from '@where2open/scoring';
 import { z } from 'zod';
 
+/**
+ * Zod compiles faster parsers with new Function. A browser page with a strict Content-Security-Policy refuses that and
+ * reports a violation on every page, so the browser uses the plain parser. The server keeps the fast one.
+ */
+if ('window' in globalThis) z.config({ jitless: true });
+
 export const analysisIdSchema = z.string().uuid();
 
 export const createAnalysisSchema = z.object({

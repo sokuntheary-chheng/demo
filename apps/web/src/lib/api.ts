@@ -143,6 +143,7 @@ export interface SessionItem {
 }
 
 export const authApi = {
+  features: () => request<{ emailDelivery: 'enabled' | 'disabled' }>('/features'),
   me: () => request<{ user: SessionUser }>('/me').then((r) => r.user),
   register: (body: { fullName: string; email: string; password: string; acceptTerms: true }) =>
     request<{ status: string }>('/auth/register', { method: 'POST', body }),

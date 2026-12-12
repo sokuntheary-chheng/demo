@@ -16,7 +16,6 @@ export default function AccountMenu() {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label={t('accountMenu')}
         className="flex w-full items-center gap-2 rounded-lg border border-line bg-white p-2 text-left hover:bg-brand-soft"
       >
         <span
@@ -28,6 +27,7 @@ export default function AccountMenu() {
         <span className="min-w-0">
           <span className="block truncate font-semibold">{user.fullName}</span>
           <span className="block truncate text-xs text-muted">{user.email}</span>
+          <span className="sr-only">{t('accountMenu')}</span>
         </span>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

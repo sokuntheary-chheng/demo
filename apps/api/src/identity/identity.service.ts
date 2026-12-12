@@ -54,6 +54,7 @@ function toSessionUser(row: UserRow): SessionUser {
 export class IdentityService {
   private readonly webBase: string;
   private readonly sessionTtlMs: number;
+  private readonly emailDisabled: boolean;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -61,11 +62,24 @@ export class IdentityService {
     config: ConfigService,
   ) {
     this.webBase = (config.get<string>('WEB_BASE_URL') ?? 'http://localhost:3000').replace(/\/+$/, '');
+    this.emailDisabled = config.get<string>('EMAIL_DELIVERY') === 'disabled';
     this.sessionTtlMs = positiveInt(config.get<string>('SESSION_TTL_DAYS'), 30) * DAY_MS || SESSION_TTL_MS;
+  }
+
+  emailDelivery(): 'enabled' | 'disabled' {
+    return this.emailDisabled ? 'disabled' : 'enabled';
+  }
+
+  /** In a pilot without a mail sender every flow that depends on an email link is closed, with one clear message. */
+  private requireEmail(): void {
+    if (this.emailDisabled) {
+      throw new ApiError(503, 'email_disabled', 'Email confirmation is disabled in this pilot. Use the demo accounts.');
+    }
   }
 
   /** Always answers the same way, so the form cannot be used to find out which emails have accounts. */
   async register(input: { fullName: string; email: string; password: string }): Promise<void> {
+    this.requireEmail();
     const existing = await this.prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
     if (existing) {
       await this.mailer.send({
@@ -90,6 +104,7 @@ export class IdentityService {
   }
 
   async resendVerification(email: string): Promise<void> {
+    this.requireEmail();
     const user = await this.prisma.user.findUnique({ where: { email }, select: { id: true, emailVerifiedAt: true } });
     if (user && !user.emailVerifiedAt) await this.sendVerification(user.id, email);
   }
@@ -159,6 +174,7 @@ export class IdentityService {
   }
 
   async forgotPassword(email: string): Promise<void> {
+    this.requireEmail();
     const user = await this.prisma.user.findUnique({ where: { email }, select: { id: true, isActive: true } });
     if (!user?.isActive) return;
     await this.prisma.emailToken.updateMany({
@@ -217,6 +233,7 @@ export class IdentityService {
 
   /** Answers the same way whether or not the new address is already taken, so it cannot be used to probe for accounts. */
   async requestEmailChange(auth: AuthContext, newEmail: string, password: string): Promise<void> {
+    this.requireEmail();
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: auth.user.id },
       select: { passwordHash: true, email: true },

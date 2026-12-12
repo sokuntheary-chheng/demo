@@ -27,6 +27,11 @@ export class IdentityController {
     private readonly config: ConfigService,
   ) {}
 
+  @Get('features')
+  features() {
+    return { emailDelivery: this.identity.emailDelivery() };
+  }
+
   @Post('auth/register')
   @RateLimit('auth')
   @HttpCode(202)
