@@ -1,7 +1,18 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, coverageApi, dashboardApi, notificationsApi, resultsApi, runsActionsApi, runsApi } from './api';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  advisorApi,
+  api,
+  compareApi,
+  coverageApi,
+  dashboardApi,
+  notificationsApi,
+  resultsApi,
+  runsActionsApi,
+  runsApi,
+  savedApi,
+} from './api';
 
 export const keys = {
   runs: ['runs'] as const,
@@ -246,5 +257,87 @@ export function useSaveSite(analysisId: string) {
         ? resultsApi.save(analysisId, input.note)
         : resultsApi.unsave(analysisId).then(() => ({ saved: false, note: null })),
     onSuccess: (view) => client.setQueryData(['saved-site', analysisId], view),
+  });
+}
+
+export function useComparisonPreview(ids: string[]) {
+  return useQuery({
+    queryKey: ['comparison-preview', ...ids],
+    queryFn: () => compareApi.preview(ids),
+    enabled: ids.length >= 2,
+    staleTime: 60_000,
+  });
+}
+
+export function useComparison(id: string) {
+  return useQuery({ queryKey: ['comparison', id], queryFn: () => compareApi.get(id) });
+}
+
+export function useMyComparisons() {
+  return useQuery({ queryKey: ['comparisons'], queryFn: compareApi.list });
+}
+
+export function useSaveComparison() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: compareApi.create,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['comparisons'] }),
+  });
+}
+
+export function useUpdateComparison(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { name?: string; preferredAnalysisId?: string | null }) => compareApi.update(id, body),
+    onSuccess: (next) => {
+      client.setQueryData(['comparison', id], next);
+      void client.invalidateQueries({ queryKey: ['comparisons'] });
+    },
+  });
+}
+
+export function useDeleteComparison() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: compareApi.remove,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['comparisons'] }),
+  });
+}
+
+export function useSavedSites() {
+  return useQuery({ queryKey: ['saved-sites'], queryFn: savedApi.list });
+}
+
+export function useAskAdvisor() {
+  return useMutation({ mutationFn: advisorApi.ask });
+}
+
+/** One analysis and one catchment lookup per site, fetched together for the compare table. */
+export function useCompareDetails(ids: string[]) {
+  const analyses = useQueries({
+    queries: ids.map((id) => ({
+      queryKey: ['analysis', id],
+      queryFn: () => dashboardApi.analysis(id),
+      staleTime: 5 * 60_000,
+    })),
+  });
+  const catchments = useQueries({
+    queries: ids.map((id) => ({
+      queryKey: ['catchments', id],
+      queryFn: () => resultsApi.catchments(id),
+      staleTime: 10 * 60_000,
+    })),
+  });
+  return { analyses, catchments };
+}
+
+export function useUnsaveSite() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: resultsApi.unsave,
+    onSuccess: (_data, analysisId) => {
+      void client.invalidateQueries({ queryKey: ['saved-sites'] });
+      client.setQueryData(['saved-site', analysisId], { saved: false, note: null });
+    },
   });
 }

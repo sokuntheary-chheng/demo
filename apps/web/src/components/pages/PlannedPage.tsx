@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Badge } from '../ui';
 
-export default function PlannedPage({ page, task }: { page: 'favorites' | 'reports' | 'help'; task: string }) {
+export default function PlannedPage({ page, task }: { page: 'reports' | 'help'; task: string }) {
   const t = useTranslations('Planned');
   return (
     <div className="mx-auto max-w-3xl p-6">

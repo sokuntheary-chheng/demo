@@ -435,3 +435,58 @@ export interface CatchmentView {
   busStops: number | null;
   roadKm: number | null;
 }
+
+const uniqueIdList = (ids: string[]) => new Set(ids).size === ids.length;
+
+export const MAX_COMPARE = 3;
+
+const myComparisonBase = z.object({
+  analysisIds: z.array(analysisIdSchema).min(2).max(MAX_COMPARE).refine(uniqueIdList, 'analysisIds must be unique'),
+  name: z.string().trim().min(1).max(200).optional(),
+  preferredAnalysisId: analysisIdSchema.optional(),
+});
+
+export const createMyComparisonSchema = myComparisonBase.refine(
+  (v) => v.preferredAnalysisId === undefined || v.analysisIds.includes(v.preferredAnalysisId),
+  { message: 'preferredAnalysisId must be one of the compared sites', path: ['preferredAnalysisId'] },
+);
+
+export const previewComparisonSchema = myComparisonBase.pick({ analysisIds: true });
+
+export const updateMyComparisonSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200).optional(),
+    preferredAnalysisId: analysisIdSchema.nullable().optional(),
+  })
+  .refine((v) => v.name !== undefined || v.preferredAnalysisId !== undefined, { message: 'nothing to update' });
+
+export const advisorRequestSchema = z.object({
+  analysisIds: z.array(analysisIdSchema).min(1).max(MAX_COMPARE).refine(uniqueIdList, 'analysisIds must be unique'),
+  question: analystQuestionSchema,
+  runId: analysisIdSchema.optional(),
+});
+
+export interface MyComparisonSummary {
+  id: string;
+  name: string | null;
+  createdAt: string;
+  preferredAnalysisId: string | null;
+  siteCount: number;
+  scores: Array<number | null>;
+}
+
+export interface SavedItemView {
+  analysisId: string;
+  runId: string;
+  runName: string;
+  rank: number | null;
+  label: string | null;
+  businessType: string;
+  khan: string | null;
+  lng: number;
+  lat: number;
+  score: number | null;
+  confidence: 'high' | 'medium' | 'low' | null;
+  note: string | null;
+  savedAt: string;
+}

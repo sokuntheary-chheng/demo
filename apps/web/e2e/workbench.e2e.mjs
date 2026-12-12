@@ -310,6 +310,72 @@ await step('results: ranked map with circles, live weights, details and a saved 
   await page.getByText('Removed.', { exact: true }).waitFor();
 });
 
+await step('compare, advisor and favorites: compare picked sites, save a choice, ask the advisor, save a note, find it in favorites', async () => {
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await nav.getByRole('link', { name: /Dashboard/ }).click();
+  await page.getByRole('listitem').filter({ hasText: 'E2E Run' }).getByRole('link', { name: 'Open' }).first().click();
+  await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
+  await page.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem').first().waitFor();
+
+  const boxes = page.getByRole('checkbox', { name: /^Compare #/ });
+  if ((await boxes.count()) < 2) throw new Error('need at least two stored sites to compare');
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  const tray = page.getByRole('complementary', { name: 'Sites picked for comparison' });
+  await tray.getByText('2 of 3 sites picked to compare').waitFor();
+
+  await page.getByRole('heading', { name: 'Ask the advisor' }).waitFor();
+  await page.getByRole('button', { name: 'How many sites were checked?' }).click();
+  await page.getByText(/usable sites/).waitFor({ timeout: 30000 });
+  await page.getByText(/Numbers it used \(\d+\)/).waitFor();
+  await page.getByLabel('Your question').fill('What rent should I expect?');
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await page.getByText(/This information is not available in the current dataset\./).waitFor({ timeout: 30000 });
+
+  await tray.getByRole('link', { name: 'Compare sites' }).click();
+  await page.waitForURL(/\/compare$/);
+  for (const name of ['Side by side', 'Score by factor', 'Where they are', 'Your choice']) await page.getByRole('heading', { name }).waitFor({ timeout: 30000 });
+  await page.getByRole('rowheader', { name: 'Total score' }).waitFor();
+  await page.getByRole('figure', { name: 'Scores by factor for each site' }).waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('.w2o-pin').length >= 2);
+  await page.getByRole('radio').first().check();
+  await page.getByLabel('Name this comparison').fill('E2E shortlist');
+  await page.getByRole('button', { name: 'Save comparison' }).click();
+  await page.waitForURL(/\/compare\/[0-9a-f-]+$/);
+  await page.getByRole('heading', { name: 'E2E shortlist' }).waitFor();
+  if (!(await page.getByRole('radio').first().isChecked())) throw new Error('the preferred site was not kept');
+  await page.getByRole('radio').nth(1).check();
+  await page.getByText('Saved.', { exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole('heading', { name: 'E2E shortlist' }).waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('input[type=radio]')[1]?.checked === true);
+  await tray.getByRole('button', { name: 'Clear' }).click();
+
+  await nav.getByRole('link', { name: /Dashboard/ }).click();
+  await page.getByRole('listitem').filter({ hasText: 'E2E Run' }).getByRole('link', { name: 'Open' }).first().click();
+  await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
+  await page.getByRole('link', { name: 'Open details' }).first().click();
+  await page.waitForURL(/\/sites\/[0-9a-f-]+$/);
+  await page.getByRole('heading', { name: 'Save this site' }).waitFor({ timeout: 30000 });
+  await page.getByLabel('Your note (private)').fill('E2E favorite note');
+  await page.getByRole('button', { name: 'Save site' }).click();
+  await page.getByText('Saved.', { exact: true }).waitFor();
+
+  await nav.getByRole('link', { name: 'Favorites' }).click();
+  await page.getByRole('heading', { name: 'Favorites' }).waitFor();
+  await page.getByText('E2E favorite note').waitFor({ timeout: 30000 });
+  await page.getByText('E2E shortlist').waitFor();
+  await page.getByRole('link', { name: 'Open', exact: true }).first().click();
+  await page.getByRole('heading', { name: 'E2E shortlist' }).waitFor({ timeout: 30000 });
+  await page.getByRole('button', { name: 'Delete comparison' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.waitForURL(/\/favorites$/);
+  await page.getByText('No saved comparisons yet.').waitFor();
+  await page.getByRole('button', { name: 'Remove', exact: true }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByText('Nothing saved yet').waitFor();
+});
+
 await step('logging out returns to sign-in and protects the app', async () => {
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();

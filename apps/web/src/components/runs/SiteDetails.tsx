@@ -10,6 +10,8 @@ import { FACTOR_KEYS } from '../../lib/types';
 import { FactorBar, Nearby } from '../AnalysisPanel';
 import PairBars from '../charts/PairBars';
 import { Badge, ErrorBox, Section, Spinner } from '../ui';
+import { useCompare } from '../shell/CompareTray';
+import AdvisorPanel from './AdvisorPanel';
 
 function SavePanel({ analysisId }: { analysisId: string }) {
   const t = useTranslations('Details.save');
@@ -87,6 +89,7 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
   const analysis = useAnalysis(analysisId);
   const catchments = useCatchments(analysisId);
   const results = useRunResults(runId, true);
+  const compare = useCompare();
 
   if (analysis.isPending)
     return (
@@ -123,7 +126,23 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
         ← {t('Details.back')}
       </Link>
 
-      <Section title={title} aside={rank ? <Badge tone="brand">{t('Details.rank', { rank })}</Badge> : undefined}>
+      <Section
+        title={title}
+        aside={
+          <span className="flex items-center gap-2">
+            {rank ? <Badge tone="brand">{t('Details.rank', { rank })}</Badge> : null}
+            <button
+              type="button"
+              aria-pressed={compare.has(analysisId)}
+              disabled={!compare.has(analysisId) && compare.full}
+              onClick={() => compare.toggle(analysisId)}
+              className={`rounded-md border px-3 py-1 text-xs font-semibold ${compare.has(analysisId) ? 'border-teal bg-teal-soft text-teal' : 'border-line hover:bg-brand-soft'} disabled:opacity-50`}
+            >
+              {compare.has(analysisId) ? t('Details.inCompare') : t('Details.addToCompare')}
+            </button>
+          </span>
+        }
+      >
         <p className="text-muted">
           {r.khan ? r.khan.name : t('Analysis.outsideKhans')} · {r.businessType.name} · {r.radiusM} m ·{' '}
           <span className="tabular-nums">
@@ -329,12 +348,7 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
 
       <SavePanel analysisId={analysisId} />
 
-      <Section title={t('Details.plannedTitle')}>
-        <p className="flex items-center gap-2 text-muted">
-          <Badge tone="amber">{t('Details.plannedBadge')}</Badge>
-          {t('Details.plannedNote')}
-        </p>
-      </Section>
+      <AdvisorPanel runId={runId} analysisIds={[analysisId]} names={[title]} />
     </div>
   );
 }

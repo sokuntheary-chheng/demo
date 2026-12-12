@@ -182,7 +182,67 @@
     "whatIfHelp": "Move a slider to see the ranking change. The stored scores above never change. Weights are relative.",
     "reset": "Reset to preset weights",
     "needWeight": "Give at least one factor a weight above zero.",
-    "whatIfRanking": "What-if ranking"
+    "whatIfRanking": "What-if ranking",
+    "intro": "Put two or three of your sites side by side. The scores come from the same open data, so they are like for like.",
+    "needTitle": "Pick at least two sites",
+    "needBody": "Tick “Compare” on two or three sites in your results or favorites, then come back here.",
+    "toDashboard": "Go to the dashboard",
+    "failedLoad": "Could not compare these sites.",
+    "savedTitle": "Saved comparison",
+    "savedIntro": "You can change your preferred site or the name, or delete it.",
+    "notFound": "This comparison was not found.",
+    "toFavorites": "Back to favorites",
+    "sites": "The sites",
+    "siteTag": "Site {tag}",
+    "unknownArea": "Phnom Penh",
+    "leader": "Best total",
+    "behind": "{gap} behind",
+    "dropSite": "Remove from this comparison",
+    "leadSummary": "Site {tag} leads by {gap} points.",
+    "tableTitle": "Side by side",
+    "loadingDetails": "Loading the details…",
+    "measure": "Measure",
+    "total": "Total score",
+    "noData": "No data",
+    "best": "(best)",
+    "residents": "Residents within 1 km",
+    "per10k": "Similar places per 10,000 residents (1 km)",
+    "facilities": "Commercial places within 1 km",
+    "missing": "Left out for lack of data",
+    "none": "None",
+    "risks": "Data warnings",
+    "warningCount": "{count} to read",
+    "chartTitle": "Score by factor",
+    "chartLabel": "Scores by factor for each site",
+    "mapTitle": "Where they are",
+    "mapLabel": "Map of the compared sites",
+    "mapNote": "Click a pin or a site card to see its 500 m and 1 km circles and the places around it.",
+    "notesTitle": "Read before you decide",
+    "decideTitle": "Your choice",
+    "preferred": "Which site do you prefer?",
+    "name": "Name this comparison",
+    "namePlaceholder": "For example: final three for the riverside",
+    "save": "Save comparison",
+    "rename": "Save name",
+    "saved": "Saved.",
+    "failed": "Could not save. Try again.",
+    "decideNote": "Your choice is a note for yourself. It does not change any score, and the score does not know rent or lease terms.",
+    "delete": {
+      "trigger": "Delete comparison",
+      "title": "Delete this comparison?",
+      "body": "The comparison and your preferred site are removed. Your analyses stay.",
+      "confirm": "Delete",
+      "keep": "Keep it"
+    },
+    "tray": {
+      "label": "Sites picked for comparison",
+      "count": "{count} of {max} sites picked to compare",
+      "clear": "Clear",
+      "compare": "Compare sites",
+      "needTwo": "Pick at least two sites.",
+      "site": "Site",
+      "removeOne": "Remove {name} from the comparison"
+    }
   },
   "Ask": {
     "title": "Ask why",
@@ -421,10 +481,6 @@
     "badge": "Planned · {task}",
     "note": "This page is part of the next build phase. The screen and its data are not available yet.",
     "pages": {
-      "favorites": {
-        "title": "Favorites",
-        "body": "Saved locations with their scores and your notes, ready to open or compare."
-      },
       "reports": {
         "title": "Reports",
         "body": "Versioned reports from a finished analysis, as PDF and CSV, with sources and limitations."
@@ -897,7 +953,8 @@
       "reset": "Reset to the saved weights",
       "share": "{value} ({share}% of the score)",
       "allZero": "Give at least one factor some weight."
-    }
+    },
+    "addToCompare": "Compare #{rank}"
   },
   "Details": {
     "back": "Back to results",
@@ -934,9 +991,6 @@
       "bus": "Bus stops",
       "roadKm": "Major road (km)"
     },
-    "plannedTitle": "Coming next",
-    "plannedBadge": "Planned: R-08",
-    "plannedNote": "Adding this site to a comparison and asking the advisor about it arrive in the next phase.",
     "save": {
       "title": "Save this site",
       "note": "Your note (private)",
@@ -949,6 +1003,65 @@
       "removedDone": "Removed.",
       "failed": "Could not save. Try again.",
       "private": "Only you can see this note."
-    }
+    },
+    "addToCompare": "Add to compare",
+    "inCompare": "In comparison"
+  },
+  "Advisor": {
+    "title": "Ask the advisor",
+    "badge": "Numbers only",
+    "intro": "Answers come only from the numbers stored for your analysis, and each answer shows the fields it used. If the data cannot answer, it says so.",
+    "scope": "Asking about: {names}",
+    "yourQuestion": "Your question",
+    "placeholder": "For example: why does this site score as it does?",
+    "submit": "Ask",
+    "suggestionsLabel": "Suggested questions",
+    "suggestions": {
+      "s1": "Why does this site score as it does?",
+      "s2": "What are the risks?",
+      "s3": "Who are the competitors?",
+      "s4": "How many sites were checked?",
+      "s5": "What if population mattered more?",
+      "s6": "How reliable is this data?"
+    },
+    "reading": "Reading your numbers…",
+    "failed": "The advisor could not answer. Try again.",
+    "tooMany": "Too many questions in a short time. Wait a moment.",
+    "questionInvalid": "Type a question of up to {max} characters.",
+    "youAsked": "You asked: {question}",
+    "cited": "Numbers it used ({count})",
+    "citedNone": "This answer did not use any stored number.",
+    "providerRules": "Answered by rules from your stored numbers, not by a language model.",
+    "providerLlm": "Answered by a language model that was given only your stored numbers."
+  },
+  "Favorites": {
+    "title": "Favorites",
+    "intro": "Sites you saved, with your private notes. Pick two or three to compare.",
+    "sitesTitle": "Saved sites",
+    "loading": "Loading…",
+    "failed": "Could not load your favorites.",
+    "emptyTitle": "Nothing saved yet",
+    "emptyBody": "Open a site from your results and choose Save site to keep it here with a note.",
+    "toDashboard": "Go to the dashboard",
+    "site": "Site",
+    "rank": "Rank {rank}",
+    "unknownArea": "Phnom Penh",
+    "noNote": "No note yet. You can add one on the site's page.",
+    "open": "Open details",
+    "addToCompare": "Compare {name}",
+    "remove": "Remove",
+    "removeTitle": "Remove from saved?",
+    "removeBody": "Your note is deleted too. The analysis itself stays.",
+    "removeConfirm": "Remove",
+    "keep": "Keep it",
+    "compareSelected": "Compare {count} selected",
+    "comparisonsTitle": "Saved comparisons",
+    "noComparisons": "No saved comparisons yet.",
+    "unnamedComparison": "Comparison of {count} sites",
+    "hasPreferred": "preferred site chosen",
+    "openComparison": "Open",
+    "deleteComparison": "Delete",
+    "deleteComparisonTitle": "Delete this comparison?",
+    "deleteComparisonBody": "The comparison and your preferred site are removed. Your analyses stay."
   }
 }

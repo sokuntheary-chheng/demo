@@ -1,8 +1,8 @@
 import { setRequestLocale } from 'next-intl/server';
-import PlannedPage from '../../../../components/pages/PlannedPage';
+import Favorites from '../../../../components/pages/Favorites';
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+export default async function FavoritesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PlannedPage page="favorites" task="R-08" />;
+  return <Favorites />;
 }

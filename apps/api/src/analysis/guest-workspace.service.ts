@@ -199,6 +199,25 @@ export class GuestWorkspaceService {
     });
   }
 
+  /** The same as findMany, but for analyses that belong to the user's own runs. Anyone else's are simply not found. */
+  async findManyForUser(ids: string[], userId: string): Promise<StoredAnalysis[]> {
+    const rows = await this.prisma.locationAnalysis.findMany({
+      where: { id: { in: ids }, run: { userId } },
+      select: {
+        id: true,
+        candidateLocationId: true,
+        inputSnapshot: true,
+        search: { select: { projectId: true, userId: true, businessProfileId: true } },
+      },
+    });
+    return rows.flatMap((r) => {
+      const result = (r.inputSnapshot as { result?: AnalysisResult } | null)?.result;
+      return result
+        ? [{ result, candidateLocationId: r.candidateLocationId, projectId: r.search.projectId, userId: r.search.userId, businessProfileId: r.search.businessProfileId }]
+        : [];
+    });
+  }
+
   async findMany(ids: string[]): Promise<StoredAnalysis[]> {
     const rows = await this.prisma.locationAnalysis.findMany({
       where: { id: { in: ids }, analysisRunId: null },

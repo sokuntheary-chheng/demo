@@ -10,6 +10,8 @@ const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright
 export interface MapSite {
   key: string;
   rank: number;
+  /** Shown in the pin instead of the rank, for example a letter. */
+  text?: string;
   lng: number;
   lat: number;
   active: boolean;
@@ -34,7 +36,7 @@ interface Props {
   fitKey: string;
 }
 
-function pinIcon(rank: number, active: boolean): L.DivIcon {
+function pinIcon(rank: number | string, active: boolean): L.DivIcon {
   return L.divIcon({
     className: '',
     html: `<div class="w2o-pin ${active ? 'w2o-pin-active' : ''}">${rank}</div>`,
@@ -77,9 +79,9 @@ export default function ResultsMap({ sites, existing, circleAt, nearby, onPick, 
     layer.clearLayers();
     for (const s of sites) {
       L.marker([s.lat, s.lng], {
-        icon: pinIcon(s.rank, s.active),
+        icon: pinIcon(s.text ?? s.rank, s.active),
         zIndexOffset: s.active ? 1000 : 0,
-        title: `#${s.rank}`,
+        title: s.text ?? `#${s.rank}`,
       })
         .on('click', () => latest.current(s.key))
         .addTo(layer);

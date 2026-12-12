@@ -6,11 +6,13 @@ import type {
   CandidateSummary,
   CoverageView,
   DraftInputs,
+  MyComparisonSummary,
   NotificationView,
   RunCellsView,
   RunResultsView,
   RunsSummaryView,
   RunView,
+  SavedItemView,
   SavedSiteView,
   SessionUser,
   SubscriptionView,
@@ -229,4 +231,25 @@ export const resultsApi = {
   save: (analysisId: string, note: string) =>
     request<SavedSiteView>(`/analyses/${analysisId}/save`, { method: 'PUT', body: note.trim() ? { note } : {} }),
   unsave: (analysisId: string) => request<null>(`/analyses/${analysisId}/save`, { method: 'DELETE' }),
+};
+
+export const compareApi = {
+  preview: (analysisIds: string[]) =>
+    request<ComparisonResult>('/me/comparisons/preview', { method: 'POST', body: { analysisIds } }),
+  create: (body: { analysisIds: string[]; name?: string; preferredAnalysisId?: string }) =>
+    request<ComparisonResult>('/me/comparisons', { method: 'POST', body }),
+  list: () => request<{ items: MyComparisonSummary[] }>('/me/comparisons').then((r) => r.items),
+  get: (id: string) => request<ComparisonResult>(`/me/comparisons/${id}`),
+  update: (id: string, body: { name?: string; preferredAnalysisId?: string | null }) =>
+    request<ComparisonResult>(`/me/comparisons/${id}`, { method: 'PUT', body }),
+  remove: (id: string) => request<null>(`/me/comparisons/${id}`, { method: 'DELETE' }),
+};
+
+export const advisorApi = {
+  ask: (body: { analysisIds: string[]; question: string; runId?: string }) =>
+    request<ExplainResult>('/me/advisor', { method: 'POST', body }),
+};
+
+export const savedApi = {
+  list: () => request<{ items: SavedItemView[] }>('/me/saved').then((r) => r.items),
 };

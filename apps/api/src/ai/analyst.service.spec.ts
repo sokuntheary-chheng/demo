@@ -10,7 +10,7 @@ const store = [a, b, c].map((result) => ({ result, candidateLocationId: 'c', pro
 function build(env: Record<string, string> = {}) {
   const workspace = { findMany: jest.fn(async (ids: string[]) => store.filter((s) => ids.includes(s.result.id))) };
   const config = { get: (k: string) => env[k] } as unknown as ConfigService;
-  return new AnalystService(workspace as never, config);
+  return new AnalystService(workspace as never, {} as never, config);
 }
 
 describe('AnalystService.explain', () => {

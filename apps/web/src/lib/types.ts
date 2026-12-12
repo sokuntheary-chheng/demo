@@ -77,6 +77,7 @@ export interface ComparisonItem {
   rank: number;
   analysisId: string;
   label: string;
+  location?: { lng: number; lat: number };
   khan: { code: string; name: string } | null;
   radiusM: number;
   total: number | null;
@@ -88,6 +89,13 @@ export interface ComparisonItem {
 
 export interface ComparisonResult {
   id: string;
+  name?: string | null;
+  createdAt?: string;
+  preferredAnalysisId?: string | null;
+  factorSpread?: Record<
+    FactorKey,
+    { bestAnalysisId: string | null; worstAnalysisId: string | null; spread: number | null }
+  >;
   weights: Record<FactorKey, number>;
   leaderAnalysisId: string | null;
   gapToSecond: number | null;

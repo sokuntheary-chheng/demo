@@ -9,6 +9,8 @@ import { factorLists } from '../../lib/clientFactors';
 import { rankCells, samePlace, sameWeights } from '../../lib/rerank';
 import { useAnalysis, useOpenDetails, useRunCells } from '../../lib/queries';
 import DataPanel from '../DataPanel';
+import { useCompare } from '../shell/CompareTray';
+import AdvisorPanel from './AdvisorPanel';
 import { Badge, ErrorBox, Spinner } from '../ui';
 import type { MapNearby, MapSite } from './ResultsMap';
 import WeightSliders from './WeightSliders';
@@ -37,6 +39,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
   const router = useRouter();
   const cells = useRunCells(run.id, true);
   const open = useOpenDetails(run.id);
+  const compare = useCompare();
   const [weights, setWeights] = useState<Record<string, number> | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [openFailed, setOpenFailed] = useState(false);
@@ -205,7 +208,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                       <span className="text-muted">{t('balanced')}</span>
                     )}
                   </p>
-                  <div className="mt-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-4">
                     {item.stored ? (
                       <Link
                         href={`/analyses/${run.id}/sites/${item.stored.analysisId}`}
@@ -222,6 +225,18 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                       >
                         {open.isPending ? t('opening') : t('loadDetails')}
                       </button>
+                    )}
+                    {item.stored && (
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={compare.has(item.stored.analysisId)}
+                          disabled={!compare.has(item.stored.analysisId) && compare.full}
+                          onChange={() => compare.toggle(item.stored!.analysisId)}
+                          className="h-4 w-4 accent-teal"
+                        />
+                        {t('addToCompare', { rank: item.rank })}
+                      </label>
                     )}
                   </div>
                 </li>
@@ -261,6 +276,13 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
           </ul>
         </div>
       </div>
+      {active?.stored && (
+        <AdvisorPanel
+          runId={run.id}
+          analysisIds={[active.stored.analysisId]}
+          names={[active.stored.khan ? `#${active.rank} ${active.stored.khan}` : `#${active.rank}`]}
+        />
+      )}
     </div>
   );
 }
