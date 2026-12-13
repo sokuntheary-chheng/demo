@@ -15,7 +15,10 @@
     "format:check": "prettier --check .",
     "postinstall": "pnpm --filter @where2open/api db:generate",
     "test:db": "pnpm --filter @where2open/scoring build && pnpm --filter @where2open/contracts build && pnpm --filter @where2open/api test:db",
-    "e2e": "pnpm --filter @where2open/web e2e"
+    "e2e": "pnpm --filter @where2open/web e2e",
+    "e2e:all": "bash scripts/e2e.sh all",
+    "e2e:smoke": "bash scripts/e2e.sh ui",
+    "e2e:journeys": "bash scripts/e2e.sh journeys"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -6,10 +6,7 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const apiOrigin = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
 const isDev = process.env.NODE_ENV !== 'production';
 
-/**
- * Report-only for now: the browser logs what it would block but blocks nothing. Watch the console on every page
- * (map, report preview, PDF download), fix what is reported, then rename the header to Content-Security-Policy.
- */
+/** Enforced since D-52. The role journeys fail on any CSP violation, so keep them running before changing this policy. */
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
@@ -28,7 +25,7 @@ const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), payment=()' },
-  { key: 'Content-Security-Policy-Report-Only', value: contentSecurityPolicy },
+  { key: 'Content-Security-Policy', value: contentSecurityPolicy },
 ];
 
 const nextConfig: NextConfig = {
