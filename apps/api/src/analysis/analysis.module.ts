@@ -9,11 +9,13 @@ import { DemoController } from './demo.controller.js';
 import { DemoService } from './demo.service.js';
 import { EvidenceService } from './evidence.service.js';
 import { GuestWorkspaceService } from './guest-workspace.service.js';
+import { SavedController } from './saved.controller.js';
+import { SavedService } from './saved.service.js';
 
 @Module({
   imports: [SpatialModule, CatalogModule, IdentityModule],
-  controllers: [AnalysesController, DemoController],
-  providers: [AnalysisService, CityReferenceService, DemoService, EvidenceService, GuestWorkspaceService],
+  controllers: [AnalysesController, DemoController, SavedController],
+  providers: [AnalysisService, CityReferenceService, DemoService, EvidenceService, GuestWorkspaceService, SavedService],
   exports: [AnalysisService, CityReferenceService, DemoService, GuestWorkspaceService],
 })
 export class AnalysisModule {}

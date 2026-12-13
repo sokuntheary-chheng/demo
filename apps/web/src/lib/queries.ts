@@ -1,7 +1,20 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, coverageApi, notificationsApi, runsActionsApi, runsApi } from './api';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  advisorApi,
+  api,
+  authApi,
+  compareApi,
+  coverageApi,
+  dashboardApi,
+  notificationsApi,
+  reportsApi,
+  resultsApi,
+  runsActionsApi,
+  runsApi,
+  savedApi,
+} from './api';
 
 export const keys = {
   runs: ['runs'] as const,
@@ -23,7 +36,7 @@ export function useBusinesses() {
   return useQuery({ queryKey: keys.businesses, queryFn: runsApi.businesses });
 }
 
-export function useRuns(params: { status?: string; q?: string; sort?: string } = {}) {
+export function useRuns(params: { status?: string; q?: string; sort?: string; businessTypeId?: string } = {}) {
   return useQuery({ queryKey: [...keys.runs, params], queryFn: () => runsApi.list(params) });
 }
 
@@ -79,6 +92,11 @@ export function useCandidatePreview(params: { districtId?: string }) {
     queryFn: () => coverageApi.candidates(params),
     staleTime: 10 * 60_000,
   });
+}
+
+export function useEmailDisabled(): boolean {
+  const query = useQuery({ queryKey: ['features'], queryFn: authApi.features, staleTime: 5 * 60_000 });
+  return query.data?.emailDelivery === 'disabled';
 }
 
 export function useWaitlist() {
@@ -162,5 +180,231 @@ export function useMarkRead() {
       void client.invalidateQueries({ queryKey: ['notifications'] });
       void client.invalidateQueries({ queryKey: ['notifications-unread'] });
     },
+  });
+}
+
+export function useRunsSummary() {
+  return useQuery({ queryKey: [...keys.runs, 'summary'], queryFn: dashboardApi.summary, refetchInterval: 15_000 });
+}
+
+function useRunAction(fn: (id: string) => Promise<unknown>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.runs }),
+  });
+}
+
+export const useArchiveRun = () => useRunAction(dashboardApi.archive);
+export const useRestoreRun = () => useRunAction(dashboardApi.restore);
+
+export function useRerunRun() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: dashboardApi.rerun,
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.runs }),
+  });
+}
+
+export function useEvaluate() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: dashboardApi.evaluate,
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: keys.runs });
+      void client.invalidateQueries({ queryKey: keys.businesses });
+    },
+  });
+}
+
+export function useAnalysis(id: string | undefined) {
+  return useQuery({
+    queryKey: ['analysis', id],
+    queryFn: () => dashboardApi.analysis(id as string),
+    enabled: !!id,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useRunCells(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['run-cells', id],
+    queryFn: () => resultsApi.cells(id),
+    enabled,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useOpenDetails(runId: string) {
+  return useMutation({ mutationFn: (cellIndex: number) => resultsApi.details(runId, cellIndex) });
+}
+
+export function useCatchments(analysisId: string | undefined) {
+  return useQuery({
+    queryKey: ['catchments', analysisId],
+    queryFn: () => resultsApi.catchments(analysisId as string),
+    enabled: !!analysisId,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useSavedSite(analysisId: string | undefined) {
+  return useQuery({
+    queryKey: ['saved-site', analysisId],
+    queryFn: () => resultsApi.saved(analysisId as string),
+    enabled: !!analysisId,
+  });
+}
+
+export function useSaveSite(analysisId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { note: string } | null) =>
+      input
+        ? resultsApi.save(analysisId, input.note)
+        : resultsApi.unsave(analysisId).then(() => ({ saved: false, note: null })),
+    onSuccess: (view) => {
+      client.setQueryData(['saved-site', analysisId], view);
+      void client.invalidateQueries({ queryKey: ['saved-sites'] });
+    },
+  });
+}
+
+export function useComparisonPreview(ids: string[]) {
+  return useQuery({
+    queryKey: ['comparison-preview', ...ids],
+    queryFn: () => compareApi.preview(ids),
+    enabled: ids.length >= 2,
+    staleTime: 60_000,
+  });
+}
+
+export function useComparison(id: string) {
+  return useQuery({ queryKey: ['comparison', id], queryFn: () => compareApi.get(id) });
+}
+
+export function useMyComparisons() {
+  return useQuery({ queryKey: ['comparisons'], queryFn: compareApi.list });
+}
+
+export function useSaveComparison() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: compareApi.create,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['comparisons'] }),
+  });
+}
+
+export function useUpdateComparison(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { name?: string; preferredAnalysisId?: string | null }) => compareApi.update(id, body),
+    onSuccess: (next) => {
+      client.setQueryData(['comparison', id], next);
+      void client.invalidateQueries({ queryKey: ['comparisons'] });
+    },
+  });
+}
+
+export function useDeleteComparison() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: compareApi.remove,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['comparisons'] }),
+  });
+}
+
+export function useSavedSites() {
+  return useQuery({ queryKey: ['saved-sites'], queryFn: savedApi.list });
+}
+
+export function useAskAdvisor() {
+  return useMutation({ mutationFn: advisorApi.ask });
+}
+
+/** One analysis and one catchment lookup per site, fetched together for the compare table. */
+export function useCompareDetails(ids: string[]) {
+  const analyses = useQueries({
+    queries: ids.map((id) => ({
+      queryKey: ['analysis', id],
+      queryFn: () => dashboardApi.analysis(id),
+      staleTime: 5 * 60_000,
+    })),
+  });
+  const catchments = useQueries({
+    queries: ids.map((id) => ({
+      queryKey: ['catchments', id],
+      queryFn: () => resultsApi.catchments(id),
+      staleTime: 10 * 60_000,
+    })),
+  });
+  return { analyses, catchments };
+}
+
+export function useUnsaveSite() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: resultsApi.unsave,
+    onSuccess: (_data, analysisId) => {
+      void client.invalidateQueries({ queryKey: ['saved-sites'] });
+      client.setQueryData(['saved-site', analysisId], { saved: false, note: null });
+    },
+  });
+}
+
+export function useReportsForRun(runId: string) {
+  return useQuery({ queryKey: ['reports', 'run', runId], queryFn: () => reportsApi.listForRun(runId) });
+}
+
+export function useMyReports() {
+  return useQuery({ queryKey: ['reports', 'all'], queryFn: reportsApi.list });
+}
+
+export function useReport(id: string) {
+  return useQuery({ queryKey: ['report', id], queryFn: () => reportsApi.get(id), staleTime: Infinity });
+}
+
+export function useCreateReport() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: reportsApi.create,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['reports'] }),
+  });
+}
+
+export function useDeleteReport() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: reportsApi.remove,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['reports'] }),
+  });
+}
+
+export function useShares(reportId: string) {
+  return useQuery({ queryKey: ['shares', reportId], queryFn: () => reportsApi.shares(reportId) });
+}
+
+export function useCreateShare(reportId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => reportsApi.createShare(reportId),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['shares', reportId] }),
+  });
+}
+
+export function useRevokeShare(reportId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (shareId: string) => reportsApi.revokeShare(reportId, shareId),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['shares', reportId] }),
+  });
+}
+
+export function useSharedReport(token: string) {
+  return useQuery({
+    queryKey: ['shared', token],
+    queryFn: () => reportsApi.shared(token),
+    retry: false,
+    staleTime: Infinity,
   });
 }

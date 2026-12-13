@@ -9,14 +9,18 @@ import { Link } from '../../i18n/navigation';
 import { ApiRequestError, authApi } from '../../lib/api';
 import { authFieldErrorText } from '../../lib/form-errors';
 import type { Translate } from '../../lib/format';
+import { useEmailDisabled } from '../../lib/queries';
 import { ErrorBox } from '../ui';
 import AuthCard from './AuthCard';
+import EmailDisabledNotice from './EmailDisabledNotice';
 import Field, { SubmitButton } from './Field';
 import { useRedirectIfSignedIn } from './useRedirectIfSignedIn';
 
 export default function RegisterForm() {
   const t = useTranslations() as Translate;
   useRedirectIfSignedIn();
+  const emailDisabled = useEmailDisabled();
+  const [closed, setClosed] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const {
@@ -31,6 +35,10 @@ export default function RegisterForm() {
       await authApi.register(values);
       setSentTo(values.email);
     } catch (e) {
+      if (e instanceof ApiRequestError && e.code === 'email_disabled') {
+        setClosed(true);
+        return;
+      }
       setError(
         e instanceof ApiRequestError && e.code === 'rate_limited'
           ? t('Auth.errors.rateLimited')
@@ -38,6 +46,8 @@ export default function RegisterForm() {
       );
     }
   });
+
+  if (emailDisabled || closed) return <EmailDisabledNotice />;
 
   if (sentTo) {
     return (

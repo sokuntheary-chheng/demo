@@ -1,6 +1,12 @@
 import { DEFAULT_RADIUS_M, isSupportedRadius, SUPPORTED_RADII_M } from '@where2open/scoring';
 import { z } from 'zod';
 
+/**
+ * Zod compiles faster parsers with new Function. A browser page with a strict Content-Security-Policy refuses that and
+ * reports a violation on every page, so the browser uses the plain parser. The server keeps the fast one.
+ */
+if ('window' in globalThis) z.config({ jitless: true });
+
 export const analysisIdSchema = z.string().uuid();
 
 export const createAnalysisSchema = z.object({
@@ -185,12 +191,18 @@ export const preferencesSchema = z.object({
   note: z.string().trim().max(500).optional(),
 });
 
+export const existingLocationSchema = z.object({
+  lng: z.number().finite().min(-180).max(180),
+  lat: z.number().finite().min(-90).max(90),
+});
+
 export const draftInputsSchema = z
   .object({
     targetCustomers: targetCustomersSchema,
     budget: budgetSchema,
     area: areaSchema,
     preferences: preferencesSchema,
+    existingLocation: existingLocationSchema,
   })
   .partial();
 
@@ -213,9 +225,13 @@ export const updateRunSchema = z
 export const RUN_STATUSES = ['draft', 'queued', 'running', 'done', 'failed', 'archived', 'cancelled'] as const;
 export type RunStatus = (typeof RUN_STATUSES)[number];
 
+export const RUN_KINDS = ['search', 'evaluate'] as const;
+export type RunKind = (typeof RUN_KINDS)[number];
+
 export interface RunView {
   id: string;
   name: string;
+  kind: RunKind;
   status: RunStatus;
   step: number;
   businessId: string;
@@ -322,7 +338,23 @@ export type RunStage = (typeof RUN_STAGES)[number];
 export const TOP_SITES = 10;
 export const MIN_SITE_SPACING_M = 500;
 
+export interface ExistingSummary {
+  analysisId: string;
+  score: number | null;
+  confidence: 'high' | 'medium' | 'low' | null;
+  khan: string | null;
+  residents: number | null;
+  competitors: number | null;
+  competitorsPer10k: number | null;
+  strengths: string[];
+  weaknesses: string[];
+  betterAlternatives: number;
+  bestAlternativeScore: number | null;
+}
+
 export interface RunSummary {
+  existing?: ExistingSummary;
+  archivedFrom?: RunStatus;
   cells?: { total: number; water: number; noRoad: number; kept: number; scored: number; dropped: number };
   top?: number;
   radiusM?: number;
@@ -339,12 +371,31 @@ export interface RunSite {
   score: number | null;
   confidence: 'high' | 'medium' | 'low' | null;
   khan: string | null;
+  strengths: string[];
+  weaknesses: string[];
+  factors: Record<string, number | null>;
 }
 
 export interface RunResultsView {
   run: RunView;
   sites: RunSite[];
+  existing: (ExistingSummary & { lng: number; lat: number }) | null;
 }
+
+export interface RunsSummaryView {
+  total: number;
+  byStatus: Record<RunStatus, number>;
+}
+
+export const evaluateRunSchema = z.object({
+  name: z.string().trim().min(1).max(150),
+  businessTypeId: z.string().trim().min(1).max(100),
+  businessId: z.string().uuid().optional(),
+  lng: z.number().finite().min(-180).max(180),
+  lat: z.number().finite().min(-90).max(90),
+  radiusM: z.number().refine(isSupportedRadius, { message: 'unsupported radius' }).optional(),
+  districtId: z.string().uuid().optional(),
+});
 
 export const NOTIFICATION_TYPES = ['run_done', 'run_failed', 'run_cancelled', 'quota_80', 'quota_100'] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -359,3 +410,326 @@ export interface NotificationView {
 }
 
 export const markReadSchema = z.object({ ids: z.array(z.string().uuid()).max(100).optional() });
+
+/** Every scored cell of a run in one compact array: [index, lng, lat, population, target, competition, accessibility, facilities]. */
+export type RunCellRow = [number, number, number, number | null, number | null, number | null, number | null, number | null];
+
+export interface RunCellsView {
+  radiusM: number;
+  weights: Record<string, number>;
+  cells: RunCellRow[];
+}
+
+export const MAX_EXTRA_DETAILS = 25;
+
+export const runDetailsSchema = z.object({ cellIndex: z.number().int().min(0).max(1_000_000) });
+
+export const saveSiteSchema = z.object({ note: z.string().trim().max(2000).optional() });
+
+export interface SavedSiteView {
+  saved: boolean;
+  note: string | null;
+}
+
+export interface CatchmentView {
+  radiusM: number;
+  residents: number | null;
+  competitors: number | null;
+  competitorsPer10k: number | null;
+  magnets: number | null;
+  facilities: number | null;
+  busStops: number | null;
+  roadKm: number | null;
+}
+
+const uniqueIdList = (ids: string[]) => new Set(ids).size === ids.length;
+
+export const MAX_COMPARE = 3;
+
+const myComparisonBase = z.object({
+  analysisIds: z.array(analysisIdSchema).min(2).max(MAX_COMPARE).refine(uniqueIdList, 'analysisIds must be unique'),
+  name: z.string().trim().min(1).max(200).optional(),
+  preferredAnalysisId: analysisIdSchema.optional(),
+});
+
+export const createMyComparisonSchema = myComparisonBase.refine(
+  (v) => v.preferredAnalysisId === undefined || v.analysisIds.includes(v.preferredAnalysisId),
+  { message: 'preferredAnalysisId must be one of the compared sites', path: ['preferredAnalysisId'] },
+);
+
+export const previewComparisonSchema = myComparisonBase.pick({ analysisIds: true });
+
+export const updateMyComparisonSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200).optional(),
+    preferredAnalysisId: analysisIdSchema.nullable().optional(),
+  })
+  .refine((v) => v.name !== undefined || v.preferredAnalysisId !== undefined, { message: 'nothing to update' });
+
+export const advisorRequestSchema = z.object({
+  analysisIds: z.array(analysisIdSchema).min(1).max(MAX_COMPARE).refine(uniqueIdList, 'analysisIds must be unique'),
+  question: analystQuestionSchema,
+  runId: analysisIdSchema.optional(),
+});
+
+export interface MyComparisonSummary {
+  id: string;
+  name: string | null;
+  createdAt: string;
+  preferredAnalysisId: string | null;
+  siteCount: number;
+  scores: Array<number | null>;
+}
+
+export interface SavedItemView {
+  analysisId: string;
+  runId: string;
+  runName: string;
+  rank: number | null;
+  label: string | null;
+  businessType: string;
+  khan: string | null;
+  lng: number;
+  lat: number;
+  score: number | null;
+  confidence: 'high' | 'medium' | 'low' | null;
+  note: string | null;
+  savedAt: string;
+}
+
+export const REPORT_SCHEMA_VERSION = 1;
+export const MAX_REPORTS_PER_RUN = 20;
+export const MAX_SHARES_PER_REPORT = 5;
+
+export interface ReportFactor {
+  key: string;
+  score: number | null;
+  weight: number;
+  effectiveWeight: number;
+  status: 'ok' | 'missing';
+  evidence: string;
+}
+
+export interface ReportPlace {
+  name: string | null;
+  distanceM: number;
+}
+
+export interface ReportSite {
+  /** 0 is the owner's own location in an evaluation; 1 and up are the best sites found. */
+  rank: number;
+  label: string;
+  khan: string | null;
+  lng: number;
+  lat: number;
+  score: number | null;
+  confidence: 'high' | 'medium' | 'low';
+  confidenceReason: string;
+  factors: ReportFactor[];
+  strengths: string[];
+  weaknesses: string[];
+  competitors: ReportPlace[];
+  magnets: ReportPlace[];
+  catchments: CatchmentView[];
+  warnings: Array<{ code: string; message: string }>;
+}
+
+export interface ReportSource {
+  dataset: string;
+  source: string;
+  version: string | null;
+  licence: string | null;
+  retrievedAt: string;
+  limitations: string | null;
+}
+
+export interface ReportData {
+  schema: number;
+  generatedAt: string;
+  version: number;
+  title: string;
+  business: { name: string; type: string };
+  run: {
+    id: string;
+    name: string;
+    kind: RunKind;
+    radiusM: number | null;
+    district: string | null;
+    city: string;
+    createdAt: string;
+    completedAt: string | null;
+    weights: Record<string, number> | null;
+    coverage: CoverageLevel | null;
+    cells: RunSummary['cells'] | null;
+  };
+  /** Only for an evaluation: the owner's own location, scored like the other sites. */
+  yourLocation: ReportSite | null;
+  existing: Omit<ExistingSummary, 'analysisId' | 'strengths' | 'weaknesses'> | null;
+  sites: ReportSite[];
+  sources: ReportSource[];
+  limitations: string[];
+}
+
+export interface ReportSummary {
+  id: string;
+  runId: string;
+  runName: string;
+  version: number;
+  title: string;
+  createdAt: string;
+  siteCount: number;
+  activeShares: number;
+}
+
+export interface ReportShareView {
+  id: string;
+  createdAt: string;
+  revokedAt: string | null;
+  viewCount: number;
+  lastViewedAt: string | null;
+}
+
+export interface CreatedShare {
+  id: string;
+  token: string;
+  path: string;
+}
+
+export interface SharedReportView {
+  report: ReportData;
+  sharedBy: string;
+  sharedAt: string;
+}
+
+export const emailChangeSchema = z.object({ newEmail: emailSchema, password: z.string().min(1).max(PASSWORD_MAX) });
+
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1).max(PASSWORD_MAX),
+  confirm: z.literal('DELETE'),
+});
+
+export const SUPPORT_KINDS = ['contact', 'data_error', 'feedback'] as const;
+export type SupportKind = (typeof SUPPORT_KINDS)[number];
+
+export const SUPPORT_STATUSES = ['open', 'in_progress', 'resolved', 'dismissed'] as const;
+export type SupportStatus = (typeof SUPPORT_STATUSES)[number];
+
+export const supportContextSchema = z
+  .object({
+    runId: analysisIdSchema.optional(),
+    analysisId: analysisIdSchema.optional(),
+    page: z.string().trim().max(200).optional(),
+    place: z.string().trim().max(200).optional(),
+  })
+  .strict();
+
+export const createSupportMessageSchema = z.object({
+  kind: z.enum(SUPPORT_KINDS),
+  subject: z.string().trim().min(3).max(150),
+  message: z.string().trim().min(10).max(4000),
+  rating: z.number().int().min(1).max(5).optional(),
+  context: supportContextSchema.optional(),
+});
+
+export type CreateSupportMessage = z.infer<typeof createSupportMessageSchema>;
+
+export const updateSupportMessageSchema = z.object({
+  status: z.enum(SUPPORT_STATUSES),
+  adminNote: z.string().trim().max(1000).optional(),
+});
+
+export interface SupportMessageView {
+  id: string;
+  kind: SupportKind;
+  subject: string;
+  message: string;
+  rating: number | null;
+  context: Record<string, unknown>;
+  status: SupportStatus;
+  adminNote: string | null;
+  createdAt: string;
+  handledAt: string | null;
+}
+
+export interface AdminSupportMessageView extends SupportMessageView {
+  user: { id: string; email: string; fullName: string };
+}
+
+export const setUserActiveSchema = z.object({ active: z.boolean(), reason: z.string().trim().max(300).optional() });
+
+export const setUserRoleSchema = z.object({ role: z.enum(USER_ROLES) });
+
+export const updatePlanQuotaSchema = z.object({
+  monthlyAnalysisQuota: z.number().int().min(0).max(100000).nullable(),
+});
+
+export interface AdminOverview {
+  users: { total: number; active: number; suspended: number; newThisWeek: number };
+  pendingUpgrades: number;
+  openSupport: number;
+  runs: { queued: number; running: number; failedLast7d: number; doneLast7d: number };
+}
+
+export interface AdminUserRow {
+  id: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+  isActive: boolean;
+  emailVerified: boolean;
+  planCode: string;
+  createdAt: string;
+  lastSeenAt: string | null;
+  runCount: number;
+}
+
+export interface AdminUserDetail extends AdminUserRow {
+  planExpiresAt: string | null;
+  usedThisMonth: number;
+  quota: number | null;
+  activeSessions: number;
+  recentRuns: { id: string; name: string; status: string; createdAt: string }[];
+  recentEvents: { type: string; createdAt: string }[];
+}
+
+export interface AdminPlanRow {
+  code: string;
+  name: string;
+  monthlyAnalysisQuota: number | null;
+  activeSubscribers: number;
+}
+
+export interface AdminUsageRow {
+  userId: string;
+  email: string;
+  fullName: string;
+  planCode: string;
+  used: number;
+  quota: number | null;
+}
+
+export interface AdminJobRow {
+  id: string;
+  name: string;
+  kind: string;
+  status: string;
+  stage: string | null;
+  progress: number;
+  attempts: number;
+  errorMessage: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  heartbeatAt: string | null;
+  user: { id: string; email: string };
+}
+
+export interface AuditEventView {
+  id: string;
+  actorEmail: string | null;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  details: Record<string, unknown>;
+  createdAt: string;
+}

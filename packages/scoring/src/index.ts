@@ -1,7 +1,8 @@
 export * from './types.js';
 export { DEFAULT_WEIGHTS, MODEL_VERSION, validateWeights } from './weights.js';
 export { cityReference, relativeScore } from './reference.js';
-export { combine } from './combine.js';
+export { combine, combineExact } from './combine.js';
+export { distanceM, selectSpaced, type Scored } from './spacing.js';
 export {
   DEFAULT_RADIUS_M,
   PARITY_RADII_M,

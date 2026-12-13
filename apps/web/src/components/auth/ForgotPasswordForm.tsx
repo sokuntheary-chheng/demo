@@ -9,12 +9,15 @@ import { Link } from '../../i18n/navigation';
 import { authApi } from '../../lib/api';
 import { authFieldErrorText } from '../../lib/form-errors';
 import type { Translate } from '../../lib/format';
+import { useEmailDisabled } from '../../lib/queries';
 import { ErrorBox } from '../ui';
 import AuthCard from './AuthCard';
+import EmailDisabledNotice from './EmailDisabledNotice';
 import Field, { SubmitButton } from './Field';
 
 export default function ForgotPasswordForm() {
   const t = useTranslations() as Translate;
+  const emailDisabled = useEmailDisabled();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const {
@@ -32,6 +35,8 @@ export default function ForgotPasswordForm() {
       setError(true);
     }
   });
+
+  if (emailDisabled) return <EmailDisabledNotice />;
 
   if (sentTo) {
     return (

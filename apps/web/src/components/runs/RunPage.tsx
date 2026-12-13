@@ -1,12 +1,14 @@
 'use client';
 
-import { RUN_STAGES, type RunStage, type RunView } from '@where2open/contracts';
+import { RUN_STAGES, type RunResultsView, type RunStage, type RunView } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { Link, useRouter } from '../../i18n/navigation';
 import { ApiRequestError } from '../../lib/api';
-import { useCancelRun, useDuplicateRun, useRunLive, useRunResults } from '../../lib/queries';
+import { useAnalysis, useCancelRun, useDuplicateRun, useRunLive, useRunResults } from '../../lib/queries';
 import { Badge, ErrorBox, Spinner } from '../ui';
+import ReportActions from './ReportActions';
+import ResultsExplorer from './ResultsExplorer';
 
 function Progress({ run }: { run: RunView }) {
   const t = useTranslations('Run');
@@ -58,10 +60,107 @@ function Progress({ run }: { run: RunView }) {
   );
 }
 
+function ExistingCard({ existing }: { existing: NonNullable<RunResultsView['existing']> }) {
+  const t = useTranslations('Run');
+  const factors = useTranslations('Factors');
+  const analysis = useAnalysis(existing.analysisId);
+  const competitors = analysis.data?.context.competitors.slice(0, 5) ?? [];
+  const warnings = analysis.data?.warnings ?? [];
+  const tone = existing.confidence === 'high' ? 'teal' : existing.confidence === 'medium' ? 'amber' : 'danger';
+  return (
+    <section aria-labelledby="run-existing" className="rounded-xl border border-brand bg-white p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="run-existing" className="text-lg font-semibold">
+            {t('existing.title')}
+          </h2>
+          {existing.khan && <p className="text-muted">{existing.khan}</p>}
+        </div>
+        <div className="text-right">
+          <p className="text-4xl font-extrabold" aria-label={t('existing.scoreLabel', { score: existing.score ?? 0 })}>
+            {existing.score ?? '–'}
+            <span className="text-base font-normal text-muted"> / 100</span>
+          </p>
+          {existing.confidence && <Badge tone={tone}>{t(`confidence.${existing.confidence}`)}</Badge>}
+        </div>
+      </div>
+
+      <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+        {[
+          [t('existing.residents'), existing.residents?.toLocaleString() ?? '–'],
+          [t('existing.competitors'), existing.competitors?.toLocaleString() ?? '–'],
+          [t('existing.per10k'), existing.competitorsPer10k?.toLocaleString() ?? '–'],
+        ].map(([label, value]) => (
+          <div key={label} className="rounded-lg bg-canvas p-3">
+            <dt className="text-xs text-muted">{label}</dt>
+            <dd className="text-xl font-bold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div>
+          <h3 className="font-semibold text-teal">{t('existing.strengths')}</h3>
+          {existing.strengths.length === 0 ? (
+            <p className="text-muted">{t('existing.noneStrong')}</p>
+          ) : (
+            <ul className="list-disc pl-5">
+              {existing.strengths.map((k) => (
+                <li key={k}>{t('existing.strong', { factor: factors(k) })}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div>
+          <h3 className="font-semibold text-danger">{t('existing.weak')}</h3>
+          {existing.weaknesses.length === 0 ? (
+            <p className="text-muted">{t('existing.noneWeak')}</p>
+          ) : (
+            <ul className="list-disc pl-5">
+              {existing.weaknesses.map((k) => (
+                <li key={k}>{t('existing.weakPoint', { factor: factors(k) })}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      {competitors.length > 0 && (
+        <div className="mt-4">
+          <h3 className="font-semibold">{t('existing.nearby')}</h3>
+          <ul className="mt-1 grid gap-1">
+            {competitors.map((c, i) => (
+              <li key={`${c.name}-${i}`} className="flex justify-between gap-3">
+                <span className="truncate">{c.name ?? t('existing.unnamed')}</span>
+                <span className="text-muted">{t('existing.metres', { m: Math.round(c.distanceM) })}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <p className="mt-4 rounded-lg bg-canvas p-3 font-medium">
+        {existing.betterAlternatives > 0
+          ? t('existing.better', { n: existing.betterAlternatives, best: existing.bestAlternativeScore ?? 0 })
+          : t('existing.holdsUp')}
+      </p>
+
+      {warnings.length > 0 && (
+        <ul className="mt-3 list-disc pl-5 text-sm text-muted">
+          {warnings.map((w) => (
+            <li key={w.code + (w.factor ?? '')}>{w.message}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function Results({ run }: { run: RunView }) {
   const t = useTranslations('Run');
   const results = useRunResults(run.id, true);
   const cells = run.summary.cells;
+  const existing = results.data?.existing ?? null;
   return (
     <div className="space-y-4">
       <section aria-labelledby="run-done" className="rounded-xl border border-line bg-white p-5">
@@ -92,48 +191,13 @@ function Results({ run }: { run: RunView }) {
         )}
       </section>
 
-      <section aria-labelledby="run-sites" className="rounded-xl border border-line bg-white p-5">
-        <h2 id="run-sites" className="text-lg font-semibold">
-          {t('sitesTitle')}
-        </h2>
-        {results.isPending && <Spinner label={t('loadingSites')} />}
-        {results.isError && <ErrorBox message={t('sitesFailed')} onRetry={() => void results.refetch()} />}
-        {results.data && (
-          <table className="mt-2 w-full text-left">
-            <thead>
-              <tr className="text-xs uppercase text-muted">
-                <th className="py-1 pr-3">{t('col.rank')}</th>
-                <th className="py-1 pr-3">{t('col.area')}</th>
-                <th className="py-1 pr-3">{t('col.place')}</th>
-                <th className="py-1 pr-3">{t('col.score')}</th>
-                <th className="py-1">{t('col.confidence')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {results.data.sites.map((s) => (
-                <tr key={s.analysisId} className="border-t border-line">
-                  <td className="py-1.5 pr-3 font-semibold">{s.rank}</td>
-                  <td className="py-1.5 pr-3">{s.khan ?? '–'}</td>
-                  <td className="py-1.5 pr-3 text-xs text-muted">
-                    {s.lat.toFixed(4)}, {s.lng.toFixed(4)}
-                  </td>
-                  <td className="py-1.5 pr-3 font-semibold">{s.score ?? '–'}</td>
-                  <td className="py-1.5">
-                    {s.confidence ? (
-                      <Badge tone={s.confidence === 'high' ? 'teal' : s.confidence === 'medium' ? 'amber' : 'danger'}>
-                        {t(`confidence.${s.confidence}`)}
-                      </Badge>
-                    ) : (
-                      '–'
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-        <p className="mt-3 text-xs text-muted">{t('nextPhase')}</p>
-      </section>
+      {existing && <ExistingCard existing={existing} />}
+
+      <ReportActions runId={run.id} />
+      {results.isPending && <Spinner label={t('loadingSites')} />}
+      {results.isError && <ErrorBox message={t('sitesFailed')} onRetry={() => void results.refetch()} />}
+      {results.data && <ResultsExplorer run={run} results={results.data} />}
+      <p className="text-xs text-muted">{t('nextPhase')}</p>
     </div>
   );
 }

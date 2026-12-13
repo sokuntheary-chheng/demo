@@ -1,10 +1,11 @@
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DEFAULT_CELL_M, MIN_SITE_SPACING_M, TOP_SITES, type DraftInputs, type RunStage, type RunSummary } from '@where2open/contracts';
+import { FACTOR_KEYS } from '@where2open/scoring';
 import { DEFAULT_RADIUS_M } from '@where2open/scoring';
 import { AnalysisService } from '../analysis/analysis.service.js';
 import { GuestWorkspaceService } from '../analysis/guest-workspace.service.js';
-import { selectSpaced } from '../candidates/spacing.js';
+import { distanceM, selectSpaced } from '../candidates/spacing.js';
 import { CandidatesService } from '../candidates/candidates.service.js';
 import { BusinessTypesService } from '../catalog/business-types.service.js';
 import { positiveInt } from '../common/env.js';
@@ -15,7 +16,9 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import { PrismaService } from '../prisma/prisma.service.js';
 import { DatasetRepository } from '../spatial/dataset.repository.js';
 import { DATASET } from '../spatial/datasets.js';
+import { factorLists, perTenThousand } from './existing.js';
 import { RunScorer } from './run-scorer.js';
+import { USAGE } from './usage.js';
 
 /** A failure with a code the UI can translate. The message never carries internal details. */
 export class RunFailure extends Error {
@@ -29,13 +32,6 @@ class RunCancelled extends Error {}
 
 /** The run was taken over by the reaper or finished elsewhere; this worker just stops without touching it. */
 class RunAborted extends Error {}
-
-const USAGE: Record<string, string> = {
-  [DATASET.places]: 'Competitors, customer-magnet places, facilities and bus stops',
-  [DATASET.population]: 'Residents within the radius (area-weighted) and city reference sample',
-  [DATASET.roads]: 'Nearest major road and road length within the radius',
-  [DATASET.khans]: 'Service-area bounds and khan lookup',
-};
 
 const PROGRESS: Record<RunStage, [number, number]> = {
   grid: [2, 8],
@@ -176,6 +172,9 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
     const inputs = run.inputs as DraftInputs;
     const radiusM = inputs.preferences?.radiusM ?? DEFAULT_RADIUS_M;
     const districtId = inputs.area?.districtId;
+    const evaluate = run.kind === 'evaluate';
+    const existingAt = inputs.existingLocation;
+    if (evaluate && !existingAt) throw new RunFailure('no_location');
     const [from, to] = [PROGRESS.grid[0], PROGRESS.grid[1]];
 
     await this.progress(run.id, 'grid', from);
@@ -216,8 +215,9 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
         })),
       });
     }
+    const pool = existingAt ? ranked.filter((c) => distanceM(c, existingAt) >= MIN_SITE_SPACING_M) : ranked;
     const top = selectSpaced(
-      ranked.map((c) => ({ lng: c.lng, lat: c.lat, score: c.score as number })),
+      pool.map((c) => ({ lng: c.lng, lat: c.lat, score: c.score as number, index: c.index })),
       TOP_SITES,
       MIN_SITE_SPACING_M,
     );
@@ -227,6 +227,37 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
     await this.workspace.deleteRunOutputs(run.id, run.discoverySearchId);
     const [dFrom, dTo] = PROGRESS.details;
     let best: number | null = null;
+    const topScores: number[] = [];
+    let existing: RunSummary['existing'];
+    if (evaluate && existingAt) {
+      await this.progress(run.id, 'details', dFrom);
+      const mine = await this.analysis.computeAt(existingAt, radiusM, type, current, khans.id, 'Your location');
+      await this.workspace.saveForRun(
+        {
+          result: mine.result,
+          type,
+          evidence: mine.evidence,
+          datasetVersionIds: mine.used.map((d) => ({ id: d.id, usage: USAGE[d.name] ?? d.name })),
+          request: { runId: run.id, rank: 0, ...existingAt, radiusM, businessTypeId: type.id },
+        },
+        { runId: run.id, searchId, rank: 0 },
+      );
+      const competitors = mine.evidence.competition.configured ? mine.evidence.competition.count : null;
+      const lists = factorLists(Object.fromEntries(FACTOR_KEYS.map((k) => [k, mine.result.factors[k].score])));
+      existing = {
+        analysisId: mine.result.id,
+        score: mine.result.total,
+        confidence: mine.result.confidence,
+        khan: mine.result.khan?.name ?? null,
+        residents: mine.evidence.population === null ? null : Math.round(mine.evidence.population),
+        competitors,
+        competitorsPer10k: perTenThousand(competitors, mine.evidence.population),
+        strengths: lists.strengths,
+        weaknesses: lists.weaknesses,
+        betterAlternatives: 0,
+        bestAlternativeScore: null,
+      };
+    }
     for (const [i, site] of top.entries()) {
       await this.progress(run.id, 'details', dFrom + ((dTo - dFrom) * i) / top.length);
       const computed = await this.analysis.computeAt({ lng: site.lng, lat: site.lat }, radiusM, type, current, khans.id, `Site ${i + 1}`);
@@ -236,14 +267,23 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
           type,
           evidence: computed.evidence,
           datasetVersionIds: computed.used.map((d) => ({ id: d.id, usage: USAGE[d.name] ?? d.name })),
-          request: { runId: run.id, rank: i + 1, lng: site.lng, lat: site.lat, radiusM, businessTypeId: type.id },
+          request: { runId: run.id, rank: i + 1, cellIndex: site.index, lng: site.lng, lat: site.lat, radiusM, businessTypeId: type.id },
         },
         { runId: run.id, searchId, rank: i + 1 },
       );
+      if (computed.result.total !== null) topScores.push(computed.result.total);
       if (computed.result.total !== null && (best === null || computed.result.total > best)) best = computed.result.total;
     }
 
+    if (existing) {
+      const scores = [...topScores];
+      existing.betterAlternatives = scores.filter((s) => existing!.score !== null && s > existing!.score).length;
+      existing.bestAlternativeScore = scores.length ? Math.max(...scores) : null;
+      best = existing.score;
+    }
+
     const summary: RunSummary = {
+      ...(existing ? { existing } : {}),
       cells: { total: grid.total, water: grid.water, noRoad: grid.noRoad, kept: grid.kept, scored: ranked.length, dropped: scored.length - ranked.length },
       top: top.length,
       radiusM,
@@ -286,7 +326,7 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
   private async finishDone(run: RunRow, best: number | null, summary: RunSummary): Promise<void> {
     const moved = await this.prisma.analysisRun.updateMany({
       where: { id: run.id, status: 'running', cancelRequested: false },
-      data: { status: 'done', stage: null, progress: 100, bestScore: best, summary: summary as Prisma.InputJsonValue, completedAt: new Date(), errorMessage: null },
+      data: { status: 'done', stage: null, progress: 100, bestScore: best, summary: summary as unknown as Prisma.InputJsonValue, completedAt: new Date(), errorMessage: null },
     });
     if (moved.count !== 1) {
       const now = await this.prisma.analysisRun.findUnique({ where: { id: run.id }, select: { cancelRequested: true } });

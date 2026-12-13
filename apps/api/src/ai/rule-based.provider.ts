@@ -105,7 +105,7 @@ export class RuleBasedProvider implements AnalystProvider {
     const r = new Reader(facts);
     const answer = this.compose(r, facts, question, intent);
     const caveats = [SUITABILITY_ONLY, 'OpenStreetMap coverage is uneven: a mapped place is not proof it is open, and a missing place is not proof nothing is there.'];
-    if (intent !== 'help' && intent !== 'unsupported') caveats.push('Population is a modelled estimate of residents, not a live count.');
+    if (intent !== 'help' && intent !== 'unsupported' && intent !== 'run_info') caveats.push('Population is a modelled estimate of residents, not a live count.');
     return { answer, citedFields: [...r.cited], caveats };
   }
 
@@ -123,6 +123,8 @@ export class RuleBasedProvider implements AnalystProvider {
         return this.competitors(r, facts, pickSite(r, facts, question));
       case 'limitations':
         return this.limitations(r, facts);
+      case 'run_info':
+        return this.runInfo(r, facts);
       case 'unsupported':
         return 'I can only explain the analyses you selected. Where2Open has no rent, price, sales or profit data, so I cannot judge budgets, returns or where to open. Ask me why a site scores as it does, to compare sites, about competitors, or about the data limits.';
       default:
@@ -229,6 +231,40 @@ export class RuleBasedProvider implements AnalystProvider {
     }
     const names = nearest.map((c, n) => `${r.get<string | null>(`${s}.competitors.${n}.name`) ?? 'unnamed place'} ${r.get<number>(`${s}.competitors.${n}.distanceM`)} m`);
     return `Around **${label}** there are **${fmt(f.raw)}** mapped competitors within ${radius} m. Nearest: ${names.join('; ')}.`;
+  }
+
+  private runInfo(r: Reader, facts: Facts): string {
+    if (!facts.run) return 'This question needs the details of an analysis run, which are not available here.';
+    const run = facts.run;
+    const lines: string[] = [];
+    const radius = r.get<number | null>('run.radiusM');
+    const cellM = r.get<number>('run.cellM');
+    const accessM = r.get<number>('run.accessM');
+    if (run.cells) {
+      lines.push(
+        `**${r.get<string>('run.name')}** laid a grid of ${cellM} m squares over the chosen area: ${fmt(r.get<number>('run.cells.total'))} squares in all. ` +
+          `${fmt(r.get<number>('run.cells.water'))} were dropped because their centre is on water and ${fmt(r.get<number>('run.cells.noRoad'))} because no major road is mapped within ${accessM} m, ` +
+          `which left ${fmt(r.get<number>('run.cells.kept'))} usable sites. ${fmt(r.get<number>('run.cells.scored'))} of them had enough data to be scored${radius ? ` within ${radius} m` : ''}.`,
+      );
+    } else {
+      lines.push(`**${r.get<string>('run.name')}** has no stored grid details.`);
+    }
+    if (run.topSites !== null) lines.push(`The best ${r.get<number>('run.topSites')} sites that are at least ${r.get<number>('run.spacingM')} m apart were kept and analysed in full.`);
+    if (run.weights) {
+      const parts = FACTOR_KEYS.map((k) => `${LABEL[k]} ${r.get<number>(`run.weights.${k}`)}%`);
+      lines.push(`Every site was scored with these weights: ${parts.join(', ')}. The weights belong to the business type and are not tuned to your sales.`);
+    }
+    if (run.coverage) lines.push(`Data coverage for the area was rated **${r.get<string>('run.coverage')}**.`);
+    if (run.existing) {
+      const e = 'run.existing';
+      const score = r.get<number | null>(`${e}.score`);
+      lines.push(
+        `Your own location scored ${score === null ? 'no score' : `${score}/100`}. ` +
+          `${r.get<number>(`${e}.betterAlternatives`)} of the best sites nearby scored higher${run.existing.bestAlternativeScore !== null ? ` (the best scored ${r.get<number>(`${e}.bestAlternativeScore`)})` : ''}.`,
+      );
+    }
+    if (run.datasets.length) lines.push(`Open datasets used: ${run.datasets.map((_, i) => r.get<string>(`run.datasets.${i}`)).join(', ')}.`);
+    return lines.join('\n\n');
   }
 
   private limitations(r: Reader, facts: Facts): string {

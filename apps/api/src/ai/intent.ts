@@ -1,6 +1,6 @@
 import { FACTOR_KEYS, type FactorKey } from '@where2open/scoring';
 
-export type Intent = 'explain' | 'weak_factor' | 'compare' | 'what_if' | 'competitors' | 'limitations' | 'unsupported' | 'help';
+export type Intent = 'explain' | 'weak_factor' | 'compare' | 'what_if' | 'competitors' | 'limitations' | 'run_info' | 'unsupported' | 'help';
 
 export const FACTOR_WORDS: Record<FactorKey, RegExp> = {
   population: /\b(population|residents?|people|density)\b/i,
@@ -21,10 +21,14 @@ export function mentionedSite(question: string, siteCount: number): number | nul
   return index < siteCount ? index : null;
 }
 
-export function classify(question: string, siteCount: number): Intent {
+const RUN_QUESTION = /\b(how many (sites|places|cells|candidates|locations|squares)|how (was|were|did you|do you)\b.*\b(made|analy[sz]e\w*|chosen|picked|ranked|found|scored|search\w*)|candidate grid|search area|method\w*)\b/;
+
+/** `hasRun` is true only for an analysis run: a guest question about a point never asks how a run was made. */
+export function classify(question: string, siteCount: number, hasRun = false): Intent {
   const q = question.trim().toLowerCase();
   if (!q || /\b(help|what can you|how do you work)\b/.test(q)) return 'help';
   if (/\b(rent|price|afford|budget|cost|lease|profit|revenue|sales|income|roi|break.?even|where should i open|ideas?)\b/.test(q)) return 'unsupported';
+  if (hasRun && RUN_QUESTION.test(q)) return 'run_info';
   if (/\b(limit\w*|caveats?|reliab\w*|trust|accura\w*|sources?|licen[cs]e\w*|coverage|data quality|missing|openstreetmap|osm|worldpop)\b/.test(q)) return 'limitations';
   if (/\b(what if|weights?|matters? more|prioriti[sz]e|emphasi[sz]e|care more)\b/.test(q)) return 'what_if';
   const factor = mentionedFactor(q);

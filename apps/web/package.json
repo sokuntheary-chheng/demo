@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "e2e": "node e2e/workbench.e2e.mjs",
     "e2e:ui": "node e2e/ui-smoke.e2e.mjs",
+    "e2e:journeys": "node e2e/journeys.e2e.mjs",
     "test": "vitest run"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^22.10.0",

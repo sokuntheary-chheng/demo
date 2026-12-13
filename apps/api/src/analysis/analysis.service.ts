@@ -8,6 +8,8 @@ import { BusinessTypesService, type ResolvedBusinessType } from '../catalog/busi
 import { AreaRepository, type Bounds } from '../spatial/area.repository.js';
 import { DatasetRepository } from '../spatial/dataset.repository.js';
 import { DATASET, type DatasetInfo, type Point } from '../spatial/datasets.js';
+import type { CatchmentView } from '@where2open/contracts';
+import { perTenThousand } from '../runs/existing.js';
 import { analysisIdSchema, createAnalysisSchema } from './analysis.schemas.js';
 import type { AnalysisResult, FactorView, ProvenanceEntry } from './analysis.types.js';
 import { CityReferenceService } from './city-reference.service.js';
@@ -158,6 +160,31 @@ export class AnalysisService implements OnApplicationBootstrap {
     const found = (await this.workspace.find(parsed)) ?? (userId ? await this.workspace.findForUser(parsed, userId) : null);
     if (!found) throw new ApiError(404, 'analysis_not_found', 'No analysis with that id.');
     return found;
+  }
+
+  /** The same place seen at 500 m and 1 km, for the details page. Only for an analysis that belongs to the user's run. */
+  async catchments(id: string, userId: string): Promise<CatchmentView[]> {
+    const parsed = parseOrThrow(analysisIdSchema, id);
+    const result = await this.workspace.findForUser(parsed, userId);
+    if (!result) throw new ApiError(404, 'analysis_not_found', 'No analysis with that id.');
+    const type = await this.types.resolve(result.businessType.id);
+    const current = await this.datasets.current();
+    return Promise.all(
+      [500, 1000].map(async (radiusM) => {
+        const { input } = await this.evidence.collect(result.location, radiusM, type, current);
+        const competitors = input.competition.configured ? input.competition.count : null;
+        return {
+          radiusM,
+          residents: input.population === null ? null : Math.round(input.population),
+          competitors,
+          competitorsPer10k: perTenThousand(competitors, input.population),
+          magnets: input.target.configured ? input.target.count : null,
+          facilities: input.facilities.count,
+          busStops: input.accessibility.busCount,
+          roadKm: input.accessibility.roadLengthM === null ? null : Math.round(input.accessibility.roadLengthM / 100) / 10,
+        };
+      }),
+    );
   }
 
   private async bounds(khanVersionId: string): Promise<Bounds | null> {

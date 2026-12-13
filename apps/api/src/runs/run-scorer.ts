@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
-  combine,
+  combineExact,
   FACTOR_KEYS,
   scoreFactors,
   type CountEvidence,
@@ -107,12 +107,7 @@ export class RunScorer {
         };
         const factors = scoreFactors(input);
         const values = Object.fromEntries(FACTOR_KEYS.map((key) => [key, factors[key].value])) as Record<FactorKey, number | null>;
-        const combined = combine(values, type.weights);
-        const exact =
-          combined.score === null
-            ? null
-            : Math.min(100, Math.max(0, FACTOR_KEYS.reduce((a, key) => a + combined.effectiveWeights[key] * (values[key] ?? 0), 0)));
-        out.push({ index: start + k, lng: point.lng, lat: point.lat, values, score: exact });
+        out.push({ index: start + k, lng: point.lng, lat: point.lat, values, score: combineExact(values, type.weights) });
       });
       await hooks.onChunk(Math.min(start + CHUNK, points.length), points.length);
     }

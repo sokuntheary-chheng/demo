@@ -29,6 +29,29 @@ export interface ComparisonFacts {
   notes: string[];
 }
 
+/** What the run itself did. Only numbers and names the run stored, so the advisor can explain how an analysis was made. */
+export interface RunFacts {
+  name: string;
+  kind: 'search' | 'evaluate';
+  radiusM: number | null;
+  cellM: number;
+  accessM: number;
+  spacingM: number;
+  cells: { total: number; water: number; noRoad: number; kept: number; scored: number } | null;
+  topSites: number | null;
+  coverage: 'high' | 'medium' | 'low' | null;
+  weights: Record<string, number> | null;
+  datasets: string[];
+  existing: {
+    score: number | null;
+    residents: number | null;
+    competitors: number | null;
+    competitorsPer10k: number | null;
+    betterAlternatives: number;
+    bestAlternativeScore: number | null;
+  } | null;
+}
+
 export interface Facts {
   scoreScale: 100;
   businessType: string;
@@ -36,6 +59,7 @@ export interface Facts {
   sites: SiteFacts[];
   comparison: ComparisonFacts | null;
   provenance: ProvenanceEntry[];
+  run?: RunFacts;
 }
 
 /** Raw evidence is rounded here so that every number an answer prints is a number that exists in the facts. */
@@ -52,7 +76,7 @@ function roundRaw(raw: unknown): unknown {
   return raw;
 }
 
-export function buildFacts(analyses: AnalysisResult[]): Facts {
+export function buildFacts(analyses: AnalysisResult[], run?: RunFacts): Facts {
   const first = analyses[0];
   const sites: SiteFacts[] = analyses.map((a, i) => ({
     label: `Site ${LETTERS[i]}`,
@@ -92,7 +116,15 @@ export function buildFacts(analyses: AnalysisResult[]): Facts {
     };
   }
 
-  return { scoreScale: 100, businessType: first.businessType.name, modelVersion: first.modelVersion, sites, comparison, provenance: first.provenance };
+  return {
+    scoreScale: 100,
+    businessType: first.businessType.name,
+    modelVersion: first.modelVersion,
+    sites,
+    comparison,
+    provenance: first.provenance,
+    ...(run ? { run } : {}),
+  };
 }
 
 export function lookup(facts: unknown, path: string): unknown {

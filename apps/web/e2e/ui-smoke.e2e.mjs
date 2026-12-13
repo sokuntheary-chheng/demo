@@ -123,6 +123,104 @@ await step('subscription page shows the plan meter and the admin page refuses a 
   await page.getByRole('alert').filter({ hasText: 'You do not have access to this page.' }).waitFor();
 });
 
+await step('admin console: sections, user management limits by role, support inbox and audit log', async () => {
+  const row = (over) => ({
+    id: '11111111-1111-4111-8111-111111111111',
+    email: 'buyer@example.com',
+    fullName: 'Dara Buyer',
+    role: 'user',
+    isActive: true,
+    emailVerified: true,
+    planCode: 'free',
+    createdAt: '2026-12-01T00:00:00.000Z',
+    lastSeenAt: null,
+    runCount: 3,
+    ...over,
+  });
+  const rows = [row({}), row({ id: '22222222-2222-4222-8222-222222222222', email: 'boss@example.com', fullName: 'Vanna Boss', role: 'admin' })];
+  await page.route('**/api/admin/overview', (r) =>
+    r.fulfill(json({ users: { total: 12, active: 11, suspended: 1, newThisWeek: 2 }, pendingUpgrades: 4, openSupport: 5, runs: { queued: 1, running: 2, failedLast7d: 3, doneLast7d: 9 } })),
+  );
+  await page.route('**/api/admin/users?**', (r) => r.fulfill(json({ items: rows, total: rows.length })));
+  await page.route('**/api/admin/users/*', (r) =>
+    r.fulfill(
+      json({
+        ...rows[0],
+        planExpiresAt: null,
+        usedThisMonth: 2,
+        quota: 5,
+        activeSessions: 1,
+        recentRuns: [],
+        recentEvents: [],
+      }),
+    ),
+  );
+  await page.route('**/api/admin/upgrade-requests?**', (r) => r.fulfill(json({ items: [] })));
+  await page.route('**/api/admin/support?**', (r) =>
+    r.fulfill(
+      json({
+        items: [
+          {
+            id: '33333333-3333-4333-8333-333333333333',
+            kind: 'data_error',
+            subject: 'Cafe closed',
+            message: 'The cafe near the market closed last month.',
+            rating: null,
+            context: { place: 'Central Market' },
+            status: 'open',
+            adminNote: null,
+            createdAt: '2026-12-10T00:00:00.000Z',
+            handledAt: null,
+            user: { id: 'u9', email: 'buyer@example.com', fullName: 'Dara Buyer' },
+          },
+        ],
+      }),
+    ),
+  );
+  await page.route('**/api/admin/audit**', (r) =>
+    r.fulfill(
+      json({
+        items: [
+          { id: 'a1', actorEmail: 'boss@example.com', action: 'user.suspended', targetType: 'user', targetId: '11111111-1111-4111-8111-111111111111', details: { reason: 'abuse' }, createdAt: '2026-12-11T00:00:00.000Z' },
+        ],
+      }),
+    ),
+  );
+
+  user.role = 'admin';
+  try {
+    await page.goto(WEB_URL + '/admin');
+    await page.getByRole('heading', { name: 'Admin', exact: true }).waitFor();
+    await page.getByText('11 active, 1 suspended, 2 new this week').waitFor();
+    for (const name of ['Overview', 'Users', 'Upgrade requests', 'Plans and usage', 'Jobs', 'Support inbox', 'Audit log'])
+      await page.getByRole('tab', { name }).waitFor();
+
+    await page.getByRole('tab', { name: 'Users' }).click();
+    await page.getByText('Dara Buyer').waitFor();
+    await page.getByRole('button', { name: 'Details' }).first().click();
+    await page.getByRole('button', { name: 'Suspend', exact: true }).waitFor();
+    if ((await page.getByLabel('Change role').count()) !== 0) throw new Error('an admin can see the role control');
+    await page.getByRole('button', { name: 'Details' }).last().click();
+    await page.getByText('Only a super admin can manage another admin.').waitFor();
+
+    await page.getByRole('tab', { name: 'Support inbox' }).click();
+    await page.getByText('Cafe closed').waitFor();
+    await page.getByText('place: Central Market').waitFor();
+
+    await page.getByRole('tab', { name: 'Audit log' }).click();
+    await page.getByRole('listitem').getByText('Suspended a user').waitFor();
+    await page.getByText('reason: abuse').waitFor();
+
+    user.role = 'super_admin';
+    await page.reload();
+    await page.getByRole('tab', { name: 'Users' }).click();
+    await page.getByRole('button', { name: 'Details' }).first().click();
+    await page.getByLabel('Change role').waitFor();
+  } finally {
+    user.role = 'user';
+  }
+});
+
 await step('English page loads with the three tabs', async () => {
   signedIn = true;
   await page.goto(WEB_URL + '/analyze');

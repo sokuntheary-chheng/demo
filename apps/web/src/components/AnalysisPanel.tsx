@@ -7,7 +7,7 @@ import type { Site } from '../lib/sites';
 import ScoreBar from './charts/ScoreBar';
 import { Badge, ErrorBox, Section, Spinner } from './ui';
 
-function FactorBar({ result, k }: { result: AnalysisResult; k: FactorKey }) {
+export function FactorBar({ result, k }: { result: AnalysisResult; k: FactorKey }) {
   const t = useTranslations() as Translate;
   const f = result.factors[k];
   const missing = f.status === 'missing';
@@ -44,7 +44,7 @@ function FactorBar({ result, k }: { result: AnalysisResult; k: FactorKey }) {
   );
 }
 
-function Nearby({ title, items }: { title: string; items: AnalysisResult['context']['competitors'] }) {
+export function Nearby({ title, items }: { title: string; items: AnalysisResult['context']['competitors'] }) {
   const t = useTranslations();
   if (!items.length) return null;
   return (

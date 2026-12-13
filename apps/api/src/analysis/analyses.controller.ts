@@ -1,8 +1,11 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Req } from '@nestjs/common';
+import { saveSiteSchema } from '@where2open/contracts';
 import type { Request } from 'express';
 import { RateLimit } from '../common/rate-limit.guard.js';
-import { IdentityService } from '../identity/identity.service.js';
-import { readCookie, SESSION_COOKIE } from '../identity/session.guard.js';
+import { parseOrThrow } from '../common/zod.js';
+import { IdentityService, type AuthContext } from '../identity/identity.service.js';
+import { Auth, Authenticated, readCookie, SESSION_COOKIE } from '../identity/session.guard.js';
+import { SavedService } from './saved.service.js';
 import { AnalysisService } from './analysis.service.js';
 
 @Controller('analyses')
@@ -10,6 +13,7 @@ export class AnalysesController {
   constructor(
     private readonly analyses: AnalysisService,
     private readonly identity: IdentityService,
+    private readonly saved: SavedService,
   ) {}
 
   @Post()
@@ -25,5 +29,30 @@ export class AnalysesController {
     const token = readCookie(req.headers.cookie, SESSION_COOKIE);
     const auth = token ? await this.identity.authenticate(token) : null;
     return this.analyses.get(id, auth?.user.id);
+  }
+
+  @Get(':id/catchments')
+  @Authenticated()
+  async catchments(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return { items: await this.analyses.catchments(id, auth.user.id) };
+  }
+
+  @Get(':id/saved')
+  @Authenticated()
+  savedState(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return this.saved.get(auth.user.id, id);
+  }
+
+  @Put(':id/save')
+  @Authenticated()
+  save(@Auth() auth: AuthContext, @Param('id') id: string, @Body() body: unknown) {
+    return this.saved.save(auth.user.id, id, parseOrThrow(saveSiteSchema, body ?? {}).note);
+  }
+
+  @Delete(':id/save')
+  @Authenticated()
+  @HttpCode(204)
+  async unsave(@Auth() auth: AuthContext, @Param('id') id: string) {
+    await this.saved.remove(auth.user.id, id);
   }
 }

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main, Theary]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types and unit tests
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://placeholder:placeholder@127.0.0.1:5432/placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @where2open/api db:generate
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  database:
+    name: Database specs (empty database, no loaded city data)
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: where2open
+          POSTGRES_PASSWORD: where2open_ci
+          POSTGRES_DB: where2open
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U where2open"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://where2open:where2open_ci@127.0.0.1:5433/where2open
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @where2open/scoring build && pnpm --filter @where2open/contracts build
+      - run: pnpm --filter @where2open/api db:generate
+      - run: pnpm --filter @where2open/api exec prisma migrate deploy
+      - run: pnpm --filter @where2open/api db:seed
+      - name: Specs that do not need loaded city data
+        run: pnpm --filter @where2open/api test:db -- identity billing admin account security
