@@ -1,10 +1,10 @@
 'use client';
 
-import { MAX_COMPARE } from '@where2open/contracts';
+import { DEFAULT_MAX_COMPARE } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from '../../i18n/navigation';
-import { useAnalysis } from '../../lib/queries';
+import { useAnalysis, useSubscription } from '../../lib/queries';
 
 const STORAGE_KEY = 'w2o-compare';
 
@@ -12,6 +12,7 @@ interface CompareValue {
   ids: string[];
   has: (id: string) => boolean;
   full: boolean;
+  max: number;
   toggle: (id: string) => void;
   remove: (id: string) => void;
   clear: () => void;
@@ -22,6 +23,7 @@ const CompareContext = createContext<CompareValue | null>(null);
 /** The sites picked for comparison. They follow the user between pages and last for the browser tab. */
 export function CompareProvider({ children }: { children: ReactNode }) {
   const [ids, setIds] = useState<string[]>([]);
+  const MAX_COMPARE = useSubscription().data?.plan.compareLimit ?? DEFAULT_MAX_COMPARE;
 
   useEffect(() => {
     try {
@@ -30,7 +32,7 @@ export function CompareProvider({ children }: { children: ReactNode }) {
     } catch {
       setIds([]);
     }
-  }, []);
+  }, [MAX_COMPARE]);
 
   const save = useCallback((next: string[]) => {
     setIds(next);
@@ -46,12 +48,13 @@ export function CompareProvider({ children }: { children: ReactNode }) {
       ids,
       has: (id) => ids.includes(id),
       full: ids.length >= MAX_COMPARE,
+      max: MAX_COMPARE,
       toggle: (id) =>
         save(ids.includes(id) ? ids.filter((x) => x !== id) : ids.length < MAX_COMPARE ? [...ids, id] : ids),
       remove: (id) => save(ids.filter((x) => x !== id)),
       clear: () => save([]),
     }),
-    [ids, save],
+    [ids, save, MAX_COMPARE],
   );
   return <CompareContext.Provider value={value}>{children}</CompareContext.Provider>;
 }
@@ -85,7 +88,7 @@ function Chip({ id }: { id: string }) {
 /** A bar at the bottom of the app that shows the picked sites and opens the comparison. */
 export default function CompareTray() {
   const t = useTranslations('Compare.tray');
-  const { ids, clear } = useCompare();
+  const { ids, clear, max } = useCompare();
   if (ids.length === 0) return null;
   const ready = ids.length >= 2;
   return (
@@ -93,7 +96,7 @@ export default function CompareTray() {
       aria-label={t('label')}
       className="fixed bottom-3 left-1/2 z-[1500] flex w-[min(96vw,760px)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-brand bg-white p-3 shadow-lg"
     >
-      <p className="font-semibold">{t('count', { count: ids.length, max: MAX_COMPARE })}</p>
+      <p className="font-semibold">{t('count', { count: ids.length, max })}</p>
       <ul className="flex flex-wrap gap-2">
         {ids.map((id) => (
           <Chip key={id} id={id} />

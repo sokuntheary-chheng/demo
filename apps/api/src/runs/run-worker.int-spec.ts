@@ -235,7 +235,7 @@ describe('analysis runs: queue, worker, quota and notifications', () => {
     for (const unit of held) await entitlements.release(unit);
   });
 
-  it('warns once at 80% and once at 100% of the monthly quota', async () => {
+  it('warns once at 70% and once at 100% of the monthly quota', async () => {
     const notify = (app.get(RunWorker) as unknown as { quotaNotices: (userId: string) => Promise<void> }).quotaNotices.bind(worker);
     const units: string[] = [];
     for (let i = 0; i < 4; i++) units.push(await entitlements.reserve(ids.b));
@@ -244,8 +244,8 @@ describe('analysis runs: queue, worker, quota and notifications', () => {
     units.push(await entitlements.reserve(ids.b));
     await notify(ids.b);
     await notify(ids.b);
-    const types = (await prisma.notification.findMany({ where: { userId: ids.b, type: { in: ['quota_80', 'quota_100'] } } })).map((n) => n.type).sort();
-    expect(types).toEqual(['quota_100', 'quota_80']);
+    const types = (await prisma.notification.findMany({ where: { userId: ids.b, type: { in: ['quota_70', 'quota_90', 'quota_100'] } } })).map((n) => n.type).sort();
+    expect(types).toEqual(['quota_100', 'quota_70']);
     for (const unit of units) await entitlements.release(unit);
   });
 

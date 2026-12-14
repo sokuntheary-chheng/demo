@@ -53,10 +53,10 @@ describe('billing and quotas', () => {
     await app.close();
   });
 
-  it('lists plans publicly without prices', async () => {
+  it('lists plans publicly with no invented prices', async () => {
     const res = await api().get('/plans').expect(200);
     expect(res.body.items.map((p: { code: string }) => p.code)).toEqual(['free', 'business', 'enterprise']);
-    expect(JSON.stringify(res.body)).not.toMatch(/price|usd|\$/i);
+    for (const plan of res.body.items) expect(plan).toMatchObject({ monthlyPrice: null, yearlyPrice: null, yearly: null });
   });
 
   it('puts every new account on Free with an empty meter', async () => {
@@ -96,9 +96,10 @@ describe('billing and quotas', () => {
   });
 
   it('runs the upgrade request from request to approval', async () => {
-    const created = await api().post('/me/upgrade-requests').set('Cookie', cookies.a).send({ planCode: 'business', message: 'More sites' }).expect(201);
-    await api().post('/me/upgrade-requests').set('Cookie', cookies.a).send({ planCode: 'business' }).expect(409);
-    await api().post('/me/upgrade-requests').set('Cookie', cookies.a).send({ planCode: 'free' }).expect(422);
+    const created = await api().post('/me/upgrade-requests').set('Cookie', cookies.a).send({ planCode: 'business', billingPeriod: 'monthly', message: 'More sites' }).expect(201);
+    await api().post('/me/upgrade-requests').set('Cookie', cookies.a).send({ planCode: 'business', billingPeriod: 'monthly' }).expect(409);
+    await api().post('/me/upgrade-requests').set('Cookie', cookies.a).send({ planCode: 'business' }).expect(422);
+    await api().post('/me/upgrade-requests').set('Cookie', cookies.a).send({ planCode: 'nope' }).expect(422);
     await api().delete(`/me/upgrade-requests/${created.body.id}`).set('Cookie', cookies.c).expect(404);
 
     const queue = await api().get('/admin/upgrade-requests').set('Cookie', cookies.admin).expect(200);
@@ -106,16 +107,22 @@ describe('billing and quotas', () => {
     expect(entry).toMatchObject({ planCode: 'business', currentPlanCode: 'free', user: { email: email('a') } });
 
     const soon = new Date(Date.now() + 30 * 86_400_000).toISOString();
-    await api().post(`/admin/upgrade-requests/${created.body.id}/approve`).set('Cookie', cookies.a).send({ expiresAt: soon }).expect(403);
-    await api().post(`/admin/upgrade-requests/${created.body.id}/approve`).set('Cookie', cookies.admin).send({ expiresAt: '2020-01-01' }).expect(422);
-    await api().post(`/admin/upgrade-requests/${created.body.id}/approve`).set('Cookie', cookies.admin).send({ expiresAt: soon, note: 'Paid by transfer' }).expect(204);
-    await api().post(`/admin/upgrade-requests/${created.body.id}/approve`).set('Cookie', cookies.admin).send({ expiresAt: soon }).expect(409);
+    const id = created.body.id;
+    await api().post(`/admin/upgrade-requests/${id}/approve`).set('Cookie', cookies.a).send({}).expect(403);
+    await api().post(`/admin/upgrade-requests/${id}/approve`).set('Cookie', cookies.admin).send({}).expect(422);
+    await api().post(`/admin/upgrade-requests/${id}/approve`).set('Cookie', cookies.admin).send({ agreedPrice: 10, currency: 'USD', note: 'Agreed by phone' }).expect(204);
+    await api().post(`/admin/upgrade-requests/${id}/approve`).set('Cookie', cookies.admin).send({ agreedPrice: 10, currency: 'USD' }).expect(409);
+    const approved = await api().get('/me/subscription').set('Cookie', cookies.a).expect(200);
+    expect(approved.body.plan.code).toBe('free');
+    await api().post(`/admin/upgrade-requests/${id}/activate`).set('Cookie', cookies.admin).send({ expiresAt: soon }).expect(409);
+    await api().post(`/admin/upgrade-requests/${id}/activate`).set('Cookie', cookies.admin).send({ expiresAt: soon, waivePayment: true, note: 'Paid by transfer' }).expect(204);
+    await api().post(`/admin/upgrade-requests/${id}/activate`).set('Cookie', cookies.admin).send({ expiresAt: soon, waivePayment: true, note: 'again' }).expect(409);
 
     const after = await api().get('/me/subscription').set('Cookie', cookies.a).expect(200);
     expect(after.body.plan.code).toBe('business');
     expect(after.body.usage).toMatchObject({ quota: 100, remaining: 95 });
     expect(after.body.pendingRequest).toBeNull();
-    const events = await prisma.subscriptionEvent.findMany({ where: { userId: ids.a, type: 'upgrade_approved' } });
+    const events = await prisma.subscriptionEvent.findMany({ where: { userId: ids.a, type: 'activated' } });
     expect(events).toHaveLength(1);
     expect(events[0].actorId).toBe(ids.admin);
   });
@@ -130,14 +137,14 @@ describe('billing and quotas', () => {
   });
 
   it('rejects with a note and lets the user cancel a pending request', async () => {
-    const created = await api().post('/me/upgrade-requests').set('Cookie', cookies.c).send({ planCode: 'enterprise' }).expect(201);
+    const created = await api().post('/me/upgrade-requests').set('Cookie', cookies.c).send({ type: 'enterprise_quote', planCode: 'enterprise', requirements: 'Ten users, own data' }).expect(201);
     await api().post(`/admin/upgrade-requests/${created.body.id}/reject`).set('Cookie', cookies.admin).send({}).expect(422);
     await api().post(`/admin/upgrade-requests/${created.body.id}/reject`).set('Cookie', cookies.admin).send({ note: 'Please contact us first' }).expect(204);
     const view = await api().get('/me/subscription').set('Cookie', cookies.c).expect(200);
     expect(view.body.requests[0]).toMatchObject({ status: 'rejected', decisionNote: 'Please contact us first' });
     expect(view.body.plan.code).toBe('free');
 
-    const again = await api().post('/me/upgrade-requests').set('Cookie', cookies.c).send({ planCode: 'business' }).expect(201);
+    const again = await api().post('/me/upgrade-requests').set('Cookie', cookies.c).send({ planCode: 'business', billingPeriod: 'yearly' }).expect(201);
     await api().delete(`/me/upgrade-requests/${again.body.id}`).set('Cookie', cookies.c).expect(204);
   });
 });

@@ -7,6 +7,8 @@ import AuditTab from '../admin/AuditTab';
 import JobsTab from '../admin/JobsTab';
 import OverviewTab from '../admin/OverviewTab';
 import PlansTab from '../admin/PlansTab';
+import PricingTab from '../admin/PricingTab';
+import SubscriptionsTab from '../admin/SubscriptionsTab';
 import SupportTab from '../admin/SupportTab';
 import UpgradesTab from '../admin/UpgradesTab';
 import UsersTab from '../admin/UsersTab';
@@ -18,6 +20,8 @@ const TABS = [
   { id: 'overview', Panel: OverviewTab },
   { id: 'users', Panel: UsersTab },
   { id: 'upgrades', Panel: UpgradesTab },
+  { id: 'subscriptions', Panel: SubscriptionsTab },
+  { id: 'pricing', Panel: PricingTab },
   { id: 'plans', Panel: PlansTab },
   { id: 'jobs', Panel: JobsTab },
   { id: 'support', Panel: SupportTab },

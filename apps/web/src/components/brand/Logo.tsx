@@ -7,7 +7,7 @@ export function LogoMark({ className = 'h-9 w-auto' }: { className?: string }) {
   return (
     <svg
       className={className}
-      viewBox="0 0 180 135"
+      viewBox="2 -20.5 176 176"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -24,6 +24,7 @@ export function LogoMark({ className = 'h-9 w-auto' }: { className?: string }) {
           <stop offset="100%" stopColor="#0E4F8A" />
         </linearGradient>
       </defs>
+      <circle cx="90" cy="67.5" r="88" fill="#FFFFFF" />
       <g stroke={`url(#${mesh})`} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="20,28 54,116 90,82 126,116 160,28" />
         <polyline points="20,28 46,66 54,116" />

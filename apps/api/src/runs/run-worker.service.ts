@@ -359,17 +359,14 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
     await this.notifications.create(run.userId, 'run_cancelled', { name: run.name }, { runId });
   }
 
-  /** One notice at 80% and one at 100% of the monthly quota, each only once per month. */
+  /** One notice each at 70%, 90% and 100% of the monthly quota, each only once per usage period. */
   private async quotaNotices(userId: string): Promise<void> {
     const entitlement = await this.entitlements.entitlementFor(userId);
     const quota = entitlement.plan.monthlyAnalysisQuota;
     if (quota === null) return;
     const usage = await this.entitlements.usage(userId, quota);
-    const period = usage.periodStart.slice(0, 7);
-    if (usage.used >= quota) {
-      await this.notifications.create(userId, 'quota_100', { used: usage.used, quota }, { dedupeKey: `quota_100:${period}` });
-    } else if (usage.used >= Math.ceil(quota * 0.8)) {
-      await this.notifications.create(userId, 'quota_80', { used: usage.used, quota }, { dedupeKey: `quota_80:${period}` });
-    }
+    const period = usage.periodStart;
+    const type = usage.state === 'exhausted' ? 'quota_100' : usage.state === 'critical' ? 'quota_90' : usage.state === 'high' ? 'quota_70' : null;
+    if (type) await this.notifications.create(userId, type, { used: usage.used, quota }, { dedupeKey: `${type}:${period}` });
   }
 }

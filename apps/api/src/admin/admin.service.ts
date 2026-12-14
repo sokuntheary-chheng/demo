@@ -212,24 +212,13 @@ export class AdminService {
     }));
   }
 
-  async setPlanQuota(actor: AdminActor, code: string, quota: number | null): Promise<void> {
-    const plan = await this.prisma.plan.findUnique({ where: { code } });
-    if (!plan) throw new ApiError(404, 'plan_not_found', 'Plan not found.');
-    await this.prisma.plan.update({ where: { id: plan.id }, data: { monthlyAnalysisQuota: quota } });
-    await this.audit.record(actor, {
-      action: 'plan.quota_changed',
-      targetType: 'plan',
-      targetId: code,
-      details: { from: plan.monthlyAnalysisQuota, to: quota },
-    });
-  }
 
   /** Analyses used this month against each user's plan quota, busiest first. */
   async usage(limit = 50): Promise<AdminUsageRow[]> {
     const start = periodOf(new Date()).start;
     const grouped = await this.prisma.usageRecord.groupBy({
       by: ['userId'],
-      where: { kind: ANALYSIS_KIND, periodStart: start, status: { in: ['reserved', 'committed'] } },
+      where: { kind: ANALYSIS_KIND, createdAt: { gte: start, lt: periodOf(new Date()).end }, status: { in: ['reserved', 'committed'] } },
       _count: { _all: true },
       orderBy: { _count: { userId: 'desc' } },
       take: limit,

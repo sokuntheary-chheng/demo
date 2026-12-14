@@ -111,7 +111,7 @@ describe('POST /analyses against PostGIS', () => {
     await request(app.getHttpServer()).get('/layers/popgrid?bbox=100,0,110,20').expect(422);
     await request(app.getHttpServer()).get('/layers/nope').expect(404);
     const datasets = await request(app.getHttpServer()).get('/datasets').expect(200);
-    expect(datasets.body.items.map((d: { dataset: string }) => d.dataset).sort()).toEqual(['khan_boundaries', 'major_roads', 'places', 'population_grid_2020']);
+    expect(datasets.body.items.map((d: { dataset: string }) => d.dataset).sort()).toEqual(['khan_boundaries', 'major_roads', 'osm_water', 'places', 'population_grid_2020']);
     const types = await request(app.getHttpServer()).get('/business-types').expect(200);
     expect(types.body.items.map((t: { id: string }) => t.id)).toEqual(['specialty-cafe']);
   });

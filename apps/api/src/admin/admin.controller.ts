@@ -1,9 +1,8 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import {
   analysisIdSchema,
   setUserActiveSchema,
   setUserRoleSchema,
-  updatePlanQuotaSchema,
   USER_ROLES,
 } from '@where2open/contracts';
 import { z } from 'zod';
@@ -29,7 +28,6 @@ const auditQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(100),
 });
 
-const planCodeSchema = z.string().trim().min(1).max(40);
 
 @Controller('admin')
 export class AdminController {
@@ -76,14 +74,6 @@ export class AdminController {
   @Authenticated('admin', 'super_admin')
   async plans() {
     return { items: await this.admin.plans() };
-  }
-
-  @Put('plans/:code/quota')
-  @Authenticated('super_admin')
-  @HttpCode(204)
-  async setQuota(@Auth() auth: AuthContext, @Param('code') code: string, @Body() body: unknown) {
-    const { monthlyAnalysisQuota } = parseOrThrow(updatePlanQuotaSchema, body);
-    await this.admin.setPlanQuota(auth.user, parseOrThrow(planCodeSchema, code), monthlyAnalysisQuota);
   }
 
   @Get('usage')

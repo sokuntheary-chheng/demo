@@ -60,13 +60,28 @@ await page.route('**/api/me', (r) =>
     ? r.fulfill(json({ user }))
     : r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: { code: 'unauthenticated', message: 'Sign in to continue.' } }) }),
 );
+const freePlan = { code: 'free', name: 'Free', description: null, monthlyAnalysisQuota: 5, maxCompareSites: null, compareLimit: 3, monthlyPrice: null, yearlyPrice: null, currency: null, customPricing: false, yearly: null, graceDays: 0, features: ['analyses_limited', 'map_and_scores'], requestable: false };
+const paidPlan = (code, name, quota, features, monthly, yearly) => ({ ...freePlan, code, name, monthlyAnalysisQuota: quota, features, requestable: true, monthlyPrice: monthly, yearlyPrice: yearly, currency: monthly === null ? null : 'USD', yearly: monthly !== null && yearly < monthly * 12 ? { effectiveMonthly: yearly / 12, annualSavings: monthly * 12 - yearly, discountPercent: Math.round(((monthly * 12 - yearly) / (monthly * 12)) * 1000) / 10 } : null });
+await page.route('**/api/plans', (r) => r.fulfill(json({ items: [freePlan, paidPlan('business', 'Business', 100, ['analyses_larger'], 10, 96), paidPlan('enterprise', 'Enterprise', null, ['custom_quota'], null, null)] })));
+await page.route('**/api/me/subscription/history', (r) => r.fulfill(json({ items: [] })));
+await page.route('**/api/me/payments', (r) => r.fulfill(json({ items: [] })));
 await page.route('**/api/me/subscription', (r) =>
   r.fulfill(
     json({
-      plan: { code: 'free', name: 'Free', monthlyAnalysisQuota: 5, features: ['analyses_limited', 'map_and_scores'], requestable: false },
+      plan: freePlan,
       status: 'active',
+      startsAt: '2026-12-01T00:00:00.000Z',
       expiresAt: null,
-      usage: { used: 2, quota: 5, remaining: 3, periodStart: '2026-12-01T00:00:00.000Z', periodEnd: '2027-01-01T00:00:00.000Z' },
+      renewalDate: null,
+      billingPeriod: null,
+      agreedPrice: null,
+      currency: null,
+      paymentStatus: 'not_applicable',
+      cancelAtPeriodEnd: false,
+      inGrace: false,
+      graceEndsAt: null,
+      lapsed: null,
+      usage: { used: 2, quota: 5, remaining: 3, percent: 40, state: 'normal', periodStart: '2026-11-30T17:00:00.000Z', periodEnd: '2026-12-31T17:00:00.000Z' },
       pendingRequest: null,
       requests: [],
     }),
@@ -118,7 +133,18 @@ await step('subscription page shows the plan meter and the admin page refuses a 
   await page.goto(WEB_URL + '/subscription');
   await page.getByRole('heading', { name: 'Current plan: Free' }).waitFor();
   await page.getByRole('meter', { name: 'Analyses used this month' }).waitFor();
+  await page.getByText('2 of 5 analyses used (40%)').waitFor();
+  await page.getByText('3 remaining').waitFor();
   await page.getByText('Concept: there is no online payment in this version.').first().waitFor();
+  const billing = page.getByRole('group', { name: 'Billing period' });
+  await billing.getByRole('button', { name: /^Yearly/ }).click();
+  await page.getByText('$96.00').waitFor();
+  await page.getByText('You save $24.00 a year (20%).').waitFor();
+  await billing.getByRole('button', { name: /^Monthly/ }).click();
+  await page.getByText('Custom quotation').waitFor();
+  await page.getByRole('table').getByRole('columnheader', { name: /Free/ }).waitFor();
+  await page.getByRole('button', { name: 'What is the difference between monthly and yearly billing?' }).click();
+  await page.getByText(/billed once for the year/).waitFor();
   await page.goto(WEB_URL + '/admin');
   await page.getByRole('alert').filter({ hasText: 'You do not have access to this page.' }).waitFor();
 });
@@ -155,7 +181,7 @@ await step('admin console: sections, user management limits by role, support inb
       }),
     ),
   );
-  await page.route('**/api/admin/upgrade-requests?**', (r) => r.fulfill(json({ items: [] })));
+  await page.route('**/api/admin/upgrade-requests?**', (r) => r.fulfill(json({ items: [], total: 0, page: 1, pageSize: 10 })));
   await page.route('**/api/admin/support?**', (r) =>
     r.fulfill(
       json({
@@ -192,7 +218,7 @@ await step('admin console: sections, user management limits by role, support inb
     await page.goto(WEB_URL + '/admin');
     await page.getByRole('heading', { name: 'Admin', exact: true }).waitFor();
     await page.getByText('11 active, 1 suspended, 2 new this week').waitFor();
-    for (const name of ['Overview', 'Users', 'Upgrade requests', 'Plans and usage', 'Jobs', 'Support inbox', 'Audit log'])
+    for (const name of ['Overview', 'Users', 'Requests', 'Subscriptions', 'Plan pricing', 'Plans and usage', 'Jobs', 'Support inbox', 'Audit log'])
       await page.getByRole('tab', { name }).waitFor();
 
     await page.getByRole('tab', { name: 'Users' }).click();

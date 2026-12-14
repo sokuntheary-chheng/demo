@@ -1,13 +1,14 @@
 'use client';
 
 import type { NotificationView } from '@where2open/contracts';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '../../i18n/navigation';
 import { useMarkRead, useNotifications } from '../../lib/queries';
 import { EmptyState, ErrorBox, Spinner } from '../ui';
 
 function Item({ n }: { n: NotificationView }) {
   const t = useTranslations('Notifications');
+  const locale = useLocale();
   const mark = useMarkRead();
   const name = typeof n.data.name === 'string' ? n.data.name : '';
   const body = t(`types.${n.type}`, {
@@ -15,7 +16,11 @@ function Item({ n }: { n: NotificationView }) {
     score: typeof n.data.bestScore === 'number' ? Math.round(n.data.bestScore) : 0,
     used: Number(n.data.used ?? 0),
     quota: Number(n.data.quota ?? 0),
+    plan: typeof n.data.plan === 'string' ? n.data.plan : '',
+    date: typeof n.data.date === 'string' ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'Asia/Phnom_Penh' }).format(new Date(n.data.date)) : '',
   });
+  const billing = n.type.startsWith('sub_') || n.type.startsWith('quota_');
+  const target = n.type === 'sub_activated' || n.type === 'sub_suspended' || n.type === 'sub_expired' || n.type === 'sub_renewal_approaching' || n.type === 'sub_expiring_soon' || n.type === 'sub_grace' || n.type.startsWith('quota_') ? '#current' : '#requests';
   return (
     <li
       className={`flex flex-wrap items-start justify-between gap-3 rounded-lg border p-3 ${n.read ? 'border-line bg-white' : 'border-brand bg-brand-soft'}`}
@@ -27,6 +32,11 @@ function Item({ n }: { n: NotificationView }) {
       <div className="flex items-center gap-3">
         {n.runId && (
           <Link href={`/analyses/${n.runId}`} className="font-semibold text-brand">
+            {t('open')}
+          </Link>
+        )}
+        {billing && (
+          <Link href={`/subscription${target}`} className="font-semibold text-brand">
             {t('open')}
           </Link>
         )}
