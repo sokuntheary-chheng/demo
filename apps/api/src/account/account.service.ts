@@ -42,7 +42,14 @@ export class AccountService {
       await Promise.all([
         this.prisma.userPreference.findUnique({
           where: { userId },
-          select: { language: true, defaultRadiusM: true, mapPreferences: true },
+          select: {
+            language: true,
+            timezone: true,
+            dateFormat: true,
+            defaultRadiusM: true,
+            mapPreferences: true,
+            notificationPreferences: true,
+          },
         }),
         this.prisma.subscription.findMany({
           where: { userId },

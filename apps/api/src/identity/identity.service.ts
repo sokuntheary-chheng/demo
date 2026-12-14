@@ -1,6 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { OnboardingRequest, SessionUser, UserRole } from '@where2open/contracts';
+import {
+  DATE_FORMATS,
+  DEFAULT_TIMEZONE,
+  type DateFormat,
+  type OnboardingRequest,
+  type PendingEmailChange,
+  type SecurityEventType,
+  type SecurityEventView,
+  type SessionUser,
+  type UserRole,
+} from '@where2open/contracts';
 import { ApiError } from '../common/api-error.js';
 import { positiveInt } from '../common/env.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -47,8 +57,14 @@ function toSessionUser(row: UserRow): SessionUser {
     emailVerified: row.emailVerifiedAt !== null,
     onboarded: row.onboardedAt !== null,
     language: row.preferences?.language === 'km' ? 'km' : 'en',
+    timezone: row.preferences?.timezone ?? DEFAULT_TIMEZONE,
+    dateFormat: (DATE_FORMATS as readonly string[]).includes(row.preferences?.dateFormat ?? '')
+      ? (row.preferences?.dateFormat as DateFormat)
+      : 'dmy',
   };
 }
+
+const SECURITY_EVENT_RETENTION_MS = 180 * DAY_MS;
 
 @Injectable()
 export class IdentityService {
@@ -132,6 +148,7 @@ export class IdentityService {
             ? { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MS) }
             : { failedLogins: failed },
       });
+      await this.recordSecurityEvent(user.id, 'login_failed', client.ip);
       throw invalidCredentials();
     }
     if (!user.emailVerifiedAt) {
@@ -150,7 +167,30 @@ export class IdentityService {
         expiresAt: new Date(Date.now() + this.sessionTtlMs),
       },
     });
+    await this.recordSecurityEvent(user.id, 'login', client.ip);
     return { token, user: toSessionUser(user) };
+  }
+
+  /** Only events the backend really observed are stored. Old rows are trimmed on write, so the table stays small. */
+  private async recordSecurityEvent(userId: string, type: SecurityEventType, ip?: string | null): Promise<void> {
+    await this.prisma.securityEvent.create({ data: { userId, type, ip: ip?.slice(0, 64) ?? null } });
+    await this.prisma.securityEvent.deleteMany({
+      where: { userId, createdAt: { lt: new Date(Date.now() - SECURITY_EVENT_RETENTION_MS) } },
+    });
+  }
+
+  async securityActivity(auth: AuthContext): Promise<SecurityEventView[]> {
+    const rows = await this.prisma.securityEvent.findMany({
+      where: { userId: auth.user.id },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      type: r.type as SecurityEventType,
+      ip: r.ip,
+      createdAt: r.createdAt.toISOString(),
+    }));
   }
 
   async authenticate(token: string): Promise<AuthContext | null> {
@@ -211,15 +251,19 @@ export class IdentityService {
         data: { revokedAt: new Date() },
       }),
     ]);
+    await this.recordSecurityEvent(row.userId, 'password_reset');
   }
 
-  async changePassword(auth: AuthContext, currentPassword: string, newPassword: string): Promise<void> {
+  async changePassword(auth: AuthContext, currentPassword: string, newPassword: string, ip?: string): Promise<void> {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: auth.user.id },
       select: { passwordHash: true },
     });
     if (!user.passwordHash || !(await verifyPassword(currentPassword, user.passwordHash))) {
       throw new ApiError(403, 'wrong_password', 'The current password is not correct.');
+    }
+    if (await verifyPassword(newPassword, user.passwordHash)) {
+      throw new ApiError(422, 'password_reused', 'Choose a password that is different from the current one.');
     }
     const passwordHash = await hashPassword(newPassword);
     await this.prisma.$transaction([
@@ -229,6 +273,7 @@ export class IdentityService {
         data: { revokedAt: new Date() },
       }),
     ]);
+    await this.recordSecurityEvent(auth.user.id, 'password_changed', ip);
   }
 
   /** Answers the same way whether or not the new address is already taken, so it cannot be used to probe for accounts. */
@@ -252,19 +297,18 @@ export class IdentityService {
       });
       return;
     }
+    await this.issueEmailChange(auth.user.id, newEmail);
+    await this.recordSecurityEvent(auth.user.id, 'email_change_requested');
+  }
+
+  private async issueEmailChange(userId: string, newEmail: string): Promise<void> {
     await this.prisma.emailToken.updateMany({
-      where: { userId: auth.user.id, purpose: 'change_email', usedAt: null },
+      where: { userId, purpose: 'change_email', usedAt: null },
       data: { usedAt: new Date() },
     });
     const { token, hash } = issueToken();
     await this.prisma.emailToken.create({
-      data: {
-        userId: auth.user.id,
-        purpose: 'change_email',
-        tokenHash: hash,
-        newEmail,
-        expiresAt: new Date(Date.now() + RESET_TTL_MS),
-      },
+      data: { userId, purpose: 'change_email', tokenHash: hash, newEmail, expiresAt: new Date(Date.now() + RESET_TTL_MS) },
     });
     await this.mailer.send({
       to: newEmail,
@@ -272,6 +316,33 @@ export class IdentityService {
       body: 'Confirm this address to use it for your Where2Open account. The link works for one hour.',
       link: `${this.webBase}/confirm-email-change?token=${token}`,
     });
+  }
+
+  /** The newest unused, unexpired change request. Expired or used rows are not reported as pending. */
+  async pendingEmailChange(auth: AuthContext): Promise<PendingEmailChange | null> {
+    const row = await this.prisma.emailToken.findFirst({
+      where: { userId: auth.user.id, purpose: 'change_email', usedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: 'desc' },
+      select: { newEmail: true, expiresAt: true },
+    });
+    return row?.newEmail ? { newEmail: row.newEmail, expiresAt: row.expiresAt.toISOString() } : null;
+  }
+
+  async resendEmailChange(auth: AuthContext): Promise<void> {
+    this.requireEmail();
+    const pending = await this.pendingEmailChange(auth);
+    if (!pending) throw new ApiError(404, 'no_pending_change', 'There is no pending email change.');
+    const taken = await this.prisma.user.findUnique({ where: { email: pending.newEmail }, select: { id: true } });
+    if (taken) throw new ApiError(409, 'email_taken', 'This address is already in use.');
+    await this.issueEmailChange(auth.user.id, pending.newEmail);
+  }
+
+  async cancelEmailChange(auth: AuthContext): Promise<void> {
+    const result = await this.prisma.emailToken.updateMany({
+      where: { userId: auth.user.id, purpose: 'change_email', usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    if (result.count > 0) await this.recordSecurityEvent(auth.user.id, 'email_change_cancelled');
   }
 
   async confirmEmailChange(token: string): Promise<void> {
@@ -289,6 +360,7 @@ export class IdentityService {
       }
       throw e;
     }
+    await this.recordSecurityEvent(row.userId, 'email_changed');
     await this.mailer.send({
       to: previous.email,
       subject: 'Where2Open: your email was changed',
@@ -319,6 +391,17 @@ export class IdentityService {
       data: { revokedAt: new Date() },
     });
     if (result.count === 0) throw new ApiError(404, 'session_not_found', 'Session not found.');
+    await this.recordSecurityEvent(auth.user.id, 'session_revoked');
+  }
+
+  /** Keeps the session making the request. Returns how many other sessions were signed out. */
+  async revokeOtherSessions(auth: AuthContext): Promise<number> {
+    const result = await this.prisma.session.updateMany({
+      where: { userId: auth.user.id, revokedAt: null, id: { not: auth.sessionId } },
+      data: { revokedAt: new Date() },
+    });
+    if (result.count > 0) await this.recordSecurityEvent(auth.user.id, 'other_sessions_revoked');
+    return result.count;
   }
 
   async completeOnboarding(auth: AuthContext, input: OnboardingRequest): Promise<SessionUser> {
@@ -337,15 +420,43 @@ export class IdentityService {
     return this.refresh(auth.user.id);
   }
 
-  async updateProfile(auth: AuthContext, input: { fullName: string; language?: 'en' | 'km' }): Promise<SessionUser> {
-    await this.prisma.user.update({ where: { id: auth.user.id }, data: { fullName: input.fullName } });
-    if (input.language) {
-      await this.prisma.userPreference.upsert({
-        where: { userId: auth.user.id },
-        create: { userId: auth.user.id, language: input.language },
-        update: { language: input.language },
-      });
-    }
+  async updateProfile(
+    auth: AuthContext,
+    input: { fullName: string; language?: 'en' | 'km'; timezone?: string },
+  ): Promise<SessionUser> {
+    const preferences = {
+      ...(input.language ? { language: input.language } : {}),
+      ...(input.timezone ? { timezone: input.timezone } : {}),
+    };
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: auth.user.id }, data: { fullName: input.fullName } }),
+      ...(Object.keys(preferences).length
+        ? [
+            this.prisma.userPreference.upsert({
+              where: { userId: auth.user.id },
+              create: { userId: auth.user.id, ...preferences },
+              update: preferences,
+            }),
+          ]
+        : []),
+    ]);
+    return this.refresh(auth.user.id);
+  }
+
+  /** Display preferences only. They never change stored timestamps, billing dates or quota periods. */
+  async updatePreferences(
+    auth: AuthContext,
+    input: { dateFormat?: DateFormat; timezone?: string },
+  ): Promise<SessionUser> {
+    const data = {
+      ...(input.dateFormat ? { dateFormat: input.dateFormat } : {}),
+      ...(input.timezone ? { timezone: input.timezone } : {}),
+    };
+    await this.prisma.userPreference.upsert({
+      where: { userId: auth.user.id },
+      create: { userId: auth.user.id, ...data },
+      update: data,
+    });
     return this.refresh(auth.user.id);
   }
 

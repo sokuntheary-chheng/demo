@@ -1,4 +1,8 @@
 import type {
+  DateFormat,
+  NotificationPreferences,
+  PendingEmailChange,
+  SecurityEventView,
   AdminJobRow,
   AdminOverview,
   AdminPlanRow,
@@ -168,8 +172,13 @@ export const authApi = {
     request<{ status: string }>('/auth/reset-password', { method: 'POST', body: { token, password } }),
   onboarding: (body: { language: 'en' | 'km'; businessInterests: string[] }) =>
     request<{ user: SessionUser }>('/me/onboarding', { method: 'POST', body }).then((r) => r.user),
-  updateProfile: (body: { fullName: string; language?: 'en' | 'km' }) =>
+  updateProfile: (body: { fullName: string; language?: 'en' | 'km'; timezone?: string }) =>
     request<{ user: SessionUser }>('/me/profile', { method: 'PUT', body }).then((r) => r.user),
+  updatePreferences: (body: { dateFormat?: DateFormat; timezone?: string }) =>
+    request<{ user: SessionUser }>('/me/preferences', { method: 'PUT', body }).then((r) => r.user),
+  securityActivity: () =>
+    request<{ items: SecurityEventView[] }>('/me/security-activity').then((r) => r.items),
+  revokeOtherSessions: () => request<{ revoked: number }>('/me/sessions/revoke-others', { method: 'POST' }),
   changePassword: (body: { currentPassword: string; newPassword: string }) =>
     request<null>('/me/password', { method: 'POST', body }),
   sessions: () => request<{ items: SessionItem[] }>('/me/sessions').then((r) => r.items),
@@ -417,6 +426,16 @@ export const supportApi = {
 export const accountApi = {
   requestEmailChange: (body: { newEmail: string; password: string }) =>
     request<{ status: string }>('/me/email-change', { method: 'POST', body }),
+  pendingEmailChange: () =>
+    request<{ pending: PendingEmailChange | null }>('/me/email-change').then((r) => r.pending),
+  resendEmailChange: () => request<{ status: string }>('/me/email-change/resend', { method: 'POST' }),
+  cancelEmailChange: () => request<null>('/me/email-change', { method: 'DELETE' }),
+  notificationPreferences: () =>
+    request<{ preferences: NotificationPreferences }>('/me/notifications/preferences').then((r) => r.preferences),
+  saveNotificationPreferences: (body: NotificationPreferences) =>
+    request<{ preferences: NotificationPreferences }>('/me/notifications/preferences', { method: 'PUT', body }).then(
+      (r) => r.preferences,
+    ),
   confirmEmailChange: (token: string) =>
     request<{ status: string }>('/auth/confirm-email-change', { method: 'POST', body: { token } }),
   exportUrl: () => `${apiBase}/me/export`,

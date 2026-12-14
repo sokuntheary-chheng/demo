@@ -8,6 +8,7 @@ import { Suspense, useId, useMemo, useState, type FormEvent } from 'react';
 import { Link } from '../../i18n/navigation';
 import { ApiRequestError, runsApi, supportApi } from '../../lib/api';
 import type { Translate } from '../../lib/format';
+import { useDisplay } from '../../lib/use-display';
 import Icon, { type IconName } from '../shell/Icon';
 import { Badge, ErrorBox, Spinner } from '../ui';
 
@@ -318,6 +319,7 @@ function ContactForm() {
 
 function MyMessages() {
   const t = useTranslations() as Translate;
+  const display = useDisplay();
   const query = useQuery({ queryKey: ['support', 'mine'], queryFn: supportApi.mine });
   const tone = { open: 'neutral', in_progress: 'amber', resolved: 'teal', dismissed: 'neutral' } as const;
   return (
@@ -346,7 +348,7 @@ function MyMessages() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="brand">{t(`Support.kinds.${m.kind}`)}</Badge>
               <Badge tone={tone[m.status]}>{t(`Support.statuses.${m.status}`)}</Badge>
-              <span className="text-xs text-muted">{new Date(m.createdAt).toLocaleDateString()}</span>
+              <span className="text-xs text-muted">{display.date(m.createdAt)}</span>
             </div>
             <p className="mt-1 font-semibold">{m.subject}</p>
             <p className="whitespace-pre-wrap text-muted">{m.message}</p>

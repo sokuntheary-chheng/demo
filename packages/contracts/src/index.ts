@@ -86,10 +86,31 @@ export const onboardingSchema = z.object({
 
 export type OnboardingRequest = z.infer<typeof onboardingSchema>;
 
+export const DEFAULT_TIMEZONE = 'Asia/Phnom_Penh';
+export const DATE_FORMATS = ['dmy', 'mdy', 'ymd'] as const;
+export type DateFormat = (typeof DATE_FORMATS)[number];
+
+/** Accepts any IANA zone the runtime knows, including aliases such as Asia/Phnom_Penh. */
+export function isValidTimezone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const timezoneSchema = z.string().trim().min(1).max(64).refine(isValidTimezone, { message: 'unknown timezone' });
+
 export const updateProfileSchema = z.object({
   fullName: z.string().trim().min(1).max(150),
   language: z.enum(LANGUAGES).optional(),
+  timezone: timezoneSchema.optional(),
 });
+
+export const updatePreferencesSchema = z
+  .object({ dateFormat: z.enum(DATE_FORMATS).optional(), timezone: timezoneSchema.optional() })
+  .refine((v) => v.dateFormat !== undefined || v.timezone !== undefined, { message: 'nothing to update' });
 
 export const USER_ROLES = ['user', 'admin', 'super_admin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
@@ -102,6 +123,8 @@ export interface SessionUser {
   emailVerified: boolean;
   onboarded: boolean;
   language: 'en' | 'km';
+  timezone: string;
+  dateFormat: DateFormat;
 }
 
 export const CURRENCIES = ['USD', 'KHR'] as const;
@@ -633,6 +656,80 @@ export interface NotificationView {
 }
 
 export const markReadSchema = z.object({ ids: z.array(z.string().uuid()).max(100).optional() });
+
+/**
+ * Optional in-app notifications, grouped the way the settings page shows them. A type that is in no group, such as
+ * sub_suspended, is mandatory: it is always delivered because it affects account access.
+ */
+export const NOTIFICATION_GROUPS = {
+  run_done: ['run_done'],
+  run_failed: ['run_failed', 'run_cancelled'],
+  quota_70: ['quota_70'],
+  quota_90: ['quota_90'],
+  quota_100: ['quota_100'],
+  sub_requests: [
+    'sub_request_submitted',
+    'sub_request_under_review',
+    'sub_request_awaiting_payment',
+    'sub_request_approved',
+    'sub_request_rejected',
+  ],
+  sub_payments: ['sub_payment_awaiting_verification', 'sub_payment_verified'],
+  sub_activation: ['sub_activated'],
+  sub_renewal: ['sub_renewal_approaching', 'sub_expiring_soon'],
+  sub_expiry: ['sub_expired', 'sub_grace'],
+} as const satisfies Record<string, readonly NotificationType[]>;
+export type NotificationGroup = keyof typeof NOTIFICATION_GROUPS;
+export const NOTIFICATION_GROUP_KEYS = Object.keys(NOTIFICATION_GROUPS) as NotificationGroup[];
+
+export type NotificationPreferences = Record<NotificationGroup, boolean>;
+
+export function notificationGroupOf(type: NotificationType): NotificationGroup | null {
+  return NOTIFICATION_GROUP_KEYS.find((g) => (NOTIFICATION_GROUPS[g] as readonly string[]).includes(type)) ?? null;
+}
+
+/** Every optional group is on until the person turns it off. Unknown or malformed stored values count as on. */
+export function resolveNotificationPreferences(stored: unknown): NotificationPreferences {
+  const inApp =
+    stored && typeof stored === 'object' && 'inApp' in stored && typeof stored.inApp === 'object' && stored.inApp
+      ? (stored.inApp as Record<string, unknown>)
+      : {};
+  return Object.fromEntries(NOTIFICATION_GROUP_KEYS.map((g) => [g, inApp[g] !== false])) as NotificationPreferences;
+}
+
+export function isNotificationEnabled(prefs: NotificationPreferences, type: NotificationType): boolean {
+  const group = notificationGroupOf(type);
+  return group === null || prefs[group];
+}
+
+export const notificationPreferencesSchema = z.strictObject(
+  Object.fromEntries(NOTIFICATION_GROUP_KEYS.map((g) => [g, z.boolean()])) as Record<NotificationGroup, z.ZodBoolean>,
+);
+
+export interface PendingEmailChange {
+  newEmail: string;
+  expiresAt: string;
+}
+
+export const SECURITY_EVENT_TYPES = [
+  'login',
+  'login_failed',
+  'password_changed',
+  'password_reset',
+  'email_change_requested',
+  'email_change_cancelled',
+  'email_changed',
+  'session_revoked',
+  'other_sessions_revoked',
+] as const;
+export type SecurityEventType = (typeof SECURITY_EVENT_TYPES)[number];
+
+export interface SecurityEventView {
+  id: string;
+  type: SecurityEventType;
+  ip: string | null;
+  createdAt: string;
+}
 
 /** Every scored cell of a run in one compact array: [index, lng, lat, population, target, competition, accessibility, facilities]. */
 export type RunCellRow = [number, number, number, number | null, number | null, number | null, number | null, number | null];

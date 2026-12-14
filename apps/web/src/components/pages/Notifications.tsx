@@ -4,12 +4,14 @@ import type { NotificationView } from '@where2open/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '../../i18n/navigation';
 import { useMarkRead, useNotifications } from '../../lib/queries';
+import { useDisplay } from '../../lib/use-display';
 import { EmptyState, ErrorBox, Spinner } from '../ui';
 
 function Item({ n }: { n: NotificationView }) {
   const t = useTranslations('Notifications');
   const locale = useLocale();
   const mark = useMarkRead();
+  const display = useDisplay();
   const name = typeof n.data.name === 'string' ? n.data.name : '';
   const body = t(`types.${n.type}`, {
     name,
@@ -27,7 +29,7 @@ function Item({ n }: { n: NotificationView }) {
     >
       <div className="min-w-0">
         <p className={n.read ? '' : 'font-semibold'}>{body}</p>
-        <p className="text-xs text-muted">{new Date(n.createdAt).toLocaleString()}</p>
+        <p className="text-xs text-muted">{display.dateTime(n.createdAt)}</p>
       </div>
       <div className="flex items-center gap-3">
         {n.runId && (

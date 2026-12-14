@@ -132,6 +132,7 @@ model User {
 
   sessions         Session[]
   emailTokens      EmailToken[]
+  securityEvents   SecurityEvent[]
   subscriptions    Subscription[]
   usageRecords     UsageRecord[]
   upgradeRequests  UpgradeRequest[]  @relation("UpgradeRequester")
@@ -161,6 +162,8 @@ model UserPreference {
   defaultRadiusM          Int?     @default(1000) @map("default_radius_m")
   mapPreferences          Json     @default("{}") @map("map_preferences")
   notificationPreferences Json     @default("{}") @map("notification_preferences")
+  timezone                String   @default("Asia/Phnom_Penh") @db.VarChar(64)
+  dateFormat              String   @default("dmy") @map("date_format") @db.VarChar(8)
   createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt               DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -724,6 +727,19 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+model SecurityEvent {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  type      String   @db.VarChar(40)
+  ip        String?  @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("security_events")
 }
 
 model EmailToken {

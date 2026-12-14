@@ -610,14 +610,49 @@
   },
   "Settings": {
     "title": "Settings",
+    "description": "Manage your account, security, and application preferences.",
+    "keep": "Keep it",
+    "rateLimited": "Too many attempts. Wait a minute and try again.",
+    "nav": {
+      "label": "Settings sections",
+      "profile": "Profile",
+      "email": "Email",
+      "password": "Password",
+      "security": "Security",
+      "sessions": "Sessions",
+      "notifications": "Notifications",
+      "preferences": "Preferences",
+      "privacy": "Privacy & data",
+      "delete": "Delete account"
+    },
     "profile": {
       "title": "Profile",
+      "intro": "Your name and how Where2Open shows times to you.",
       "language": "Language",
+      "draft": "draft",
+      "khmerNote": "The Khmer translation is a draft and has not had a native review. Some text may still appear in English.",
+      "timezone": "Time zone",
+      "timezoneNote": "Changes how times are shown to you. Billing dates and monthly usage periods keep using Phnom Penh time.",
       "emailNote": "Signed in as {email}.",
       "save": "Save profile",
       "saved": "Profile saved."
     },
     "email": {
+      "current": "Current email address",
+      "verified": "Verified",
+      "unverified": "Not verified",
+      "loadFailed": "Could not check for a pending email change.",
+      "pendingTitle": "Waiting for you to confirm {email}",
+      "pendingNote": "Your email changes only after you open the link we sent to that address. It expires on {date}.",
+      "resend": "Resend link",
+      "cancel": "Cancel change",
+      "cancelTitle": "Cancel the email change?",
+      "cancelBody": "The link sent to {email} will stop working. Your email stays the same.",
+      "notice": {
+        "sent": "Check the new address for a confirmation link. It works for one hour.",
+        "resent": "A new link was sent. The earlier link no longer works.",
+        "cancelled": "The email change was cancelled."
+      },
       "title": "Email address",
       "intro": "We send a link to the new address. Your email only changes after you open it, and every device is signed out.",
       "new": "New email address",
@@ -628,26 +663,145 @@
       "same": "This is already your email address.",
       "disabled": "Changing the email address is closed in this pilot because email confirmation is disabled."
     },
-    "data": {
-      "title": "Your data",
-      "intro": "Download a copy of what you entered and what Where2Open made for you, as one JSON file. It has no passwords or session data.",
+    "security": {
+      "title": "Security",
+      "intro": "An overview of how your account is protected, and what has happened on it recently.",
+      "passwordTitle": "Password",
+      "passwordNote": "Stored only as a salted hash. Changing it signs out your other devices.",
+      "changePassword": "Change password",
+      "emailTitle": "Email address",
+      "twoFactorTitle": "Two-factor authentication",
+      "twoFactorNote": "Not available yet. Where2Open does not support a second sign-in step, so none is active on your account.",
+      "twoFactorOff": "Not available",
+      "activityTitle": "Recent security activity",
+      "activityNote": "The last 20 events recorded for your account. Events are kept for 180 days.",
+      "activityEmpty": "Nothing recorded yet. Events appear here as they happen.",
+      "activityFailed": "Could not load your security activity.",
+      "events": {
+        "login": "Signed in",
+        "login_failed": "Failed sign-in attempt",
+        "password_changed": "Password changed",
+        "password_reset": "Password reset by email link",
+        "email_change_requested": "Email change requested",
+        "email_change_cancelled": "Email change cancelled",
+        "email_changed": "Email address changed",
+        "session_revoked": "A device was signed out",
+        "other_sessions_revoked": "All other devices were signed out"
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Choose which optional notices appear in your in-app notifications.",
+      "channels": "Channel: in-app. Where2Open does not send notification emails, so there is no email setting.",
+      "mandatory": "Notices about your account access, such as a suspended subscription, are always delivered.",
+      "loadFailed": "Could not load your notification settings.",
+      "saveFailed": "Could not save. Your earlier settings are still in effect.",
+      "save": "Save notification settings",
+      "saved": "Notification settings saved.",
+      "categories": {
+        "analysis": "Analysis",
+        "usage": "Monthly usage",
+        "billing": "Subscription and billing"
+      },
+      "groups": {
+        "run_done": { "label": "Analysis completed", "hint": "When an analysis finishes and its results are ready." },
+        "run_failed": { "label": "Analysis failed or cancelled", "hint": "When an analysis stops without results, with no analysis counted against you." },
+        "quota_70": { "label": "70% of monthly analyses used", "hint": "Once per month, when you reach 70% of your plan's analyses." },
+        "quota_90": { "label": "90% of monthly analyses used", "hint": "Once per month, when you reach 90%." },
+        "quota_100": { "label": "All monthly analyses used", "hint": "Once per month, when you reach 100%." },
+        "sub_requests": { "label": "Plan request updates", "hint": "When a plan request is submitted, reviewed, approved or declined." },
+        "sub_payments": { "label": "Payment updates", "hint": "When a payment is waiting for verification or has been verified." },
+        "sub_activation": { "label": "Plan activated", "hint": "When a new plan or renewal starts." },
+        "sub_renewal": { "label": "Renewal reminders", "hint": "Before your plan ends, so you can renew in time." },
+        "sub_expiry": { "label": "Plan expired", "hint": "When your plan has ended or is in its grace period." }
+      }
+    },
+    "preferences": {
+      "title": "Preferences",
+      "intro": "How dates and times are displayed to you.",
+      "dateFormat": "Date format",
+      "dateFormats": {
+        "dmy": "Day / Month / Year",
+        "mdy": "Month / Day / Year",
+        "ymd": "Year-Month-Day"
+      },
+      "preview": "Example: {sample}",
+      "timezoneLine": "Time zone: {timezone}.",
+      "changeInProfile": "Change in Profile",
+      "billingNote": "These settings only change how times look on screen. They never change stored timestamps, plan dates or the monthly usage period, which use Phnom Penh time.",
+      "unavailable": "Dark mode, number format and currency display are not available yet. Language is set in Profile.",
+      "save": "Save preferences",
+      "saved": "Preferences saved."
+    },
+    "privacy": {
+      "title": "Privacy & data",
+      "intro": "What Where2Open keeps about you, why, and how to get a copy.",
+      "exportTitle": "Download your data",
+      "exportIntro": "One JSON file with the data that belongs to you. It includes:",
+      "exportIncludes": {
+        "profile": "Your profile, email, language, time zone and notification settings",
+        "work": "Your business profiles, analyses, runs, saved sites, notes, comparisons and reports",
+        "billing": "Your subscription history, plan requests and usage events",
+        "messages": "Your notifications and support messages"
+      },
+      "exportExcludes": "It never includes your password, sign-in tokens, other people's data or the public open-data layers.",
       "download": "Download my data",
-      "dangerTitle": "Delete account",
-      "dangerIntro": "This permanently deletes your account, analyses, favorites, notes, reports, shared links and messages. It cannot be undone. Open data is not affected. Download your data first if you want a copy.",
+      "collectTitle": "What we collect",
+      "collect": {
+        "account": "Account details: name, email address and a salted password hash.",
+        "work": "What you enter and generate: business profiles, analyses, notes, comparisons and reports.",
+        "sessions": "For each sign-in: browser name, IP address and time, used to show your sessions and security activity.",
+        "support": "Messages you send through Help, and your notification and display settings."
+      },
+      "useTitle": "How it is used",
+      "use": "To run your account, produce your analyses, apply your plan's limits and keep your account secure.",
+      "retentionTitle": "How long it is kept",
+      "retention": "Your data is kept until you delete your account. Sessions expire on their own, and security activity is trimmed after 180 days. Deleting your account removes your data at once (see Delete account).",
+      "noTracking": "Where2Open does not use advertising or analytics trackers, so there are no tracking choices to make here."
+    },
+    "delete": {
+      "title": "Delete account",
+      "intro": "Permanently remove your account and what you created in it.",
+      "deletedTitle": "Deleted immediately",
+      "deleted": {
+        "profile": "Your profile, email address, password hash and settings",
+        "work": "Your business profiles, analyses, runs, saved sites, notes, comparisons, reports, shared links and AI conversations",
+        "billing": "Your subscription history, usage counts, plan requests, payment records, notifications and support messages",
+        "sessions": "Every sign-in session, on every device"
+      },
+      "retainedTitle": "Kept",
+      "retained": {
+        "audit": "A short audit entry that an account was deleted: an internal ID and the time, with no name or email. Admin audit entries about your account keep only IDs and action codes.",
+        "open": "Open data such as places, roads and population. It is public and not yours."
+      },
+      "immediate": "Deletion happens right away and cannot be undone or cancelled. There is no grace period.",
+      "exportFirst": "Want a copy first?",
+      "exportLink": "Download your data",
       "password": "Password to confirm the deletion",
       "typeDelete": "Type DELETE to confirm",
       "confirmTitle": "Delete your account?",
-      "confirmBody": "Everything you created will be removed now and cannot be restored.",
+      "confirmBody": "Everything listed above is removed now and cannot be restored. You will be signed out on every device.",
       "confirm": "Delete my account",
-      "cancel": "Cancel",
       "wrong": "The password is not correct.",
       "lastAdmin": "You are the only super admin. Make someone else a super admin first.",
       "failed": "Could not delete the account. Try again."
     },
     "password": {
       "title": "Password",
+      "intro": "Use a password you do not use anywhere else.",
       "current": "Current password",
       "new": "New password",
+      "confirm": "Confirm new password",
+      "mismatch": "The two passwords do not match.",
+      "show": "Show passwords",
+      "requirements": "Password requirements",
+      "reqLength": "At least {min} characters",
+      "reqDifferent": "Different from the current password",
+      "reqMatch": "Confirmation matches",
+      "met": "met",
+      "notMet": "not met yet",
+      "reused": "Choose a password that is different from the current one.",
+      "signOutNote": "Changing your password signs out every other device. This device stays signed in.",
       "submit": "Change password",
       "done": "Password changed. Other devices were signed out.",
       "wrong": "The current password is not correct."
@@ -659,7 +813,17 @@
       "revoke": "Sign out",
       "lastSeen": "last active {date}",
       "unknownDevice": "Unknown device",
-      "failed": "Could not load your sessions."
+      "failed": "Could not load your sessions.",
+      "ip": "IP {ip}",
+      "noIp": "not recorded",
+      "signedIn": "signed in {date}",
+      "none": "You are not signed in on any other device.",
+      "revoked": "That device was signed out.",
+      "revokedOthers": "{count, plural, one {# other device was} other {# other devices were}} signed out.",
+      "actionFailed": "Could not sign out. The list was refreshed; try again.",
+      "revokeOthers": "Sign out all other devices",
+      "revokeOthersTitle": "Sign out all other devices?",
+      "revokeOthersBody": "{count, plural, one {# other device} other {# other devices}} will be signed out right away. This device stays signed in."
     }
   },
   "Subscription": {

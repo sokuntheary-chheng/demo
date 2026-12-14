@@ -4,6 +4,7 @@ import type { SavedItemView } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
 import { Link } from '../../i18n/navigation';
 import { useDeleteComparison, useMyComparisons, useSavedSites, useUnsaveSite } from '../../lib/queries';
+import { useDisplay } from '../../lib/use-display';
 import ConfirmDialog from '../ConfirmDialog';
 import { useCompare } from '../shell/CompareTray';
 import { Badge, EmptyState, ErrorBox, Spinner } from '../ui';
@@ -74,6 +75,7 @@ function SavedCard({ item }: { item: SavedItemView }) {
 
 export default function Favorites() {
   const t = useTranslations('Favorites');
+  const display = useDisplay();
   const saved = useSavedSites();
   const comparisons = useMyComparisons();
   const remove = useDeleteComparison();
@@ -133,7 +135,7 @@ export default function Favorites() {
                 <p className="truncate font-semibold">{c.name ?? t('unnamedComparison', { count: c.siteCount })}</p>
                 <p className="text-xs text-muted">
                   {c.scores.map((s, i) => `${'ABC'[i]} ${s ?? '–'}`).join(' · ')} ·{' '}
-                  {new Date(c.createdAt).toLocaleDateString()}
+                  {display.date(c.createdAt)}
                   {c.preferredAnalysisId ? ` · ${t('hasPreferred')}` : ''}
                 </p>
               </div>
