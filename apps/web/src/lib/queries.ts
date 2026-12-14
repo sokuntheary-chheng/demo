@@ -5,6 +5,7 @@ import {
   advisorApi,
   api,
   authApi,
+  billingApi,
   compareApi,
   coverageApi,
   dashboardApi,
@@ -181,6 +182,10 @@ export function useMarkRead() {
       void client.invalidateQueries({ queryKey: ['notifications-unread'] });
     },
   });
+}
+
+export function useSubscription() {
+  return useQuery({ queryKey: ['subscription'], queryFn: billingApi.subscription, staleTime: 60_000 });
 }
 
 export function useRunsSummary() {

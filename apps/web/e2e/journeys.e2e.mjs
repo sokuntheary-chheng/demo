@@ -100,7 +100,9 @@ await step('free user: uses the whole monthly quota and hits the wall with a cle
   );
   await user.goto(`${WEB_URL}/subscription`);
   await user.getByRole('heading', { name: 'Current plan: Free' }).waitFor();
-  await user.getByText('5 of 5 analyses used this month').waitFor();
+  await user.getByText('5 of 5 analyses used (100%)').waitFor();
+  await user.getByText('0 remaining').waitFor();
+  await user.getByText(/You have used all analyses this month/).first().waitFor();
   const areas = (await api(user, '/areas')).body;
   const districtId = areas.districts[0].id;
   const created = await api(user, '/analysis-runs', { method: 'POST', body: { name: 'Quota wall', businessTypeId: 'specialty-cafe' } });
@@ -116,27 +118,38 @@ await step('free user: uses the whole monthly quota and hits the wall with a cle
 
 await step('free user: asks for the Business plan and sees the request waiting', async () => {
   await user.goto(`${WEB_URL}/subscription`);
-  await user.getByLabel('Plan you want').selectOption('business');
-  await user.getByLabel('Anything we should know? (optional)').fill('I compare many sites each month.');
-  await user.getByRole('button', { name: 'Send upgrade request' }).click();
-  await user.getByText(/Your request for Business is waiting for a decision/).waitFor();
+  await user.getByRole('button', { name: 'Request Business plan' }).click();
+  await user.getByLabel('Reason for the request (optional)').fill('I compare many sites each month.');
+  await user.getByRole('button', { name: 'Send request' }).click();
+  await user.getByText(/Your request for Business is Pending/).waitFor();
+  await user.getByText('Your request was sent. You can follow it below.').waitFor();
+  const still = (await api(user, '/me/subscription')).body;
+  if (still.plan.code !== 'free') throw new Error('a request must not change the plan');
 });
 
 await step('admin: finds the request, approves it with an end date, and the audit log records it', async () => {
   await admin.goto(`${WEB_URL}/admin`);
-  await admin.getByRole('tab', { name: 'Upgrade requests' }).click();
-  const card = admin.getByRole('listitem').filter({ hasText: people.free.email });
-  await card.getByText(/Wants Business/).waitFor();
-  await card.getByRole('button', { name: 'Approve and activate' }).click();
-  await card.waitFor({ state: 'detached' });
+  await admin.getByRole('tab', { name: 'Requests' }).click();
+  await admin.getByLabel('Status', { exact: true }).selectOption('all');
+  const card = admin.getByRole('listitem').filter({ hasText: people.free.email }).first();
+  await card.getByRole('button', { name: 'Details' }).click();
+  await card.getByLabel('Agreed amount').fill('20');
+  await card.getByLabel('Message to the customer (shown to them)').fill('Paid by bank transfer');
+  await card.getByRole('button', { name: 'Approve terms' }).click();
+  await admin.getByRole('dialog').getByRole('button', { name: 'Approve terms' }).click();
+  await card.getByText('Activate the subscription').waitFor();
+  await card.getByLabel('Activate without a verified payment (needs a message)').check();
+  await card.getByRole('button', { name: 'Activate', exact: true }).click();
+  await admin.getByRole('dialog').getByRole('button', { name: 'Activate', exact: true }).click();
+  await card.getByText('Activated').first().waitFor();
   await admin.getByRole('tab', { name: 'Audit log' }).click();
-  await admin.getByRole('listitem').filter({ hasText: 'Approved an upgrade' }).first().waitFor();
+  await admin.getByRole('listitem').filter({ hasText: 'Activated a subscription' }).first().waitFor();
 });
 
 await step('business user: sees the new plan, a bigger quota, and the wall is gone', async () => {
   await user.goto(`${WEB_URL}/subscription`);
   await user.getByRole('heading', { name: 'Current plan: Business' }).waitFor();
-  await user.getByText(/of 100 analyses used this month/).waitFor();
+  await user.getByText(/of 100 analyses used/).waitFor();
   const dash = await api(user, '/analysis-runs');
   const draft = dash.body.items.find((r) => r.name === 'Quota wall');
   const queued = await api(user, `/analysis-runs/${draft.id}/generate`, { method: 'POST' });
@@ -233,6 +246,72 @@ async function axeIssues(page, label) {
     .map((v) => `${label}: ${v.id} (${v.impact}), ${v.nodes.length} place(s), for example ${v.nodes[0].target.join(' ')}`);
 }
 
+await step('settings: preferences and notification choices persist, other devices are signed out, the page passes axe', async () => {
+  await user.goto(`${WEB_URL}/settings`);
+  await user.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
+  for (const name of ['Profile', 'Email', 'Password', 'Security', 'Sessions', 'Notifications', 'Preferences', 'Privacy & data', 'Delete account']) {
+    await user.getByRole('navigation', { name: 'Settings sections' }).getByRole('link', { name, exact: true }).waitFor();
+  }
+
+  const saveProfile = user.getByRole('button', { name: 'Save profile' });
+  if (!(await saveProfile.isDisabled())) throw new Error('Save profile is enabled although nothing changed');
+  await user.getByLabel('Time zone', { exact: true }).selectOption('Asia/Tokyo');
+  await saveProfile.click();
+  await user.getByText('Profile saved.').waitFor();
+
+  await user.getByLabel('Date format', { exact: true }).selectOption('ymd');
+  await user.getByRole('button', { name: 'Save preferences' }).click();
+  await user.getByText('Preferences saved.').waitFor();
+
+  const analysisDone = user.getByRole('switch', { name: /^Analysis completed/ });
+  await analysisDone.uncheck();
+  await user.getByRole('button', { name: 'Save notification settings' }).click();
+  await user.getByText('Notification settings saved.').waitFor();
+
+  await user.getByLabel('Current password', { exact: true }).fill('whatever-123456');
+  await user.getByLabel('New password', { exact: true }).fill('another-password-123');
+  await user.getByLabel('Confirm new password', { exact: true }).fill('does-not-match');
+  await user.getByRole('button', { name: 'Change password' }).click();
+  await user.getByText('The two passwords do not match.').waitFor();
+
+  await user.reload();
+  await user.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
+  if ((await user.getByLabel('Time zone', { exact: true }).inputValue()) !== 'Asia/Tokyo') throw new Error('the time zone did not persist');
+  if ((await user.getByLabel('Date format', { exact: true }).inputValue()) !== 'ymd') throw new Error('the date format did not persist');
+  await user.getByRole('switch', { name: /^Analysis completed/ }).waitFor();
+  if (await user.getByRole('switch', { name: /^Analysis completed/ }).isChecked()) throw new Error('the notification choice did not persist');
+  if (!(await user.getByRole('switch', { name: /^Analysis failed or cancelled/ }).isChecked())) throw new Error('an untouched notification choice changed');
+
+  const login = await fetch(`${WEB_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: people.free.email, password: PASSWORD }),
+  });
+  if (login.status !== 200) throw new Error(`second sign-in answered ${login.status}`);
+  const otherCookie = login.headers.getSetCookie()[0].split(';')[0];
+  const asOther = () => fetch(`${WEB_URL}/api/me`, { headers: { cookie: otherCookie } });
+  if ((await asOther()).status !== 200) throw new Error('the second session does not work');
+
+  await user.reload();
+  await user.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
+  await user.getByText('This device', { exact: true }).waitFor();
+  await user.getByRole('button', { name: 'Sign out all other devices' }).click();
+  await user.getByRole('dialog').getByRole('button', { name: 'Sign out all other devices' }).click();
+  await user.getByText(/other devices? w(as|ere) signed out/).waitFor();
+  if ((await asOther()).status !== 401) throw new Error('the other device is still signed in');
+  if ((await api(user, '/me')).status !== 200) throw new Error('this device was signed out');
+
+  await user.getByText('Signed in', { exact: true }).first().waitFor();
+  const issues = await axeIssues(user, 'settings');
+  if (issues.length) throw new Error(issues.join(' ; '));
+
+  await user.setViewportSize({ width: 390, height: 800 });
+  await user.waitForTimeout(400);
+  const overflow = await user.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  await user.setViewportSize({ width: 1360, height: 860 });
+  if (overflow > 1) throw new Error(`settings scrolls sideways by ${overflow}px on a phone`);
+});
+
 await step('axe: no serious or critical issues on landing, dashboard, wizard, results, details, compare and admin', async () => {
   const problems = [];
   const check = async (page, label) => problems.push(...(await axeIssues(page, label)));
@@ -276,7 +355,7 @@ await step('axe: no serious or critical issues on landing, dashboard, wizard, re
   await user.getByRole('complementary', { name: 'Sites picked for comparison' }).getByRole('button', { name: 'Clear' }).click();
 
   await admin.goto(`${WEB_URL}/admin`);
-  for (const tab of ['Overview', 'Users', 'Upgrade requests', 'Plans and usage', 'Jobs', 'Support inbox', 'Audit log']) {
+  for (const tab of ['Overview', 'Users', 'Requests', 'Subscriptions', 'Plan pricing', 'Plans and usage', 'Jobs', 'Support inbox', 'Audit log']) {
     await admin.getByRole('tab', { name: tab }).click();
     await admin.waitForTimeout(700);
     await check(admin, `admin ${tab}`);

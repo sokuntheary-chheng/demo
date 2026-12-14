@@ -1,4 +1,5 @@
 import { Link } from '../../i18n/navigation';
+import Logo from '../brand/Logo';
 import LanguageSwitcher from '../LanguageSwitcher';
 
 export default function AuthCard({
@@ -16,8 +17,8 @@ export default function AuthCard({
     <main className="grid min-h-screen place-items-center bg-canvas p-4">
       <div className="w-full max-w-md">
         <div className="mb-4 flex items-center justify-between">
-          <Link href="/" className="text-lg font-bold text-ink">
-            Where2Open
+          <Link href="/">
+            <Logo markClassName="h-9 w-auto" textClassName="text-xl" />
           </Link>
           <LanguageSwitcher />
         </div>

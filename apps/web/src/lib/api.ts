@@ -1,4 +1,8 @@
 import type {
+  DateFormat,
+  NotificationPreferences,
+  PendingEmailChange,
+  SecurityEventView,
   AdminJobRow,
   AdminOverview,
   AdminPlanRow,
@@ -34,9 +38,17 @@ import type {
   SessionUser,
   SharedReportView,
   SubscriptionView,
+  PaymentStatus,
+  PaymentView,
+  PlanSummary,
+  SubscriptionHistoryItem,
+  SubscriptionState,
+  SubscriptionTimelineEvent,
   UpgradeRequestView,
   WaitlistView,
+  createUpgradeRequestSchema,
 } from '@where2open/contracts';
+import type { z } from 'zod';
 import type {
   AnalysisResult,
   BusinessType,
@@ -160,8 +172,13 @@ export const authApi = {
     request<{ status: string }>('/auth/reset-password', { method: 'POST', body: { token, password } }),
   onboarding: (body: { language: 'en' | 'km'; businessInterests: string[] }) =>
     request<{ user: SessionUser }>('/me/onboarding', { method: 'POST', body }).then((r) => r.user),
-  updateProfile: (body: { fullName: string; language?: 'en' | 'km' }) =>
+  updateProfile: (body: { fullName: string; language?: 'en' | 'km'; timezone?: string }) =>
     request<{ user: SessionUser }>('/me/profile', { method: 'PUT', body }).then((r) => r.user),
+  updatePreferences: (body: { dateFormat?: DateFormat; timezone?: string }) =>
+    request<{ user: SessionUser }>('/me/preferences', { method: 'PUT', body }).then((r) => r.user),
+  securityActivity: () =>
+    request<{ items: SecurityEventView[] }>('/me/security-activity').then((r) => r.items),
+  revokeOtherSessions: () => request<{ revoked: number }>('/me/sessions/revoke-others', { method: 'POST' }),
   changePassword: (body: { currentPassword: string; newPassword: string }) =>
     request<null>('/me/password', { method: 'POST', body }),
   sessions: () => request<{ items: SessionItem[] }>('/me/sessions').then((r) => r.items),
@@ -170,17 +187,95 @@ export const authApi = {
     request<{ items: DevMailItem[] }>(`/dev/inbox?email=${encodeURIComponent(email)}`).then((r) => r.items),
 };
 
+export interface AdminRequestQuery {
+  status?: string;
+  type?: string;
+  plan?: string;
+  q?: string;
+  assigned?: 'me' | 'none';
+  sort?: 'newest' | 'oldest';
+  page?: number;
+  pageSize?: number;
+}
+
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface AdminSubscriptionRow {
+  id: string;
+  user: { id: string; email: string; fullName: string };
+  planCode: string;
+  planName: string;
+  status: SubscriptionState;
+  billingPeriod: 'monthly' | 'yearly' | null;
+  startsAt: string;
+  expiresAt: string | null;
+  agreedPrice: number | null;
+  currency: string | null;
+  paymentStatus: PaymentStatus;
+  cancelAtPeriodEnd: boolean;
+}
+
+export interface AdminSubscriptionOverview {
+  activePaid: number;
+  free: number;
+  business: number;
+  enterprise: number;
+  monthly: number;
+  yearly: number;
+  pendingRequests: number;
+  awaitingPayment: number;
+  expiringSoon: number;
+}
+
+export interface RequestDetail {
+  request: UpgradeRequestView;
+  timeline: SubscriptionTimelineEvent[];
+  payments: PaymentView[];
+}
+
+const query = (params: object) => {
+  const qs = new URLSearchParams(
+    Object.entries(params)
+      .filter(([, v]) => v !== undefined && v !== '')
+      .map(([k, v]) => [k, String(v)]),
+  ).toString();
+  return qs ? `?${qs}` : '';
+};
+
+const post = (path: string, body: object) => request<null>(path, { method: 'POST', body });
+
 export const billingApi = {
   subscription: () => request<SubscriptionView>('/me/subscription'),
-  requestUpgrade: (body: { planCode: 'business' | 'enterprise'; message?: string }) =>
+  plans: () => request<{ items: PlanSummary[] }>('/plans').then((r) => r.items),
+  history: () => request<{ items: SubscriptionHistoryItem[] }>('/me/subscription/history').then((r) => r.items),
+  payments: () => request<{ items: PaymentView[] }>('/me/payments').then((r) => r.items),
+  requestDetail: (id: string) => request<RequestDetail>(`/me/upgrade-requests/${id}`),
+  requestUpgrade: (body: z.input<typeof createUpgradeRequestSchema>) =>
     request<UpgradeRequestView>('/me/upgrade-requests', { method: 'POST', body }),
   cancelRequest: (id: string) => request<null>(`/me/upgrade-requests/${id}`, { method: 'DELETE' }),
-  adminRequests: (status: 'pending' | 'approved' | 'rejected' | 'cancelled' = 'pending') =>
-    request<{ items: AdminUpgradeRequestView[] }>(`/admin/upgrade-requests?status=${status}`).then((r) => r.items),
-  approve: (id: string, body: { expiresAt: string; note?: string }) =>
-    request<null>(`/admin/upgrade-requests/${id}/approve`, { method: 'POST', body }),
-  reject: (id: string, note: string) =>
-    request<null>(`/admin/upgrade-requests/${id}/reject`, { method: 'POST', body: { note } }),
+  setNonRenewal: (cancel: boolean) => request<null>('/me/subscription/non-renewal', { method: 'PUT', body: { cancel } }),
+  adminOverview: () => request<AdminSubscriptionOverview>('/admin/subscriptions/overview'),
+  adminRequests: (params: AdminRequestQuery = {}) =>
+    request<Paged<AdminUpgradeRequestView>>(`/admin/upgrade-requests${query(params)}`),
+  adminReview: (id: string, body: object) => post(`/admin/upgrade-requests/${id}/review`, body),
+  approve: (id: string, body: object) => post(`/admin/upgrade-requests/${id}/approve`, body),
+  activate: (id: string, body: object) => post(`/admin/upgrade-requests/${id}/activate`, body),
+  reject: (id: string, note: string) => post(`/admin/upgrade-requests/${id}/reject`, { note }),
+  recordPayment: (body: object) => request<PaymentView>('/admin/payments', { method: 'POST', body }),
+  verifyPayment: (id: string, body: object) => post(`/admin/payments/${id}/verify`, body),
+  adminSubscriptions: (params: object = {}) => request<Paged<AdminSubscriptionRow>>(`/admin/subscriptions${query(params)}`),
+  subscriptionAction: (id: string, body: object) => post(`/admin/subscriptions/${id}/action`, body),
+  subscriptionEvents: (id: string) =>
+    request<{ items: Array<{ id: string; type: string; createdAt: string; data: Record<string, unknown> }> }>(
+      `/admin/subscriptions/${id}/events`,
+    ).then((r) => r.items),
+  planConfig: () => request<{ items: PlanSummary[] }>('/admin/plan-config').then((r) => r.items),
+  updatePlan: (code: string, body: object) => request<PlanSummary>(`/admin/plan-config/${code}`, { method: 'PATCH', body }),
 };
 
 export const runsApi = {
@@ -307,8 +402,6 @@ export const adminApi = {
     request<null>(`/admin/users/${id}/active`, { method: 'POST', body }),
   setRole: (id: string, role: UserRole) => request<null>(`/admin/users/${id}/role`, { method: 'POST', body: { role } }),
   plans: () => request<{ items: AdminPlanRow[] }>('/admin/plans').then((r) => r.items),
-  setQuota: (code: string, monthlyAnalysisQuota: number | null) =>
-    request<null>(`/admin/plans/${code}/quota`, { method: 'PUT', body: { monthlyAnalysisQuota } }),
   usage: () => request<{ items: AdminUsageRow[] }>('/admin/usage').then((r) => r.items),
   jobs: (filter: 'active' | 'failed' | 'recent') =>
     request<{ items: AdminJobRow[] }>(`/admin/jobs?filter=${filter}`).then((r) => r.items),
@@ -333,6 +426,16 @@ export const supportApi = {
 export const accountApi = {
   requestEmailChange: (body: { newEmail: string; password: string }) =>
     request<{ status: string }>('/me/email-change', { method: 'POST', body }),
+  pendingEmailChange: () =>
+    request<{ pending: PendingEmailChange | null }>('/me/email-change').then((r) => r.pending),
+  resendEmailChange: () => request<{ status: string }>('/me/email-change/resend', { method: 'POST' }),
+  cancelEmailChange: () => request<null>('/me/email-change', { method: 'DELETE' }),
+  notificationPreferences: () =>
+    request<{ preferences: NotificationPreferences }>('/me/notifications/preferences').then((r) => r.preferences),
+  saveNotificationPreferences: (body: NotificationPreferences) =>
+    request<{ preferences: NotificationPreferences }>('/me/notifications/preferences', { method: 'PUT', body }).then(
+      (r) => r.preferences,
+    ),
   confirmEmailChange: (token: string) =>
     request<{ status: string }>('/auth/confirm-email-change', { method: 'POST', body: { token } }),
   exportUrl: () => `${apiBase}/me/export`,

@@ -16,6 +16,8 @@ export class AccountController {
   @RateLimit('auth')
   async export(@Auth() auth: AuthContext, @Res({ passthrough: true }) res: Response) {
     res.setHeader('Content-Disposition', 'attachment; filename="where2open-my-data.json"');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     return this.account.export(auth.user.id);
   }
 

@@ -8,6 +8,7 @@ import {
   updateMyComparisonSchema,
   type MyComparisonSummary,
 } from '@where2open/contracts';
+import { EntitlementService } from '../billing/entitlement.service.js';
 import { GuestWorkspaceService } from '../analysis/guest-workspace.service.js';
 import { ApiError } from '../common/api-error.js';
 import { parseOrThrow } from '../common/zod.js';
@@ -27,6 +28,7 @@ export class ComparisonsService {
   constructor(
     private readonly workspace: GuestWorkspaceService,
     private readonly prisma: PrismaService,
+    private readonly entitlements: EntitlementService,
   ) {}
 
   async create(body: unknown): Promise<ComparisonResult> {
@@ -82,6 +84,7 @@ export class ComparisonsService {
   }
 
   private async loadOwned(userId: string, ids: string[]) {
+    await this.entitlements.assertCompareLimit(userId, ids.length);
     const stored = await this.workspace.findManyForUser(ids, userId);
     const found = new Set(stored.map((s) => s.result.id));
     const missing = ids.filter((id) => !found.has(id));

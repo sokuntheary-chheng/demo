@@ -86,10 +86,31 @@ export const onboardingSchema = z.object({
 
 export type OnboardingRequest = z.infer<typeof onboardingSchema>;
 
+export const DEFAULT_TIMEZONE = 'Asia/Phnom_Penh';
+export const DATE_FORMATS = ['dmy', 'mdy', 'ymd'] as const;
+export type DateFormat = (typeof DATE_FORMATS)[number];
+
+/** Accepts any IANA zone the runtime knows, including aliases such as Asia/Phnom_Penh. */
+export function isValidTimezone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const timezoneSchema = z.string().trim().min(1).max(64).refine(isValidTimezone, { message: 'unknown timezone' });
+
 export const updateProfileSchema = z.object({
   fullName: z.string().trim().min(1).max(150),
   language: z.enum(LANGUAGES).optional(),
+  timezone: timezoneSchema.optional(),
 });
+
+export const updatePreferencesSchema = z
+  .object({ dateFormat: z.enum(DATE_FORMATS).optional(), timezone: timezoneSchema.optional() })
+  .refine((v) => v.dateFormat !== undefined || v.timezone !== undefined, { message: 'nothing to update' });
 
 export const USER_ROLES = ['user', 'admin', 'super_admin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
@@ -102,17 +123,121 @@ export interface SessionUser {
   emailVerified: boolean;
   onboarded: boolean;
   language: 'en' | 'km';
+  timezone: string;
+  dateFormat: DateFormat;
 }
 
-export const REQUESTABLE_PLANS = ['business', 'enterprise'] as const;
+export const CURRENCIES = ['USD', 'KHR'] as const;
 
-export const createUpgradeRequestSchema = z.object({
-  planCode: z.enum(REQUESTABLE_PLANS),
-  message: z.string().trim().max(500).optional(),
+export const PLAN_CODES = ['free', 'business', 'enterprise'] as const;
+export const REQUESTABLE_PLANS = PLAN_CODES;
+export const BILLING_PERIODS = ['monthly', 'yearly'] as const;
+export type BillingPeriod = (typeof BILLING_PERIODS)[number];
+export const REQUEST_TYPES = ['upgrade', 'downgrade', 'renewal', 'enterprise_quote'] as const;
+export type RequestType = (typeof REQUEST_TYPES)[number];
+export const REQUEST_STATUSES = [
+  'pending',
+  'under_review',
+  'awaiting_payment',
+  'approved',
+  'rejected',
+  'cancelled',
+  'activated',
+] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+export const OPEN_REQUEST_STATUSES: readonly RequestStatus[] = ['pending', 'under_review', 'awaiting_payment', 'approved'];
+export const CANCELLABLE_REQUEST_STATUSES: readonly RequestStatus[] = ['pending', 'under_review', 'awaiting_payment'];
+export const PAYMENT_STATUSES = ['not_applicable', 'awaiting_verification', 'paid', 'failed'] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+export const PAYMENT_METHODS = ['bank_transfer', 'cash', 'mobile_wallet', 'other'] as const;
+export const SUBSCRIPTION_STATUSES = ['active', 'pending', 'expired', 'cancelled', 'suspended'] as const;
+export type SubscriptionState = (typeof SUBSCRIPTION_STATUSES)[number];
+
+export type UsageState = 'normal' | 'high' | 'critical' | 'exhausted';
+
+/** Normal below 70%, high from 70%, critical from 90%, exhausted at 100%. A null quota is unlimited. */
+export function usageState(used: number, quota: number | null): UsageState {
+  if (quota === null) return 'normal';
+  if (quota <= 0 || used >= quota) return 'exhausted';
+  const percent = (used / quota) * 100;
+  if (percent >= 90) return 'critical';
+  if (percent >= 70) return 'high';
+  return 'normal';
+}
+
+export interface YearlyPricing {
+  effectiveMonthly: number;
+  annualSavings: number;
+  discountPercent: number;
+}
+
+const cents = (value: number) => Math.round(value * 100);
+
+/** Savings are (monthly x 12) - yearly. When the yearly price is not lower there is no discount to show. */
+export function yearlyPricing(monthlyPrice: number | null, yearlyPrice: number | null): YearlyPricing | null {
+  if (monthlyPrice === null || yearlyPrice === null || monthlyPrice <= 0) return null;
+  const full = cents(monthlyPrice) * 12;
+  const paid = cents(yearlyPrice);
+  if (paid >= full) return null;
+  return {
+    effectiveMonthly: Math.round(paid / 12) / 100,
+    annualSavings: (full - paid) / 100,
+    discountPercent: Math.round(((full - paid) / full) * 1000) / 10,
+  };
+}
+
+const money = z.number().finite().nonnegative().max(1_000_000_000);
+
+export const createUpgradeRequestSchema = z
+  .object({
+    type: z.enum(REQUEST_TYPES).default('upgrade'),
+    planCode: z.enum(PLAN_CODES),
+    billingPeriod: z.enum(BILLING_PERIODS).optional(),
+    organization: z.string().trim().max(150).optional(),
+    expectedUsage: z.number().int().min(0).max(100000).optional(),
+    userCount: z.number().int().min(1).max(100000).optional(),
+    message: z.string().trim().max(500).optional(),
+    requirements: z.string().trim().max(1000).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.type === 'enterprise_quote' && value.planCode !== 'enterprise') {
+      ctx.addIssue({ code: 'custom', path: ['planCode'], message: 'A quotation is for the Enterprise plan.' });
+    }
+    if (value.type === 'downgrade' && value.planCode === 'enterprise') {
+      ctx.addIssue({ code: 'custom', path: ['planCode'], message: 'A downgrade must go to a smaller plan.' });
+    }
+    if (value.planCode === 'business' && (value.type === 'upgrade' || value.type === 'renewal') && !value.billingPeriod) {
+      ctx.addIssue({ code: 'custom', path: ['billingPeriod'], message: 'Choose monthly or yearly billing.' });
+    }
+    if (value.type === 'enterprise_quote' && !value.message && !value.requirements) {
+      ctx.addIssue({ code: 'custom', path: ['requirements'], message: 'Describe what your organisation needs.' });
+    }
+  });
+
+export type CreateUpgradeRequest = z.infer<typeof createUpgradeRequestSchema>;
+
+export const nonRenewalSchema = z.object({ cancel: z.boolean() });
+
+export const reviewRequestSchema = z.object({
+  status: z.enum(['under_review', 'awaiting_payment']),
+  assignToMe: z.boolean().optional(),
+  internalNote: z.string().trim().max(1000).optional(),
+  note: z.string().trim().max(500).optional(),
+  agreedPrice: money.optional(),
+  currency: z.enum(CURRENCIES).optional(),
+  billingPeriod: z.enum(BILLING_PERIODS).optional(),
 });
 
 export const approveUpgradeRequestSchema = z.object({
-  expiresAt: z.coerce.date(),
+  note: z.string().trim().max(500).optional(),
+  agreedPrice: money.optional(),
+  currency: z.enum(CURRENCIES).optional(),
+  billingPeriod: z.enum(BILLING_PERIODS).optional(),
+});
+
+export const activateRequestSchema = z.object({
+  expiresAt: z.coerce.date().optional(),
+  waivePayment: z.boolean().optional(),
   note: z.string().trim().max(500).optional(),
 });
 
@@ -120,10 +245,56 @@ export const rejectUpgradeRequestSchema = z.object({
   note: z.string().trim().min(1).max(500),
 });
 
+export const recordPaymentSchema = z.object({
+  requestId: z.string().uuid(),
+  amount: z.number().finite().positive().max(1_000_000_000),
+  currency: z.enum(CURRENCIES),
+  method: z.enum(PAYMENT_METHODS),
+  reference: z.string().trim().max(100).optional(),
+  paidAt: z.coerce.date().optional(),
+  note: z.string().trim().max(500).optional(),
+});
+
+export const verifyPaymentSchema = z.object({
+  outcome: z.enum(['paid', 'failed']),
+  note: z.string().trim().max(500).optional(),
+});
+
+export const adminSubscriptionActionSchema = z.object({
+  action: z.enum(['suspend', 'expire', 'extend', 'reactivate']),
+  expiresAt: z.coerce.date().optional(),
+  note: z.string().trim().min(1).max(500),
+});
+
+export const updatePlanConfigSchema = z
+  .object({
+    name: z.string().trim().min(1).max(80),
+    description: z.string().trim().max(300).nullable(),
+    monthlyAnalysisQuota: z.number().int().min(0).max(100000).nullable(),
+    maxCompareSites: z.number().int().min(2).max(20).nullable(),
+    monthlyPrice: money.nullable(),
+    yearlyPrice: money.nullable(),
+    currency: z.enum(CURRENCIES).nullable(),
+    graceDays: z.number().int().min(0).max(60),
+    isRequestable: z.boolean(),
+    features: z.array(z.string().trim().min(1).max(80)).max(30),
+  })
+  .partial();
+
 export interface PlanSummary {
   code: string;
   name: string;
+  description: string | null;
   monthlyAnalysisQuota: number | null;
+  maxCompareSites: number | null;
+  /** What the plan really allows: maxCompareSites, or the default when none is set. */
+  compareLimit: number;
+  monthlyPrice: number | null;
+  yearlyPrice: number | null;
+  currency: string | null;
+  customPricing: boolean;
+  yearly: YearlyPricing | null;
+  graceDays: number;
   features: string[];
   requestable: boolean;
 }
@@ -132,25 +303,79 @@ export interface UsageSummary {
   used: number;
   quota: number | null;
   remaining: number | null;
+  percent: number | null;
+  state: UsageState;
   periodStart: string;
   periodEnd: string;
 }
 
 export interface UpgradeRequestView {
   id: string;
+  type: RequestType;
   planCode: string;
   planName: string;
+  billingPeriod: BillingPeriod | null;
+  organization: string | null;
+  expectedUsage: number | null;
+  userCount: number | null;
   message: string | null;
-  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  requirements: string | null;
+  status: RequestStatus;
   decisionNote: string | null;
+  agreedPrice: number | null;
+  currency: string | null;
   createdAt: string;
   decidedAt: string | null;
+  updatedAt: string;
+}
+
+export interface PaymentView {
+  id: string;
+  requestId: string | null;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+  method: string;
+  reference: string | null;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export interface SubscriptionHistoryItem {
+  id: string;
+  planCode: string;
+  planName: string;
+  billingPeriod: BillingPeriod | null;
+  status: SubscriptionState;
+  startsAt: string;
+  expiresAt: string | null;
+  agreedPrice: number | null;
+  currency: string | null;
+  paymentStatus: PaymentStatus;
+  requestId: string | null;
+}
+
+export interface SubscriptionTimelineEvent {
+  id: string;
+  type: string;
+  createdAt: string;
+  data: Record<string, unknown>;
 }
 
 export interface SubscriptionView {
   plan: PlanSummary;
-  status: 'active' | 'expired';
+  status: 'active' | 'expired' | 'suspended';
+  startsAt: string;
   expiresAt: string | null;
+  renewalDate: string | null;
+  billingPeriod: BillingPeriod | null;
+  agreedPrice: number | null;
+  currency: string | null;
+  paymentStatus: PaymentStatus;
+  cancelAtPeriodEnd: boolean;
+  inGrace: boolean;
+  graceEndsAt: string | null;
+  lapsed: { status: SubscriptionState; planCode: string; planName: string; endedAt: string | null } | null;
   usage: UsageSummary;
   pendingRequest: UpgradeRequestView | null;
   requests: UpgradeRequestView[];
@@ -159,16 +384,16 @@ export interface SubscriptionView {
 export interface AdminUpgradeRequestView extends UpgradeRequestView {
   user: { id: string; email: string; fullName: string };
   currentPlanCode: string;
+  assignedTo: { id: string; fullName: string } | null;
+  internalNote: string | null;
+  payments: PaymentView[];
 }
 
 export const SUPPORTED_CITIES = ['phnom-penh'] as const;
-export const CURRENCIES = ['USD', 'KHR'] as const;
 export const WIZARD_STEPS = 6;
 export const MAX_DRAFTS = 50;
 
 export const targetCustomersSchema = z.array(z.string().trim().min(1).max(60)).max(8);
-
-const money = z.number().finite().nonnegative().max(1_000_000_000);
 
 export const budgetSchema = z
   .object({
@@ -397,7 +622,28 @@ export const evaluateRunSchema = z.object({
   districtId: z.string().uuid().optional(),
 });
 
-export const NOTIFICATION_TYPES = ['run_done', 'run_failed', 'run_cancelled', 'quota_80', 'quota_100'] as const;
+export const NOTIFICATION_TYPES = [
+  'run_done',
+  'run_failed',
+  'run_cancelled',
+  'quota_70',
+  'quota_80',
+  'quota_90',
+  'quota_100',
+  'sub_request_submitted',
+  'sub_request_under_review',
+  'sub_request_awaiting_payment',
+  'sub_request_approved',
+  'sub_request_rejected',
+  'sub_payment_awaiting_verification',
+  'sub_payment_verified',
+  'sub_activated',
+  'sub_suspended',
+  'sub_expired',
+  'sub_renewal_approaching',
+  'sub_expiring_soon',
+  'sub_grace',
+] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 export interface NotificationView {
@@ -410,6 +656,80 @@ export interface NotificationView {
 }
 
 export const markReadSchema = z.object({ ids: z.array(z.string().uuid()).max(100).optional() });
+
+/**
+ * Optional in-app notifications, grouped the way the settings page shows them. A type that is in no group, such as
+ * sub_suspended, is mandatory: it is always delivered because it affects account access.
+ */
+export const NOTIFICATION_GROUPS = {
+  run_done: ['run_done'],
+  run_failed: ['run_failed', 'run_cancelled'],
+  quota_70: ['quota_70'],
+  quota_90: ['quota_90'],
+  quota_100: ['quota_100'],
+  sub_requests: [
+    'sub_request_submitted',
+    'sub_request_under_review',
+    'sub_request_awaiting_payment',
+    'sub_request_approved',
+    'sub_request_rejected',
+  ],
+  sub_payments: ['sub_payment_awaiting_verification', 'sub_payment_verified'],
+  sub_activation: ['sub_activated'],
+  sub_renewal: ['sub_renewal_approaching', 'sub_expiring_soon'],
+  sub_expiry: ['sub_expired', 'sub_grace'],
+} as const satisfies Record<string, readonly NotificationType[]>;
+export type NotificationGroup = keyof typeof NOTIFICATION_GROUPS;
+export const NOTIFICATION_GROUP_KEYS = Object.keys(NOTIFICATION_GROUPS) as NotificationGroup[];
+
+export type NotificationPreferences = Record<NotificationGroup, boolean>;
+
+export function notificationGroupOf(type: NotificationType): NotificationGroup | null {
+  return NOTIFICATION_GROUP_KEYS.find((g) => (NOTIFICATION_GROUPS[g] as readonly string[]).includes(type)) ?? null;
+}
+
+/** Every optional group is on until the person turns it off. Unknown or malformed stored values count as on. */
+export function resolveNotificationPreferences(stored: unknown): NotificationPreferences {
+  const inApp =
+    stored && typeof stored === 'object' && 'inApp' in stored && typeof stored.inApp === 'object' && stored.inApp
+      ? (stored.inApp as Record<string, unknown>)
+      : {};
+  return Object.fromEntries(NOTIFICATION_GROUP_KEYS.map((g) => [g, inApp[g] !== false])) as NotificationPreferences;
+}
+
+export function isNotificationEnabled(prefs: NotificationPreferences, type: NotificationType): boolean {
+  const group = notificationGroupOf(type);
+  return group === null || prefs[group];
+}
+
+export const notificationPreferencesSchema = z.strictObject(
+  Object.fromEntries(NOTIFICATION_GROUP_KEYS.map((g) => [g, z.boolean()])) as Record<NotificationGroup, z.ZodBoolean>,
+);
+
+export interface PendingEmailChange {
+  newEmail: string;
+  expiresAt: string;
+}
+
+export const SECURITY_EVENT_TYPES = [
+  'login',
+  'login_failed',
+  'password_changed',
+  'password_reset',
+  'email_change_requested',
+  'email_change_cancelled',
+  'email_changed',
+  'session_revoked',
+  'other_sessions_revoked',
+] as const;
+export type SecurityEventType = (typeof SECURITY_EVENT_TYPES)[number];
+
+export interface SecurityEventView {
+  id: string;
+  type: SecurityEventType;
+  ip: string | null;
+  createdAt: string;
+}
 
 /** Every scored cell of a run in one compact array: [index, lng, lat, population, target, competition, accessibility, facilities]. */
 export type RunCellRow = [number, number, number, number | null, number | null, number | null, number | null, number | null];
@@ -444,10 +764,13 @@ export interface CatchmentView {
 
 const uniqueIdList = (ids: string[]) => new Set(ids).size === ids.length;
 
-export const MAX_COMPARE = 3;
+/** Sites in one comparison: the default for every plan, and the ceiling an admin can set. */
+export const DEFAULT_MAX_COMPARE = 3;
+export const HARD_MAX_COMPARE = 20;
+export const MAX_COMPARE = DEFAULT_MAX_COMPARE;
 
 const myComparisonBase = z.object({
-  analysisIds: z.array(analysisIdSchema).min(2).max(MAX_COMPARE).refine(uniqueIdList, 'analysisIds must be unique'),
+  analysisIds: z.array(analysisIdSchema).min(2).max(HARD_MAX_COMPARE).refine(uniqueIdList, 'analysisIds must be unique'),
   name: z.string().trim().min(1).max(200).optional(),
   preferredAnalysisId: analysisIdSchema.optional(),
 });
@@ -467,7 +790,7 @@ export const updateMyComparisonSchema = z
   .refine((v) => v.name !== undefined || v.preferredAnalysisId !== undefined, { message: 'nothing to update' });
 
 export const advisorRequestSchema = z.object({
-  analysisIds: z.array(analysisIdSchema).min(1).max(MAX_COMPARE).refine(uniqueIdList, 'analysisIds must be unique'),
+  analysisIds: z.array(analysisIdSchema).min(1).max(HARD_MAX_COMPARE).refine(uniqueIdList, 'analysisIds must be unique'),
   question: analystQuestionSchema,
   runId: analysisIdSchema.optional(),
 });
@@ -658,10 +981,6 @@ export interface AdminSupportMessageView extends SupportMessageView {
 export const setUserActiveSchema = z.object({ active: z.boolean(), reason: z.string().trim().max(300).optional() });
 
 export const setUserRoleSchema = z.object({ role: z.enum(USER_ROLES) });
-
-export const updatePlanQuotaSchema = z.object({
-  monthlyAnalysisQuota: z.number().int().min(0).max(100000).nullable(),
-});
 
 export interface AdminOverview {
   users: { total: number; active: number; suspended: number; newThisWeek: number };

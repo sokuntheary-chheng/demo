@@ -159,7 +159,7 @@ describe('security', () => {
     }
     expect(failures).toEqual([]);
     await api().post(`/admin/users/${ids.a}/role`).set(as('admin')).send({ role: 'admin' }).expect(403);
-    await api().put('/admin/plans/free/quota').set(as('admin')).send({ monthlyAnalysisQuota: 99 }).expect(403);
+    await api().patch('/admin/plan-config/free').set(as('admin')).send({ monthlyAnalysisQuota: 99 }).expect(403);
     expect((await prisma.plan.findUniqueOrThrow({ where: { code: 'free' } })).monthlyAnalysisQuota).toBe(5);
   });
 

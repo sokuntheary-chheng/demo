@@ -10,7 +10,8 @@
     "loading": "Loading",
     "noData": "no data",
     "outOf100": "{score}/100",
-    "pin": "Pin {letter}"
+    "pin": "Pin {letter}",
+    "cancel": "Cancel"
   },
   "Language": {
     "label": "Language",
@@ -349,7 +350,10 @@
       "roadmap": "Coming next",
       "admin": "Admin"
     },
-    "unread": "{count} unread"
+    "unread": "{count} unread",
+    "city": "Phnom Penh",
+    "accountTools": "Account & tools",
+    "newBadge": "New"
   },
   "Auth": {
     "email": "Email",
@@ -504,19 +508,46 @@
   },
   "Dashboard": {
     "title": "Dashboard",
-    "welcome": "Welcome, {name}.",
+    "welcome": "Welcome back, {name}",
     "create": "New analysis",
     "listTitle": "Your analyses",
+    "listHeading": "Your analyses ({count})",
+    "tabs": {
+      "all": "All",
+      "done": "Done",
+      "draft": "Draft",
+      "archived": "Archived"
+    },
+    "planStripLabel": "Your plan and usage",
+    "resetsShort": "(resets {date})",
+    "or": "or",
+    "upgrade": "Upgrade",
+    "moreActions": "More actions for {name}",
+    "delete": "Delete",
+    "factorsEvaluated": "{count} factors evaluated",
+    "runningShort": "Running {percent}%",
+    "topScoreLabel": "Top score:",
+    "yourScoreLabel": "Your score:",
+    "scoreOutOf": "{score}/100",
+    "dismissGuide": "Dismiss the quick guide",
     "planned": "Saved list: planned",
     "emptyTitle": "Create your first analysis",
     "emptyBody": "Describe your business, choose an area and save it as a draft you can finish later.",
-    "stepsTitle": "How to start",
+    "stepsTitle": "How to start (Quick guide)",
     "steps": {
-      "s1": "Choose New analysis and describe your business.",
-      "s2": "Answer the four steps. Your answers are saved as you go.",
-      "s3": "Review it and press Generate. You can leave while it runs, and it shows here when it is done."
+      "s1": {
+        "title": "Create",
+        "body": "Click “New analysis” and define your business concept."
+      },
+      "s2": {
+        "title": "Answer",
+        "body": "Complete the {total}-step questionnaire. It saves as you go."
+      },
+      "s3": {
+        "title": "Generate",
+        "body": "Run the analysis to score and rank locations in Phnom Penh."
+      }
     },
-    "plan": "Your plan: {plan}",
     "managePlan": "Manage plan",
     "loading": "Loading your analyses…",
     "loadFailed": "Could not load your analyses.",
@@ -525,8 +556,6 @@
     "updated": "updated {date}",
     "continue": "Continue",
     "open": "Open",
-    "runningPercent": "running, {percent}%",
-    "bestScore": "best site scores {score}",
     "status": {
       "draft": "Draft",
       "queued": "Waiting",
@@ -542,24 +571,21 @@
     "restore": "Restore",
     "quotaUsed": "You have used this month's analyses.",
     "actionFailed": "That did not work. Try again.",
-    "yourScore": "your location scores {score}",
     "evaluate": "Evaluate my location",
     "noMatchTitle": "No analyses match these filters",
     "clearFilters": "Clear filters",
     "tiles": {
       "label": "Your analyses at a glance",
-      "total": "Analyses",
+      "total": "Analyses total",
       "inProgress": "In progress",
       "done": "Done",
-      "drafts": "Drafts",
+      "drafts": "Draft",
       "failed": "Failed"
     },
     "filters": {
       "label": "Find an analysis",
       "search": "Search by name",
-      "searchPlaceholder": "Business name",
       "status": "Status",
-      "anyStatus": "Any (not archived)",
       "type": "Business type",
       "anyType": "Any type",
       "sort": "Sort by",
@@ -584,14 +610,49 @@
   },
   "Settings": {
     "title": "Settings",
+    "description": "Manage your account, security, and application preferences.",
+    "keep": "Keep it",
+    "rateLimited": "Too many attempts. Wait a minute and try again.",
+    "nav": {
+      "label": "Settings sections",
+      "profile": "Profile",
+      "email": "Email",
+      "password": "Password",
+      "security": "Security",
+      "sessions": "Sessions",
+      "notifications": "Notifications",
+      "preferences": "Preferences",
+      "privacy": "Privacy & data",
+      "delete": "Delete account"
+    },
     "profile": {
       "title": "Profile",
+      "intro": "Your name and how Where2Open shows times to you.",
       "language": "Language",
+      "draft": "draft",
+      "khmerNote": "The Khmer translation is a draft and has not had a native review. Some text may still appear in English.",
+      "timezone": "Time zone",
+      "timezoneNote": "Changes how times are shown to you. Billing dates and monthly usage periods keep using Phnom Penh time.",
       "emailNote": "Signed in as {email}.",
       "save": "Save profile",
       "saved": "Profile saved."
     },
     "email": {
+      "current": "Current email address",
+      "verified": "Verified",
+      "unverified": "Not verified",
+      "loadFailed": "Could not check for a pending email change.",
+      "pendingTitle": "Waiting for you to confirm {email}",
+      "pendingNote": "Your email changes only after you open the link we sent to that address. It expires on {date}.",
+      "resend": "Resend link",
+      "cancel": "Cancel change",
+      "cancelTitle": "Cancel the email change?",
+      "cancelBody": "The link sent to {email} will stop working. Your email stays the same.",
+      "notice": {
+        "sent": "Check the new address for a confirmation link. It works for one hour.",
+        "resent": "A new link was sent. The earlier link no longer works.",
+        "cancelled": "The email change was cancelled."
+      },
       "title": "Email address",
       "intro": "We send a link to the new address. Your email only changes after you open it, and every device is signed out.",
       "new": "New email address",
@@ -602,26 +663,145 @@
       "same": "This is already your email address.",
       "disabled": "Changing the email address is closed in this pilot because email confirmation is disabled."
     },
-    "data": {
-      "title": "Your data",
-      "intro": "Download a copy of what you entered and what Where2Open made for you, as one JSON file. It has no passwords or session data.",
+    "security": {
+      "title": "Security",
+      "intro": "An overview of how your account is protected, and what has happened on it recently.",
+      "passwordTitle": "Password",
+      "passwordNote": "Stored only as a salted hash. Changing it signs out your other devices.",
+      "changePassword": "Change password",
+      "emailTitle": "Email address",
+      "twoFactorTitle": "Two-factor authentication",
+      "twoFactorNote": "Not available yet. Where2Open does not support a second sign-in step, so none is active on your account.",
+      "twoFactorOff": "Not available",
+      "activityTitle": "Recent security activity",
+      "activityNote": "The last 20 events recorded for your account. Events are kept for 180 days.",
+      "activityEmpty": "Nothing recorded yet. Events appear here as they happen.",
+      "activityFailed": "Could not load your security activity.",
+      "events": {
+        "login": "Signed in",
+        "login_failed": "Failed sign-in attempt",
+        "password_changed": "Password changed",
+        "password_reset": "Password reset by email link",
+        "email_change_requested": "Email change requested",
+        "email_change_cancelled": "Email change cancelled",
+        "email_changed": "Email address changed",
+        "session_revoked": "A device was signed out",
+        "other_sessions_revoked": "All other devices were signed out"
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Choose which optional notices appear in your in-app notifications.",
+      "channels": "Channel: in-app. Where2Open does not send notification emails, so there is no email setting.",
+      "mandatory": "Notices about your account access, such as a suspended subscription, are always delivered.",
+      "loadFailed": "Could not load your notification settings.",
+      "saveFailed": "Could not save. Your earlier settings are still in effect.",
+      "save": "Save notification settings",
+      "saved": "Notification settings saved.",
+      "categories": {
+        "analysis": "Analysis",
+        "usage": "Monthly usage",
+        "billing": "Subscription and billing"
+      },
+      "groups": {
+        "run_done": { "label": "Analysis completed", "hint": "When an analysis finishes and its results are ready." },
+        "run_failed": { "label": "Analysis failed or cancelled", "hint": "When an analysis stops without results, with no analysis counted against you." },
+        "quota_70": { "label": "70% of monthly analyses used", "hint": "Once per month, when you reach 70% of your plan's analyses." },
+        "quota_90": { "label": "90% of monthly analyses used", "hint": "Once per month, when you reach 90%." },
+        "quota_100": { "label": "All monthly analyses used", "hint": "Once per month, when you reach 100%." },
+        "sub_requests": { "label": "Plan request updates", "hint": "When a plan request is submitted, reviewed, approved or declined." },
+        "sub_payments": { "label": "Payment updates", "hint": "When a payment is waiting for verification or has been verified." },
+        "sub_activation": { "label": "Plan activated", "hint": "When a new plan or renewal starts." },
+        "sub_renewal": { "label": "Renewal reminders", "hint": "Before your plan ends, so you can renew in time." },
+        "sub_expiry": { "label": "Plan expired", "hint": "When your plan has ended or is in its grace period." }
+      }
+    },
+    "preferences": {
+      "title": "Preferences",
+      "intro": "How dates and times are displayed to you.",
+      "dateFormat": "Date format",
+      "dateFormats": {
+        "dmy": "Day / Month / Year",
+        "mdy": "Month / Day / Year",
+        "ymd": "Year-Month-Day"
+      },
+      "preview": "Example: {sample}",
+      "timezoneLine": "Time zone: {timezone}.",
+      "changeInProfile": "Change in Profile",
+      "billingNote": "These settings only change how times look on screen. They never change stored timestamps, plan dates or the monthly usage period, which use Phnom Penh time.",
+      "unavailable": "Dark mode, number format and currency display are not available yet. Language is set in Profile.",
+      "save": "Save preferences",
+      "saved": "Preferences saved."
+    },
+    "privacy": {
+      "title": "Privacy & data",
+      "intro": "What Where2Open keeps about you, why, and how to get a copy.",
+      "exportTitle": "Download your data",
+      "exportIntro": "One JSON file with the data that belongs to you. It includes:",
+      "exportIncludes": {
+        "profile": "Your profile, email, language, time zone and notification settings",
+        "work": "Your business profiles, analyses, runs, saved sites, notes, comparisons and reports",
+        "billing": "Your subscription history, plan requests and usage events",
+        "messages": "Your notifications and support messages"
+      },
+      "exportExcludes": "It never includes your password, sign-in tokens, other people's data or the public open-data layers.",
       "download": "Download my data",
-      "dangerTitle": "Delete account",
-      "dangerIntro": "This permanently deletes your account, analyses, favorites, notes, reports, shared links and messages. It cannot be undone. Open data is not affected. Download your data first if you want a copy.",
+      "collectTitle": "What we collect",
+      "collect": {
+        "account": "Account details: name, email address and a salted password hash.",
+        "work": "What you enter and generate: business profiles, analyses, notes, comparisons and reports.",
+        "sessions": "For each sign-in: browser name, IP address and time, used to show your sessions and security activity.",
+        "support": "Messages you send through Help, and your notification and display settings."
+      },
+      "useTitle": "How it is used",
+      "use": "To run your account, produce your analyses, apply your plan's limits and keep your account secure.",
+      "retentionTitle": "How long it is kept",
+      "retention": "Your data is kept until you delete your account. Sessions expire on their own, and security activity is trimmed after 180 days. Deleting your account removes your data at once (see Delete account).",
+      "noTracking": "Where2Open does not use advertising or analytics trackers, so there are no tracking choices to make here."
+    },
+    "delete": {
+      "title": "Delete account",
+      "intro": "Permanently remove your account and what you created in it.",
+      "deletedTitle": "Deleted immediately",
+      "deleted": {
+        "profile": "Your profile, email address, password hash and settings",
+        "work": "Your business profiles, analyses, runs, saved sites, notes, comparisons, reports, shared links and AI conversations",
+        "billing": "Your subscription history, usage counts, plan requests, payment records, notifications and support messages",
+        "sessions": "Every sign-in session, on every device"
+      },
+      "retainedTitle": "Kept",
+      "retained": {
+        "audit": "A short audit entry that an account was deleted: an internal ID and the time, with no name or email. Admin audit entries about your account keep only IDs and action codes.",
+        "open": "Open data such as places, roads and population. It is public and not yours."
+      },
+      "immediate": "Deletion happens right away and cannot be undone or cancelled. There is no grace period.",
+      "exportFirst": "Want a copy first?",
+      "exportLink": "Download your data",
       "password": "Password to confirm the deletion",
       "typeDelete": "Type DELETE to confirm",
       "confirmTitle": "Delete your account?",
-      "confirmBody": "Everything you created will be removed now and cannot be restored.",
+      "confirmBody": "Everything listed above is removed now and cannot be restored. You will be signed out on every device.",
       "confirm": "Delete my account",
-      "cancel": "Cancel",
       "wrong": "The password is not correct.",
       "lastAdmin": "You are the only super admin. Make someone else a super admin first.",
       "failed": "Could not delete the account. Try again."
     },
     "password": {
       "title": "Password",
+      "intro": "Use a password you do not use anywhere else.",
       "current": "Current password",
       "new": "New password",
+      "confirm": "Confirm new password",
+      "mismatch": "The two passwords do not match.",
+      "show": "Show passwords",
+      "requirements": "Password requirements",
+      "reqLength": "At least {min} characters",
+      "reqDifferent": "Different from the current password",
+      "reqMatch": "Confirmation matches",
+      "met": "met",
+      "notMet": "not met yet",
+      "reused": "Choose a password that is different from the current one.",
+      "signOutNote": "Changing your password signs out every other device. This device stays signed in.",
       "submit": "Change password",
       "done": "Password changed. Other devices were signed out.",
       "wrong": "The current password is not correct."
@@ -633,11 +813,21 @@
       "revoke": "Sign out",
       "lastSeen": "last active {date}",
       "unknownDevice": "Unknown device",
-      "failed": "Could not load your sessions."
+      "failed": "Could not load your sessions.",
+      "ip": "IP {ip}",
+      "noIp": "not recorded",
+      "signedIn": "signed in {date}",
+      "none": "You are not signed in on any other device.",
+      "revoked": "That device was signed out.",
+      "revokedOthers": "{count, plural, one {# other device was} other {# other devices were}} signed out.",
+      "actionFailed": "Could not sign out. The list was refreshed; try again.",
+      "revokeOthers": "Sign out all other devices",
+      "revokeOthersTitle": "Sign out all other devices?",
+      "revokeOthersBody": "{count, plural, one {# other device} other {# other devices}} will be signed out right away. This device stays signed in."
     }
   },
   "Subscription": {
-    "title": "Subscription",
+    "title": "Subscription & Plans",
     "current": "Current plan: {plan}",
     "lapsed": "Your paid plan ended. You are back on Free.",
     "until": "Active until {date}",
@@ -645,6 +835,7 @@
     "usedUnlimited": "{used} analyses this month",
     "meterLabel": "Analyses used this month",
     "resets": "The count resets on {date}.",
+    "planChip": "{plan} Plan",
     "planNames": {
       "free": "Free",
       "business": "Business",
@@ -659,7 +850,9 @@
       "reports_pdf_csv": "Reports in PDF and CSV",
       "priority_help": "Priority help",
       "custom_quota": "A quota agreed with you",
-      "contact_us": "Contact the team to set it up"
+      "contact_us": "Contact the team to set it up",
+      "favorites_reports": "Favorites and reports (PDF and CSV)",
+      "report_sharing": "Share reports by sign-in link"
     },
     "request": {
       "title": "Need more analyses?",
@@ -681,7 +874,276 @@
     },
     "errors": {
       "load": "Could not load your subscription.",
-      "pending": "You already have a request waiting for a decision."
+      "pending": "You already have a request waiting for a decision.",
+      "generic": "Something went wrong. Try again.",
+      "invalid": "Check the form and try again.",
+      "badPlan": "That plan does not fit this request type.",
+      "needRequirements": "Describe what your organisation needs.",
+      "request_pending": "You already have a request waiting for a decision.",
+      "already_on_plan": "You are already on this plan or a higher one.",
+      "not_a_downgrade": "Choose a smaller plan than your current one.",
+      "nothing_to_renew": "You can renew the plan you have, or one that has ended."
+    },
+    "intro": "Manage your subscription, monitor usage, explore available plans, and manage your billing arrangements.",
+    "sectionsLabel": "Sections on this page",
+    "sections": {
+      "current": "Overview & Usage",
+      "usage": "Usage",
+      "plans": "Available Plans",
+      "compare": "Compare Features",
+      "requests": "Billing & Requests",
+      "billing": "Billing",
+      "history": "History",
+      "faq": "FAQ"
+    },
+    "period": {
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "unit": {
+        "monthly": "month",
+        "yearly": "year"
+      }
+    },
+    "subStatus": {
+      "active": "Active",
+      "pending": "Pending",
+      "expired": "Expired",
+      "cancelled": "Cancelled",
+      "suspended": "Suspended",
+      "nonRenewing": "Non-renewing"
+    },
+    "inGrace": "Grace period",
+    "graceNote": "Your plan has ended, but it stays active until {date} while renewal is arranged.",
+    "lapsedNote": "Your {plan} plan has ended and you are on Free. Request a renewal to continue.",
+    "suspendedNote": "Your {plan} plan is suspended and you are on Free. Contact the team to resolve it.",
+    "fact": {
+      "billing": "Billing period",
+      "none": "Not applicable",
+      "activated": "Activated",
+      "expires": "Ends",
+      "noExpiry": "No end date",
+      "renewal": "Next renewal",
+      "notRenewing": "Not renewing",
+      "payment": "Payment status",
+      "remaining": "Time remaining",
+      "days": "{count} days",
+      "agreed": "Agreed amount"
+    },
+    "payment": {
+      "not_applicable": "Not applicable",
+      "awaiting_verification": "Awaiting verification",
+      "paid": "Paid",
+      "failed": "Failed"
+    },
+    "actions": {
+      "explore": "Explore plans",
+      "details": "View plan details",
+      "renew": "Request renewal",
+      "change": "Request plan change",
+      "stopRenewing": "Stop renewing",
+      "keepRenewing": "Keep renewing"
+    },
+    "stopTitle": "Stop renewing?",
+    "stopBody": "Your plan stays active until {date}. After that you return to Free. You can change your mind before then.",
+    "openRequest": "Your request for {plan} is {status}.",
+    "viewRequest": "View request",
+    "stillEffective": "Your current plan stays in force until the new plan is activated.",
+    "usage": {
+      "title": "Monthly Usage Overview",
+      "custom": "Custom",
+      "state": {
+        "normal": "Normal",
+        "high": "High usage",
+        "critical": "Critical usage",
+        "exhausted": "Quota used up"
+      },
+      "note": {
+        "high": "You have used 70% or more of this month’s analyses.",
+        "critical": "You have used 90% or more of this month’s analyses.",
+        "exhausted": "You have used all analyses this month. You cannot start new analyses until the quota resets or your plan changes. Your reports, favorites and comparisons stay available."
+      },
+      "upgrade": "See plans",
+      "historyLink": "Open the dashboard",
+      "line": "{used} of {quota} analyses used ({percent}%)",
+      "left": "{remaining} remaining",
+      "resetsOn": "Quota resets {date} (Phnom Penh time)",
+      "rule": "1 analysis run started = 1 unit. Viewing pages or reports does not use quota, and a failed or cancelled run does not count."
+    },
+    "plans": {
+      "title": "Available plans",
+      "intro": "Pick the plan that fits how many sites you evaluate each month.",
+      "toggle": "Billing period",
+      "currentBadge": "Current plan",
+      "youAreHere": "You are on this plan.",
+      "freeNote": "Every account starts here. Ask for a downgrade from the requests section.",
+      "purpose": {
+        "free": "For individuals exploring location intelligence.",
+        "business": "For SMEs, business owners, consultants and analysts.",
+        "enterprise": "For larger organisations that need a tailored arrangement."
+      },
+      "tbc": "Price to be confirmed",
+      "custom": "Custom quotation",
+      "effective": "About {amount} per month when billed yearly",
+      "save": "save {percent}%",
+      "saves": "You save {amount} a year ({percent}%).",
+      "explainMonthly": "Billed monthly. You can stop renewing at any time.",
+      "explainYearly": "Billed once a year. You still get the same quota every month.",
+      "noDiscount": "No yearly discount is configured, so no saving is shown.",
+      "quota": "{count} analyses each month",
+      "quotaCustom": "A monthly quota agreed with you",
+      "requestBusiness": "Request Business plan",
+      "requestEnterprise": "Request Enterprise quotation",
+      "busy": "You already have an open request.",
+      "compare": "Compare up to {count} sites",
+      "recommended": "Recommended",
+      "popular": "Most popular",
+      "requestQuote": "Request pricing quote",
+      "noPaymentNow": "No payment is needed now. Our team will confirm pricing first."
+    },
+    "compare": {
+      "title": "Compare plans",
+      "intro": "What each plan includes today. Features that are planned are marked and are not available yet.",
+      "feature": "Feature",
+      "available": "Included",
+      "unavailable": "Not included",
+      "planned": "Planned",
+      "legend": "✓ included · – not included · Planned: not available yet.",
+      "rows": {
+        "quota": "Monthly analyses",
+        "compare": "Sites in one comparison",
+        "map": "Map visualisation",
+        "scoring": "Site scoring",
+        "favorites": "Favorite sites",
+        "reports": "Reports (PDF and CSV)",
+        "sharing": "Report share links",
+        "support": "Support",
+        "billing": "Billing options",
+        "team": "Team management",
+        "organization": "Organisation management",
+        "integrations": "Custom integrations"
+      },
+      "values": {
+        "support": {
+          "standard": "Standard",
+          "priority": "Priority",
+          "custom": "As agreed"
+        },
+        "billing": {
+          "none": "Free",
+          "monthlyYearly": "Monthly or yearly",
+          "agreed": "As agreed"
+        },
+        "quota": {
+          "custom": "Custom"
+        }
+      },
+      "swipe": "Swipe sideways to see every plan."
+    },
+    "requestType": {
+      "upgrade": "Upgrade",
+      "downgrade": "Downgrade",
+      "renewal": "Renewal",
+      "enterprise_quote": "Enterprise quotation"
+    },
+    "requestStatus": {
+      "pending": "Pending",
+      "under_review": "Under review",
+      "awaiting_payment": "Awaiting payment",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "activated": "Activated"
+    },
+    "requests": {
+      "title": "Upgrade, renewal and plan change requests",
+      "pick": "Choose a plan above to start a request.",
+      "history": "Your requests",
+      "empty": "You have not sent any requests yet.",
+      "sent": "Sent {date}",
+      "details": "Details",
+      "hide": "Hide",
+      "cancel": "Cancel request",
+      "cancelTitle": "Cancel this request?",
+      "cancelBody": "The team will no longer review it. You can send a new request later.",
+      "feedback": "Message from the team"
+    },
+    "form": {
+      "title": "New request",
+      "type": "Request type",
+      "plan": "Requested plan",
+      "period": "Billing period",
+      "usage": "Expected analyses per month (optional)",
+      "organization": "Organisation name (optional)",
+      "users": "Number of users (optional)",
+      "reason": "Reason for the request (optional)",
+      "requirements": "Additional requirements",
+      "optional": "(optional)",
+      "explain": "Your request will be reviewed by the Where2Open team. Pricing and payment arrangements will be confirmed before your subscription is activated.",
+      "alreadyOpen": "You already have an open request. Cancel it to send a different one.",
+      "submit": "Send request",
+      "sent": "Your request was sent. You can follow it below."
+    },
+    "billing": {
+      "title": "Billing and payment",
+      "records": "Payment records",
+      "none": "No payments recorded yet.",
+      "notSet": "Not yet agreed",
+      "date": "Date",
+      "amount": "Amount",
+      "method": "Method",
+      "reference": "Reference",
+      "methods": {
+        "bank_transfer": "Bank transfer",
+        "cash": "Cash",
+        "mobile_wallet": "Mobile wallet",
+        "other": "Other"
+      }
+    },
+    "historyTitle": "Subscription history",
+    "historyEmpty": "You have not had a paid subscription yet.",
+    "timeline": {
+      "request_submitted": "Request sent",
+      "request_under_review": "Under review",
+      "request_awaiting_payment": "Awaiting payment",
+      "request_approved": "Approved",
+      "request_rejected": "Not approved",
+      "request_cancelled": "Cancelled",
+      "payment_recorded": "Payment recorded",
+      "payment_verified": "Payment verified",
+      "payment_failed": "Payment could not be verified",
+      "activated": "Subscription activated"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "q1": "What is the difference between monthly and yearly billing?",
+      "a1": "Monthly billing covers one month at a time. Yearly billing is a longer commitment that is billed once for the year, usually at a lower price per month. Both give the same monthly analysis quota.",
+      "q2": "How does the annual discount work?",
+      "a2": "The team sets the yearly price. The discount is the difference between twelve monthly payments and the yearly price. This page shows a saving only when the yearly price is actually lower.",
+      "q3": "Does yearly billing provide unlimited monthly analyses?",
+      "a3": "No. A yearly plan gives the same monthly quota every month. It is a longer billing commitment, not more analyses.",
+      "q4": "When does my analysis quota reset?",
+      "a4": "On the first day of every calendar month at midnight, Phnom Penh time. Unused analyses do not carry over.",
+      "q5": "What happens when I reach my monthly limit?",
+      "a5": "You cannot start new analyses until the quota resets or your plan changes. Your reports, favorites and comparisons stay available. A failed or cancelled analysis does not use quota.",
+      "q6": "How do I upgrade my subscription?",
+      "a6": "Choose a plan above and send a request. The team reviews it and confirms the price and payment. Your plan changes only when the team activates it, not when you send or when they approve the request.",
+      "q7": "How does manual payment work?",
+      "a7": "There is no online checkout. The team tells you how to pay outside the app, records the payment and checks it. You can see your payment records under Billing and payment.",
+      "q8": "Can I change my plan?",
+      "a8": "Yes. Send an upgrade, downgrade or renewal request. Your current plan stays in force until the new one is activated.",
+      "q9": "What happens when my subscription expires?",
+      "a9": "Your plan stays active for any grace days the team has set for it. After that you return to the Free plan. Your reports and favorites stay, and you can request a renewal at any time.",
+      "q10": "How can I request an Enterprise quotation?",
+      "a10": "Choose Request Enterprise quotation and describe what your organisation needs. The team replies with a custom quote. Team and organisation management are planned and not available yet."
+    },
+    "backToTop": "Back to top",
+    "summary": {
+      "title": "Current Plan & Usage Summary",
+      "status": "Plan Status: {status} ({plan})",
+      "resets": "Monthly quota resets on {date}",
+      "ends": "Plan ends on {date}",
+      "renews": "Renews on {date}",
+      "payment": "Payment:"
     }
   },
   "Admin": {
@@ -703,11 +1165,13 @@
     "tabs": {
       "overview": "Overview",
       "users": "Users",
-      "upgrades": "Upgrade requests",
+      "upgrades": "Requests",
       "plans": "Plans and usage",
       "jobs": "Jobs",
       "support": "Support inbox",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "subscriptions": "Subscriptions",
+      "pricing": "Plan pricing"
     },
     "overview": {
       "users": "Users",
@@ -769,14 +1233,12 @@
       "quota": "Analyses per month",
       "unlimited": "unlimited",
       "subscribers": "{count} active",
-      "editQuota": "Edit quota",
-      "saveQuota": "Save",
-      "quotaHint": "Leave empty for unlimited. Only a super admin can change this, and it applies to everyone on the plan.",
       "usageTitle": "Usage this month",
       "usageLine": "{used} of {quota}",
       "usageUnlimited": "{used}, no limit",
       "nearLimit": "near the limit",
-      "noUsage": "No analyses have been used this month."
+      "noUsage": "No analyses have been used this month.",
+      "editHint": "Plan quotas, prices and features are edited under Plan pricing."
     },
     "jobs": {
       "active": "Waiting and running",
@@ -811,6 +1273,109 @@
       "by": "by {who}",
       "system": "the system",
       "target": "{type} {id}"
+    },
+    "subs": {
+      "requestsTitle": "Subscription requests",
+      "search": "Search name, email or organisation",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "allTypes": "All types",
+      "allPlans": "All plans",
+      "anyone": "Anyone",
+      "mine": "Assigned to me",
+      "unassigned": "Unassigned",
+      "assigned": "Assigned to",
+      "sort": "Sort",
+      "oldest": "Oldest first",
+      "newest": "Newest first",
+      "apply": "Apply",
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {pages}",
+      "expectedUsage": "Expected analyses per month",
+      "messageToUser": "Message to the customer (shown to them)",
+      "internalNote": "Internal note (not shown to the customer)",
+      "startReview": "Start review and assign to me",
+      "awaitPayment": "Mark awaiting payment",
+      "terms": "Agreed terms",
+      "pricePlaceholder": "Agreed price",
+      "currency": "Currency",
+      "approve": "Approve terms",
+      "approveTitle": "Approve these terms?",
+      "approveBody": "The customer is told the request is approved. Their plan does not change until you activate it.",
+      "rejectTitle": "Reject this request?",
+      "rejectBody": "The customer sees your message.",
+      "payments": "Payments",
+      "recordPayment": "Record payment",
+      "markPaid": "Verify as paid",
+      "markFailed": "Mark failed",
+      "verifyTitle": "Verify this payment?",
+      "verifyBody": "Only verify a payment you have checked outside the app. If you recorded it yourself, only a super admin can verify it, and the message to the customer box must hold the reason.",
+      "activateTitle": "Activate the subscription",
+      "waive": "Activate without a verified payment (needs a message)",
+      "waiveHint": "The waiver and your message are recorded in the audit log.",
+      "activate": "Activate",
+      "activateConfirmTitle": "Activate this subscription?",
+      "activateConfirmBody": "This changes the plan for {user} now.",
+      "noteRequired": "Write a note first.",
+      "noteRequiredLabel": "Reason (required)",
+      "newEnd": "New end date",
+      "actions": {
+        "extend": "Extend",
+        "suspend": "Suspend",
+        "suspendTitle": "Suspend this subscription?",
+        "expire": "Expire now",
+        "expireTitle": "Expire this subscription now?",
+        "reactivate": "Reactivate",
+        "confirmBody": "The customer returns to Free immediately. This is recorded in the audit log for {user}."
+      },
+      "overviewTitle": "Subscription overview",
+      "listTitle": "Paid subscriptions",
+      "paidPlans": "All paid plans",
+      "anyPeriod": "Any period",
+      "anyEnd": "Any end date",
+      "expiring": "Ending soon",
+      "expiringIn": "Ending in {days} days",
+      "tiles": {
+        "activePaid": "Active paid",
+        "free": "Free users",
+        "business": "Business",
+        "enterprise": "Enterprise",
+        "monthly": "Monthly billing",
+        "yearly": "Yearly billing",
+        "pending": "Requests to review",
+        "awaitingPayment": "Awaiting payment",
+        "expiring": "Ending in 14 days"
+      },
+      "pricingTitle": "Plan pricing and entitlements",
+      "superOnly": "Only a super admin can change plan prices.",
+      "planName": "Plan name",
+      "description": "Description",
+      "quota": "Monthly analyses (empty = custom)",
+      "custom": "Custom",
+      "monthlyPrice": "Monthly price",
+      "yearlyPrice": "Yearly price",
+      "graceDays": "Grace days after the end date",
+      "features": "Feature keys (comma separated)",
+      "available": "Customers can request this plan",
+      "discountPreview": "Yearly saves {amount} a year ({percent}%) compared with twelve monthly payments.",
+      "noDiscountPreview": "With these prices there is no yearly discount, so none is shown to customers.",
+      "noRetroactive": "Changes apply to new approvals. Existing customers keep the price they agreed.",
+      "save": "Save plan",
+      "saved": "Saved.",
+      "errors": {
+        "request_not_open": "This request was already decided.",
+        "invalid_transition": "It cannot move to that status now.",
+        "price_required": "Enter the agreed price. No list price is set for this plan.",
+        "request_not_approved": "Only an approved request can be activated.",
+        "payment_required": "Verify a payment first, or activate with a waiver.",
+        "payment_not_pending": "This payment was already verified.",
+        "validation_failed": "Check the fields and try again.",
+        "request_not_found": "Request not found.",
+        "separate_verifier": "Another admin must verify a payment you recorded. A super admin can do it with a written reason."
+      },
+      "compareSites": "Sites in one comparison (empty = 3)",
+      "compareDefault": "3"
     }
   },
   "Support": {
@@ -835,7 +1400,18 @@
         "upgrade_approved": "Approved an upgrade",
         "upgrade_rejected": "Rejected an upgrade",
         "support_updated": "Updated a message",
-        "account_deleted": "Account deleted by its owner"
+        "account_deleted": "Account deleted by its owner",
+        "request_under_review": "Started reviewing a request",
+        "request_awaiting_payment": "Marked a request awaiting payment",
+        "payment_recorded": "Recorded a payment",
+        "payment_paid": "Verified a payment",
+        "payment_failed": "Marked a payment failed",
+        "subscription_activated": "Activated a subscription",
+        "subscription_suspend": "Suspended a subscription",
+        "subscription_expire": "Expired a subscription",
+        "subscription_extend": "Extended a subscription",
+        "subscription_reactivate": "Reactivated a subscription",
+        "plan_updated": "Changed a plan"
       }
     }
   },
@@ -859,6 +1435,31 @@
       "q7": "Can I delete my data?",
       "a7": "Yes. Settings has a data download and an account deletion that removes everything you created."
     },
+    "searchLabel": "Search help",
+    "searchPlaceholder": "Search questions and answers…",
+    "filterLabel": "Filter questions by topic",
+    "categories": {
+      "all": "All",
+      "scoring": "Scoring & open data",
+      "plan": "Plans & quota",
+      "privacy": "Privacy & data control"
+    },
+    "categoryShort": {
+      "scoring": "Scoring",
+      "plan": "Plan",
+      "privacy": "Privacy"
+    },
+    "resultCount": "{count} questions shown",
+    "noResults": "No question matches your search. Try other words, or send us a message.",
+    "toSubscription": "Go to Subscription",
+    "toSettings": "Go to Settings",
+    "formIntro": "Need help with a site analysis or the data? Send us a message.",
+    "relatedRun": "Related analysis (optional)",
+    "relatedNone": "None",
+    "relatedFailed": "Your analyses could not be loaded. You can still send the message.",
+    "messagePlaceholder": "Describe your question or issue in detail.",
+    "replyNote": "Replies and status updates appear under Your messages below.",
+    "mineIntro": "Recent conversations with the team.",
     "formTitle": "Contact the team",
     "kind": "What is this about?",
     "subject": "Subject",
@@ -1163,7 +1764,22 @@
       "run_failed": "Your analysis \"{name}\" could not finish. It did not use any of your monthly analyses.",
       "run_cancelled": "Your analysis \"{name}\" was cancelled. It did not use any of your monthly analyses.",
       "quota_80": "You have used {used} of your {quota} analyses this month.",
-      "quota_100": "You have used all {quota} analyses this month. Ask for more on the Subscription page."
+      "quota_100": "You have used all {quota} analyses this month. Ask for more on the Subscription page.",
+      "quota_70": "You have used {used} of your {quota} analyses this month.",
+      "quota_90": "You have used {used} of your {quota} analyses this month. Only a few are left.",
+      "sub_request_submitted": "Your {plan} request was sent. The team will review it.",
+      "sub_request_under_review": "Your request is now under review.",
+      "sub_request_awaiting_payment": "Your request is waiting for payment arrangements.",
+      "sub_request_approved": "Your {plan} request was approved. It becomes active once the team activates it.",
+      "sub_request_rejected": "Your request was not approved. Open the request to read the team’s message.",
+      "sub_payment_awaiting_verification": "A payment for your request was recorded and is awaiting verification.",
+      "sub_payment_verified": "Your payment was verified.",
+      "sub_activated": "Your {plan} plan is now active.",
+      "sub_suspended": "Your paid plan was suspended and you are on Free. Contact the team.",
+      "sub_expired": "Your paid plan has ended and you are on Free.",
+      "sub_renewal_approaching": "Your {plan} plan ends on {date}. Request a renewal to keep it.",
+      "sub_expiring_soon": "Your {plan} plan ends on {date}. After that you return to Free.",
+      "sub_grace": "Your {plan} plan has ended but stays active until {date}. Request a renewal now."
     }
   },
   "Evaluate": {

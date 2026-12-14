@@ -3,11 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '../../i18n/navigation';
 import { useDeleteReport, useMyReports } from '../../lib/queries';
+import { useDisplay } from '../../lib/use-display';
 import ConfirmDialog from '../ConfirmDialog';
 import { Badge, EmptyState, ErrorBox, Spinner } from '../ui';
 
 export default function Reports() {
   const t = useTranslations('Reports');
+  const display = useDisplay();
   const reports = useMyReports();
   const remove = useDeleteReport();
   return (
@@ -38,7 +40,7 @@ export default function Reports() {
                 <Link href={`/analyses/${r.runId}`} className="font-medium text-brand">
                   {r.runName}
                 </Link>{' '}
-                · {t('row', { sites: r.siteCount, date: new Date(r.createdAt).toLocaleDateString() })}
+                · {t('row', { sites: r.siteCount, date: display.date(r.createdAt) })}
                 {r.activeShares > 0 && (
                   <span className="ml-2">
                     <Badge tone="teal">{t('shared', { count: r.activeShares })}</Badge>

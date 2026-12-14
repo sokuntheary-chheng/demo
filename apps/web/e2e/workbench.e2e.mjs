@@ -77,11 +77,14 @@ await step('subscription shows the Free plan and meter, and an upgrade request c
   const meter = page.getByRole('meter', { name: 'Analyses used this month' });
   await meter.waitFor();
   if ((await meter.getAttribute('aria-valuemax')) !== '5') throw new Error('the Free quota is not 5');
-  await page.getByLabel('Anything we should know? (optional)').fill('Testing the flow');
-  await page.getByRole('button', { name: 'Send upgrade request' }).click();
-  await page.getByText(/Your request for Business is waiting/).waitFor();
-  await page.getByRole('button', { name: 'Cancel request' }).click();
-  await page.getByRole('button', { name: 'Send upgrade request' }).waitFor();
+  await page.getByRole('button', { name: 'Request Business plan' }).click();
+  await page.getByLabel('Reason for the request (optional)').fill('Testing the flow');
+  await page.getByRole('button', { name: 'Send request' }).click();
+  await page.getByText(/Your request for Business is Pending/).waitFor();
+  await page.getByRole('button', { name: 'Cancel request' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel request' }).click();
+  await page.getByRole('button', { name: 'Request Business plan' }).waitFor();
+  await page.getByText('Cancelled', { exact: true }).first().waitFor();
 });
 
 await step('wizard: creates a draft, validates each step, keeps answers across a reload, lists and deletes the draft', async () => {
@@ -187,15 +190,21 @@ await step('run: generates an analysis, shows progress and the top sites, lists 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Subscription' }).click();
   const meter = page.getByRole('meter', { name: 'Analyses used this month' });
   await meter.waitFor();
+  for (let i = 0; i < 20 && (await meter.getAttribute('aria-valuenow')) !== '1'; i++) await page.waitForTimeout(500);
   if ((await meter.getAttribute('aria-valuenow')) !== '1') throw new Error('the run did not use exactly one analysis');
 });
+
+async function rowMenuItem(name) {
+  await page.getByRole('button', { name: /^More actions for/ }).first().click();
+  await page.getByRole('menuitem', { name }).click();
+}
 
 await step('dashboard: counts, search, filter, archive, restore and run again', async () => {
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await nav.getByRole('link', { name: /Dashboard/ }).click();
   const tiles = page.getByRole('list', { name: 'Your analyses at a glance' });
   await tiles.waitFor();
-  await tiles.getByText('Analyses', { exact: true }).waitFor();
+  await tiles.getByText('Analyses total').waitFor();
   await page.getByText('E2E Run').first().waitFor();
 
   const search = page.getByLabel('Search by name');
@@ -204,19 +213,19 @@ await step('dashboard: counts, search, filter, archive, restore and run again', 
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await search.fill('e2e');
   await page.getByText('E2E Run').first().waitFor();
-  await page.getByLabel('Status').selectOption('done');
+  await page.getByRole('button', { name: /^Done/ }).click();
   await page.getByText('E2E Run').first().waitFor();
 
-  await page.getByRole('button', { name: 'Archive' }).first().click();
+  await rowMenuItem('Archive');
   await page.getByText('No analyses match these filters').waitFor();
-  await page.getByLabel('Status').selectOption('archived');
+  await page.getByRole('button', { name: /^Archived/ }).click();
   await page.getByText('E2E Run').first().waitFor();
-  await page.getByRole('button', { name: 'Restore' }).first().click();
+  await rowMenuItem('Restore');
   await page.getByText('No analyses match these filters').waitFor();
-  await page.getByLabel('Status').selectOption('done');
+  await page.getByRole('button', { name: /^Done/ }).click();
   await page.getByText('E2E Run').first().waitFor();
 
-  await page.getByRole('button', { name: 'Run again' }).first().click();
+  await rowMenuItem('Run again');
   await page.waitForURL(/\/analyses\/[0-9a-f-]+$/);
   await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 90000 });
 });
@@ -429,8 +438,10 @@ await step('help: FAQ, send a question and an incorrect-data report, see them in
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await nav.getByRole('link', { name: 'Help' }).click();
   await page.getByRole('heading', { name: 'Help', exact: true }).waitFor();
-  await page.getByText('What does the score mean?').click();
   await page.getByText(/not a forecast of sales/).waitFor();
+  await page.getByRole('button', { name: /Plans & quota/ }).click();
+  await page.getByText('How do I get a bigger plan?').waitFor();
+  await page.getByRole('button', { name: /^All \(7\)/ }).click();
   await page.getByText('You have not sent any messages.').waitFor();
 
   await page.getByLabel('Subject').fill('Hi');

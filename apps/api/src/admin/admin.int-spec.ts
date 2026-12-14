@@ -114,22 +114,22 @@ describe('admin console and support', () => {
     await api().post(`/admin/users/${ids.other}/role`).set(as('root')).send({ role: 'owner' }).expect(422);
   });
 
-  it('lists plans, changes a quota only for a super admin and records it', async () => {
+  it('lists plans, and changes a quota only for a super admin through plan pricing', async () => {
     const plans = await api().get('/admin/plans').set(as('admin')).expect(200);
     expect(plans.body.items.map((p: { code: string }) => p.code)).toEqual(['free', 'business', 'enterprise']);
     expect(plans.body.items[0].activeSubscribers).toBeGreaterThanOrEqual(1);
 
-    await api().put('/admin/plans/free/quota').set(as('admin')).send({ monthlyAnalysisQuota: 7 }).expect(403);
+    await api().put('/admin/plans/free/quota').set(as('root')).send({ monthlyAnalysisQuota: 7 }).expect(404);
+    await api().patch('/admin/plan-config/free').set(as('admin')).send({ monthlyAnalysisQuota: 7 }).expect(403);
     const before = plans.body.items[0].monthlyAnalysisQuota;
-    await api().put('/admin/plans/free/quota').set(as('root')).send({ monthlyAnalysisQuota: 7 }).expect(204);
+    await api().patch('/admin/plan-config/free').set(as('root')).send({ monthlyAnalysisQuota: 7 }).expect(200);
     try {
       const detail = await api().get(`/admin/users/${ids.user}`).set(as('admin')).expect(200);
       expect(detail.body.quota).toBe(7);
     } finally {
-      await api().put('/admin/plans/free/quota').set(as('root')).send({ monthlyAnalysisQuota: before }).expect(204);
+      await api().patch('/admin/plan-config/free').set(as('root')).send({ monthlyAnalysisQuota: before }).expect(200);
     }
-    await api().put('/admin/plans/nope/quota').set(as('root')).send({ monthlyAnalysisQuota: 1 }).expect(404);
-    await api().put('/admin/plans/free/quota').set(as('root')).send({ monthlyAnalysisQuota: -1 }).expect(422);
+    await api().patch('/admin/plan-config/free').set(as('root')).send({ monthlyAnalysisQuota: -1 }).expect(422);
   });
 
   it('shows usage against the quota and watches and cancels jobs', async () => {
@@ -156,7 +156,7 @@ describe('admin console and support', () => {
   });
 
   it('records upgrade decisions in the audit log', async () => {
-    const asked = await api().post('/me/upgrade-requests').set(as('user')).send({ planCode: 'business', message: 'Need more' }).expect(201);
+    const asked = await api().post('/me/upgrade-requests').set(as('user')).send({ planCode: 'business', billingPeriod: 'monthly', message: 'Need more' }).expect(201);
     await api().post(`/admin/upgrade-requests/${asked.body.id}/reject`).set(as('admin')).send({ note: 'Not yet' }).expect(204);
     const log = await api().get('/admin/audit').query({ action: 'upgrade.rejected' }).set(as('admin')).expect(200);
     expect(log.body.items).toEqual(expect.arrayContaining([expect.objectContaining({ targetId: asked.body.id, actorEmail: email('admin') })]));

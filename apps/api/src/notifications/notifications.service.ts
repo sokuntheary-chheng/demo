@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { NotificationType, NotificationView } from '@where2open/contracts';
+import {
+  isNotificationEnabled,
+  resolveNotificationPreferences,
+  type NotificationPreferences,
+  type NotificationType,
+  type NotificationView,
+} from '@where2open/contracts';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -7,13 +13,35 @@ import { PrismaService } from '../prisma/prisma.service.js';
 export class NotificationsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** A repeated dedupeKey for the same user is ignored, so one event never notifies twice. */
+  async preferences(userId: string): Promise<NotificationPreferences> {
+    const row = await this.prisma.userPreference.findUnique({
+      where: { userId },
+      select: { notificationPreferences: true },
+    });
+    return resolveNotificationPreferences(row?.notificationPreferences);
+  }
+
+  async setPreferences(userId: string, prefs: NotificationPreferences): Promise<NotificationPreferences> {
+    const notificationPreferences = { inApp: prefs } as Prisma.InputJsonValue;
+    await this.prisma.userPreference.upsert({
+      where: { userId },
+      create: { userId, notificationPreferences },
+      update: { notificationPreferences },
+    });
+    return this.preferences(userId);
+  }
+
+  /**
+   * A repeated dedupeKey for the same user is ignored, so one event never notifies twice. A type the person has
+   * switched off is skipped; mandatory types (those in no preference group) are always created.
+   */
   async create(
     userId: string,
     type: NotificationType,
     data: Record<string, unknown> = {},
     options: { runId?: string; dedupeKey?: string } = {},
   ): Promise<void> {
+    if (!isNotificationEnabled(await this.preferences(userId), type)) return;
     await this.prisma.notification.createMany({
       data: [{ userId, type, data: data as Prisma.InputJsonValue, runId: options.runId ?? null, dedupeKey: options.dedupeKey ?? null }],
       skipDuplicates: true,

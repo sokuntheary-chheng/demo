@@ -6,7 +6,7 @@ mode="${1:-all}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
-case "$mode" in ui | journeys | all) ;; *) echo "mode must be ui, journeys or all"; exit 2 ;; esac
+case "$mode" in ui | journeys | visual | all) ;; *) echo "mode must be ui, journeys, visual or all"; exit 2 ;; esac
 
 export DATABASE_URL='postgresql://where2open:where2open_dev@127.0.0.1:5433/where2open'
 api_port=4100
@@ -54,6 +54,10 @@ if [ "$mode" = journeys ] || [ "$mode" = all ]; then
   echo "== headers"
   curl -sI "http://localhost:$web_port/dashboard" | grep -i "content-security\|x-frame\|x-content\|referrer\|x-powered"
   curl -sI "http://localhost:$api_port/health" | grep -i "x-frame\|x-content\|referrer\|x-powered"
+fi
+
+if [ "$mode" = visual ]; then
+  run_suite "visual (screenshots to /tmp/w2o-shots)" visual.e2e.mjs
 fi
 
 echo "e2e exit: $status"

@@ -9,6 +9,7 @@ import {
   onboardingSchema,
   registerSchema,
   resetPasswordSchema,
+  updatePreferencesSchema,
   updateProfileSchema,
   verifyEmailSchema,
 } from '@where2open/contracts';
@@ -117,9 +118,50 @@ export class IdentityController {
   @Authenticated()
   @RateLimit('auth')
   @HttpCode(204)
-  async password(@Auth() auth: AuthContext, @Body() body: unknown) {
+  async password(@Auth() auth: AuthContext, @Body() body: unknown, @Req() req: Request) {
     const { currentPassword, newPassword } = parseOrThrow(changePasswordSchema, body);
-    await this.identity.changePassword(auth, currentPassword, newPassword);
+    await this.identity.changePassword(auth, currentPassword, newPassword, req.ip);
+  }
+
+  @Put('me/preferences')
+  @Authenticated()
+  async preferences(@Auth() auth: AuthContext, @Body() body: unknown) {
+    return { user: await this.identity.updatePreferences(auth, parseOrThrow(updatePreferencesSchema, body)) };
+  }
+
+  @Get('me/email-change')
+  @Authenticated()
+  async pendingEmail(@Auth() auth: AuthContext) {
+    return { pending: await this.identity.pendingEmailChange(auth) };
+  }
+
+  @Post('me/email-change/resend')
+  @Authenticated()
+  @RateLimit('auth')
+  @HttpCode(202)
+  async resendEmail(@Auth() auth: AuthContext) {
+    await this.identity.resendEmailChange(auth);
+    return { status: 'check_email' };
+  }
+
+  @Delete('me/email-change')
+  @Authenticated()
+  @HttpCode(204)
+  async cancelEmail(@Auth() auth: AuthContext) {
+    await this.identity.cancelEmailChange(auth);
+  }
+
+  @Get('me/security-activity')
+  @Authenticated()
+  async securityActivity(@Auth() auth: AuthContext) {
+    return { items: await this.identity.securityActivity(auth) };
+  }
+
+  @Post('me/sessions/revoke-others')
+  @Authenticated()
+  @RateLimit('auth')
+  async revokeOthers(@Auth() auth: AuthContext) {
+    return { revoked: await this.identity.revokeOtherSessions(auth) };
   }
 
   @Post('me/email-change')

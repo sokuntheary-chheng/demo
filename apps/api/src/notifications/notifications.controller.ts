@@ -1,5 +1,5 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
-import { markReadSchema } from '@where2open/contracts';
+import { Body, Controller, Get, HttpCode, Post, Put } from '@nestjs/common';
+import { markReadSchema, notificationPreferencesSchema } from '@where2open/contracts';
 import { parseOrThrow } from '../common/zod.js';
 import type { AuthContext } from '../identity/identity.service.js';
 import { Auth, Authenticated } from '../identity/session.guard.js';
@@ -13,6 +13,19 @@ export class NotificationsController {
   @Authenticated()
   list(@Auth() auth: AuthContext) {
     return this.notifications.list(auth.user.id);
+  }
+
+  @Get('preferences')
+  @Authenticated()
+  async preferences(@Auth() auth: AuthContext) {
+    return { preferences: await this.notifications.preferences(auth.user.id) };
+  }
+
+  @Put('preferences')
+  @Authenticated()
+  async setPreferences(@Auth() auth: AuthContext, @Body() body: unknown) {
+    const prefs = parseOrThrow(notificationPreferencesSchema, body);
+    return { preferences: await this.notifications.setPreferences(auth.user.id, prefs) };
   }
 
   @Get('unread-count')
