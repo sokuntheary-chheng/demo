@@ -59,7 +59,7 @@ export function ReportPage({ id }: { id: string }) {
           <a
             href={reportsApi.csvUrl(id)}
             download
-            className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft"
+            className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft"
           >
             {t('downloadCsv')}
           </a>

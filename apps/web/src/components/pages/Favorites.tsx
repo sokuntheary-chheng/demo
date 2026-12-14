@@ -16,7 +16,7 @@ function SavedCard({ item }: { item: SavedItemView }) {
   const unsave = useUnsaveSite();
   const name = item.label ?? t('site');
   return (
-    <li className="rounded-xl border border-line bg-white p-4">
+    <li className="rounded-xl border border-line bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold">
@@ -129,7 +129,7 @@ export default function Favorites() {
           {comparisons.data?.map((c) => (
             <li
               key={c.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-white p-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-3"
             >
               <div className="min-w-0">
                 <p className="truncate font-semibold">{c.name ?? t('unnamedComparison', { count: c.siteCount })}</p>

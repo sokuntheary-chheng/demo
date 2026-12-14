@@ -36,7 +36,7 @@ function MessageCard({ message }: { message: AdminSupportMessageView }) {
   const context = Object.entries(message.context);
 
   return (
-    <li className="rounded-xl border border-line bg-white p-4">
+    <li className="rounded-xl border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="brand">{t(`Support.kinds.${message.kind}`)}</Badge>
         <Badge tone={message.status === 'resolved' ? 'teal' : 'neutral'}>{t(`Support.statuses.${message.status}`)}</Badge>
@@ -61,7 +61,7 @@ function MessageCard({ message }: { message: AdminSupportMessageView }) {
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as SupportStatus)}
-            className="rounded-lg border border-line bg-white px-3 py-2"
+            className="rounded-lg border border-line bg-surface px-3 py-2"
           >
             {SUPPORT_STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -119,7 +119,7 @@ export default function SupportTab() {
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as SupportStatus | '')}
-            className="rounded-lg border border-line bg-white px-3 py-2"
+            className="rounded-lg border border-line bg-surface px-3 py-2"
           >
             <option value="">{t('Admin.support.anyStatus')}</option>
             {SUPPORT_STATUSES.map((s) => (
@@ -134,7 +134,7 @@ export default function SupportTab() {
           <select
             value={kind}
             onChange={(e) => setKind(e.target.value as SupportKind | '')}
-            className="rounded-lg border border-line bg-white px-3 py-2"
+            className="rounded-lg border border-line bg-surface px-3 py-2"
           >
             <option value="">{t('Admin.support.anyKind')}</option>
             {SUPPORT_KINDS.map((k) => (

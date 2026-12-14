@@ -10,12 +10,12 @@ import ConfirmDialog from '../ConfirmDialog';
 import { PAYMENT_TONE, formatDate, formatMoney } from '../subscription/format';
 import { Badge, EmptyState, ErrorBox, Spinner } from '../ui';
 
-const input = 'rounded-lg border border-line bg-white px-3 py-2';
-const btn = 'rounded-lg border border-line bg-white px-3 py-1.5 font-semibold hover:bg-brand-soft disabled:opacity-60';
+const input = 'rounded-lg border border-line bg-surface px-3 py-2';
+const btn = 'rounded-lg border border-line bg-surface px-3 py-1.5 font-semibold hover:bg-brand-soft disabled:opacity-60';
 
 function Tile({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl border border-line bg-white p-3">
+    <div className="rounded-xl border border-line bg-surface p-3">
       <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">{label}</p>
       <p className="text-2xl font-bold">{value}</p>
     </div>
@@ -75,7 +75,7 @@ function Row({ row, onChanged }: { row: AdminSubscriptionRow; onChanged: () => v
     />
   );
   return (
-    <li className="rounded-xl border border-line bg-white p-3">
+    <li className="rounded-xl border border-line bg-surface p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-semibold">

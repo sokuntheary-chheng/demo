@@ -194,7 +194,7 @@ export default function Workbench() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between border-b border-line bg-white px-4 py-2.5">
+      <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-2.5">
         <div>
           <h1 className="text-lg font-extrabold tracking-tight text-ink">{t('Workbench.pageTitle')}</h1>
           <p className="text-xs text-muted">{t('Header.tagline')}</p>
@@ -254,7 +254,7 @@ export default function Workbench() {
 
               <Tabs.Root value={tab} onValueChange={(v) => setTab(v as Tab)} className="space-y-3">
                 <nav aria-label={t('Workbench.resultsNav')} className="sticky top-0 z-10 -mx-3 bg-canvas px-3 py-1">
-                  <Tabs.List className="flex gap-1 rounded-xl bg-white p-1 shadow-sm">
+                  <Tabs.List className="flex gap-1 rounded-xl bg-surface p-1 shadow-sm">
                     {TAB_IDS.map((id) => (
                       <Tabs.Trigger
                         key={id}
@@ -277,7 +277,7 @@ export default function Workbench() {
                             type="button"
                             onClick={() => setActiveKey(s.key)}
                             aria-pressed={s.key === activeKey}
-                            className={`rounded-full border px-3 py-1 font-semibold ${s.key === activeKey ? 'border-brand bg-brand text-white' : 'border-line bg-white'}`}
+                            className={`rounded-full border px-3 py-1 font-semibold ${s.key === activeKey ? 'border-brand bg-brand text-white' : 'border-line bg-surface'}`}
                           >
                             {t('Common.pin', { letter: s.letter })}
                             {s.status === 'ready' && s.result

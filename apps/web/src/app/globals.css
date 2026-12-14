@@ -6,6 +6,7 @@
   --color-muted: #5b6b82;
   --color-line: #e2e8f0;
   --color-canvas: #f1f5f9;
+  --color-surface: #ffffff;
   --color-brand: #2563eb;
   --color-brand-dark: #1d4ed8;
   --color-brand-soft: #e7eefc;
@@ -16,6 +17,46 @@
   --color-danger: #b04535;
   --color-danger-soft: #fceded;
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Dark theme. Backgrounds and neutral text flip through the tokens. Brand, teal, amber and danger keep their strong
+ * values for filled buttons (white text on them stays readable), so text that uses those colours is lightened below.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink: #e8eefb;
+  --color-ink-soft: #c3cee2;
+  --color-muted: #9aa8c0;
+  --color-line: #28354f;
+  --color-canvas: #0a1020;
+  --color-surface: #111a2e;
+  --color-brand-soft: #18284a;
+  --color-teal-soft: #0e2c2a;
+  --color-amber-soft: #33280f;
+  --color-danger-soft: #3a1a1a;
+}
+
+:root[data-theme='dark'] .text-brand {
+  color: #7db0ff;
+}
+
+:root[data-theme='dark'] .text-brand-dark {
+  color: #9cc2ff;
+}
+
+:root[data-theme='dark'] .text-teal {
+  color: #5ddbc9;
+}
+
+:root[data-theme='dark'] .text-amber {
+  color: #f0c36a;
+}
+
+:root[data-theme='dark'] .text-danger {
+  color: #ff9d8c;
 }
 
 html,

@@ -21,7 +21,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
         <button
           type="button"
           onClick={onRetry}
-          className="mt-2 rounded-md border border-danger/40 bg-white px-3 py-1 font-medium text-danger hover:bg-danger-soft"
+          className="mt-2 rounded-md border border-danger/40 bg-surface px-3 py-1 font-medium text-danger hover:bg-danger-soft"
         >
           {t('tryAgain')}
         </button>
@@ -32,7 +32,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-line bg-white p-5 text-center">
+    <div className="rounded-lg border border-dashed border-line bg-surface p-5 text-center">
       <p className="font-semibold text-ink">{title}</p>
       {children && <div className="mt-1 text-muted">{children}</div>}
     </div>
@@ -60,7 +60,7 @@ export function Badge({
 
 export function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="rounded-xl border border-line bg-white p-4">
+    <section className="rounded-xl border border-line bg-surface p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">{title}</h2>
         {aside}

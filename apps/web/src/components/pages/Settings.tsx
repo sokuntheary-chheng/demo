@@ -15,14 +15,14 @@ import SettingsNav from '../settings/SettingsNav';
 export default function Settings() {
   const t = useTranslations('Settings');
   return (
-    <div className="mx-auto max-w-5xl p-6">
-      <header>
+    <div className="mx-auto max-w-5xl px-6 pb-6">
+      <header className="pt-6">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <p className="text-muted">{t('description')}</p>
       </header>
-      <div className="mt-5 grid gap-5 lg:grid-cols-[11rem_minmax(0,1fr)]">
+      <div className="lg:mt-5 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-5">
         <SettingsNav />
-        <div className="grid min-w-0 gap-5">
+        <div className="mt-5 grid min-w-0 gap-5 lg:mt-0">
           <ProfileSection />
           <EmailSection />
           <PasswordSection />

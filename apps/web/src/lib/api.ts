@@ -1,8 +1,10 @@
 import type {
   DateFormat,
   NotificationPreferences,
+  NumberFormat,
   PendingEmailChange,
   SecurityEventView,
+  Theme,
   AdminJobRow,
   AdminOverview,
   AdminPlanRow,
@@ -174,7 +176,7 @@ export const authApi = {
     request<{ user: SessionUser }>('/me/onboarding', { method: 'POST', body }).then((r) => r.user),
   updateProfile: (body: { fullName: string; language?: 'en' | 'km'; timezone?: string }) =>
     request<{ user: SessionUser }>('/me/profile', { method: 'PUT', body }).then((r) => r.user),
-  updatePreferences: (body: { dateFormat?: DateFormat; timezone?: string }) =>
+  updatePreferences: (body: { dateFormat?: DateFormat; numberFormat?: NumberFormat; theme?: Theme; timezone?: string }) =>
     request<{ user: SessionUser }>('/me/preferences', { method: 'PUT', body }).then((r) => r.user),
   securityActivity: () =>
     request<{ items: SecurityEventView[] }>('/me/security-activity').then((r) => r.items),
@@ -400,6 +402,7 @@ export const adminApi = {
   user: (id: string) => request<AdminUserDetail>(`/admin/users/${id}`),
   setActive: (id: string, body: { active: boolean; reason?: string }) =>
     request<null>(`/admin/users/${id}/active`, { method: 'POST', body }),
+  restoreUser: (id: string) => request<null>(`/admin/users/${id}/restore`, { method: 'POST' }),
   setRole: (id: string, role: UserRole) => request<null>(`/admin/users/${id}/role`, { method: 'POST', body: { role } }),
   plans: () => request<{ items: AdminPlanRow[] }>('/admin/plans').then((r) => r.items),
   usage: () => request<{ items: AdminUsageRow[] }>('/admin/usage').then((r) => r.items),

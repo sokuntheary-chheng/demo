@@ -80,7 +80,7 @@ export default function EvaluateForm() {
         <p className="text-muted">{t('Evaluate.intro')}</p>
       </div>
 
-      <section className="grid gap-4 rounded-xl border border-line bg-white p-5">
+      <section className="grid gap-4 rounded-xl border border-line bg-surface p-5">
         <label className="grid gap-1">
           <span className="font-medium text-ink-soft">{t('Wizard.name')}</span>
           <input
@@ -103,7 +103,7 @@ export default function EvaluateForm() {
               setTypeId(e.target.value);
               setBusinessId('');
             }}
-            className="rounded-lg border border-line bg-white px-3 py-2"
+            className="rounded-lg border border-line bg-surface px-3 py-2"
           >
             {types.data?.map((b) => (
               <option key={b.id} value={b.id}>
@@ -118,7 +118,7 @@ export default function EvaluateForm() {
             <select
               value={businessId}
               onChange={(e) => setBusinessId(e.target.value)}
-              className="rounded-lg border border-line bg-white px-3 py-2"
+              className="rounded-lg border border-line bg-surface px-3 py-2"
             >
               <option value="">{t('Wizard.existingNone')}</option>
               {mine.map((b) => (
@@ -131,7 +131,7 @@ export default function EvaluateForm() {
         )}
       </section>
 
-      <section aria-labelledby="where" className="grid gap-3 rounded-xl border border-line bg-white p-5">
+      <section aria-labelledby="where" className="grid gap-3 rounded-xl border border-line bg-surface p-5">
         <h2 id="where" className="font-semibold">
           {t('Evaluate.where')}
         </h2>
@@ -176,13 +176,13 @@ export default function EvaluateForm() {
         </div>
       </section>
 
-      <section className="grid gap-3 rounded-xl border border-line bg-white p-5 sm:grid-cols-2">
+      <section className="grid gap-3 rounded-xl border border-line bg-surface p-5 sm:grid-cols-2">
         <label className="grid gap-1">
           <span className="font-medium text-ink-soft">{t('Wizard.prefs.radius')}</span>
           <select
             value={radiusM}
             onChange={(e) => setRadiusM(Number(e.target.value))}
-            className="rounded-lg border border-line bg-white px-3 py-2"
+            className="rounded-lg border border-line bg-surface px-3 py-2"
           >
             {radiusOptions(t).map((o) => (
               <option key={o.value} value={o.value}>
@@ -196,7 +196,7 @@ export default function EvaluateForm() {
           <select
             value={districtId}
             onChange={(e) => setDistrictId(e.target.value)}
-            className="rounded-lg border border-line bg-white px-3 py-2"
+            className="rounded-lg border border-line bg-surface px-3 py-2"
           >
             <option value="">{t('Wizard.area.whole')}</option>
             {areas.data?.districts.map((d) => (
@@ -231,7 +231,7 @@ export default function EvaluateForm() {
         </button>
         <Link
           href="/dashboard"
-          className="rounded-lg border border-line bg-white px-5 py-2 font-semibold hover:bg-brand-soft"
+          className="rounded-lg border border-line bg-surface px-5 py-2 font-semibold hover:bg-brand-soft"
         >
           {t('Wizard.cancelNew')}
         </Link>

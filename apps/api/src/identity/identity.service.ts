@@ -3,7 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import {
   DATE_FORMATS,
   DEFAULT_TIMEZONE,
+  NUMBER_FORMATS,
+  THEMES,
   type DateFormat,
+  type Theme,
+  type NumberFormat,
   type OnboardingRequest,
   type PendingEmailChange,
   type SecurityEventType,
@@ -61,6 +65,12 @@ function toSessionUser(row: UserRow): SessionUser {
     dateFormat: (DATE_FORMATS as readonly string[]).includes(row.preferences?.dateFormat ?? '')
       ? (row.preferences?.dateFormat as DateFormat)
       : 'dmy',
+    numberFormat: (NUMBER_FORMATS as readonly string[]).includes(row.preferences?.numberFormat ?? '')
+      ? (row.preferences?.numberFormat as NumberFormat)
+      : 'comma_dot',
+    theme: (THEMES as readonly string[]).includes(row.preferences?.theme ?? '')
+      ? (row.preferences?.theme as Theme)
+      : 'system',
   };
 }
 
@@ -121,8 +131,11 @@ export class IdentityService {
 
   async resendVerification(email: string): Promise<void> {
     this.requireEmail();
-    const user = await this.prisma.user.findUnique({ where: { email }, select: { id: true, emailVerifiedAt: true } });
-    if (user && !user.emailVerifiedAt) await this.sendVerification(user.id, email);
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true, emailVerifiedAt: true, deletedAt: true },
+    });
+    if (user && !user.deletedAt && !user.emailVerifiedAt) await this.sendVerification(user.id, email);
   }
 
   async verifyEmail(token: string): Promise<void> {
@@ -446,10 +459,12 @@ export class IdentityService {
   /** Display preferences only. They never change stored timestamps, billing dates or quota periods. */
   async updatePreferences(
     auth: AuthContext,
-    input: { dateFormat?: DateFormat; timezone?: string },
+    input: { dateFormat?: DateFormat; numberFormat?: NumberFormat; theme?: Theme; timezone?: string },
   ): Promise<SessionUser> {
     const data = {
+      ...(input.theme ? { theme: input.theme } : {}),
       ...(input.dateFormat ? { dateFormat: input.dateFormat } : {}),
+      ...(input.numberFormat ? { numberFormat: input.numberFormat } : {}),
       ...(input.timezone ? { timezone: input.timezone } : {}),
     };
     await this.prisma.userPreference.upsert({

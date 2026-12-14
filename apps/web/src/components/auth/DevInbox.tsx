@@ -42,7 +42,7 @@ export default function DevInbox({ initialEmail }: { initialEmail?: string }) {
         <Field label={t('email')} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <button
           type="submit"
-          className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft"
+          className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft"
         >
           {t('load')}
         </button>

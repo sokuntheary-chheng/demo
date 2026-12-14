@@ -52,6 +52,11 @@ async function capture(person, label, steps) {
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await signIn(page, person);
+    if (process.env.DARK) {
+      await page.evaluate(() =>
+        fetch('/api/me/preferences', { method: 'PUT', headers: { 'content-type': 'application/json' }, credentials: 'include', body: JSON.stringify({ theme: 'dark' }) }),
+      );
+    }
     for (const [name, path, before] of steps) {
       await page.goto(`${WEB_URL}${path}`);
       await page.waitForLoadState('networkidle');
@@ -99,6 +104,8 @@ try {
       await p.getByRole('heading', { name: 'New request' }).waitFor();
     }],
     ['help', '/help'],
+    ['settings', '/settings'],
+    ['dashboard', '/dashboard'],
   ]);
   for (const [size, viewport] of Object.entries(sizes)) {
     const context = await browser.newContext({ viewport });
@@ -112,7 +119,8 @@ try {
     await page.getByRole('button', { name: 'Back to top' }).waitFor();
     const navTop = await page.getByRole('navigation', { name: 'Sections on this page' }).evaluate((el) => el.getBoundingClientRect().top);
     const mainTop = await main.evaluate((el) => el.getBoundingClientRect().top);
-    if (Math.abs(navTop - mainTop) > 2) problems.push(`${size}: tabs did not stay at the top (nav ${navTop}, main ${mainTop})`);
+    const expectedGap = size === 'desktop' ? 16 : 0;
+    if (Math.abs(navTop - mainTop - expectedGap) > 2) problems.push(`${size}: tabs did not stay at the top (nav ${navTop}, main ${mainTop})`);
     const current = await page.locator('nav[aria-label="Sections on this page"] a[aria-current="true"]').innerText();
     if (!current) problems.push(`${size}: no active tab while scrolled`);
     await page.screenshot({ path: `${SHOTS}/subscription-scrolled-${size}.png` });

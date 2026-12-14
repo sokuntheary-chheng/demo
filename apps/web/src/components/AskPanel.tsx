@@ -106,7 +106,7 @@ export default function AskPanel({ scope }: Props) {
                     <button
                       type="button"
                       onClick={() => askSuggestion(text)}
-                      className="rounded-full border border-line bg-white px-3 py-1 text-xs hover:bg-brand-soft"
+                      className="rounded-full border border-line bg-surface px-3 py-1 text-xs hover:bg-brand-soft"
                     >
                       {text}
                     </button>

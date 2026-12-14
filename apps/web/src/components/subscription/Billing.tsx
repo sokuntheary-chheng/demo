@@ -14,7 +14,7 @@ export function BillingSection({ view }: { view: SubscriptionView }) {
   const payments = useQuery({ queryKey: ['subscription', 'payments'], queryFn: billingApi.payments });
   const paid = view.plan.code !== 'free';
   return (
-    <section id="billing" aria-labelledby="sub-billing" className="scroll-mt-24 rounded-xl border border-line bg-white p-5">
+    <section id="billing" aria-labelledby="sub-billing" className="scroll-mt-24 rounded-xl border border-line bg-surface p-5">
       <h2 id="sub-billing" className="text-lg font-bold">
         {t('Subscription.billing.title')}
       </h2>
@@ -82,7 +82,7 @@ export function HistorySection() {
   const locale = useLocale();
   const history = useQuery({ queryKey: ['subscription', 'history'], queryFn: billingApi.history });
   return (
-    <section id="history" aria-labelledby="sub-history" className="scroll-mt-24 rounded-xl border border-line bg-white p-5">
+    <section id="history" aria-labelledby="sub-history" className="scroll-mt-24 rounded-xl border border-line bg-surface p-5">
       <h2 id="sub-history" className="text-lg font-bold">
         {t('Subscription.historyTitle')}
       </h2>

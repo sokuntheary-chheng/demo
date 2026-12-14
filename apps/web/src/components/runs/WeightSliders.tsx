@@ -17,7 +17,7 @@ export default function WeightSliders({ weights, original, changed, onChange }: 
   const factors = useTranslations('Factors');
   const total = FACTOR_ORDER.reduce((sum, k) => sum + (weights[k] ?? 0), 0);
   return (
-    <section aria-labelledby="weights-title" className="rounded-xl border border-line bg-white p-4">
+    <section aria-labelledby="weights-title" className="rounded-xl border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h2 id="weights-title" className="text-lg font-semibold">
@@ -29,7 +29,7 @@ export default function WeightSliders({ weights, original, changed, onChange }: 
           type="button"
           disabled={!changed}
           onClick={() => onChange({ ...original })}
-          className="rounded-lg border border-line bg-white px-3 py-1.5 font-semibold hover:bg-brand-soft disabled:opacity-50"
+          className="rounded-lg border border-line bg-surface px-3 py-1.5 font-semibold hover:bg-brand-soft disabled:opacity-50"
         >
           {t('reset')}
         </button>

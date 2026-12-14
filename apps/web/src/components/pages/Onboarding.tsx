@@ -53,7 +53,7 @@ export default function Onboarding() {
         <p className="text-muted">{t('Onboarding.intro')}</p>
       </div>
 
-      <fieldset className="rounded-xl border border-line bg-white p-4">
+      <fieldset className="rounded-xl border border-line bg-surface p-4">
         <legend className="px-1 font-semibold">{t('Onboarding.language')}</legend>
         <div className="flex gap-4">
           {(['en', 'km'] as const).map((l) => (
@@ -65,7 +65,7 @@ export default function Onboarding() {
         </div>
       </fieldset>
 
-      <fieldset className="rounded-xl border border-line bg-white p-4">
+      <fieldset className="rounded-xl border border-line bg-surface p-4">
         <legend className="px-1 font-semibold">{t('Onboarding.interests')}</legend>
         <p className="mb-2 text-xs text-muted">{t('Onboarding.interestsHint', { max: MAX_INTERESTS })}</p>
         <div className="flex flex-wrap gap-2">
@@ -86,7 +86,7 @@ export default function Onboarding() {
         </div>
       </fieldset>
 
-      <section className="rounded-xl border border-line bg-white p-4">
+      <section className="rounded-xl border border-line bg-surface p-4">
         <h2 className="font-semibold">{t('Onboarding.guideTitle')}</h2>
         <ul className="mt-1 list-disc pl-5 text-muted">
           {(['g1', 'g2', 'g3'] as const).map((k) => (

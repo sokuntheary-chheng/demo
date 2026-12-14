@@ -11,7 +11,7 @@ export default function SubscriptionFaq() {
   const [open, setOpen] = useState<string | null>(null);
   const base = useId();
   return (
-    <section id="faq" aria-labelledby="sub-faq" className="scroll-mt-24 rounded-xl border border-line bg-white p-5">
+    <section id="faq" aria-labelledby="sub-faq" className="scroll-mt-24 rounded-xl border border-line bg-surface p-5">
       <h2 id="sub-faq" className="text-lg font-bold">
         {t('Subscription.faq.title')}
       </h2>

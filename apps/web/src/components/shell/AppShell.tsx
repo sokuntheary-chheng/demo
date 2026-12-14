@@ -50,7 +50,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <CompareProvider>
       <div className="flex h-screen flex-col lg:flex-row">
-        <header className="flex items-center justify-between border-b border-line bg-white px-3 py-2 lg:hidden">
+        <header className="flex items-center justify-between border-b border-line bg-surface px-3 py-2 lg:hidden">
           <Link href="/dashboard">
             <Logo markClassName="h-8 w-auto" textClassName="text-lg" />
           </Link>
@@ -67,7 +67,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
         <aside
           id="app-sidebar"
-          className={`${open ? 'flex' : 'hidden'} min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto border-r border-line bg-white p-3 lg:flex lg:w-60`}
+          className={`${open ? 'flex' : 'hidden'} min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto overflow-x-hidden border-r border-line bg-surface p-3 lg:flex lg:w-60`}
         >
           <Link href="/dashboard" className="hidden items-center gap-2.5 px-2 py-2 lg:flex">
             <LogoMark className="h-9 w-auto shrink-0" />
@@ -132,7 +132,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
 
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
+        <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
         <CompareTray />
       </div>
     </CompareProvider>

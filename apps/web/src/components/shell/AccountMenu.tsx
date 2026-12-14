@@ -20,7 +20,7 @@ export default function AccountMenu() {
       >
         <span
           aria-hidden
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-200 font-bold text-slate-700"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-200 font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-100"
         >
           {initial}
         </span>
@@ -35,7 +35,7 @@ export default function AccountMenu() {
           side="top"
           align="start"
           sideOffset={6}
-          className="z-[2000] min-w-52 rounded-lg border border-line bg-white p-1 shadow-lg"
+          className="z-[2000] min-w-52 rounded-lg border border-line bg-surface p-1 shadow-lg"
         >
           <DropdownMenu.Item
             onSelect={() => router.push('/settings')}

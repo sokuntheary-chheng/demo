@@ -89,6 +89,9 @@ export type OnboardingRequest = z.infer<typeof onboardingSchema>;
 export const DEFAULT_TIMEZONE = 'Asia/Phnom_Penh';
 export const DATE_FORMATS = ['dmy', 'mdy', 'ymd'] as const;
 export type DateFormat = (typeof DATE_FORMATS)[number];
+/** 1,234.5 / 1.234,5 / 1 234,5 */
+export const NUMBER_FORMATS = ['comma_dot', 'dot_comma', 'space_comma'] as const;
+export type NumberFormat = (typeof NUMBER_FORMATS)[number];
 
 /** Accepts any IANA zone the runtime knows, including aliases such as Asia/Phnom_Penh. */
 export function isValidTimezone(value: string): boolean {
@@ -108,9 +111,17 @@ export const updateProfileSchema = z.object({
   timezone: timezoneSchema.optional(),
 });
 
+export const THEMES = ['system', 'light', 'dark'] as const;
+export type Theme = (typeof THEMES)[number];
+
 export const updatePreferencesSchema = z
-  .object({ dateFormat: z.enum(DATE_FORMATS).optional(), timezone: timezoneSchema.optional() })
-  .refine((v) => v.dateFormat !== undefined || v.timezone !== undefined, { message: 'nothing to update' });
+  .object({
+    dateFormat: z.enum(DATE_FORMATS).optional(),
+    numberFormat: z.enum(NUMBER_FORMATS).optional(),
+    theme: z.enum(THEMES).optional(),
+    timezone: timezoneSchema.optional(),
+  })
+  .refine((v) => Object.values(v).some((value) => value !== undefined), { message: 'nothing to update' });
 
 export const USER_ROLES = ['user', 'admin', 'super_admin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
@@ -125,6 +136,8 @@ export interface SessionUser {
   language: 'en' | 'km';
   timezone: string;
   dateFormat: DateFormat;
+  numberFormat: NumberFormat;
+  theme: Theme;
 }
 
 export const CURRENCIES = ['USD', 'KHR'] as const;
@@ -995,6 +1008,7 @@ export interface AdminUserRow {
   fullName: string;
   role: UserRole;
   isActive: boolean;
+  deleted: boolean;
   emailVerified: boolean;
   planCode: string;
   createdAt: string;

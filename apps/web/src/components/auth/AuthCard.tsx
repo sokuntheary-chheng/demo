@@ -22,7 +22,7 @@ export default function AuthCard({
           </Link>
           <LanguageSwitcher />
         </div>
-        <section className="rounded-xl border border-line bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
           <h1 className="text-xl font-bold">{title}</h1>
           {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
           <div className="mt-4 grid gap-3">{children}</div>

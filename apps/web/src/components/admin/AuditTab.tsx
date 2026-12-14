@@ -28,6 +28,7 @@ const ACTIONS = [
   'plan.updated',
   'support.updated',
   'account.deleted',
+  'user.restored',
 ] as const;
 
 export default function AuditTab() {
@@ -39,7 +40,7 @@ export default function AuditTab() {
     <div className="space-y-3">
       <label className="grid max-w-sm gap-1">
         <span className="text-xs font-medium text-ink-soft">{t('Admin.audit.action')}</span>
-        <select value={action} onChange={(e) => setAction(e.target.value)} className="rounded-lg border border-line bg-white px-3 py-2">
+        <select value={action} onChange={(e) => setAction(e.target.value)} className="rounded-lg border border-line bg-surface px-3 py-2">
           <option value="">{t('Admin.audit.anyAction')}</option>
           {ACTIONS.map((a) => (
             <option key={a} value={a}>
@@ -53,7 +54,7 @@ export default function AuditTab() {
       {query.data?.length === 0 && <EmptyState title={t('Admin.none')} />}
       <ul className="grid gap-2">
         {query.data?.map((e) => (
-          <li key={e.id} className="rounded-xl border border-line bg-white p-3">
+          <li key={e.id} className="rounded-xl border border-line bg-surface p-3">
             <p className="font-semibold">
               {ACTIONS.includes(e.action as (typeof ACTIONS)[number]) ? t(`Support.actions.audit.${e.action.replace('.', '_')}`) : e.action}
             </p>

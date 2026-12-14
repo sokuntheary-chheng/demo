@@ -94,7 +94,7 @@ export default function CompareTray() {
   return (
     <aside
       aria-label={t('label')}
-      className="fixed bottom-3 left-1/2 z-[1500] flex w-[min(96vw,760px)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-brand bg-white p-3 shadow-lg"
+      className="fixed bottom-3 left-1/2 z-[1500] flex w-[min(96vw,760px)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-brand bg-surface p-3 shadow-lg"
     >
       <p className="font-semibold">{t('count', { count: ids.length, max })}</p>
       <ul className="flex flex-wrap gap-2">

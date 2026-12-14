@@ -611,6 +611,7 @@
   "Settings": {
     "title": "Settings",
     "description": "Manage your account, security, and application preferences.",
+    "backToTop": "Back to top",
     "keep": "Keep it",
     "rateLimited": "Too many attempts. Wait a minute and try again.",
     "nav": {
@@ -718,18 +719,30 @@
     },
     "preferences": {
       "title": "Preferences",
-      "intro": "How dates and times are displayed to you.",
+      "intro": "How dates, times, numbers and the colour theme are shown to you.",
       "dateFormat": "Date format",
       "dateFormats": {
         "dmy": "Day / Month / Year",
         "mdy": "Month / Day / Year",
         "ymd": "Year-Month-Day"
       },
+      "theme": "Appearance",
+      "themeNote": "System follows your device. The map keeps its light tiles in dark mode.",
+      "themes": {
+        "system": "System default",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "numberFormat": "Number format",
+      "numberFormats": {
+        "comma_dot": "1,234.5 (comma and point)",
+        "dot_comma": "1.234,5 (point and comma)",
+        "space_comma": "1 234,5 (space and comma)"
+      },
       "preview": "Example: {sample}",
       "timezoneLine": "Time zone: {timezone}.",
       "changeInProfile": "Change in Profile",
-      "billingNote": "These settings only change how times look on screen. They never change stored timestamps, plan dates or the monthly usage period, which use Phnom Penh time.",
-      "unavailable": "Dark mode, number format and currency display are not available yet. Language is set in Profile.",
+      "billingNote": "These settings only change how things look on screen. They never change stored values, plan dates or the monthly usage period, which use Phnom Penh time. Coordinates and PDF or CSV downloads are not reformatted.",
       "save": "Save preferences",
       "saved": "Preferences saved."
     },
@@ -756,31 +769,32 @@
       "useTitle": "How it is used",
       "use": "To run your account, produce your analyses, apply your plan's limits and keep your account secure.",
       "retentionTitle": "How long it is kept",
-      "retention": "Your data is kept until you delete your account. Sessions expire on their own, and security activity is trimmed after 180 days. Deleting your account removes your data at once (see Delete account).",
+      "retention": "Your data is kept in the database, including after you delete your account. Sessions expire on their own, and security activity is trimmed after 180 days. Deleting your account hides it from the app at once, but the data stays in the database (see Delete account).",
       "noTracking": "Where2Open does not use advertising or analytics trackers, so there are no tracking choices to make here."
     },
     "delete": {
       "title": "Delete account",
-      "intro": "Permanently remove your account and what you created in it.",
-      "deletedTitle": "Deleted immediately",
+      "intro": "Close your account and remove it from Where2Open.",
+      "deletedTitle": "Removed from the app right away",
       "deleted": {
-        "profile": "Your profile, email address, password hash and settings",
-        "work": "Your business profiles, analyses, runs, saved sites, notes, comparisons, reports, shared links and AI conversations",
-        "billing": "Your subscription history, usage counts, plan requests, payment records, notifications and support messages",
-        "sessions": "Every sign-in session, on every device"
+        "profile": "Your account is closed. You can no longer sign in with it.",
+        "work": "Your analyses, reports, notes, favorites and AI conversations are hidden from you and from other users, and your shared report links stop working.",
+        "billing": "Your plan, requests, notifications and messages are no longer shown to you.",
+        "sessions": "Every sign-in session, on every device, ends."
       },
-      "retainedTitle": "Kept",
+      "retainedTitle": "Kept in the database",
       "retained": {
+        "data": "Your account record and everything you created stay in our database. They are hidden, not erased, and nobody can see them through the app.",
         "audit": "A short audit entry that an account was deleted: an internal ID and the time, with no name or email. Admin audit entries about your account keep only IDs and action codes.",
         "open": "Open data such as places, roads and population. It is public and not yours."
       },
-      "immediate": "Deletion happens right away and cannot be undone or cancelled. There is no grace period.",
+      "immediate": "This takes effect right away and there is no way to cancel or undo it from the app. The email address stays reserved, so it cannot be used to register again.",
       "exportFirst": "Want a copy first?",
       "exportLink": "Download your data",
       "password": "Password to confirm the deletion",
       "typeDelete": "Type DELETE to confirm",
       "confirmTitle": "Delete your account?",
-      "confirmBody": "Everything listed above is removed now and cannot be restored. You will be signed out on every device.",
+      "confirmBody": "Your account is closed now and you are signed out on every device. You cannot undo this from the app.",
       "confirm": "Delete my account",
       "wrong": "The password is not correct.",
       "lastAdmin": "You are the only super admin. Make someone else a super admin first.",
@@ -1216,6 +1230,11 @@
       "suspendBody": "They are signed out at once and cannot sign in until you reactivate them. Their data is kept.",
       "reactivateTitle": "Reactivate this user?",
       "reactivateBody": "They can sign in again.",
+      "deleted": "Deleted",
+      "deletedNote": "This person deleted their own account. Their data is kept but hidden. Restoring lets them sign in again with their old email and password.",
+      "restore": "Restore account",
+      "restoreTitle": "Restore this account?",
+      "restoreBody": "The account and its data become visible again and the person can sign in. This is recorded in the audit log.",
       "cancel": "Cancel",
       "changeRole": "Change role",
       "roleSave": "Save role",
@@ -1393,6 +1412,7 @@
     "actions": {
       "audit": {
         "user_suspended": "Suspended a user",
+        "user_restored": "Restored a deleted account",
         "user_reactivated": "Reactivated a user",
         "user_role_changed": "Changed a role",
         "plan_quota_changed": "Changed a plan quota",

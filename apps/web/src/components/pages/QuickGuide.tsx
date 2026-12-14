@@ -31,7 +31,7 @@ export default function QuickGuide() {
   }
 
   return (
-    <section aria-labelledby="dash-steps" className="rounded-xl border border-line bg-white px-5 py-4">
+    <section aria-labelledby="dash-steps" className="rounded-xl border border-line bg-surface px-5 py-4">
       <div className="flex items-start justify-between gap-3">
         <h2 id="dash-steps" className="text-base font-semibold">
           {t('stepsTitle')}

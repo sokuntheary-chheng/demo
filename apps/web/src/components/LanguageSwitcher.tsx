@@ -18,7 +18,7 @@ export default function LanguageSwitcher({ compact = false }: { compact?: boolea
         className={
           compact
             ? 'whitespace-nowrap rounded-md border border-line px-2 py-0.5 text-xs font-semibold text-ink-soft hover:bg-brand-soft'
-            : 'whitespace-nowrap rounded-lg border border-line bg-white px-3 py-1.5 font-semibold text-ink-soft hover:bg-brand-soft'
+            : 'whitespace-nowrap rounded-lg border border-line bg-surface px-3 py-1.5 font-semibold text-ink-soft hover:bg-brand-soft'
         }
       >
         {compact ? locale.toUpperCase() : t(locale)}
@@ -27,7 +27,7 @@ export default function LanguageSwitcher({ compact = false }: { compact?: boolea
         <DropdownMenu.Content
           align="end"
           sideOffset={6}
-          className="z-[2000] min-w-36 rounded-lg border border-line bg-white p-1 shadow-lg"
+          className="z-[2000] min-w-36 rounded-lg border border-line bg-surface p-1 shadow-lg"
         >
           <DropdownMenu.RadioGroup
             value={locale}

@@ -1,28 +1,34 @@
 'use client';
 
-import { DATE_FORMATS, type DateFormat } from '@where2open/contracts';
+import { DATE_FORMATS, NUMBER_FORMATS, THEMES, type DateFormat, type NumberFormat, type Theme } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { ApiRequestError, authApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { DEFAULT_DISPLAY, formatDate } from '../../lib/display-format';
+import { DEFAULT_DISPLAY, formatDate, formatNumber } from '../../lib/display-format';
 import type { Translate } from '../../lib/format';
 import { ErrorBox } from '../ui';
 import { SelectField, SettingsSection, SubmitDisabled, SuccessNote } from './parts';
+
+const SAMPLE_DATE = new Date('2026-12-26T09:05:00Z');
+const SAMPLE_NUMBER = 1234567.8;
 
 export default function PreferencesSection() {
   const t = useTranslations() as Translate;
   const { state, setUser } = useAuth();
   const user = state.status === 'signedIn' ? state.user : null;
-  const savedFormat: DateFormat = user?.dateFormat ?? DEFAULT_DISPLAY.dateFormat;
+  const savedDate: DateFormat = user?.dateFormat ?? DEFAULT_DISPLAY.dateFormat;
+  const savedNumber: NumberFormat = user?.numberFormat ?? DEFAULT_DISPLAY.numberFormat;
   const timezone = user?.timezone ?? DEFAULT_DISPLAY.timezone;
-  const [dateFormat, setDateFormat] = useState<DateFormat>(savedFormat);
+  const savedTheme: Theme = user?.theme ?? 'system';
+  const [theme, setTheme] = useState<Theme>(savedTheme);
+  const [dateFormat, setDateFormat] = useState<DateFormat>(savedDate);
+  const [numberFormat, setNumberFormat] = useState<NumberFormat>(savedNumber);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const sample = new Date('2026-12-26T09:05:00Z');
-  const dirty = dateFormat !== savedFormat;
+  const dirty = dateFormat !== savedDate || numberFormat !== savedNumber || theme !== savedTheme;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -30,7 +36,7 @@ export default function PreferencesSection() {
     setDone(false);
     setError(null);
     try {
-      setUser(await authApi.updatePreferences({ dateFormat }));
+      setUser(await authApi.updatePreferences({ dateFormat, numberFormat, theme }));
       setDone(true);
     } catch (e) {
       setError(e instanceof ApiRequestError && e.status === 429 ? t('Settings.rateLimited') : t('Auth.errors.generic'));
@@ -47,9 +53,25 @@ export default function PreferencesSection() {
     >
       <form onSubmit={submit} className="grid max-w-md gap-3">
         <SelectField
+          id="settings-theme"
+          label={t('Settings.preferences.theme')}
+          hint={t('Settings.preferences.themeNote')}
+          value={theme}
+          onChange={(e) => {
+            setTheme(e.target.value as Theme);
+            setDone(false);
+          }}
+        >
+          {THEMES.map((value) => (
+            <option key={value} value={value}>
+              {t(`Settings.preferences.themes.${value}`)}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
           id="settings-date-format"
           label={t('Settings.preferences.dateFormat')}
-          hint={t('Settings.preferences.preview', { sample: formatDate(sample, { timezone, dateFormat }) })}
+          hint={t('Settings.preferences.preview', { sample: formatDate(SAMPLE_DATE, { timezone, dateFormat }) })}
           value={dateFormat}
           onChange={(e) => {
             setDateFormat(e.target.value as DateFormat);
@@ -62,6 +84,22 @@ export default function PreferencesSection() {
             </option>
           ))}
         </SelectField>
+        <SelectField
+          id="settings-number-format"
+          label={t('Settings.preferences.numberFormat')}
+          hint={t('Settings.preferences.preview', { sample: formatNumber(SAMPLE_NUMBER, numberFormat) })}
+          value={numberFormat}
+          onChange={(e) => {
+            setNumberFormat(e.target.value as NumberFormat);
+            setDone(false);
+          }}
+        >
+          {NUMBER_FORMATS.map((format) => (
+            <option key={format} value={format}>
+              {t(`Settings.preferences.numberFormats.${format}`)}
+            </option>
+          ))}
+        </SelectField>
         <p className="text-xs text-muted">
           {t('Settings.preferences.timezoneLine', { timezone: timezone.replaceAll('_', ' ') })}{' '}
           <a href="#profile" className="font-semibold text-brand-dark hover:underline">
@@ -69,7 +107,6 @@ export default function PreferencesSection() {
           </a>
         </p>
         <p className="text-xs text-muted">{t('Settings.preferences.billingNote')}</p>
-        <p className="text-xs text-muted">{t('Settings.preferences.unavailable')}</p>
         {error && <ErrorBox message={error} />}
         {done && !dirty && <SuccessNote>{t('Settings.preferences.saved')}</SuccessNote>}
         <div>

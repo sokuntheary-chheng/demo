@@ -16,7 +16,7 @@ export default function Stepper({ step, onGo }: { step: number; onGo: (step: num
               type="button"
               aria-current={current ? 'step' : undefined}
               onClick={() => onGo(n)}
-              className={`flex items-center gap-2 rounded-full border px-3 py-1 font-medium ${current ? 'border-brand bg-brand text-white' : n < step ? 'border-teal bg-teal-soft text-teal' : 'border-line bg-white text-ink-soft'}`}
+              className={`flex items-center gap-2 rounded-full border px-3 py-1 font-medium ${current ? 'border-brand bg-brand text-white' : n < step ? 'border-teal bg-teal-soft text-teal' : 'border-line bg-surface text-ink-soft'}`}
             >
               <span aria-hidden className="font-bold">
                 {n < step ? '✓' : n}

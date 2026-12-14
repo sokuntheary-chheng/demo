@@ -21,8 +21,8 @@ const KNOWN_ERRORS = {
   request_not_found: 1,
   separate_verifier: 1,
 };
-const input = 'rounded-lg border border-line bg-white px-3 py-2';
-const btn = 'rounded-lg border border-line bg-white px-3 py-2 font-semibold hover:bg-brand-soft disabled:opacity-60';
+const input = 'rounded-lg border border-line bg-surface px-3 py-2';
+const btn = 'rounded-lg border border-line bg-surface px-3 py-2 font-semibold hover:bg-brand-soft disabled:opacity-60';
 const primary = 'rounded-lg bg-brand px-3 py-2 font-semibold text-white hover:bg-brand-dark disabled:opacity-60';
 
 function inDays(days: number): string {
@@ -300,7 +300,7 @@ export default function UpgradesTab() {
         {query.data?.items.map((r) => {
           const open = openId === r.id;
           return (
-            <li key={r.id} className="rounded-xl border border-line bg-white p-3">
+            <li key={r.id} className="rounded-xl border border-line bg-surface p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-semibold">

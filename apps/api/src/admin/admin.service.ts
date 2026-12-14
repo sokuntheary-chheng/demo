@@ -24,7 +24,7 @@ export interface AdminActor extends AuditActor {
 export interface UserFilter {
   q?: string;
   role?: UserRole;
-  status?: 'active' | 'suspended';
+  status?: 'active' | 'suspended' | 'deleted';
   limit: number;
   offset: number;
 }
@@ -52,9 +52,9 @@ export class AdminService {
   async overview(): Promise<AdminOverview> {
     const weekAgo = new Date(Date.now() - 7 * DAY_MS);
     const [total, suspended, newThisWeek, pendingUpgrades, openSupport, queued, running, failed, done] = await Promise.all([
-      this.prisma.user.count(),
-      this.prisma.user.count({ where: { isActive: false } }),
-      this.prisma.user.count({ where: { createdAt: { gte: weekAgo } } }),
+      this.prisma.user.count({ where: { deletedAt: null } }),
+      this.prisma.user.count({ where: { isActive: false, deletedAt: null } }),
+      this.prisma.user.count({ where: { createdAt: { gte: weekAgo }, deletedAt: null } }),
       this.prisma.upgradeRequest.count({ where: { status: 'pending' } }),
       this.prisma.supportMessage.count({ where: { status: { in: ['open', 'in_progress'] } } }),
       this.prisma.analysisRun.count({ where: { status: 'queued' } }),
@@ -72,8 +72,9 @@ export class AdminService {
 
   async listUsers(filter: UserFilter): Promise<{ items: AdminUserRow[]; total: number }> {
     const where: Prisma.UserWhereInput = {
+      deletedAt: filter.status === 'deleted' ? { not: null } : null,
       ...(filter.role ? { role: filter.role } : {}),
-      ...(filter.status ? { isActive: filter.status === 'active' } : {}),
+      ...(filter.status === 'active' || filter.status === 'suspended' ? { isActive: filter.status === 'active' } : {}),
       ...(filter.q
         ? {
             OR: [
@@ -114,6 +115,7 @@ export class AdminService {
           fullName: row.fullName,
           role: row.role as UserRole,
           isActive: row.isActive,
+          deleted: row.deletedAt !== null,
           emailVerified: row.emailVerifiedAt !== null,
           planCode: live ? sub.plan.code : 'free',
           createdAt: row.createdAt.toISOString(),
@@ -151,6 +153,7 @@ export class AdminService {
       fullName: row.fullName,
       role: row.role as UserRole,
       isActive: row.isActive,
+      deleted: row.deletedAt !== null,
       emailVerified: row.emailVerifiedAt !== null,
       planCode: entitlement.plan.code,
       createdAt: row.createdAt.toISOString(),
@@ -166,8 +169,8 @@ export class AdminService {
   }
 
   async setActive(actor: AdminActor, id: string, active: boolean, reason?: string): Promise<void> {
-    const target = await this.prisma.user.findUnique({ where: { id }, select: { id: true, role: true, isActive: true } });
-    if (!target) throw new ApiError(404, 'user_not_found', 'User not found.');
+    const target = await this.prisma.user.findUnique({ where: { id }, select: { id: true, role: true, isActive: true, deletedAt: true } });
+    if (!target || target.deletedAt) throw new ApiError(404, 'user_not_found', 'User not found.');
     assertCanManage(actor, { id, role: target.role as UserRole });
     if (target.isActive === active) return;
     await this.prisma.$transaction([
@@ -184,9 +187,19 @@ export class AdminService {
     });
   }
 
-  async setRole(actor: AdminActor, id: string, role: UserRole): Promise<void> {
-    const target = await this.prisma.user.findUnique({ where: { id }, select: { id: true, role: true } });
+  /** Undoes a self-service deletion. The person can sign in again; their old sessions stay ended. */
+  async restoreUser(actor: AdminActor, id: string): Promise<void> {
+    const target = await this.prisma.user.findUnique({ where: { id }, select: { id: true, role: true, deletedAt: true } });
     if (!target) throw new ApiError(404, 'user_not_found', 'User not found.');
+    assertCanManage(actor, { id, role: target.role as UserRole });
+    if (!target.deletedAt) throw new ApiError(409, 'not_deleted', 'This account is not deleted.');
+    await this.prisma.user.update({ where: { id }, data: { deletedAt: null, isActive: true, failedLogins: 0, lockedUntil: null } });
+    await this.audit.record(actor, { action: 'user.restored', targetType: 'user', targetId: id });
+  }
+
+  async setRole(actor: AdminActor, id: string, role: UserRole): Promise<void> {
+    const target = await this.prisma.user.findUnique({ where: { id }, select: { id: true, role: true, deletedAt: true } });
+    if (!target || target.deletedAt) throw new ApiError(404, 'user_not_found', 'User not found.');
     if (actor.id === id) throw new ApiError(409, 'cannot_manage_self', 'You cannot change your own role.');
     if (target.role === role) return;
     await this.prisma.user.update({ where: { id }, data: { role } });

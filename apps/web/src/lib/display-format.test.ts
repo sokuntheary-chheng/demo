@@ -4,6 +4,7 @@ import {
   describeDevice,
   formatDate,
   formatDateTime,
+  formatNumber,
   timezoneOffsetLabel,
   timezoneOptions,
 } from './display-format';
@@ -34,6 +35,26 @@ describe('formatDate and formatDateTime', () => {
     expect(formatDate(instant, { timezone: 'Mars/Olympus', dateFormat: 'ymd' })).toBe('2026-12-27');
     expect(formatDate('not a date')).toBe('–');
     expect(formatDateTime('not a date')).toBe('–');
+  });
+});
+
+describe('formatNumber', () => {
+  const plain = (text: string) => text.replace(/\p{Zs}/gu, ' ');
+
+  it('changes only the separators', () => {
+    expect(formatNumber(1234567.8, 'comma_dot')).toBe('1,234,567.8');
+    expect(formatNumber(1234567.8, 'dot_comma')).toBe('1.234.567,8');
+    expect(plain(formatNumber(1234567.8, 'space_comma'))).toBe('1 234 567,8');
+  });
+
+  it('defaults to comma and point and keeps small numbers plain', () => {
+    expect(formatNumber(1234)).toBe('1,234');
+    expect(formatNumber(12, 'dot_comma')).toBe('12');
+    expect(formatNumber(0, 'space_comma')).toBe('0');
+  });
+
+  it('formats negatives and rounding options', () => {
+    expect(formatNumber(-1500.25, 'dot_comma', { maximumFractionDigits: 1 })).toBe('-1.500,3');
   });
 });
 

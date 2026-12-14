@@ -10,6 +10,7 @@ import type { Translate } from '../lib/format';
 import { POP_STEPS } from '../lib/geo';
 import { radiusOptions, recommendedText } from '../lib/radius';
 import type { BusinessType } from '../lib/types';
+import { useDisplay } from '../lib/use-display';
 import type { LayerName, LayerStatuses } from './MapView';
 import { Section, Spinner } from './ui';
 
@@ -47,6 +48,7 @@ export default function Controls({
   demo,
 }: Props) {
   const t = useTranslations() as Translate;
+  const display = useDisplay();
   const note = radiusNote(radiusM);
   const options = radiusOptions(t);
   const {
@@ -69,7 +71,7 @@ export default function Controls({
           id="type"
           value={typeId}
           onChange={(e) => onType(e.target.value)}
-          className="w-full rounded-lg border border-line bg-white px-3 py-2"
+          className="w-full rounded-lg border border-line bg-surface px-3 py-2"
         >
           {types.map((t) => (
             <option key={t.id} value={t.id}>
@@ -86,7 +88,7 @@ export default function Controls({
             id="radius"
             value={radiusM}
             onChange={(e) => onRadius(Number(e.target.value))}
-            className="w-full rounded-lg border border-line bg-white px-3 py-2"
+            className="w-full rounded-lg border border-line bg-surface px-3 py-2"
           >
             {options.map((o) => (
               <option key={o.value} value={o.value}>
@@ -125,7 +127,7 @@ export default function Controls({
                     )}
                     {layersOn[name] && s.state === 'ready' && (
                       <span className="ml-2 text-xs text-muted">
-                        {t('Controls.layerShown', { count: s.count.toLocaleString('en-US') })}
+                        {t('Controls.layerShown', { count: display.number(s.count) })}
                         {s.truncated ? t('Controls.layerTruncated') : ''}
                       </span>
                     )}
@@ -166,7 +168,7 @@ export default function Controls({
           type="button"
           onClick={onLoadDemo}
           disabled={demo.status === 'loading'}
-          className="mt-3 w-full rounded-lg border border-brand bg-white px-3 py-2 font-semibold text-brand hover:bg-brand-soft disabled:opacity-60"
+          className="mt-3 w-full rounded-lg border border-brand bg-surface px-3 py-2 font-semibold text-brand hover:bg-brand-soft disabled:opacity-60"
         >
           {t('Controls.loadDemo')}
         </button>

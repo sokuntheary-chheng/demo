@@ -24,7 +24,7 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         ref={ref}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`rounded-lg border bg-white px-3 py-2 ${error ? 'border-danger' : 'border-line'} ${className ?? ''}`}
+        className={`rounded-lg border bg-surface px-3 py-2 ${error ? 'border-danger' : 'border-line'} ${className ?? ''}`}
         {...input}
       />
       {hint && (

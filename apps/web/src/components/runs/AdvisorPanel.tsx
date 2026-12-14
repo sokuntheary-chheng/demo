@@ -98,7 +98,7 @@ export default function AdvisorPanel({ analysisIds, names, runId }: Props) {
                   setQuestion(text);
                   void submit(text);
                 }}
-                className="rounded-full border border-line bg-white px-3 py-1 text-xs hover:bg-brand-soft"
+                className="rounded-full border border-line bg-surface px-3 py-1 text-xs hover:bg-brand-soft"
               >
                 {text}
               </button>
@@ -137,7 +137,7 @@ export default function AdvisorPanel({ analysisIds, names, runId }: Props) {
               <ul className="mt-1 flex flex-wrap gap-1">
                 {answer.data.citedFields.map((f) => (
                   <li key={f}>
-                    <code className="rounded bg-white px-1.5 py-0.5">{f}</code>
+                    <code className="rounded bg-surface px-1.5 py-0.5">{f}</code>
                   </li>
                 ))}
               </ul>

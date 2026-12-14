@@ -25,7 +25,7 @@ function Item({ n }: { n: NotificationView }) {
   const target = n.type === 'sub_activated' || n.type === 'sub_suspended' || n.type === 'sub_expired' || n.type === 'sub_renewal_approaching' || n.type === 'sub_expiring_soon' || n.type === 'sub_grace' || n.type.startsWith('quota_') ? '#current' : '#requests';
   return (
     <li
-      className={`flex flex-wrap items-start justify-between gap-3 rounded-lg border p-3 ${n.read ? 'border-line bg-white' : 'border-brand bg-brand-soft'}`}
+      className={`flex flex-wrap items-start justify-between gap-3 rounded-lg border p-3 ${n.read ? 'border-line bg-surface' : 'border-brand bg-brand-soft'}`}
     >
       <div className="min-w-0">
         <p className={n.read ? '' : 'font-semibold'}>{body}</p>
@@ -47,7 +47,7 @@ function Item({ n }: { n: NotificationView }) {
             type="button"
             disabled={mark.isPending}
             onClick={() => mark.mutate([n.id])}
-            className="rounded-md border border-line bg-white px-3 py-1 font-semibold hover:bg-canvas"
+            className="rounded-md border border-line bg-surface px-3 py-1 font-semibold hover:bg-canvas"
           >
             {t('markRead')}
           </button>
@@ -70,7 +70,7 @@ export default function Notifications() {
             type="button"
             disabled={markAll.isPending}
             onClick={() => markAll.mutate(undefined)}
-            className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft"
+            className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft"
           >
             {t('markAll')}
           </button>

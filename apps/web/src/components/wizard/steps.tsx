@@ -18,7 +18,7 @@ export interface StepProps {
 }
 
 const inputClass = (invalid: boolean) =>
-  `rounded-lg border bg-white px-3 py-2 ${invalid ? 'border-danger' : 'border-line'}`;
+  `rounded-lg border bg-surface px-3 py-2 ${invalid ? 'border-danger' : 'border-line'}`;
 
 function FieldError({ id, code }: { id: string; code?: string }) {
   const t = useTranslations('Wizard.errors');
@@ -84,7 +84,7 @@ export function CustomersStep({ form, errors, update, type }: StepProps & { type
         {suggested.map((code) => (
           <label
             key={code}
-            className={`cursor-pointer rounded-full border px-3 py-1 ${form.customers.includes(code) ? 'border-brand bg-brand-soft font-semibold' : 'border-line bg-white'}`}
+            className={`cursor-pointer rounded-full border px-3 py-1 ${form.customers.includes(code) ? 'border-brand bg-brand-soft font-semibold' : 'border-line bg-surface'}`}
           >
             <input
               type="checkbox"
@@ -125,7 +125,7 @@ export function CustomersStep({ form, errors, update, type }: StepProps & { type
         <button
           type="button"
           onClick={add}
-          className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft"
+          className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft"
         >
           {t('customers.add')}
         </button>
@@ -219,7 +219,7 @@ export function AreaStep({
       <CoveragePanel districtId={form.districtId || undefined} businessTypeId={businessTypeId} />
 
       {areas && areas.comingSoon.length > 0 && (
-        <section aria-labelledby="coming-title" className="rounded-lg border border-dashed border-line bg-white p-3">
+        <section aria-labelledby="coming-title" className="rounded-lg border border-dashed border-line bg-surface p-3">
           <h2 id="coming-title" className="font-semibold">
             {t('area.comingTitle')}
           </h2>
@@ -320,7 +320,7 @@ export function ReviewStep({
 
   return (
     <div className="grid max-w-2xl gap-4">
-      <dl className="grid gap-2 rounded-xl border border-line bg-white p-4 sm:grid-cols-[auto_1fr]">
+      <dl className="grid gap-2 rounded-xl border border-line bg-surface p-4 sm:grid-cols-[auto_1fr]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="font-medium text-ink-soft">{k}</dt>
@@ -337,7 +337,7 @@ export function ReviewStep({
                 <button
                   type="button"
                   onClick={() => onGo(STEP_IDS.indexOf(id) + 1)}
-                  className="rounded-md border border-line bg-white px-3 py-1 font-semibold"
+                  className="rounded-md border border-line bg-surface px-3 py-1 font-semibold"
                 >
                   {t(`steps.${id}`)}
                 </button>
@@ -364,7 +364,7 @@ export function ReviewStep({
         <button
           type="button"
           onClick={onSaveClose}
-          className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft"
+          className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft"
         >
           {t('review.saveDraft')}
         </button>

@@ -56,7 +56,7 @@ export default function NewAnalysis() {
         <h1 className="text-2xl font-bold">{t('Wizard.newTitle')}</h1>
         <p className="text-muted">{t('Wizard.newIntro')}</p>
       </div>
-      <div className="grid gap-4 rounded-xl border border-line bg-white p-5">
+      <div className="grid gap-4 rounded-xl border border-line bg-surface p-5">
         <label className="grid gap-1">
           <span className="font-medium text-ink-soft">{t('Wizard.name')}</span>
           <input
@@ -64,7 +64,7 @@ export default function NewAnalysis() {
             maxLength={150}
             aria-invalid={nameError ? true : undefined}
             onChange={(e) => setName(e.target.value)}
-            className={`rounded-lg border bg-white px-3 py-2 ${nameError ? 'border-danger' : 'border-line'}`}
+            className={`rounded-lg border bg-surface px-3 py-2 ${nameError ? 'border-danger' : 'border-line'}`}
           />
           {nameError && (
             <p role="alert" className="text-xs text-danger">
@@ -80,7 +80,7 @@ export default function NewAnalysis() {
               setTypeId(e.target.value);
               setBusinessId('');
             }}
-            className="rounded-lg border border-line bg-white px-3 py-2"
+            className="rounded-lg border border-line bg-surface px-3 py-2"
           >
             {types.data?.map((b) => (
               <option key={b.id} value={b.id}>
@@ -95,7 +95,7 @@ export default function NewAnalysis() {
             <select
               value={businessId}
               onChange={(e) => setBusinessId(e.target.value)}
-              className="rounded-lg border border-line bg-white px-3 py-2"
+              className="rounded-lg border border-line bg-surface px-3 py-2"
             >
               <option value="">{t('Wizard.existingNone')}</option>
               {mine.map((b) => (
@@ -118,7 +118,7 @@ export default function NewAnalysis() {
         </button>
         <Link
           href="/dashboard"
-          className="rounded-lg border border-line bg-white px-5 py-2 font-semibold hover:bg-brand-soft"
+          className="rounded-lg border border-line bg-surface px-5 py-2 font-semibold hover:bg-brand-soft"
         >
           {t('Wizard.cancelNew')}
         </Link>

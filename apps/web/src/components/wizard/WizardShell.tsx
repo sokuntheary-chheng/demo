@@ -118,7 +118,7 @@ function Wizard({ run, initialStep }: { run: RunView; initialStep: number }) {
 
       <Stepper step={step} onGo={(n) => void goTo(n, false)} />
 
-      <section aria-labelledby="wizard-step" className="rounded-xl border border-line bg-white p-5">
+      <section aria-labelledby="wizard-step" className="rounded-xl border border-line bg-surface p-5">
         {stepId === 'business' && <BusinessStep {...stepProps} type={type} />}
         {stepId === 'customers' && <CustomersStep {...stepProps} type={type} />}
         {stepId === 'budget' && <BudgetStep {...stepProps} />}
@@ -144,7 +144,7 @@ function Wizard({ run, initialStep }: { run: RunView; initialStep: number }) {
             <button
               type="button"
               onClick={() => void goTo(step - 1, false)}
-              className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft"
+              className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft"
             >
               {t('Wizard.back')}
             </button>
@@ -152,7 +152,7 @@ function Wizard({ run, initialStep }: { run: RunView; initialStep: number }) {
           <button
             type="button"
             onClick={() => void saveAndClose()}
-            className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft"
+            className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft"
           >
             {t('Wizard.cancel')}
           </button>

@@ -32,7 +32,7 @@ export default function Reports() {
         {reports.data?.map((r) => (
           <li
             key={r.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white p-4"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4"
           >
             <div className="min-w-0">
               <p className="truncate font-semibold">{r.title}</p>

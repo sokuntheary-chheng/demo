@@ -21,7 +21,7 @@ export default function UsageOverview({ view }: { view: SubscriptionView }) {
   const state: UsageState = usage.state;
   const unlimited = usage.quota === null;
   return (
-    <div className="flex flex-col rounded-xl border border-line bg-white p-5">
+    <div className="flex flex-col rounded-xl border border-line bg-surface p-5">
       <h3 className="text-base font-bold">{t('Subscription.usage.title')}</h3>
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-semibold">

@@ -10,7 +10,7 @@ export default function PlannedPage({ page, task }: { page: 'help'; task: string
         <Badge tone="amber">{t('badge', { task })}</Badge>
       </div>
       <p className="text-muted">{t(`pages.${page}.body`)}</p>
-      <p className="mt-4 rounded-lg border border-dashed border-line bg-white p-4 text-muted">{t('note')}</p>
+      <p className="mt-4 rounded-lg border border-dashed border-line bg-surface p-4 text-muted">{t('note')}</p>
     </div>
   );
 }

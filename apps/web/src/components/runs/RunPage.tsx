@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { Link, useRouter } from '../../i18n/navigation';
 import { ApiRequestError } from '../../lib/api';
+import { useDisplay } from '../../lib/use-display';
 import { useAnalysis, useCancelRun, useDuplicateRun, useRunLive, useRunResults } from '../../lib/queries';
 import { Badge, ErrorBox, Spinner } from '../ui';
 import ReportActions from './ReportActions';
@@ -15,7 +16,7 @@ function Progress({ run }: { run: RunView }) {
   const cancel = useCancelRun();
   const current = run.stage ? RUN_STAGES.indexOf(run.stage as RunStage) : -1;
   return (
-    <section aria-labelledby="run-progress" className="rounded-xl border border-line bg-white p-5">
+    <section aria-labelledby="run-progress" className="rounded-xl border border-line bg-surface p-5">
       <h2 id="run-progress" className="text-lg font-semibold">
         {run.status === 'queued' ? t('queued') : t('running')}
       </h2>
@@ -62,13 +63,15 @@ function Progress({ run }: { run: RunView }) {
 
 function ExistingCard({ existing }: { existing: NonNullable<RunResultsView['existing']> }) {
   const t = useTranslations('Run');
+  const display = useDisplay();
+  const n = (v: number | null | undefined) => (v === null || v === undefined ? '–' : display.number(v));
   const factors = useTranslations('Factors');
   const analysis = useAnalysis(existing.analysisId);
   const competitors = analysis.data?.context.competitors.slice(0, 5) ?? [];
   const warnings = analysis.data?.warnings ?? [];
   const tone = existing.confidence === 'high' ? 'teal' : existing.confidence === 'medium' ? 'amber' : 'danger';
   return (
-    <section aria-labelledby="run-existing" className="rounded-xl border border-brand bg-white p-5">
+    <section aria-labelledby="run-existing" className="rounded-xl border border-brand bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="run-existing" className="text-lg font-semibold">
@@ -87,9 +90,9 @@ function ExistingCard({ existing }: { existing: NonNullable<RunResultsView['exis
 
       <dl className="mt-3 grid gap-3 sm:grid-cols-3">
         {[
-          [t('existing.residents'), existing.residents?.toLocaleString() ?? '–'],
-          [t('existing.competitors'), existing.competitors?.toLocaleString() ?? '–'],
-          [t('existing.per10k'), existing.competitorsPer10k?.toLocaleString() ?? '–'],
+          [t('existing.residents'), n(existing.residents)],
+          [t('existing.competitors'), n(existing.competitors)],
+          [t('existing.per10k'), n(existing.competitorsPer10k)],
         ].map(([label, value]) => (
           <div key={label} className="rounded-lg bg-canvas p-3">
             <dt className="text-xs text-muted">{label}</dt>
@@ -158,12 +161,13 @@ function ExistingCard({ existing }: { existing: NonNullable<RunResultsView['exis
 
 function Results({ run }: { run: RunView }) {
   const t = useTranslations('Run');
+  const display = useDisplay();
   const results = useRunResults(run.id, true);
   const cells = run.summary.cells;
   const existing = results.data?.existing ?? null;
   return (
     <div className="space-y-4">
-      <section aria-labelledby="run-done" className="rounded-xl border border-line bg-white p-5">
+      <section aria-labelledby="run-done" className="rounded-xl border border-line bg-surface p-5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 id="run-done" className="text-lg font-semibold">
             {t('done')}
@@ -179,9 +183,9 @@ function Results({ run }: { run: RunView }) {
         {cells && (
           <p className="mt-1 text-muted">
             {t('summary', {
-              scored: cells.scored.toLocaleString(),
-              kept: cells.kept.toLocaleString(),
-              total: cells.total.toLocaleString(),
+              scored: display.number(cells.scored),
+              kept: display.number(cells.kept),
+              total: display.number(cells.total),
               top: run.summary.top ?? 0,
             })}
           </p>
@@ -264,7 +268,7 @@ export default function RunPage({ id }: { id: string }) {
         </div>
       )}
       {data.status === 'cancelled' && (
-        <div className="rounded-xl border border-line bg-white p-4">
+        <div className="rounded-xl border border-line bg-surface p-4">
           <p className="font-semibold">{t('cancelled')}</p>
           <p className="text-sm text-muted">{t('noQuotaUsed')}</p>
         </div>
@@ -276,14 +280,14 @@ export default function RunPage({ id }: { id: string }) {
             type="button"
             disabled={duplicate.isPending}
             onClick={() => void editCopy()}
-            className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft disabled:opacity-60"
+            className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft disabled:opacity-60"
           >
             {t('editCopy')}
           </button>
         )}
         <Link
           href="/dashboard"
-          className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft"
+          className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft"
         >
           {t('toDashboard')}
         </Link>

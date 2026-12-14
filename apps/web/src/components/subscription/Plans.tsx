@@ -60,7 +60,7 @@ export function PlanCards({
   const busy = Boolean(view.pendingRequest);
 
   return (
-    <section id="plans" aria-labelledby="sub-plans" className="scroll-mt-24 rounded-xl border border-line bg-white p-5">
+    <section id="plans" aria-labelledby="sub-plans" className="scroll-mt-24 rounded-xl border border-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="sub-plans" className="text-lg font-bold">
@@ -94,7 +94,7 @@ export function PlanCards({
             <article
               key={plan.code}
               aria-label={plan.name}
-              className={`relative flex flex-col rounded-xl border bg-white p-4 ${
+              className={`relative flex flex-col rounded-xl border bg-surface p-4 ${
                 isBusiness
                   ? 'border-brand shadow-xl ring-1 ring-brand lg:-my-3 lg:py-7'
                   : current
@@ -240,7 +240,7 @@ export function PlanComparison({ plans, currentCode }: { plans: PlanSummary[]; c
     return isNumber ? cell.text : t(`Subscription.compare.values.${row}.${cell.text}`);
   };
   return (
-    <section id="compare" aria-labelledby="sub-compare" className="scroll-mt-24 rounded-xl border border-line bg-white p-5">
+    <section id="compare" aria-labelledby="sub-compare" className="scroll-mt-24 rounded-xl border border-line bg-surface p-5">
       <h2 id="sub-compare" className="text-lg font-bold">
         {t('Subscription.compare.title')}
       </h2>
@@ -250,7 +250,7 @@ export function PlanComparison({ plans, currentCode }: { plans: PlanSummary[]; c
         <table className="w-full min-w-[30rem] border-collapse text-left">
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 z-10 bg-white p-2 text-sm text-muted">{t('Subscription.compare.feature')}</th>
+              <th scope="col" className="sticky left-0 z-10 bg-surface p-2 text-sm text-muted">{t('Subscription.compare.feature')}</th>
               {codes.map((c) => (
                 <th key={c} scope="col" className={`p-2 ${c === currentCode ? 'bg-brand-soft' : ''}`}>
                   {byCode[c]?.name ?? c}
@@ -264,7 +264,7 @@ export function PlanComparison({ plans, currentCode }: { plans: PlanSummary[]; c
               const cells = row.cells(byCode);
               return (
                 <tr key={row.key} className="border-t border-line">
-                  <th scope="row" className="sticky left-0 z-10 bg-white p-2 font-medium">{t(`Subscription.compare.rows.${row.key}`)}</th>
+                  <th scope="row" className="sticky left-0 z-10 bg-surface p-2 font-medium">{t(`Subscription.compare.rows.${row.key}`)}</th>
                   {codes.map((c) => (
                     <td key={c} className={`p-2 ${c === currentCode ? 'bg-brand-soft/50' : ''}`}>{show(cells[c], row.key)}</td>
                   ))}

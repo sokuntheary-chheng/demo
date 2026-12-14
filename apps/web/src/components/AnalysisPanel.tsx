@@ -4,11 +4,13 @@ import { useTranslations } from 'next-intl';
 import { confidenceText, evidenceText, flagText, scoreBand, type Translate } from '../lib/format';
 import { FACTOR_KEYS, type AnalysisResult, type FactorKey } from '../lib/types';
 import type { Site } from '../lib/sites';
+import { useDisplay } from '../lib/use-display';
 import ScoreBar from './charts/ScoreBar';
 import { Badge, ErrorBox, Section, Spinner } from './ui';
 
 export function FactorBar({ result, k }: { result: AnalysisResult; k: FactorKey }) {
   const t = useTranslations() as Translate;
+  const display = useDisplay();
   const f = result.factors[k];
   const missing = f.status === 'missing';
   const flags = f.flags.map((x) => flagText(t, x)).filter(Boolean);
@@ -34,7 +36,7 @@ export function FactorBar({ result, k }: { result: AnalysisResult; k: FactorKey 
           {missing ? t('Common.noData') : t('Common.outOf100', { score: f.score ?? 0 })}
         </span>
       </div>
-      <p className="mt-1 text-xs text-ink-soft">{evidenceText(t, result, k)}</p>
+      <p className="mt-1 text-xs text-ink-soft">{evidenceText(t, result, k, display.prefs.numberFormat)}</p>
       {flags.map((text) => (
         <p key={text} className="mt-0.5 text-xs text-amber">
           {text}
