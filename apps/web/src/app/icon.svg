@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 135" fill="none">
+  <defs>
+    <linearGradient id="m" x1="15" y1="25" x2="165" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A2A52"/>
+      <stop offset="50%" stop-color="#1464A5"/>
+      <stop offset="100%" stop-color="#1B85D1"/>
+    </linearGradient>
+    <linearGradient id="p" x1="90" y1="8" x2="90" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B85D1"/>
+      <stop offset="100%" stop-color="#0E4F8A"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#m)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20,28 54,116 90,82 126,116 160,28"/>
+    <polyline points="20,28 66,74 90,82"/>
+    <polyline points="160,28 114,74 90,82"/>
+    <line x1="66" y1="74" x2="114" y2="74"/>
+  </g>
+  <path d="M90 8C74.5 8 62 20.3 62 35.5C62 53.5 90 77 90 77C90 77 118 53.5 118 35.5C118 20.3 105.5 8 90 8Z" fill="url(#p)" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="90" cy="34" r="15" fill="#FFFFFF"/>
+  <path d="M90 23.5L81.5 43H86.2L87.9 38.8H92.1L93.8 43H98.5L90 23.5ZM89.1 35.2L90 32.8L90.9 35.2H89.1Z" fill="#0E4F8A"/>
+</svg>

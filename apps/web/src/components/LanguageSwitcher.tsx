@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '../i18n/navigation';
 import { routing, type Locale } from '../i18n/routing';
 
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
   const t = useTranslations('Language');
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -14,10 +14,14 @@ export default function LanguageSwitcher() {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label={`${t('label')}: ${t(locale)}`}
-        className="whitespace-nowrap rounded-lg border border-line bg-white px-3 py-1.5 font-semibold text-ink-soft hover:bg-brand-soft"
+        aria-label={compact ? `${locale.toUpperCase()} - ${t('label')}: ${t(locale)}` : `${t('label')}: ${t(locale)}`}
+        className={
+          compact
+            ? 'whitespace-nowrap rounded-md border border-line px-2 py-0.5 text-xs font-semibold text-ink-soft hover:bg-brand-soft'
+            : 'whitespace-nowrap rounded-lg border border-line bg-white px-3 py-1.5 font-semibold text-ink-soft hover:bg-brand-soft'
+        }
       >
-        {t(locale)}
+        {compact ? locale.toUpperCase() : t(locale)}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content

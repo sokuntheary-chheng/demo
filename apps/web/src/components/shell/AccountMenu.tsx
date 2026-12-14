@@ -16,11 +16,11 @@ export default function AccountMenu() {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className="flex w-full items-center gap-2 rounded-lg border border-line bg-white p-2 text-left hover:bg-brand-soft"
+        className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left hover:bg-canvas"
       >
         <span
           aria-hidden
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand font-bold text-white"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-200 font-bold text-slate-700"
         >
           {initial}
         </span>

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '../../i18n/navigation';
 import { useAuth } from '../../lib/auth';
+import Logo from '../brand/Logo';
 import LanguageSwitcher from '../LanguageSwitcher';
 
 export default function PublicHeader() {
@@ -10,8 +11,8 @@ export default function PublicHeader() {
   const { state } = useAuth();
   return (
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-3">
-      <Link href="/" className="text-xl font-extrabold tracking-tight">
-        Where2Open
+      <Link href="/">
+        <Logo markClassName="h-9 w-auto" textClassName="text-xl" />
       </Link>
       <nav className="flex flex-wrap items-center gap-3">
         <Link href="/pricing" className="font-medium text-ink-soft hover:text-brand">

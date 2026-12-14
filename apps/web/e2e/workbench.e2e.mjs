@@ -190,12 +190,17 @@ await step('run: generates an analysis, shows progress and the top sites, lists 
   if ((await meter.getAttribute('aria-valuenow')) !== '1') throw new Error('the run did not use exactly one analysis');
 });
 
+async function rowMenuItem(name) {
+  await page.getByRole('button', { name: /^More actions for/ }).first().click();
+  await page.getByRole('menuitem', { name }).click();
+}
+
 await step('dashboard: counts, search, filter, archive, restore and run again', async () => {
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await nav.getByRole('link', { name: /Dashboard/ }).click();
   const tiles = page.getByRole('list', { name: 'Your analyses at a glance' });
   await tiles.waitFor();
-  await tiles.getByText('Analyses', { exact: true }).waitFor();
+  await tiles.getByText('Analyses total').waitFor();
   await page.getByText('E2E Run').first().waitFor();
 
   const search = page.getByLabel('Search by name');
@@ -204,19 +209,19 @@ await step('dashboard: counts, search, filter, archive, restore and run again', 
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await search.fill('e2e');
   await page.getByText('E2E Run').first().waitFor();
-  await page.getByLabel('Status').selectOption('done');
+  await page.getByRole('button', { name: /^Done/ }).click();
   await page.getByText('E2E Run').first().waitFor();
 
-  await page.getByRole('button', { name: 'Archive' }).first().click();
+  await rowMenuItem('Archive');
   await page.getByText('No analyses match these filters').waitFor();
-  await page.getByLabel('Status').selectOption('archived');
+  await page.getByRole('button', { name: /^Archived/ }).click();
   await page.getByText('E2E Run').first().waitFor();
-  await page.getByRole('button', { name: 'Restore' }).first().click();
+  await rowMenuItem('Restore');
   await page.getByText('No analyses match these filters').waitFor();
-  await page.getByLabel('Status').selectOption('done');
+  await page.getByRole('button', { name: /^Done/ }).click();
   await page.getByText('E2E Run').first().waitFor();
 
-  await page.getByRole('button', { name: 'Run again' }).first().click();
+  await rowMenuItem('Run again');
   await page.waitForURL(/\/analyses\/[0-9a-f-]+$/);
   await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 90000 });
 });

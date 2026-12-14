@@ -349,7 +349,10 @@
       "roadmap": "Coming next",
       "admin": "Admin"
     },
-    "unread": "{count} unread"
+    "unread": "{count} unread",
+    "city": "Phnom Penh",
+    "accountTools": "Account & tools",
+    "newBadge": "New"
   },
   "Auth": {
     "email": "Email",
@@ -504,19 +507,46 @@
   },
   "Dashboard": {
     "title": "Dashboard",
-    "welcome": "Welcome, {name}.",
+    "welcome": "Welcome back, {name}",
     "create": "New analysis",
     "listTitle": "Your analyses",
+    "listHeading": "Your analyses ({count})",
+    "tabs": {
+      "all": "All",
+      "done": "Done",
+      "draft": "Draft",
+      "archived": "Archived"
+    },
+    "planStripLabel": "Your plan and usage",
+    "resetsShort": "(resets {date})",
+    "or": "or",
+    "upgrade": "Upgrade",
+    "moreActions": "More actions for {name}",
+    "delete": "Delete",
+    "factorsEvaluated": "{count} factors evaluated",
+    "runningShort": "Running {percent}%",
+    "topScoreLabel": "Top score:",
+    "yourScoreLabel": "Your score:",
+    "scoreOutOf": "{score}/100",
+    "dismissGuide": "Dismiss the quick guide",
     "planned": "Saved list: planned",
     "emptyTitle": "Create your first analysis",
     "emptyBody": "Describe your business, choose an area and save it as a draft you can finish later.",
-    "stepsTitle": "How to start",
+    "stepsTitle": "How to start (Quick guide)",
     "steps": {
-      "s1": "Choose New analysis and describe your business.",
-      "s2": "Answer the four steps. Your answers are saved as you go.",
-      "s3": "Review it and press Generate. You can leave while it runs, and it shows here when it is done."
+      "s1": {
+        "title": "Create",
+        "body": "Click “New analysis” and define your business concept."
+      },
+      "s2": {
+        "title": "Answer",
+        "body": "Complete the {total}-step questionnaire. It saves as you go."
+      },
+      "s3": {
+        "title": "Generate",
+        "body": "Run the analysis to score and rank locations in Phnom Penh."
+      }
     },
-    "plan": "Your plan: {plan}",
     "managePlan": "Manage plan",
     "loading": "Loading your analyses…",
     "loadFailed": "Could not load your analyses.",
@@ -525,8 +555,6 @@
     "updated": "updated {date}",
     "continue": "Continue",
     "open": "Open",
-    "runningPercent": "running, {percent}%",
-    "bestScore": "best site scores {score}",
     "status": {
       "draft": "Draft",
       "queued": "Waiting",
@@ -542,24 +570,21 @@
     "restore": "Restore",
     "quotaUsed": "You have used this month's analyses.",
     "actionFailed": "That did not work. Try again.",
-    "yourScore": "your location scores {score}",
     "evaluate": "Evaluate my location",
     "noMatchTitle": "No analyses match these filters",
     "clearFilters": "Clear filters",
     "tiles": {
       "label": "Your analyses at a glance",
-      "total": "Analyses",
+      "total": "Analyses total",
       "inProgress": "In progress",
       "done": "Done",
-      "drafts": "Drafts",
+      "drafts": "Draft",
       "failed": "Failed"
     },
     "filters": {
       "label": "Find an analysis",
       "search": "Search by name",
-      "searchPlaceholder": "Business name",
       "status": "Status",
-      "anyStatus": "Any (not archived)",
       "type": "Business type",
       "anyType": "Any type",
       "sort": "Sort by",
@@ -645,6 +670,7 @@
     "usedUnlimited": "{used} analyses this month",
     "meterLabel": "Analyses used this month",
     "resets": "The count resets on {date}.",
+    "planChip": "{plan} Plan",
     "planNames": {
       "free": "Free",
       "business": "Business",
