@@ -376,6 +376,7 @@
       "locked": "Too many failed attempts. Try again in a few minutes.",
       "rateLimited": "Too many requests. Wait a moment and try again.",
       "terms": "You need to accept the terms to continue.",
+      "passwordMismatch": "The passwords do not match.",
       "generic": "Something went wrong. Please try again."
     },
     "login": {
@@ -395,6 +396,7 @@
       "subtitle": "Free to start. No payment needed.",
       "submit": "Create account",
       "passwordHint": "At least {min} characters.",
+      "confirmLabel": "Confirm password",
       "terms": "I accept the <terms>terms of use</terms> and the <privacy>privacy notice</privacy>.",
       "haveAccount": "Already have an account?",
       "checkTitle": "Check your email",
@@ -451,38 +453,363 @@
     }
   },
   "Landing": {
+    "meta": {
+      "title": "Where2Open — Find the Right Business Location",
+      "description": "Compare potential business locations in Phnom Penh using open geographic and demographic data. Understand suitability scores, nearby competition, accessibility, and more with Where2Open."
+    },
     "nav": {
       "pricing": "Pricing",
       "login": "Sign in",
       "register": "Get started",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "label": "Main",
+      "sectionsLabel": "Page sections",
+      "openMenu": "Open the menu",
+      "closeMenu": "Close the menu",
+      "sections": {
+        "how": "How it works",
+        "platform": "Platform",
+        "data": "Data",
+        "team": "Team",
+        "faq": "FAQ"
+      }
+    },
+    "shot": {
+      "pending": "Product screenshot",
+      "pendingNote": "Screenshot coming soon",
+      "frameLabel": "Where2Open"
     },
     "hero": {
-      "title": "Find where your business should open",
-      "body": "Compare candidate sites in Phnom Penh using open data on population, competitors, roads and nearby places. Clear scores, with the data behind every number.",
+      "eyebrow": "Location intelligence for Phnom Penh",
+      "title": "Find the right place. Make smarter decisions.",
+      "body": "Where2Open helps entrepreneurs and small businesses evaluate potential business locations using open geographic and demographic data. Compare locations, understand nearby competition, and make more informed site-selection decisions.",
       "cta": "Get started free",
-      "secondary": "See plans"
+      "secondary": "See how it works",
+      "chips": {
+        "c1": "Built on open data",
+        "c2": "Every score explained",
+        "c3": "Missing data shown, never guessed"
+      },
+      "imageAlt": "The Where2Open site analysis screen: a map of Phnom Penh with candidate sites and a suitability score with its five factors."
     },
     "how": {
-      "title": "How it works",
+      "eyebrow": "How it works",
+      "title": "From location ideas to informed decisions.",
+      "body": "Evaluate potential business locations through a simple, evidence-based process.",
+      "stepLabel": "Step {n}",
       "s1": {
         "title": "Describe your business",
-        "body": "Pick a business type and the area you are considering."
+        "body": "Choose your business type and define the area you want to explore. Tell Where2Open what kind of location you are looking for.",
+        "typeLabel": "Business type",
+        "typeValue": "Coffee shop",
+        "areaLabel": "Area",
+        "areaValue": "Phnom Penh"
       },
       "s2": {
         "title": "Compare sites",
-        "body": "Drop pins on the map. Each site gets a score from open data, and missing data is shown, never guessed."
+        "body": "Add candidate locations to the map and compare their suitability using available geographic and demographic information.",
+        "pinLabel": "Candidate site {letter}"
       },
       "s3": {
         "title": "Decide with evidence",
-        "body": "Ask the advisor why a site scores as it does. It only explains numbers from your analysis."
+        "body": "Understand why a location receives its score, review the supporting factors, and use the findings to guide your next site visit."
+      },
+      "illustrationNote": "Illustrations show the idea only. They are not real results.",
+      "notGuarantee": "Where2Open supports early research. It does not predict revenue or guarantee that a business will succeed."
+    },
+    "why": {
+      "eyebrow": "Why Where2Open",
+      "title": "Why Where2Open?",
+      "body": "Choosing a business location involves more than finding an available space. It requires understanding the surrounding area, potential customers, accessibility, and competition.",
+      "cards": {
+        "informed": {
+          "title": "Make informed location decisions",
+          "body": "Evaluate candidate locations using structured information rather than relying entirely on intuition."
+        },
+        "surroundings": {
+          "title": "Understand your surroundings",
+          "body": "Explore nearby businesses, facilities, roads, and geographic characteristics."
+        },
+        "consistent": {
+          "title": "Compare locations consistently",
+          "body": "Use the same evaluation framework to compare multiple candidate sites."
+        },
+        "evidence": {
+          "title": "See the evidence behind scores",
+          "body": "Understand the factors contributing to each suitability score rather than receiving an unexplained number."
+        },
+        "time": {
+          "title": "Save time during early research",
+          "body": "Organize location research and narrow down potential sites before conducting physical visits."
+        },
+        "local": {
+          "title": "Support local entrepreneurs",
+          "body": "Make geographic and demographic information more accessible to people exploring business opportunities."
+        }
       }
     },
-    "trust": {
-      "title": "Suitability, not a sales forecast",
-      "body": "Scores show how well a site fits your business type using public data. They are a starting point for a site visit, not a promise of revenue. Map data © OpenStreetMap contributors; population from WorldPop."
+    "platform": {
+      "eyebrow": "The platform",
+      "title": "Explore what you can do with Where2Open.",
+      "body": "Discover the tools that help you evaluate, compare, and understand potential business locations.",
+      "items": {
+        "analysis": {
+          "title": "Site analysis",
+          "body": "Explore candidate locations on a map and see how each one scores for your business type.",
+          "b1": "Place candidate sites on a map of Phnom Penh.",
+          "b2": "Review the open geographic and demographic data around each site.",
+          "b3": "Read the suitability score and examine its five factors.",
+          "cta": "Start an analysis",
+          "alt": "The site analysis screen with a map, candidate sites and a score breakdown."
+        },
+        "compare": {
+          "title": "Location comparison",
+          "body": "Put candidate locations side by side and see where they differ.",
+          "b1": "Compare multiple candidate locations.",
+          "b2": "Review their scores and evaluation factors.",
+          "b3": "The Free plan compares up to 3 sites.",
+          "cta": "Try a comparison",
+          "alt": "The comparison screen showing candidate sites side by side with their factor scores."
+        },
+        "favorites": {
+          "title": "Favorites and notes",
+          "body": "Keep the sites you want to come back to, with notes only you can see.",
+          "b1": "Save interesting candidate locations.",
+          "b2": "Keep private notes about potential sites.",
+          "b3": "Pick saved sites to compare later.",
+          "cta": "See plans",
+          "alt": "The favorites screen listing saved sites with private notes."
+        },
+        "reports": {
+          "title": "Reports",
+          "body": "Turn an analysis into a report you can review and keep.",
+          "b1": "Review analysis results in a report.",
+          "b2": "Download reports as PDF and CSV. The pricing page lists these with the Business plan.",
+          "b3": "A share link works only for people who are signed in, and you can turn it off at any time.",
+          "cta": "See plans",
+          "alt": "The reports screen listing reports for analyses."
+        },
+        "advisor": {
+          "title": "AI advisor",
+          "body": "Ask questions about a stored analysis and get plain-language explanations.",
+          "b1": "Ask why a location received its score.",
+          "b2": "Answers explain fields from your analysis. The advisor never invents numbers.",
+          "b3": "It is rule-based by default. It does not verify data or promise business results.",
+          "cta": "Get started",
+          "alt": "The advisor panel answering a question about a site's score."
+        }
+      }
     },
-    "footer": "Where2Open · Built on open data for small businesses in Phnom Penh"
+    "data": {
+      "eyebrow": "The data",
+      "title": "Decisions backed by data, not guesswork.",
+      "body": "Where2Open uses available open geographic and demographic information to help evaluate potential business locations. Each score is based on defined evaluation factors, with missing information identified rather than invented.",
+      "factorsTitle": "Five evaluation factors",
+      "factorsNote": "The current scoring methodology, with default weights.",
+      "weightTotal": "Total: {total}%",
+      "weightLabel": "{weight}% of the score",
+      "factors": {
+        "population": {
+          "title": "Population",
+          "body": "Understand population patterns around a potential location."
+        },
+        "target": {
+          "title": "Target customers",
+          "body": "Evaluate how the surrounding area relates to the selected business type."
+        },
+        "competition": {
+          "title": "Competition",
+          "body": "Understand nearby businesses that may serve similar customers."
+        },
+        "accessibility": {
+          "title": "Accessibility",
+          "body": "Examine accessibility-related geographic information, including nearby roads."
+        },
+        "facilities": {
+          "title": "Nearby facilities",
+          "body": "Review relevant facilities and places around the candidate location."
+        }
+      },
+      "sourcesTitle": "Where the data comes from",
+      "sources": {
+        "osm": {
+          "name": "OpenStreetMap",
+          "what": "Map tiles, places such as competitors and facilities, and roads.",
+          "licence": "© OpenStreetMap contributors, ODbL 1.0"
+        },
+        "worldpop": {
+          "name": "WorldPop",
+          "what": "Population estimates on a grid of about 220 m cells, from a 2020 model.",
+          "licence": "CC BY 4.0"
+        }
+      },
+      "visit": "Visit {name}",
+      "inApp": "Inside the app, the Data and limitations panel lists every dataset with its source, licence and retrieval date.",
+      "methodTitle": "How to read a score",
+      "method": {
+        "m1": "The five factors are combined with weights that add up to 100%. Weights are set per business type; the defaults are shown above.",
+        "m2": "If a factor has no usable data for a place, it is left out and the other weights are re-balanced. It is never counted as zero, and the result says which factors were left out.",
+        "m3": "Scores are relative to the inhabited parts of Phnom Penh, so a high score means high for this city.",
+        "m4": "Open data can be incomplete or out of date. Look at the area yourself before you decide."
+      },
+      "disclaimerTitle": "Important limitations",
+      "disclaimer": "Where2Open suitability scores are decision-support indicators based on available data. They are not predictions of revenue, profitability, customer demand, or guaranteed business success. Users should independently verify information and conduct physical site visits before making business decisions."
+    },
+    "audience": {
+      "eyebrow": "Who it is for",
+      "title": "Built for people exploring business opportunities.",
+      "body": "Whether you are opening your first shop or evaluating locations for an expanding business, Where2Open helps you approach site selection more systematically.",
+      "items": {
+        "owners": {
+          "title": "Small business owners",
+          "body": "For people looking for a suitable location for a shop, restaurant, cafe, or local service."
+        },
+        "startups": {
+          "title": "Entrepreneurs and startups",
+          "body": "For people evaluating possible locations before committing resources to a new business."
+        },
+        "retail": {
+          "title": "Retail and food businesses",
+          "body": "For businesses comparing potential sites based on surrounding businesses, accessibility, and nearby facilities."
+        },
+        "consultants": {
+          "title": "Business consultants and researchers",
+          "body": "For people who need structured geographic information to support location research and business discussions."
+        }
+      }
+    },
+    "team": {
+      "eyebrow": "The team",
+      "title": "Meet the team behind Where2Open.",
+      "body": "Four people working together to make location intelligence more accessible and useful for business decision-making.",
+      "listLabel": "Team members",
+      "viewProfile": "View profile",
+      "photoAlt": "Portrait of {name}",
+      "photoPending": "Photo coming soon",
+      "yearAt": "{year}, {institute}",
+      "modal": {
+        "label": "Profile of {name}",
+        "description": "Team member profile",
+        "about": "About",
+        "funFact": "Fun fact",
+        "links": "Links",
+        "linkedin": "LinkedIn",
+        "github": "GitHub",
+        "noLinks": "Profile links are not provided yet.",
+        "tbd": "Some details are still to be provided by the team.",
+        "previous": "Previous member",
+        "next": "Next member",
+        "close": "Close the profile",
+        "position": "{n} of {total}"
+      }
+    },
+    "about": {
+      "eyebrow": "Our purpose",
+      "title": "Why we're building Where2Open.",
+      "draftNote": "Draft wording. The team still has to review and approve it.",
+      "missionTitle": "Our Mission",
+      "mission": "To make location intelligence more accessible by helping entrepreneurs and small businesses understand the places where they plan to build their future.",
+      "visionTitle": "Our Vision",
+      "vision": "To become a trusted location intelligence platform that empowers businesses to make more informed location decisions through accessible data, transparent analysis, and useful technology.",
+      "valuesTitle": "Our Values",
+      "values": {
+        "transparency": {
+          "title": "Data transparency",
+          "body": "Show the evidence behind insights and clearly communicate data limitations."
+        },
+        "accessibility": {
+          "title": "Accessibility",
+          "body": "Make useful location information easier to understand and access."
+        },
+        "responsible": {
+          "title": "Responsible innovation",
+          "body": "Use technology and AI responsibly without overstating what data can prove."
+        },
+        "practical": {
+          "title": "Practical impact",
+          "body": "Focus on solving real problems faced by entrepreneurs and businesses."
+        },
+        "improvement": {
+          "title": "Continuous improvement",
+          "body": "Improve the platform through feedback, research, and better data."
+        }
+      }
+    },
+    "roadmap": {
+      "eyebrow": "What is next",
+      "title": "Where2Open is continuing to evolve.",
+      "body": "These ideas are not available yet and dates are not promised. A concept is something we are exploring; it may change or never be built.",
+      "concept": "Concept",
+      "planned": "Planned",
+      "all": "View the full roadmap"
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Frequently asked questions.",
+      "q1": "What is Where2Open?",
+      "a1": "Where2Open is a tool that helps small business owners compare candidate sites in Phnom Penh. It combines open geographic and demographic data into a suitability score, and shows the data behind it.",
+      "q2": "How does Where2Open evaluate a location?",
+      "a2": "It scores five factors: population, target customers, competition, accessibility and nearby facilities. The default weights are 25, 25, 20, 15 and 15, and they are set per business type.",
+      "q3": "What does the suitability score mean?",
+      "a3": "It compares a place with the rest of the city on the five factors, from 0 to 100. It is a guide for comparing sites, not a forecast of sales.",
+      "q4": "Which cities are currently supported?",
+      "a4": "Phnom Penh. More cities are on the roadmap as planned, and you can already ask for a city from the area step of an analysis.",
+      "q5": "Where does the data come from?",
+      "a5": "Places and roads come from OpenStreetMap, and population comes from WorldPop. Every result shows its sources.",
+      "q6": "Is the data always accurate or up to date?",
+      "a6": "No. OpenStreetMap coverage in Cambodia is uneven, and population is a 2020 model estimate, not a live count. A mapped place is not proof that it is open. Please check the area yourself.",
+      "q7": "Does a high suitability score guarantee business success?",
+      "a7": "No. A score shows how well a site fits your business type using public data. It is not a prediction of revenue, profit or demand.",
+      "q8": "Can I compare multiple locations?",
+      "a8": "Yes. You can compare candidate sites side by side. The Free plan compares up to 3 sites; the Subscription page shows the limit for each plan.",
+      "q9": "Can I save my favorite locations?",
+      "a9": "Yes. Signed-in users can save sites to Favorites with private notes. The pricing page lists saved favorites and notes with the Business plan, so check your plan on the Subscription page.",
+      "q10": "How do I get started?",
+      "a10": "Create a free account, confirm your email, and start a new analysis: describe your business, choose an area and add candidate sites on the map.",
+      "q11": "Is Where2Open free to use?",
+      "a11": "There is a Free plan with a limited number of analyses each month, and a Business plan with a larger quota. Prices are not published yet and there is no online payment in this version.",
+      "q12": "How can I contact the team?",
+      "a12": "Signed-in users can send a message to the team from the Help page. A public email address is not set up yet.",
+      "toPricing": "See plans",
+      "toRegister": "Get started free",
+      "toHelp": "Open Help"
+    },
+    "contact": {
+      "eyebrow": "Contact",
+      "title": "Have a question or suggestion?",
+      "body": "We would like to hear your feedback. Contact the Where2Open team if you have questions, suggestions, or ideas for improving the platform.",
+      "helpTitle": "Message the team",
+      "helpBody": "The Help page has a contact form that goes straight to the team. You need to be signed in to use it.",
+      "helpCta": "Open Help",
+      "noEmail": "A public email address and social accounts are not set up yet."
+    },
+    "cta": {
+      "title": "Ready to find your next business location?",
+      "body": "Start exploring potential locations and make your next business decision with more evidence.",
+      "primary": "Get started free",
+      "secondary": "Explore plans"
+    },
+    "footer": {
+      "tagline": "Location intelligence for smarter business decisions.",
+      "product": "Product",
+      "company": "Company",
+      "legal": "Legal",
+      "data": "Data attribution",
+      "getStarted": "Get started",
+      "analysis": "Site analysis",
+      "pricing": "Pricing",
+      "roadmap": "Coming next",
+      "about": "About Where2Open",
+      "mission": "Our mission",
+      "team": "Meet the team",
+      "contact": "Contact",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "osm": "Map data © OpenStreetMap contributors (ODbL).",
+      "worldpop": "Population data: WorldPop (CC BY 4.0).",
+      "copyright": "© {year} Where2Open. All rights reserved.",
+      "backToTop": "Back to top"
+    }
   },
   "Pricing": {
     "title": "Plans",

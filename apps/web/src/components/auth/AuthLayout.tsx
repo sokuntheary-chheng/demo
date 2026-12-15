@@ -30,12 +30,12 @@ export default function AuthLayout({
 
       <main className="relative z-10 grid flex-1 place-items-center px-4 py-6">
         <div className="w-full max-w-[440px]">
-          <section className="rounded-2xl border border-line bg-surface p-6 shadow-xl shadow-brand/5 sm:p-8">
+          <section className="w2o-rise rounded-2xl border border-line bg-surface p-6 shadow-xl shadow-brand/5 sm:p-8">
             <h1 className="text-center text-3xl font-bold text-ink">{title}</h1>
             {subtitle && <p className="mt-2 text-center text-ink-soft">{subtitle}</p>}
             <div className="mt-6 grid gap-4">{children}</div>
           </section>
-          {footer && <p className="mt-5 text-center text-ink-soft">{footer}</p>}
+          {footer && <p className="w2o-rise mt-5 text-center text-ink-soft" style={{ animationDelay: '120ms' }}>{footer}</p>}
         </div>
       </main>
 

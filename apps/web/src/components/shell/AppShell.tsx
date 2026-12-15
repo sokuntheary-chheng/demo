@@ -60,7 +60,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   if (state.status !== 'signedIn') {
     return (
-      <div className="grid h-screen place-items-center">
+      <div className="w2o-fade-in grid h-screen place-items-center">
         <Spinner label={t('checkingSession')} />
       </div>
     );
@@ -98,10 +98,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <Link
               href="/dashboard"
               className={`flex min-w-0 items-center gap-2.5 px-1 py-2 transition-opacity ${collapsed ? 'group-hover/logo:opacity-0' : ''}`}
-              aria-label="Where2Open"
             >
               <LogoMark className="h-9 w-auto shrink-0" />
-              <span className={`grid leading-tight ${collapsed ? 'lg:hidden' : ''}`}>
+              <span className={`grid leading-tight ${collapsed ? 'lg:sr-only' : ''}`}>
                 <LogoWordmark className="text-lg" />
                 <span className="text-xs font-medium text-muted">{t('city')}</span>
               </span>
