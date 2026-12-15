@@ -3,6 +3,7 @@
 import type { PlanSummary, SubscriptionView } from '@where2open/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Translate } from '../../lib/format';
+import { Link } from '../../i18n/navigation';
 import { Badge } from '../ui';
 import { formatMoney, type RequestDraft } from './format';
 
@@ -48,8 +49,8 @@ export function PlanCards({
   setPeriod,
 }: {
   plans: PlanSummary[];
-  view: SubscriptionView;
-  onRequest: (draft: Omit<RequestDraft, 'nonce'>) => void;
+  view?: SubscriptionView;
+  onRequest?: (draft: Omit<RequestDraft, 'nonce'>) => void;
   period: Period;
   setPeriod: (p: Period) => void;
 }) {
@@ -57,7 +58,7 @@ export function PlanCards({
   const locale = useLocale();
   const business = plans.find((p) => p.code === 'business');
   const hasDiscount = Boolean(business?.yearly);
-  const busy = Boolean(view.pendingRequest);
+  const busy = Boolean(view?.pendingRequest);
 
   return (
     <section id="plans" aria-labelledby="sub-plans" className="scroll-mt-24 rounded-xl border border-line bg-surface p-5">
@@ -88,7 +89,7 @@ export function PlanCards({
 
       <div className="mt-6 grid gap-4 pt-2 lg:grid-cols-3">
         {plans.map((plan) => {
-          const current = view.plan.code === plan.code && !view.lapsed;
+          const current = view !== undefined && view.plan.code === plan.code && !view.lapsed;
           const isBusiness = plan.code === 'business';
           return (
             <article
@@ -97,7 +98,7 @@ export function PlanCards({
               className={`relative flex flex-col rounded-xl border bg-surface p-4 ${
                 isBusiness
                   ? 'border-brand shadow-xl ring-1 ring-brand lg:-my-3 lg:py-7'
-                  : current
+                  : current && plan.code !== 'free'
                     ? 'border-brand ring-1 ring-brand'
                     : 'border-line'
               }`}
@@ -149,10 +150,26 @@ export function PlanCards({
                   ))}
               </ul>
               <div className="mt-4">
-                {plan.code === 'free' && (
+                {plan.code === 'free' && onRequest && (
                   <p className="text-sm text-muted">{current ? t('Subscription.plans.youAreHere') : t('Subscription.plans.freeNote')}</p>
                 )}
-                {isBusiness && (
+                {plan.code === 'free' && !onRequest && (
+                  <Link
+                    href="/register"
+                    className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-line px-3 py-2 font-semibold hover:bg-brand-soft"
+                  >
+                    {t('Pricing.free.cta')}
+                  </Link>
+                )}
+                {isBusiness && !onRequest && (
+                  <Link
+                    href="/subscription"
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand px-3 py-2 font-semibold text-white hover:bg-brand-dark"
+                  >
+                    {t('Subscription.plans.requestBusiness')}
+                  </Link>
+                )}
+                {isBusiness && onRequest && (
                   <button
                     type="button"
                     disabled={busy}
@@ -160,7 +177,7 @@ export function PlanCards({
                       onRequest(
                         current
                           ? { type: 'renewal', planCode: 'business', billingPeriod: period }
-                          : { type: view.plan.code === 'enterprise' ? 'downgrade' : 'upgrade', planCode: 'business', billingPeriod: period },
+                          : { type: view?.plan.code === 'enterprise' ? 'downgrade' : 'upgrade', planCode: 'business', billingPeriod: period },
                       )
                     }
                     className="w-full rounded-lg bg-brand px-3 py-2 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
@@ -168,7 +185,7 @@ export function PlanCards({
                     {current ? t('Subscription.actions.renew') : t('Subscription.plans.requestBusiness')}
                   </button>
                 )}
-                {plan.code === 'enterprise' && (
+                {plan.code === 'enterprise' && onRequest && (
                   <button
                     type="button"
                     disabled={busy}
@@ -228,7 +245,7 @@ const ROWS: Array<{ key: string; cells: (plans: Record<string, PlanSummary | und
   { key: 'integrations', cells: () => ({ free: 'no', business: 'no', enterprise: 'planned' }) },
 ];
 
-export function PlanComparison({ plans, currentCode }: { plans: PlanSummary[]; currentCode: string }) {
+export function PlanComparison({ plans, currentCode }: { plans: PlanSummary[]; currentCode?: string }) {
   const t = useTranslations() as Translate;
   const byCode = Object.fromEntries(plans.map((p) => [p.code, p]));
   const codes = ['free', 'business', 'enterprise'];

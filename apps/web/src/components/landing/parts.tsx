@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+
+/** Delay for the float-in of the n-th card in a row of three, so a row appears one card after another. */
+export const floatDelay = (i: number, columns = 3): CSSProperties => ({ '--d': `${(i % columns) * 100}ms` }) as CSSProperties;
 
 export const sectionClass = 'scroll-mt-20 px-4 py-16 sm:px-6 sm:py-20';
 export const containerClass = 'mx-auto w-full max-w-6xl';
@@ -33,7 +36,7 @@ export function SectionHeader({
 }) {
   const centered = align === 'center';
   return (
-    <header className={`max-w-3xl ${centered ? 'mx-auto text-center' : ''}`}>
+    <header data-float className={`max-w-3xl ${centered ? 'mx-auto text-center' : ''}`}>
       <Eyebrow>{eyebrow}</Eyebrow>
       <h2
         id={id}

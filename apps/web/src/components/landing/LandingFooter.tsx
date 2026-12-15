@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '../../i18n/navigation';
+import { AuthLink } from '../auth/AuthModalContext';
 import { LogoMark } from '../brand/Logo';
 import { SECTION_IDS } from './content';
 import { containerClass } from './parts';
@@ -24,7 +25,7 @@ export default function LandingFooter() {
         <nav aria-label={t('product')}>
           <h2 className="text-sm font-bold uppercase tracking-wide text-white">{t('product')}</h2>
           <ul className="mt-3 grid gap-0.5">
-            <li><Link href="/register" className={linkClass}>{t('getStarted')}</Link></li>
+            <li><AuthLink mode="register" className={linkClass}>{t('getStarted')}</AuthLink></li>
             <li><a href={`#${SECTION_IDS.platform}`} className={linkClass}>{t('analysis')}</a></li>
             <li><Link href="/pricing" className={linkClass}>{t('pricing')}</Link></li>
             <li><Link href="/roadmap" className={linkClass}>{t('roadmap')}</Link></li>

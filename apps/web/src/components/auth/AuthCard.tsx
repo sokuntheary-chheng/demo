@@ -1,6 +1,10 @@
+'use client';
+
 import { Link } from '../../i18n/navigation';
 import Logo from '../brand/Logo';
 import LanguageSwitcher from '../LanguageSwitcher';
+import { useInAuthModal } from './AuthModalContext';
+import AuthPanel from './AuthPanel';
 
 export default function AuthCard({
   title,
@@ -13,6 +17,14 @@ export default function AuthCard({
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
+  const inModal = useInAuthModal();
+  if (inModal) {
+    return (
+      <AuthPanel title={title} subtitle={subtitle} footer={footer}>
+        {children}
+      </AuthPanel>
+    );
+  }
   return (
     <main className="grid min-h-screen place-items-center bg-canvas p-4">
       <div className="w-full max-w-md">

@@ -34,7 +34,7 @@ export default function DataSection() {
           </div>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {FACTORS.map((f) => (
-              <li key={f.key} className="w2o-lift rounded-xl border border-line bg-surface p-4">
+              <li key={f.key} className="w2o-reveal w2o-lift rounded-xl border border-line bg-surface p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className={`h-2.5 w-2.5 rounded-full ${FACTOR_COLOR[f.key]}`} aria-hidden />
                   <span className="text-2xl font-extrabold text-ink">{f.weight}%</span>
@@ -52,7 +52,7 @@ export default function DataSection() {
             <h3 className="text-xl font-bold text-ink">{t('sourcesTitle')}</h3>
             <ul className="mt-4 grid gap-4">
               {DATA_SOURCES.map((s) => (
-                <li key={s.key} className="w2o-lift rounded-xl border border-line bg-surface p-4">
+                <li key={s.key} className="w2o-reveal w2o-lift rounded-xl border border-line bg-surface p-4">
                   <h4 className="font-bold text-ink">{t(`sources.${s.key}.name`)}</h4>
                   <p className="mt-1 text-muted">{t(`sources.${s.key}.what`)}</p>
                   <p className="mt-1 text-sm text-ink-soft">{t(`sources.${s.key}.licence`)}</p>
@@ -87,7 +87,7 @@ export default function DataSection() {
 
         <aside
           aria-labelledby="data-limits-title"
-          className="mt-12 rounded-xl border border-amber/40 bg-amber-soft p-5 sm:p-6"
+          className="w2o-reveal mt-12 rounded-xl border border-amber/40 bg-amber-soft p-5 sm:p-6"
         >
           <h3 id="data-limits-title" className="text-lg font-bold text-amber">
             {t('disclaimerTitle')}

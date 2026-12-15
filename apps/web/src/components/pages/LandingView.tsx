@@ -10,12 +10,14 @@ import LandingFooter from '../landing/LandingFooter';
 import PlatformSection from '../landing/PlatformSection';
 import RoadmapSection from '../landing/RoadmapSection';
 import TeamSection from '../landing/TeamSection';
+import ScrollFloat from '../landing/ScrollFloat';
 import WhySection from '../landing/WhySection';
 
 export default function LandingView() {
   return (
     <>
-      <main id="top">
+      <ScrollFloat />
+      <main id="top" className="overflow-x-clip">
         <HeroSection />
         <HowSection />
         <WhySection />

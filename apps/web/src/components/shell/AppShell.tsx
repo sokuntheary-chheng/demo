@@ -53,7 +53,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (state.status === 'anonymous')
-      router.replace(state.loggedOut ? '/login' : { pathname: '/login', query: { next: pathname } });
+      router.replace(state.loggedOut ? '/' : { pathname: '/login', query: { next: pathname } });
     else if (state.status === 'signedIn' && !state.user.onboarded && pathname !== '/onboarding')
       router.replace('/onboarding');
   }, [state, pathname, router]);

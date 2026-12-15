@@ -515,7 +515,8 @@ await step('settings: change the email by the dev inbox, sign in with it, and do
 await step('logging out returns to sign-in and protects the app', async () => {
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: 'Log out' }).click();
-  await page.waitForURL(/\/login$/);
+  await page.waitForURL(`${WEB_URL}/`);
+  await page.getByRole('heading', { name: 'Find the right place. Make smarter decisions.' }).waitFor();
   await page.goto(`${WEB_URL}/dashboard`);
   await page.waitForURL(/\/login\?next=/);
   await page.getByLabel('Email').fill(account.email);

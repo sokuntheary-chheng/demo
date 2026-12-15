@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '../../i18n/navigation';
+import { AuthLink } from '../auth/AuthModalContext';
 import { useAuth } from '../../lib/auth';
 import Logo from '../brand/Logo';
 import { NAV_SECTIONS, SECTION_IDS } from '../landing/content';
@@ -50,9 +51,9 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
       {t('dashboard')}
     </Link>
   ) : (
-    <Link href="/register" className={registerClass}>
+    <AuthLink mode="register" className={registerClass}>
       {t('register')}
-    </Link>
+    </AuthLink>
   );
 
   if (!sections) {
@@ -66,9 +67,9 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
             {t('pricing')}
           </Link>
           {!signedIn && (
-            <Link href="/login" className="font-medium text-ink-soft hover:text-brand">
+            <AuthLink mode="login" className="font-medium text-ink-soft hover:text-brand">
               {t('login')}
-            </Link>
+            </AuthLink>
           )}
           {account}
           <LanguageSwitcher />
@@ -103,9 +104,9 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
             {t('pricing')}
           </Link>
           {!signedIn && (
-            <Link href="/login" className="hidden font-medium text-ink-soft hover:text-brand md:inline">
+            <AuthLink mode="login" className="hidden font-medium text-ink-soft hover:text-brand md:inline">
               {t('login')}
-            </Link>
+            </AuthLink>
           )}
           {account}
           <span className="hidden md:inline">
@@ -144,9 +145,9 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
             </li>
             {!signedIn && (
               <li className="md:hidden">
-                <Link href="/login" className="flex min-h-11 items-center font-medium text-ink-soft hover:text-brand">
+                <AuthLink mode="login" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center font-medium text-ink-soft hover:text-brand">
                   {t('login')}
-                </Link>
+                </AuthLink>
               </li>
             )}
           </ul>

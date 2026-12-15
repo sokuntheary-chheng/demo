@@ -1,5 +1,10 @@
 import { setRequestLocale } from 'next-intl/server';
-import LoginForm from '../../../../components/auth/LoginForm';
+import { landingMetadata } from '../../../../components/landing/metadata';
+import LandingPage from '../../../../components/pages/LandingPage';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return landingMetadata((await params).locale);
+}
 
 export default async function LoginPage({
   params,
@@ -8,8 +13,7 @@ export default async function LoginPage({
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ next?: string }>;
 }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
+  setRequestLocale((await params).locale);
   const { next } = await searchParams;
-  return <LoginForm next={next} />;
+  return <LandingPage initialAuth="login" next={next} />;
 }

@@ -11,7 +11,8 @@ import { useAuth } from '../../lib/auth';
 import { authFieldErrorText } from '../../lib/form-errors';
 import type { Translate } from '../../lib/format';
 import { ErrorBox } from '../ui';
-import AuthLayout from './AuthLayout';
+import AuthFrame from './AuthFrame';
+import { AuthLink } from './AuthModalContext';
 import Field, { SubmitButton } from './Field';
 import { useRedirectIfSignedIn } from './useRedirectIfSignedIn';
 
@@ -55,15 +56,15 @@ export default function LoginForm({ next }: { next?: string }) {
   });
 
   return (
-    <AuthLayout
+    <AuthFrame
       title={t('Auth.login.title')}
       subtitle={t('Auth.login.subtitle')}
       footer={
         <>
           {t('Auth.login.noAccount')}{' '}
-          <Link href="/register" className="font-semibold text-brand">
+          <AuthLink mode="register" className="font-semibold text-brand">
             {t('Auth.login.register')}
-          </Link>
+          </AuthLink>
         </>
       }
     >
@@ -133,6 +134,6 @@ export default function LoginForm({ next }: { next?: string }) {
         )}
         <SubmitButton busy={isSubmitting}>{t('Auth.login.submit')}</SubmitButton>
       </form>
-    </AuthLayout>
+    </AuthFrame>
   );
 }
