@@ -54,6 +54,7 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(RunWorker.name);
   private timers: NodeJS.Timeout[] = [];
   private active = 0;
+  private paused = false;
   private readonly concurrency: number;
   private readonly stallMs: number;
 
@@ -77,8 +78,27 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
   onApplicationBootstrap() {
     if (this.config.get<string>('RUN_WORKER_ENABLED') === 'false') return;
     const poll = positiveInt(this.config.get<string>('RUN_POLL_MS'), 2000);
-    this.timers.push(setInterval(() => void this.tick(), poll), setInterval(() => void this.reap(), 30_000));
+    this.timers.push(
+      setInterval(() => this.guard(() => this.tick()), poll),
+      setInterval(() => this.guard(() => this.reap()), 30_000),
+    );
     this.logger.log(`Run worker started (concurrency ${this.concurrency})`);
+  }
+
+  /** A failing timer job (the database is down or asleep) must never end the process: log once, keep polling, log when it recovers. */
+  private guard(job: () => Promise<unknown>): void {
+    job().then(
+      () => {
+        if (!this.paused) return;
+        this.paused = false;
+        this.logger.log('Run worker resumed: the database answers again');
+      },
+      (error: unknown) => {
+        if (this.paused) return;
+        this.paused = true;
+        this.logger.warn(`Run worker paused, it retries on the next poll: ${error instanceof Error ? error.message : String(error)}`);
+      },
+    );
   }
 
   onModuleDestroy() {
@@ -93,7 +113,9 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
       if (!id) break;
       this.active++;
       processed++;
-      void this.execute(id).finally(() => this.active--);
+      void this.execute(id)
+        .catch((error: unknown) => this.logger.error(`Run ${id} stopped: ${error instanceof Error ? error.message : String(error)}`))
+        .finally(() => this.active--);
     }
     return processed;
   }
