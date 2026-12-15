@@ -24,6 +24,7 @@ cleanup() {
 trap cleanup EXIT
 
 stop_servers
+docker exec -i "${E2E_DB_CONTAINER:-demo-db-1}" psql -U where2open -d where2open -v ON_ERROR_STOP=1 -q < scripts/e2e-cleanup.sql > /dev/null 2>&1 || echo "note: could not clean old e2e users (is the local database up?)"
 (cd apps/api && pnpm exec tsc -p tsconfig.json --outDir dist-e2e --noEmit false) || exit 1
 (cd apps/api && API_PORT=$api_port RATE_LIMIT_ENABLED=false node dist-e2e/main.js > /tmp/e2e-api.log 2>&1 &)
 (cd apps/web && API_URL="http://localhost:$api_port" pnpm build > /tmp/e2e-web-build.log 2>&1) || { tail -30 /tmp/e2e-web-build.log; exit 1; }

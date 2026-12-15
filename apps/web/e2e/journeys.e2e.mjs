@@ -23,6 +23,7 @@ function sql(statement) {
 let failures = 0;
 const log = [];
 async function step(name, fn) {
+  process.stderr.write(`start ${name}\n`);
   try {
     await fn();
     log.push(`ok   ${name}`);
@@ -241,15 +242,14 @@ await step('accessibility basics hold on every signed-in page: language, one h1,
 });
 
 async function axeIssues(page, label) {
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
-  );
-  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForTimeout(200);
+  let result;
+  try {
+    result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  } finally {
+    await page.emulateMedia({ reducedMotion: null });
+  }
   return result.violations
     .filter((v) => ['serious', 'critical'].includes(v.impact))
     .map((v) => `${label}: ${v.id} (${v.impact}), ${v.nodes.length} place(s), for example ${v.nodes[0].target.join(' ')}`);

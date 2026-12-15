@@ -3,9 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { Link } from '../../i18n/navigation';
+import { AuthLink } from '../auth/AuthModalContext';
 import Icon from '../shell/Icon';
 import { FAQ_KEYS, SECTION_IDS } from './content';
-import { sectionClass, SectionHeader } from './parts';
+import { floatDelay, sectionClass, SectionHeader } from './parts';
 
 type FaqKey = (typeof FAQ_KEYS)[number];
 
@@ -32,7 +33,7 @@ export default function FaqSection() {
             const panelId = `${baseId}-p${n}`;
             const action = ACTIONS[key];
             return (
-              <li key={key} className="rounded-xl border border-line bg-surface">
+              <li key={key} data-float style={floatDelay(0)} className="rounded-xl border border-line bg-surface">
                 <h3>
                   <button
                     type="button"
@@ -63,7 +64,15 @@ export default function FaqSection() {
                   <div className="overflow-hidden" {...(expanded ? {} : { inert: true })}>
                     <div className="px-4 pb-4 pl-14 text-ink-soft">
                       <p>{t(`a${n}`)}</p>
-                      {action && (
+                      {action && (action.href === '/register' ? (
+                        <AuthLink
+                          mode="register"
+                          className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline"
+                        >
+                          {t(action.label)}
+                          <Icon name="arrowRight" size={14} />
+                        </AuthLink>
+                      ) : (
                         <Link
                           href={action.href}
                           className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline"
@@ -71,7 +80,7 @@ export default function FaqSection() {
                           {t(action.label)}
                           <Icon name="arrowRight" size={14} />
                         </Link>
-                      )}
+                      ))}
                     </div>
                   </div>
                 </div>

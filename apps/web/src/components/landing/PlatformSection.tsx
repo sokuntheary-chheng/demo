@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '../../i18n/navigation';
+import { AuthLink } from '../auth/AuthModalContext';
 import Icon from '../shell/Icon';
 import { FEATURES, SECTION_IDS } from './content';
 import { containerClass, sectionClass, SectionHeader } from './parts';
@@ -14,11 +15,11 @@ export default function PlatformSection() {
         <div className="mt-14 grid gap-16 sm:gap-20">
           {FEATURES.map((feature, i) => (
             <article key={feature.key} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-              <div className={i % 2 === 1 ? 'lg:order-2' : ''}>
+              <div className={`${i % 2 === 1 ? 'lg:order-2 w2o-reveal-right' : 'w2o-reveal-left'}`}>
                 <ProductShot file={feature.image} alt={t(`items.${feature.key}.alt`)} />
               </div>
-              <div>
-                <span className="grid h-11 w-11 place-items-center rounded-lg bg-brand-soft text-brand-dark dark:text-brand">
+              <div className={i % 2 === 1 ? 'w2o-reveal-left' : 'w2o-reveal-right'}>
+                <span className="w2o-bob grid h-11 w-11 place-items-center rounded-lg bg-brand-soft text-brand-dark dark:text-brand">
                   <Icon name={feature.icon} size={22} />
                 </span>
                 <h3 className="mt-4 text-2xl font-bold text-ink">{t(`items.${feature.key}.title`)}</h3>
@@ -33,13 +34,24 @@ export default function PlatformSection() {
                     </li>
                   ))}
                 </ul>
-                <Link
-                  href={feature.href}
-                  className="mt-5 inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline"
-                >
-                  {t(`items.${feature.key}.cta`)}
-                  <Icon name="arrowRight" size={16} />
-                </Link>
+                {(() => {
+                  const cta = 'mt-5 inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline';
+                  const label = (
+                    <>
+                      {t(`items.${feature.key}.cta`)}
+                      <Icon name="arrowRight" size={16} />
+                    </>
+                  );
+                  return feature.href === '/register' ? (
+                    <AuthLink mode="register" className={cta}>
+                      {label}
+                    </AuthLink>
+                  ) : (
+                    <Link href={feature.href} className={cta}>
+                      {label}
+                    </Link>
+                  );
+                })()}
               </div>
             </article>
           ))}

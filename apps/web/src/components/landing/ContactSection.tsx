@@ -10,7 +10,7 @@ export default function ContactSection() {
     <section id={SECTION_IDS.contact} aria-labelledby="contact-title" className={sectionClass}>
       <div className={containerClass}>
         <SectionHeader id="contact-title" eyebrow={t('eyebrow')} title={t('title')} body={t('body')} />
-        <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-line bg-surface p-6 text-center shadow-sm">
+        <div className="w2o-reveal mx-auto mt-10 max-w-xl rounded-2xl border border-line bg-surface p-6 text-center shadow-sm">
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-brand-soft text-brand-dark dark:text-brand">
             <Icon name="help" size={22} />
           </span>

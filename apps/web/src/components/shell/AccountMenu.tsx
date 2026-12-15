@@ -54,7 +54,7 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
           <DropdownMenu.Item
             onSelect={async () => {
               await signOut();
-              router.replace('/login');
+              router.replace('/');
             }}
             className="cursor-pointer rounded-md px-3 py-1.5 font-semibold text-danger outline-none data-[highlighted]:bg-danger-soft"
           >

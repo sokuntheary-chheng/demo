@@ -106,8 +106,44 @@ await step('landing page is public and links to sign-in and pricing', async () =
   await page.getByRole('heading', { name: 'Find the right place. Make smarter decisions.' }).waitFor();
   await page.getByRole('link', { name: 'Sign in' }).waitFor();
   await page.getByRole('link', { name: 'Pricing' }).first().click();
-  await page.getByRole('heading', { name: 'Plans' }).waitFor();
+  await page.getByRole('heading', { name: 'Plans', level: 1 }).waitFor();
   await page.getByText('Concept: no online payment in this version').waitFor();
+});
+
+await step('landing: fixed header, team book, FAQ, sign-in popup, pricing', async () => {
+  signedIn = false;
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(WEB_URL);
+  await page.evaluate(() => scrollTo(0, 2500));
+  const top = await page.evaluate(() => document.querySelector('header').getBoundingClientRect().top);
+  if (top !== 0) throw new Error(`the header moved to ${top} after scrolling`);
+
+  await page.getByRole('button', { name: /CHHENG Sokuntheary/ }).click();
+  const book = page.getByRole('dialog');
+  await book.getByText('Full-Stack Developer').first().waitFor();
+  await book.getByRole('button', { name: 'Next member' }).click();
+  await book.getByText('HY Leanggech').first().waitFor();
+  await page.keyboard.press('Escape');
+  await book.waitFor({ state: 'detached' });
+
+  const faq = page.getByRole('button', { name: 'How does Where2Open evaluate a location?' });
+  await faq.click();
+  if ((await faq.getAttribute('aria-expanded')) !== 'true') throw new Error('the FAQ answer did not open');
+
+  await page.getByRole('link', { name: 'Sign in' }).first().click();
+  const popup = page.getByRole('dialog');
+  await popup.getByRole('button', { name: 'Sign in' }).waitFor();
+  if (!/\/login$/.test(page.url())) throw new Error(`the address is ${page.url()}`);
+  await popup.getByRole('link', { name: 'Create an account' }).click();
+  await popup.getByLabel('Confirm password').waitFor();
+  await page.keyboard.press('Escape');
+  await popup.waitFor({ state: 'detached' });
+  if (new URL(page.url()).pathname !== '/') throw new Error(`the address is ${page.url()}`);
+
+  await page.goto(WEB_URL + '/pricing');
+  await page.getByRole('article', { name: 'Business' }).waitFor();
+  const freeClass = await page.getByRole('article', { name: 'Free' }).getAttribute('class');
+  if (/ring-brand/.test(freeClass ?? '')) throw new Error('the Free plan card has the blue outline');
 });
 
 await step('the app sends a visitor without a session to sign-in', async () => {

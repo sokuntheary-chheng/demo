@@ -11,7 +11,8 @@ import { authFieldErrorText } from '../../lib/form-errors';
 import type { Translate } from '../../lib/format';
 import { useEmailDisabled } from '../../lib/queries';
 import { ErrorBox } from '../ui';
-import AuthLayout from './AuthLayout';
+import AuthFrame from './AuthFrame';
+import { AuthLink } from './AuthModalContext';
 import EmailDisabledNotice from './EmailDisabledNotice';
 import Field, { SubmitButton } from './Field';
 import { useRedirectIfSignedIn } from './useRedirectIfSignedIn';
@@ -59,28 +60,28 @@ export default function RegisterForm() {
 
   if (sentTo) {
     return (
-      <AuthLayout title={t('Auth.register.checkTitle')} subtitle={t('Auth.register.checkBody', { email: sentTo })}>
+      <AuthFrame title={t('Auth.register.checkTitle')} subtitle={t('Auth.register.checkBody', { email: sentTo })}>
         <Link href={{ pathname: '/dev-inbox', query: { email: sentTo } }} className="font-semibold text-brand">
           {t('Auth.devInbox.open')}
         </Link>
         <p className="text-xs text-muted">{t('Auth.devInbox.note')}</p>
-        <Link href="/login" className="text-muted underline">
+        <AuthLink mode="login" className="text-muted underline">
           {t('Auth.register.toLogin')}
-        </Link>
-      </AuthLayout>
+        </AuthLink>
+      </AuthFrame>
     );
   }
 
   return (
-    <AuthLayout
+    <AuthFrame
       title={t('Auth.register.title')}
       subtitle={t('Auth.register.subtitle')}
       footer={
         <>
           {t('Auth.register.haveAccount')}{' '}
-          <Link href="/login" className="font-semibold text-brand">
+          <AuthLink mode="login" className="font-semibold text-brand">
             {t('Auth.login.submit')}
-          </Link>
+          </AuthLink>
         </>
       }
     >
@@ -167,6 +168,6 @@ export default function RegisterForm() {
         {error && <ErrorBox message={error} />}
         <SubmitButton busy={isSubmitting}>{t('Auth.register.submit')}</SubmitButton>
       </form>
-    </AuthLayout>
+    </AuthFrame>
   );
 }

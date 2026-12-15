@@ -28,7 +28,7 @@ export default function TeamGallery({
     <>
       <ul aria-label={t('listLabel')} className="mt-12 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
         {members.map((member, i) => (
-          <li key={member.id}>
+          <li key={member.id} className="w2o-reveal">
             <button
               type="button"
               ref={(el) => {
