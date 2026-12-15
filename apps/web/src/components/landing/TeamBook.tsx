@@ -42,7 +42,7 @@ export default function TeamBook({
       ] as const).filter((l) => l.href.length > 0)
     : [];
   const hasPlaceholder =
-    member !== null && [member.role, member.bio, ...member.contributions, ...member.skills].includes(TBD);
+    member !== null && [member.role, member.bio, member.funFact].includes(TBD);
 
   return (
     <Dialog.Root open={member !== null} onOpenChange={(next) => !next && onClose()}>
@@ -84,9 +84,6 @@ export default function TeamBook({
                     </p>
                     <p className="mt-1 text-sm text-muted">{member.field}</p>
                     <p className="text-sm text-muted">{t('yearAt', { year: member.year, institute: member.institute })}</p>
-                    {member.quote && (
-                      <blockquote className="mt-4 border-t border-line pt-4 italic text-ink-soft">“{member.quote}”</blockquote>
-                    )}
                   </div>
                 </div>
 
@@ -104,24 +101,10 @@ export default function TeamBook({
                       </p>
                     </section>
                     <section className="grid gap-1.5">
-                      <Heading>{t('modal.contributions')}</Heading>
-                      <ul className="grid list-disc gap-1 pl-5 text-ink-soft">
-                        {member.contributions.map((c) => (
-                          <li key={c}>
-                            <Value>{c}</Value>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                    <section className="grid gap-1.5">
-                      <Heading>{t('modal.skills')}</Heading>
-                      <ul className="flex flex-wrap gap-2">
-                        {member.skills.map((s) => (
-                          <li key={s} className="rounded-full border border-line bg-canvas px-3 py-1 text-sm text-ink-soft">
-                            <Value>{s}</Value>
-                          </li>
-                        ))}
-                      </ul>
+                      <Heading>{t('modal.funFact')}</Heading>
+                      <p className="rounded-lg border border-line bg-brand-soft/60 p-3 italic text-ink-soft">
+                        <Value>{member.funFact}</Value>
+                      </p>
                     </section>
                     <section className="grid gap-1.5">
                       <Heading>{t('modal.links')}</Heading>

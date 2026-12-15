@@ -3,7 +3,7 @@
  *
  * Name, field of study, institute and year come from the team's own details. Everything marked TBD is a placeholder
  * and is shown as such until the team supplies it. A link left empty is hidden.
- * Portraits: apps/web/public/images/team/member-1.png ... member-4.png (4:5, see the report for sizes).
+ * Portraits: apps/web/public/images/team/member-1.webp ... member-4.webp (4:5 portrait).
  */
 export const TBD = '[TO BE PROVIDED]';
 
@@ -15,10 +15,8 @@ export interface TeamMember {
   institute: string;
   year: string;
   photo: string;
-  quote: string;
   bio: string;
-  contributions: string[];
-  skills: string[];
+  funFact: string;
   links: { linkedin: string; github: string };
 }
 
@@ -28,16 +26,17 @@ export const TEAM: TeamMember[] = [
   {
     id: 'member-1',
     name: 'CHHENG Sokuntheary',
-    role: TBD,
+    role: 'Full-Stack Developer',
     field: 'Software Engineering',
     institute: INSTITUTE,
     year: 'Year 3',
-    photo: '/images/team/member-1.png',
-    quote: '',
-    bio: TBD,
-    contributions: [TBD],
-    skills: [TBD],
-    links: { linkedin: '', github: '' },
+    photo: '/images/team/member-1.webp',
+    bio: 'A Software Engineering student passionate about building practical technology solutions that address real-world challenges. Focused on full-stack development, system architecture, and transforming ideas into functional, user-centered applications. Interested in leveraging technology and open data to support smarter decision-making and meaningful urban development.',
+    funFact: "I'm professionally lazy, but deadlines are always my priority.",
+    links: {
+      linkedin: 'https://www.linkedin.com/in/sokuntheary-chheng/',
+      github: 'https://github.com/sokuntheary-chheng/',
+    },
   },
   {
     id: 'member-2',
@@ -46,11 +45,9 @@ export const TEAM: TeamMember[] = [
     field: 'Telecommunication and Network Engineering',
     institute: INSTITUTE,
     year: 'Year 3',
-    photo: '/images/team/member-2.png',
-    quote: '',
+    photo: '/images/team/member-2.webp',
     bio: TBD,
-    contributions: [TBD],
-    skills: [TBD],
+    funFact: TBD,
     links: { linkedin: '', github: '' },
   },
   {
@@ -60,11 +57,9 @@ export const TEAM: TeamMember[] = [
     field: 'Data Science',
     institute: INSTITUTE,
     year: 'Year 3',
-    photo: '/images/team/member-3.png',
-    quote: '',
+    photo: '/images/team/member-3.webp',
     bio: TBD,
-    contributions: [TBD],
-    skills: [TBD],
+    funFact: TBD,
     links: { linkedin: '', github: '' },
   },
   {
@@ -74,11 +69,9 @@ export const TEAM: TeamMember[] = [
     field: 'Data Science',
     institute: INSTITUTE,
     year: 'Year 3',
-    photo: '/images/team/member-4.png',
-    quote: '',
+    photo: '/images/team/member-4.webp',
     bio: TBD,
-    contributions: [TBD],
-    skills: [TBD],
+    funFact: TBD,
     links: { linkedin: '', github: '' },
   },
 ];

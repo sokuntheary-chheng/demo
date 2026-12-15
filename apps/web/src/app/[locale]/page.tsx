@@ -19,6 +19,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <>
       <PublicHeader sections />
+      <div aria-hidden className="h-16" />
       <LandingView />
     </>
   );

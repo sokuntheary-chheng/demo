@@ -35,11 +35,10 @@ export default function TeamGallery({
                 cardRefs.current[i] = el;
               }}
               aria-haspopup="dialog"
-              aria-label={t('openProfile', { name: member.name })}
               onClick={() => show(i)}
               className="group flex h-full w-full cursor-pointer flex-row overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-sm transition hover:-translate-y-1 hover:border-brand/50 hover:shadow-lg sm:flex-col"
             >
-              <span className="block w-28 shrink-0 overflow-hidden sm:w-full">
+              <span aria-hidden className="block w-28 shrink-0 overflow-hidden sm:w-full">
                 <span className="block transition-transform duration-300 group-hover:scale-[1.03]">
                   <TeamPortrait
                     member={member}

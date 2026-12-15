@@ -78,7 +78,7 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" aria-label="Where2Open">
           <Logo markClassName="h-9 w-auto" textClassName="text-xl" />

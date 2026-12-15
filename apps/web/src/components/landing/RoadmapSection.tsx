@@ -14,7 +14,7 @@ export default function RoadmapSection() {
         <SectionHeader id="roadmap-title" eyebrow={t('eyebrow')} title={t('title')} body={t('body')} />
         <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ROADMAP_PREVIEW.map((item) => (
-            <li key={item.key} className="flex items-start justify-between gap-3 rounded-xl border border-line bg-surface p-4">
+            <li key={item.key} className="w2o-lift flex items-start justify-between gap-3 rounded-xl border border-line bg-surface p-4">
               <span className="font-semibold text-ink">{items(`${item.key}.title`)}</span>
               <Badge tone={item.kind === 'concept' ? 'amber' : 'neutral'}>{t(item.kind)}</Badge>
             </li>

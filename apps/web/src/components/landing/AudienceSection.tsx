@@ -11,7 +11,7 @@ export default function AudienceSection() {
         <SectionHeader id="audience-title" eyebrow={t('eyebrow')} title={t('title')} body={t('body')} />
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {AUDIENCES.map((a) => (
-            <li key={a.key} className="rounded-xl border border-line bg-surface p-5">
+            <li key={a.key} className="w2o-lift rounded-xl border border-line bg-surface p-5">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-soft text-brand-dark dark:text-brand">
                 <Icon name={a.icon} size={22} />
               </span>

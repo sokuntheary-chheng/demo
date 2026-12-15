@@ -34,14 +34,14 @@ export const WHY_CARDS = [
 export const PRODUCT_IMAGE_DIR = '/images/product';
 
 export const FEATURES = [
-  { key: 'analysis', icon: 'chart', image: 'site-analysis.png', href: '/register' },
-  { key: 'compare', icon: 'grid', image: 'compare.png', href: '/register' },
-  { key: 'favorites', icon: 'star', image: 'favorites.png', href: '/pricing' },
-  { key: 'reports', icon: 'doc', image: 'reports.png', href: '/pricing' },
-  { key: 'advisor', icon: 'help', image: 'advisor.png', href: '/register' },
+  { key: 'analysis', icon: 'chart', image: 'site-analysis.webp', href: '/register' },
+  { key: 'compare', icon: 'grid', image: 'compare.webp', href: '/register' },
+  { key: 'favorites', icon: 'star', image: 'favorites.webp', href: '/pricing' },
+  { key: 'reports', icon: 'doc', image: 'reports.webp', href: '/pricing' },
+  { key: 'advisor', icon: 'help', image: 'advisor.webp', href: '/register' },
 ] as const satisfies ReadonlyArray<{ key: string; icon: IconName; image: string; href: '/register' | '/pricing' }>;
 
-export const HERO_IMAGE = 'hero-site-analysis.png';
+export const HERO_IMAGE = 'hero-site-analysis.webp';
 
 /** Mirrors DEFAULT_WEIGHTS in packages/scoring/src/weights.ts. Keep the two in step; the total must stay 100. */
 export const FACTORS = [

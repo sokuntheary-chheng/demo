@@ -376,6 +376,7 @@
       "locked": "Too many failed attempts. Try again in a few minutes.",
       "rateLimited": "Too many requests. Wait a moment and try again.",
       "terms": "You need to accept the terms to continue.",
+      "passwordMismatch": "The passwords do not match.",
       "generic": "Something went wrong. Please try again."
     },
     "login": {
@@ -395,6 +396,7 @@
       "subtitle": "Free to start. No payment needed.",
       "submit": "Create account",
       "passwordHint": "At least {min} characters.",
+      "confirmLabel": "Confirm password",
       "terms": "I accept the <terms>terms of use</terms> and the <privacy>privacy notice</privacy>.",
       "haveAccount": "Already have an account?",
       "checkTitle": "Check your email",
@@ -682,7 +684,6 @@
       "body": "Four people working together to make location intelligence more accessible and useful for business decision-making.",
       "listLabel": "Team members",
       "viewProfile": "View profile",
-      "openProfile": "Open the profile of {name}",
       "photoAlt": "Portrait of {name}",
       "photoPending": "Photo coming soon",
       "yearAt": "{year}, {institute}",
@@ -690,8 +691,7 @@
         "label": "Profile of {name}",
         "description": "Team member profile",
         "about": "About",
-        "contributions": "Contributions to Where2Open",
-        "skills": "Skills and expertise",
+        "funFact": "Fun fact",
         "links": "Links",
         "linkedin": "LinkedIn",
         "github": "GitHub",

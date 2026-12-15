@@ -11,7 +11,7 @@ export default function WhySection() {
         <SectionHeader id="why-title" eyebrow={t('eyebrow')} title={t('title')} body={t('body')} />
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {WHY_CARDS.map((card) => (
-            <li key={card.key} className="rounded-xl border border-line bg-surface p-5">
+            <li key={card.key} className="w2o-lift rounded-xl border border-line bg-surface p-5">
               <span className="grid h-11 w-11 place-items-center rounded-lg bg-brand-soft text-brand-dark dark:text-brand">
                 <Icon name={card.icon} size={22} />
               </span>
