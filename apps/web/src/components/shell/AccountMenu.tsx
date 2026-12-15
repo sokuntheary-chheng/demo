@@ -16,7 +16,8 @@ export default function AccountMenu() {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left hover:bg-canvas"
+        title={user.email}
+        className="flex w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-lg p-2 text-left hover:bg-canvas"
       >
         <span
           aria-hidden
@@ -24,7 +25,7 @@ export default function AccountMenu() {
         >
           {initial}
         </span>
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1 overflow-hidden">
           <span className="block truncate font-semibold">{user.fullName}</span>
           <span className="block truncate text-xs text-muted">{user.email}</span>
           <span className="sr-only">{t('accountMenu')}</span>
