@@ -25,19 +25,13 @@ export default function RegisterForm() {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
-  const [confirm, setConfirm] = useState('');
-  const [confirmTouched, setConfirmTouched] = useState(false);
   const {
     register,
     handleSubmit,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<RegisterRequest>({ resolver: zodResolver(registerSchema) });
-  const password = watch('password') ?? '';
-  const mismatch = confirmTouched && confirm !== password;
 
   const onSubmit = handleSubmit(async (values) => {
-    if (confirm !== values.password) return;
     setError(null);
     try {
       await authApi.register(values);
@@ -84,14 +78,7 @@ export default function RegisterForm() {
         </>
       }
     >
-      <form
-        onSubmit={(e) => {
-          setConfirmTouched(true);
-          return onSubmit(e);
-        }}
-        noValidate
-        className="grid gap-3"
-      >
+      <form onSubmit={onSubmit} noValidate className="grid gap-3">
         <Field
           label={t('Auth.fullName')}
           autoComplete="name"
@@ -131,16 +118,6 @@ export default function RegisterForm() {
           hint={t('Auth.register.passwordHint', { min: 10 })}
           error={authFieldErrorText(t, errors.password, 'password')}
           {...register('password')}
-        />
-        <Field
-          label={tr('confirmLabel')}
-          type={showPassword ? 'text' : 'password'}
-          autoComplete="new-password"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          onBlur={() => confirm.length > 0 && setConfirmTouched(true)}
-          startIcon={<svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>}
-          error={mismatch ? t('Auth.errors.passwordMismatch') : null}
         />
         <label className="flex cursor-pointer items-start gap-2 text-sm text-ink-soft">
           <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand" {...register('acceptTerms')} />

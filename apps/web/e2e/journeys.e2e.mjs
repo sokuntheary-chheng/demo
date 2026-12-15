@@ -131,7 +131,6 @@ await step('admin: finds the request, approves it with an end date, and the audi
   await admin.goto(`${WEB_URL}/admin`);
   await admin.getByRole('tab', { name: 'Requests' }).click();
   await admin.getByLabel('Status', { exact: true }).selectOption('all');
-  await admin.getByLabel('Sort', { exact: true }).selectOption('newest');
   const card = admin.getByRole('listitem').filter({ hasText: people.free.email }).first();
   await card.getByRole('button', { name: 'Details' }).click();
   await card.getByLabel('Agreed amount').fill('20');
@@ -241,14 +240,6 @@ await step('accessibility basics hold on every signed-in page: language, one h1,
 });
 
 async function axeIssues(page, label) {
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
-  );
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   return result.violations
     .filter((v) => ['serious', 'critical'].includes(v.impact))
@@ -306,7 +297,7 @@ await step('settings: preferences and notification choices persist, other device
   await user.getByText('This device', { exact: true }).waitFor();
   await user.getByRole('button', { name: 'Sign out all other devices' }).click();
   await user.getByRole('dialog').getByRole('button', { name: 'Sign out all other devices' }).click();
-  await user.getByText(/other devices? w(as|ere) signed out/).first().waitFor();
+  await user.getByText(/other devices? w(as|ere) signed out/).waitFor();
   if ((await asOther()).status !== 401) throw new Error('the other device is still signed in');
   if ((await api(user, '/me')).status !== 200) throw new Error('this device was signed out');
 

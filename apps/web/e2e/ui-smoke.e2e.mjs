@@ -103,9 +103,9 @@ await page.route('**/*tile.openstreetmap.org/**', (r) => r.abort());
 await step('landing page is public and links to sign-in and pricing', async () => {
   signedIn = false;
   await page.goto(WEB_URL);
-  await page.getByRole('heading', { name: 'Find the right place. Make smarter decisions.' }).waitFor();
+  await page.getByRole('heading', { name: 'Find where your business should open' }).waitFor();
   await page.getByRole('link', { name: 'Sign in' }).waitFor();
-  await page.getByRole('link', { name: 'Pricing' }).first().click();
+  await page.getByRole('link', { name: 'Pricing' }).click();
   await page.getByRole('heading', { name: 'Plans' }).waitFor();
   await page.getByText('Concept: no online payment in this version').waitFor();
 });
@@ -121,15 +121,11 @@ await step('sign-in and register validate before calling the server', async () =
   await page.getByRole('alert').first().waitFor();
   await page.goto(WEB_URL + '/register');
   await page.getByLabel('Email').fill('not-an-email');
-  await page.getByLabel('Password', { exact: true }).fill('short');
-  await page.getByLabel('Confirm password').fill('different');
+  await page.getByLabel('Password').fill('short');
   await page.getByRole('button', { name: 'Create account' }).click();
   await page.getByText('Enter a valid email address.').waitFor();
   await page.getByText('Use at least 10 characters.').first().waitFor();
   await page.getByText('You need to accept the terms to continue.').waitFor();
-  await page.getByText('The passwords do not match.').waitFor();
-  await page.getByLabel('Confirm password').fill('short');
-  await page.getByText('The passwords do not match.').waitFor({ state: 'detached' });
 });
 
 await step('subscription page shows the plan meter and the admin page refuses a normal user', async () => {
