@@ -2,11 +2,12 @@
 
 import { RUN_STAGES, type RunResultsView, type RunStage, type RunView } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useRouter } from '../../i18n/navigation';
 import { ApiRequestError } from '../../lib/api';
 import { useDisplay } from '../../lib/use-display';
 import { useAnalysis, useCancelRun, useDuplicateRun, useRunLive, useRunResults } from '../../lib/queries';
+import RunActionsMenu, { type RunActionError } from '../pages/RunActionsMenu';
 import { Badge, ErrorBox, Spinner } from '../ui';
 import ReportActions from './ReportActions';
 import ResultsExplorer from './ResultsExplorer';
@@ -162,24 +163,41 @@ function ExistingCard({ existing }: { existing: NonNullable<RunResultsView['exis
 function Results({ run }: { run: RunView }) {
   const t = useTranslations('Run');
   const display = useDisplay();
+  const td = useTranslations('Dashboard');
+  const router = useRouter();
+  const [actionError, setActionError] = useState<RunActionError | null>(null);
   const results = useRunResults(run.id, true);
   const cells = run.summary.cells;
   const existing = results.data?.existing ?? null;
   return (
     <div className="space-y-4">
       <section aria-labelledby="run-done" className="rounded-xl border border-line bg-surface p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id="run-done" className="text-lg font-semibold">
-            {t('done')}
-          </h2>
-          {run.summary.coverage && (
-            <Badge
-              tone={run.summary.coverage === 'high' ? 'teal' : run.summary.coverage === 'medium' ? 'amber' : 'danger'}
-            >
-              {t(`coverage.${run.summary.coverage}`)}
-            </Badge>
-          )}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="run-done" className="text-lg font-semibold">
+              {t('done')}
+            </h2>
+            {run.summary.coverage && (
+              <Badge
+                tone={run.summary.coverage === 'high' ? 'teal' : run.summary.coverage === 'medium' ? 'amber' : 'danger'}
+              >
+                {t(`coverage.${run.summary.coverage}`)}
+              </Badge>
+            )}
+          </div>
+          <RunActionsMenu
+            run={run}
+            vertical
+            onError={setActionError}
+            onArchived={() => router.push('/dashboard')}
+            onDeleted={() => router.push('/dashboard')}
+          />
         </div>
+        {actionError && (
+          <p role="alert" className="mt-2 text-danger">
+            {actionError === 'quota' ? td('quotaUsed') : td('actionFailed')}
+          </p>
+        )}
         {cells && (
           <p className="mt-1 text-muted">
             {t('summary', {

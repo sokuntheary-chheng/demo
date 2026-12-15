@@ -1,15 +1,13 @@
 'use client';
 
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { WIZARD_STEPS, type RunView } from '@where2open/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Link, useRouter } from '../../i18n/navigation';
-import { ApiRequestError } from '../../lib/api';
-import { useArchiveRun, useAreas, useDeleteRun, useRerunRun, useRestoreRun } from '../../lib/queries';
+import { Link } from '../../i18n/navigation';
+import { useAreas } from '../../lib/queries';
 import Icon from '../shell/Icon';
 import { Badge } from '../ui';
-import DeleteDraftDialog from '../wizard/DeleteDraftDialog';
+import RunActionsMenu, { type RunActionError } from './RunActionsMenu';
 
 const STATUS_TONE = {
   draft: 'amber',
@@ -20,9 +18,6 @@ const STATUS_TONE = {
   cancelled: 'neutral',
   archived: 'neutral',
 } as const;
-
-const MENU_ITEM =
-  'cursor-pointer rounded-md px-3 py-1.5 outline-none data-[highlighted]:bg-brand-soft data-[disabled]:opacity-60';
 
 function Thumbnail() {
   return (
@@ -59,27 +54,9 @@ function MiniBar({ percent }: { percent: number }) {
 export default function RunRow({ run }: { run: RunView }) {
   const t = useTranslations('Dashboard');
   const locale = useLocale();
-  const router = useRouter();
   const areas = useAreas();
-  const remove = useDeleteRun();
-  const archive = useArchiveRun();
-  const restore = useRestoreRun();
-  const rerun = useRerunRun();
-  const [message, setMessage] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const active = run.status === 'queued' || run.status === 'running';
+  const [error, setError] = useState<RunActionError | null>(null);
   const draft = run.status === 'draft';
-  const finished = ['done', 'failed', 'cancelled'].includes(run.status);
-
-  async function runAgain() {
-    setMessage(null);
-    try {
-      const next = await rerun.mutateAsync(run.id);
-      router.push(`/analyses/${next.id}`);
-    } catch (e) {
-      setMessage(e instanceof ApiRequestError && e.code === 'quota_exceeded' ? t('quotaUsed') : t('actionFailed'));
-    }
-  }
 
   const district = areas.data?.districts.find((d) => d.id === run.inputs.area?.districtId)?.name;
   const place = [district, areas.data?.city.name].filter(Boolean).join(', ');
@@ -140,72 +117,13 @@ export default function RunRow({ run }: { run: RunView }) {
           >
             {draft ? t('continue') : t('open')}
           </Link>
-          {!active && (
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger
-                aria-label={t('moreActions', { name: run.name })}
-                className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-surface text-ink-soft hover:bg-brand-soft"
-              >
-                <Icon name="dots" size={18} strokeWidth={3} />
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content
-                  align="end"
-                  sideOffset={6}
-                  className="z-[2000] min-w-44 rounded-lg border border-line bg-surface p-1 shadow-lg"
-                >
-                  {finished && (
-                    <DropdownMenu.Item disabled={rerun.isPending} onSelect={() => void runAgain()} className={MENU_ITEM}>
-                      {t('rerun')}
-                    </DropdownMenu.Item>
-                  )}
-                  {finished && (
-                    <DropdownMenu.Item
-                      disabled={archive.isPending}
-                      onSelect={() => archive.mutate(run.id)}
-                      className={MENU_ITEM}
-                    >
-                      {t('archive')}
-                    </DropdownMenu.Item>
-                  )}
-                  {run.status === 'archived' && (
-                    <DropdownMenu.Item
-                      disabled={restore.isPending}
-                      onSelect={() => restore.mutate(run.id)}
-                      className={MENU_ITEM}
-                    >
-                      {t('restore')}
-                    </DropdownMenu.Item>
-                  )}
-                  {!active && (
-                    <>
-                      <DropdownMenu.Separator className="my-1 h-px bg-line" />
-                      <DropdownMenu.Item
-                        onSelect={() => setConfirmDelete(true)}
-                        className={`${MENU_ITEM} font-semibold text-danger data-[highlighted]:bg-danger-soft`}
-                      >
-                        {t('delete')}
-                      </DropdownMenu.Item>
-                    </>
-                  )}
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
-          )}
+          <RunActionsMenu run={run} onError={setError} />
         </div>
       </div>
-      {!active && (
-        <DeleteDraftDialog
-          open={confirmDelete}
-          onOpenChange={setConfirmDelete}
-          busy={remove.isPending}
-          onConfirm={() => remove.mutate(run.id)}
-        />
-      )}
-      {message && (
+      {error && (
         <p role="alert" className="mt-2 text-danger">
-          {message}{' '}
-          {message === t('quotaUsed') && (
+          {error === 'quota' ? t('quotaUsed') : t('actionFailed')}{' '}
+          {error === 'quota' && (
             <Link href="/subscription" className="font-semibold text-brand">
               {t('managePlan')}
             </Link>

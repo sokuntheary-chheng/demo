@@ -374,7 +374,7 @@ await step('compare, advisor and favorites: compare picked sites, save a choice,
   await page.getByRole('heading', { name: 'Favorites' }).waitFor();
   await page.getByText('E2E favorite note').waitFor({ timeout: 30000 });
   await page.getByText('E2E shortlist').waitFor();
-  await page.getByRole('link', { name: 'Open', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Open Comparison', exact: true }).first().click();
   await page.getByRole('heading', { name: 'E2E shortlist' }).waitFor({ timeout: 30000 });
   await page.getByRole('button', { name: 'Delete comparison' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
@@ -382,7 +382,7 @@ await step('compare, advisor and favorites: compare picked sites, save a choice,
   await page.getByText('No saved comparisons yet.').waitFor();
   await page.getByRole('button', { name: 'Remove', exact: true }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
-  await page.getByText('Nothing saved yet').waitFor();
+  await page.getByText('No saved sites yet').waitFor();
 });
 
 await step('reports: create versions, preview, download PDF and CSV, see the paid-plan notice, list and delete', async () => {
@@ -431,7 +431,7 @@ await step('reports: create versions, preview, download PDF and CSV, see the pai
     await page.getByRole('button', { name: 'Delete', exact: true }).first().click();
     await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
   }
-  await page.getByText('No reports yet').waitFor();
+  await page.getByText('No reports created yet').waitFor();
 });
 
 await step('help: FAQ, send a question and an incorrect-data report, see them in your messages; roadmap marks concepts', async () => {

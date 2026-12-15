@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from '../../i18n/navigation';
 import { useAuth } from '../../lib/auth';
 
-export default function AccountMenu() {
+export default function AccountMenu({ collapsed = false }: { collapsed?: boolean }) {
   const t = useTranslations('Shell');
   const router = useRouter();
   const { state, signOut } = useAuth();
@@ -17,7 +17,7 @@ export default function AccountMenu() {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         title={user.email}
-        className="flex w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-lg p-2 text-left hover:bg-canvas"
+        className={`flex w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-lg p-2 text-left hover:bg-canvas ${collapsed ? 'lg:justify-center lg:p-1' : ''}`}
       >
         <span
           aria-hidden
@@ -25,7 +25,7 @@ export default function AccountMenu() {
         >
           {initial}
         </span>
-        <span className="min-w-0 flex-1 overflow-hidden">
+        <span className={`min-w-0 flex-1 overflow-hidden ${collapsed ? 'lg:sr-only' : ''}`}>
           <span className="block truncate font-semibold">{user.fullName}</span>
           <span className="block truncate text-xs text-muted">{user.email}</span>
           <span className="sr-only">{t('accountMenu')}</span>
