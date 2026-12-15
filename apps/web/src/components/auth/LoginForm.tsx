@@ -11,7 +11,7 @@ import { useAuth } from '../../lib/auth';
 import { authFieldErrorText } from '../../lib/form-errors';
 import type { Translate } from '../../lib/format';
 import { ErrorBox } from '../ui';
-import AuthCard from './AuthCard';
+import AuthLayout from './AuthLayout';
 import Field, { SubmitButton } from './Field';
 import { useRedirectIfSignedIn } from './useRedirectIfSignedIn';
 
@@ -27,6 +27,7 @@ export default function LoginForm({ next }: { next?: string }) {
   useRedirectIfSignedIn(target);
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
   const [resent, setResent] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const {
     register,
     handleSubmit,
@@ -54,7 +55,7 @@ export default function LoginForm({ next }: { next?: string }) {
   });
 
   return (
-    <AuthCard
+    <AuthLayout
       title={t('Auth.login.title')}
       subtitle={t('Auth.login.subtitle')}
       footer={
@@ -68,17 +69,44 @@ export default function LoginForm({ next }: { next?: string }) {
     >
       <form onSubmit={onSubmit} noValidate className="grid gap-3">
         <Field
-          label={t('Auth.email')}
+          label={t('Auth.login.emailLabel')}
           type="email"
           autoComplete="email"
+          placeholder={t('Auth.login.emailPlaceholder')}
+          startIcon={
+            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3.5 7 8.5 6 8.5-6" />
+            </svg>
+          }
           error={authFieldErrorText(t, errors.email, 'email')}
           {...register('email')}
         />
         <Field
           label={t('Auth.password')}
-          type="password"
+          type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           error={authFieldErrorText(t, errors.password, 'text')}
+          labelAction={
+            <Link href="/forgot-password" className="text-sm font-medium text-brand hover:underline">
+              {t('Auth.login.forgot')}
+            </Link>
+          }
+          endAdornment={
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-pressed={showPassword}
+              aria-label={showPassword ? t('Auth.login.hide') : t('Auth.login.show')}
+              className="grid h-9 w-9 place-items-center rounded-md text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+            >
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+                {showPassword && <path d="M4 4l16 16" />}
+              </svg>
+            </button>
+          }
           {...register('password')}
         />
         {error && <ErrorBox message={error.message} />}
@@ -104,10 +132,7 @@ export default function LoginForm({ next }: { next?: string }) {
           </div>
         )}
         <SubmitButton busy={isSubmitting}>{t('Auth.login.submit')}</SubmitButton>
-        <Link href="/forgot-password" className="text-center font-medium text-brand">
-          {t('Auth.login.forgot')}
-        </Link>
       </form>
-    </AuthCard>
+    </AuthLayout>
   );
 }

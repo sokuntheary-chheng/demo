@@ -358,6 +358,11 @@
     "expandSidebar": "Expand the menu"
   },
   "Auth": {
+    "layout": {
+      "legalLabel": "Legal",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service"
+    },
     "email": "Email",
     "password": "Password",
     "fullName": "Full name",
@@ -377,7 +382,11 @@
       "title": "Sign in",
       "subtitle": "Welcome back to Where2Open.",
       "submit": "Sign in",
-      "forgot": "Forgot your password?",
+      "forgot": "Forgot password?",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "show": "Show",
+      "hide": "Hide",
       "noAccount": "New to Where2Open?",
       "register": "Create an account"
     },
@@ -386,7 +395,7 @@
       "subtitle": "Free to start. No payment needed.",
       "submit": "Create account",
       "passwordHint": "At least {min} characters.",
-      "terms": "I accept the terms of use and the privacy notice.",
+      "terms": "I accept the <terms>terms of use</terms> and the <privacy>privacy notice</privacy>.",
       "haveAccount": "Already have an account?",
       "checkTitle": "Check your email",
       "checkBody": "We sent a confirmation link to {email}. Open it to activate your account.",
@@ -1984,6 +1993,48 @@
     "deleteComparison": "Delete",
     "deleteComparisonTitle": "Delete this comparison?",
     "deleteComparisonBody": "The comparison and your preferred site are removed. Your analyses stay."
+  },
+  "Legal": {
+    "draftNotice": "Draft. This text has not been reviewed or approved. It must be reviewed and approved by the project owner, with legal advice, before Where2Open is used in production.",
+    "toLogin": "Back to sign in",
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "What Where2Open keeps about you and why. It repeats what the app does today.",
+      "trackingTitle": "Tracking",
+      "choicesTitle": "Your choices",
+      "choices": "Signed-in users can download their data and delete their account in Settings, under Privacy & data and Delete account.",
+      "contactTitle": "Contact",
+      "tbd": "To be written and approved by the project owner."
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "intro": "The rules for using Where2Open. This is an outline: the wording is not written yet.",
+      "tbd": "Binding wording: to be written and approved by the project owner.",
+      "service": {
+        "title": "The service",
+        "body": "Where2Open helps small business owners in Phnom Penh compare candidate sites for a business, starting with coffee shops, using open data and what you enter."
+      },
+      "account": {
+        "title": "Your account",
+        "body": "You need an account with a confirmed email address to save analyses, notes, comparisons and reports."
+      },
+      "results": {
+        "title": "Results and data",
+        "body": "Scores are estimates built from open data and your inputs. They support a decision and do not replace your own judgment. Demo data is always labelled."
+      },
+      "use": {
+        "title": "Acceptable use",
+        "body": "Rules about what you may and may not do with the service."
+      },
+      "plans": {
+        "title": "Plans and payments",
+        "body": "There is a free plan with monthly limits and a paid plan. There is no online payment in this version."
+      },
+      "changes": {
+        "title": "Changes and contact",
+        "body": "How these terms can change and how to reach the team."
+      }
+    }
   },
   "Reports": {
     "title": "Reports",
