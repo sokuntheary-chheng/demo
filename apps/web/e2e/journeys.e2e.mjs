@@ -305,11 +305,98 @@ await step('settings: preferences and notification choices persist, other device
   const issues = await axeIssues(user, 'settings');
   if (issues.length) throw new Error(issues.join(' ; '));
 
+  const frame = () =>
+    user.evaluate(() => {
+      const aside = document.querySelector('aside');
+      return {
+        windowY: window.scrollY,
+        extra: document.documentElement.scrollHeight - window.innerHeight,
+        asideSideways: aside ? aside.scrollWidth - aside.clientWidth : 0,
+      };
+    });
+  await user.getByRole('navigation', { name: 'Settings sections' }).getByRole('link', { name: 'Delete account', exact: true }).click();
+  await user.waitForTimeout(700);
+  await user.evaluate(() => document.querySelector('main').scrollTo(0, 1e6));
+  await user.waitForTimeout(400);
+  const bottom = await frame();
+  if (bottom.windowY !== 0 || bottom.extra > 1) throw new Error(`the window scrolled at the bottom of settings: ${JSON.stringify(bottom)}`);
+  if (await user.evaluate(() => getComputedStyle(document.querySelector('aside')).overflowX) !== 'hidden') throw new Error('the sidebar can scroll sideways');
+  if ((await user.getByRole('navigation', { name: 'Settings sections' }).locator('a[aria-current]').innerText()) !== 'Delete account') throw new Error('the section list does not follow the bottom of the page');
+
   await user.setViewportSize({ width: 390, height: 800 });
   await user.waitForTimeout(400);
   const overflow = await user.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  await user.setViewportSize({ width: 1360, height: 860 });
   if (overflow > 1) throw new Error(`settings scrolls sideways by ${overflow}px on a phone`);
+  await user.evaluate(() => document.querySelector('main').scrollTo(0, 900));
+  await user.waitForTimeout(400);
+  const gap = await user.evaluate(() => {
+    const nav = document.querySelector('nav[aria-label="Settings sections"]').getBoundingClientRect();
+    return nav.top - document.querySelector('main').getBoundingClientRect().top;
+  });
+  await user.setViewportSize({ width: 1360, height: 860 });
+  if (Math.abs(gap) > 2) throw new Error(`the section tabs are not frozen at the top on a phone (gap ${gap}px)`);
+});
+
+await step('subscription: wide screens get the section list on the left, phones keep frozen tabs', async () => {
+  await user.goto(`${WEB_URL}/subscription`);
+  const nav = user.getByRole('navigation', { name: 'Sections on this page' });
+  await nav.waitFor();
+  await user.getByRole('heading', { name: 'Current Plan & Usage Summary' }).waitFor({ timeout: 30000 });
+  const wide = await user.evaluate(() => {
+    const n = document.querySelector('nav[aria-label="Sections on this page"]').getBoundingClientRect();
+    const h = [...document.querySelectorAll('h2')].find((e) => /Current Plan/.test(e.textContent)).getBoundingClientRect();
+    return { navRight: n.right, contentLeft: h.left, navWidth: n.width };
+  });
+  if (!(wide.navRight <= wide.contentLeft && wide.navWidth < 260)) throw new Error(`the section list is not a left column: ${JSON.stringify(wide)}`);
+  await user.evaluate(() => document.querySelector('main').scrollTo(0, 1e6));
+  await user.waitForTimeout(400);
+  const win = await user.evaluate(() => ({ y: window.scrollY, extra: document.documentElement.scrollHeight - window.innerHeight }));
+  if (win.y !== 0 || win.extra > 1) throw new Error(`the window scrolled on subscription: ${JSON.stringify(win)}`);
+
+  await user.setViewportSize({ width: 390, height: 800 });
+  await user.waitForTimeout(400);
+  await user.evaluate(() => document.querySelector('main').scrollTo(0, 900));
+  await user.waitForTimeout(400);
+  const gap = await user.evaluate(
+    () => document.querySelector('nav[aria-label="Sections on this page"]').getBoundingClientRect().top - document.querySelector('main').getBoundingClientRect().top,
+  );
+  await user.setViewportSize({ width: 1360, height: 860 });
+  if (Math.abs(gap) > 2) throw new Error(`the tabs are not frozen on a phone (gap ${gap}px)`);
+});
+
+await step('appearance: dark theme and number format save, persist across a reload, and pass axe', async () => {
+  await user.goto(`${WEB_URL}/settings`);
+  await user.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
+  await user.getByLabel('Appearance', { exact: true }).selectOption('dark');
+  await user.getByLabel('Number format', { exact: true }).selectOption('dot_comma');
+  await user.getByText('Example: 1.234.567,8').waitFor();
+  await user.getByRole('button', { name: 'Save preferences' }).click();
+  await user.getByText('Preferences saved.').waitFor();
+  const theme = () => user.evaluate(() => document.documentElement.dataset.theme);
+  if ((await theme()) !== 'dark') throw new Error('the page did not switch to dark after saving');
+  await user.reload();
+  await user.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
+  if ((await theme()) !== 'dark') throw new Error('dark did not persist across a reload');
+  const bg = await user.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  if (bg === 'rgb(241, 245, 249)') throw new Error('the body is still light in dark mode');
+
+  const problems = [];
+  for (const path of ['/settings', '/dashboard', '/subscription', '/favorites', '/notifications', '/help', '/reports']) {
+    await user.goto(`${WEB_URL}${path}`);
+    await user.locator('main h1').first().waitFor({ timeout: 30000 });
+    await user.waitForTimeout(500);
+    problems.push(...(await axeIssues(user, `dark ${path}`)));
+  }
+  await user.goto(`${WEB_URL}/analyses/${runId}`);
+  await user.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
+  await user.waitForTimeout(800);
+  problems.push(...(await axeIssues(user, 'dark results')));
+
+  await api(user, '/me/preferences', { method: 'PUT', body: { theme: 'system', numberFormat: 'comma_dot' } });
+  await user.goto(`${WEB_URL}/settings`);
+  await user.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
+  if ((await user.evaluate(() => document.documentElement.dataset.theme)) !== 'light') throw new Error('System did not resolve to light in a light browser');
+  if (problems.length) throw new Error(`${problems.length} issue(s): ${problems.slice(0, 8).join(' ; ')}`);
 });
 
 await step('axe: no serious or critical issues on landing, dashboard, wizard, results, details, compare and admin', async () => {

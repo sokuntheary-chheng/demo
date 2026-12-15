@@ -19,7 +19,7 @@ export default function Roadmap() {
       <p className="text-muted">{t('intro')}</p>
       <ul className="grid gap-3">
         {ITEMS.map((item) => (
-          <li key={item.key} className="rounded-xl border border-line bg-white p-4">
+          <li key={item.key} className="rounded-xl border border-line bg-surface p-4">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold">{t(`items.${item.key}.title`)}</h2>
               <Badge tone={item.kind === 'concept' ? 'amber' : 'neutral'}>{t(item.kind)}</Badge>
@@ -28,7 +28,7 @@ export default function Roadmap() {
           </li>
         ))}
       </ul>
-      <p className="rounded-lg border border-dashed border-line bg-white p-4 text-muted">{t('conceptNote')}</p>
+      <p className="rounded-lg border border-dashed border-line bg-surface p-4 text-muted">{t('conceptNote')}</p>
     </div>
   );
 }

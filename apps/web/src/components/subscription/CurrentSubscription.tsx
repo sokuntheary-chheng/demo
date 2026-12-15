@@ -9,7 +9,7 @@ import ConfirmDialog from '../ConfirmDialog';
 import { Badge, ErrorBox } from '../ui';
 import { daysLeft, formatDate, formatMoney, PAYMENT_TONE, type RequestDraft } from './format';
 
-const button = 'rounded-lg border border-line bg-white px-3 py-2 font-semibold hover:bg-brand-soft';
+const button = 'rounded-lg border border-line bg-surface px-3 py-2 font-semibold hover:bg-brand-soft';
 const primary = 'rounded-lg bg-brand px-3 py-2 font-semibold text-white hover:bg-brand-dark';
 
 export default function CurrentSubscription({
@@ -39,7 +39,7 @@ export default function CurrentSubscription({
   const planLabel = paid && view.billingPeriod ? `${view.plan.name}, ${t(`Subscription.period.${view.billingPeriod}`)}` : view.plan.name;
 
   return (
-    <div className="flex flex-col rounded-xl border border-line bg-white p-5">
+    <div className="flex flex-col rounded-xl border border-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-bold">{t('Subscription.current', { plan: view.plan.name })}</h3>
         <Badge tone={statusTone}>{t(`Subscription.subStatus.${statusKey}`)}</Badge>

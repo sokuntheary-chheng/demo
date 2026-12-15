@@ -38,7 +38,7 @@ export default function JobsTab() {
             type="button"
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${filter === f ? 'border-brand bg-brand text-white' : 'border-line bg-white hover:bg-brand-soft'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${filter === f ? 'border-brand bg-brand text-white' : 'border-line bg-surface hover:bg-brand-soft'}`}
           >
             {t(`Admin.jobs.${f}`)}
           </button>
@@ -50,7 +50,7 @@ export default function JobsTab() {
       {query.data?.length === 0 && <EmptyState title={t('Admin.none')} />}
       <ul className="grid gap-2">
         {query.data?.map((j) => (
-          <li key={j.id} className="rounded-xl border border-line bg-white p-3">
+          <li key={j.id} className="rounded-xl border border-line bg-surface p-3">
             <div className="flex flex-wrap items-center gap-2">
               <p className="min-w-0 flex-1 truncate font-semibold">
                 {j.name} <span className="font-normal text-muted">· {j.user.email}</span>

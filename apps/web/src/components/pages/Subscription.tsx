@@ -19,7 +19,7 @@ function Skeleton() {
   return (
     <div className="space-y-5" aria-busy="true">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-40 animate-pulse rounded-xl border border-line bg-white" />
+        <div key={i} className="h-40 animate-pulse rounded-xl border border-line bg-surface" />
       ))}
     </div>
   );
@@ -39,13 +39,14 @@ export default function Subscription() {
 
   const view = subscription.data;
   return (
-    <div className="mx-auto max-w-5xl space-y-5 px-6 pb-6">
-      <div className="pt-6">
+    <div className="mx-auto max-w-6xl px-6 pb-6">
+      <div className="pb-4 pt-6 lg:pb-5">
         <h1 className="text-3xl font-bold">{t('Subscription.title')}</h1>
         <p className="text-muted">{t('Subscription.intro')}</p>
       </div>
-      <PageNav ready={Boolean(subscription.data)} />
-
+      <div className="lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-5">
+        <PageNav ready={Boolean(subscription.data)} />
+        <div className="mt-5 min-w-0 space-y-5 lg:mt-0">
       {subscription.isError && <ErrorBox message={t('Subscription.errors.load')} onRetry={() => subscription.refetch()} />}
       {subscription.isPending && <Skeleton />}
       {view && (
@@ -72,6 +73,8 @@ export default function Subscription() {
           <SubscriptionFaq />
         </>
       )}
+        </div>
+      </div>
     </div>
   );
 }

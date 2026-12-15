@@ -8,7 +8,7 @@ import { ErrorBox, Spinner } from '../ui';
 
 function Tile({ label, value, line }: { label: string; value: number | string; line?: string }) {
   return (
-    <div className="rounded-xl border border-line bg-white p-4">
+    <div className="rounded-xl border border-line bg-surface p-4">
       <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">{label}</p>
       <p className="text-3xl font-bold">{value}</p>
       {line && <p className="text-muted">{line}</p>}

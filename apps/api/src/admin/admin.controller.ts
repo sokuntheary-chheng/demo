@@ -15,7 +15,7 @@ import { AdminService } from './admin.service.js';
 const usersQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
   role: z.enum(USER_ROLES).optional(),
-  status: z.enum(['active', 'suspended']).optional(),
+  status: z.enum(['active', 'suspended', 'deleted']).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(25),
   offset: z.coerce.number().int().min(0).max(100000).default(0),
 });
@@ -60,6 +60,13 @@ export class AdminController {
   async setActive(@Auth() auth: AuthContext, @Param('id') id: string, @Body() body: unknown) {
     const { active, reason } = parseOrThrow(setUserActiveSchema, body);
     await this.admin.setActive(auth.user, parseOrThrow(analysisIdSchema, id), active, reason);
+  }
+
+  @Post('users/:id/restore')
+  @Authenticated('admin', 'super_admin')
+  @HttpCode(204)
+  async restore(@Auth() auth: AuthContext, @Param('id') id: string) {
+    await this.admin.restoreUser(auth.user, parseOrThrow(analysisIdSchema, id));
   }
 
   @Post('users/:id/role')

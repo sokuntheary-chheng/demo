@@ -1,11 +1,23 @@
-import { DEFAULT_TIMEZONE, type DateFormat } from '@where2open/contracts';
+import { DEFAULT_TIMEZONE, type DateFormat, type NumberFormat } from '@where2open/contracts';
 
 export interface DisplayPrefs {
   timezone: string;
   dateFormat: DateFormat;
+  numberFormat?: NumberFormat;
 }
 
-export const DEFAULT_DISPLAY: DisplayPrefs = { timezone: DEFAULT_TIMEZONE, dateFormat: 'dmy' };
+export const DEFAULT_DISPLAY: Required<DisplayPrefs> = {
+  timezone: DEFAULT_TIMEZONE,
+  dateFormat: 'dmy',
+  numberFormat: 'comma_dot',
+};
+
+const NUMBER_LOCALES: Record<NumberFormat, string> = { comma_dot: 'en-US', dot_comma: 'de-DE', space_comma: 'fr-FR' };
+
+/** Display only: changes the separators, never the value. */
+export function formatNumber(value: number, format: NumberFormat = 'comma_dot', options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(NUMBER_LOCALES[format], options).format(value);
+}
 
 function parts(value: string | Date, timezone: string): Record<string, string> {
   const date = typeof value === 'string' ? new Date(value) : value;

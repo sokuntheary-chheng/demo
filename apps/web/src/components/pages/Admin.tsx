@@ -45,7 +45,7 @@ export default function Admin() {
     <div className="mx-auto max-w-5xl space-y-4 p-6">
       <h1 className="text-2xl font-bold">{t('Admin.title')}</h1>
       <Tabs.Root value={tab} onValueChange={(v) => setTab(v as (typeof TABS)[number]['id'])} className="space-y-4">
-        <Tabs.List aria-label={t('Admin.tabsLabel')} className="flex flex-wrap gap-1 rounded-xl bg-white p-1 shadow-sm">
+        <Tabs.List aria-label={t('Admin.tabsLabel')} className="flex flex-wrap gap-1 rounded-xl bg-surface p-1 shadow-sm">
           {TABS.map(({ id }) => (
             <Tabs.Trigger
               key={id}

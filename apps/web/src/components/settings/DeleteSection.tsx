@@ -11,7 +11,7 @@ import { ErrorBox } from '../ui';
 import { SettingsSection } from './parts';
 
 const DELETED = ['profile', 'work', 'billing', 'sessions'] as const;
-const RETAINED = ['audit', 'open'] as const;
+const RETAINED = ['data', 'audit', 'open'] as const;
 
 export default function DeleteSection() {
   const t = useTranslations() as Translate;

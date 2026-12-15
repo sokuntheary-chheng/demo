@@ -24,7 +24,7 @@ export default function DeleteDraftDialog({
       )}
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[2000] bg-black/40" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-[2001] w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-5 shadow-xl">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-[2001] w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-surface p-5 shadow-xl">
           <Dialog.Title className="text-lg font-bold">{t('title')}</Dialog.Title>
           <Dialog.Description className="mt-1 text-muted">{t('body')}</Dialog.Description>
           <div className="mt-4 flex justify-end gap-2">

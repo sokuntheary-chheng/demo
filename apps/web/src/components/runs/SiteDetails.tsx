@@ -7,6 +7,7 @@ import { confidenceText, evidenceText, scoreBand, type Translate } from '../../l
 import { useAnalysis, useCatchments, useRunResults, useSavedSite, useSaveSite } from '../../lib/queries';
 import { factorLists } from '../../lib/clientFactors';
 import { FACTOR_KEYS } from '../../lib/types';
+import { useDisplay } from '../../lib/use-display';
 import { FactorBar, Nearby } from '../AnalysisPanel';
 import PairBars from '../charts/PairBars';
 import { Badge, ErrorBox, Section, Spinner } from '../ui';
@@ -39,7 +40,7 @@ function SavePanel({ analysisId }: { analysisId: string }) {
             setNote(e.target.value);
             setMessage(null);
           }}
-          className="rounded-lg border border-line bg-white px-3 py-2"
+          className="rounded-lg border border-line bg-surface px-3 py-2"
         />
       </label>
       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -63,7 +64,7 @@ function SavePanel({ analysisId }: { analysisId: string }) {
               setNote('');
               setMessage('removed');
             }}
-            className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft disabled:opacity-60"
+            className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft disabled:opacity-60"
           >
             {t('remove')}
           </button>
@@ -87,6 +88,8 @@ function SavePanel({ analysisId }: { analysisId: string }) {
 
 export default function SiteDetails({ runId, analysisId }: { runId: string; analysisId: string }) {
   const t = useTranslations() as Translate;
+  const display = useDisplay();
+  const nf = display.prefs.numberFormat;
   const factors = useTranslations('Factors');
   const analysis = useAnalysis(analysisId);
   const catchments = useCatchments(analysisId);
@@ -119,7 +122,7 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
   const near = catchments.data?.find((c) => c.radiusM === 500);
   const wide = catchments.data?.find((c) => c.radiusM === 1000);
   const fmt = (n: number | null | undefined) =>
-    n === null || n === undefined ? t('Common.noData') : n.toLocaleString();
+    n === null || n === undefined ? t('Common.noData') : display.number(n);
   const title = isMine ? t('Details.yourLocation') : rank ? t('Details.siteRank', { rank }) : t('Details.siteOther');
 
   return (
@@ -250,7 +253,7 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
         <div className="mt-3">
           <Nearby title={t('Analysis.nearestCompetitors')} items={r.context.competitors} />
         </div>
-        <p className="mt-2 text-xs text-ink-soft">{evidenceText(t, r, 'competition')}</p>
+        <p className="mt-2 text-xs text-ink-soft">{evidenceText(t, r, 'competition', nf)}</p>
       </Section>
 
       <Section title={t('Details.populationTitle')}>
@@ -263,7 +266,7 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
             ]}
           />
         )}
-        <p className="mt-2 text-xs text-ink-soft">{evidenceText(t, r, 'population')}</p>
+        <p className="mt-2 text-xs text-ink-soft">{evidenceText(t, r, 'population', nf)}</p>
         <p className="mt-1 text-xs text-muted">{t('Details.noDemographics')}</p>
       </Section>
 
@@ -281,11 +284,11 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
         <div className="mt-3">
           <Nearby title={t('Analysis.nearestMagnets')} items={r.context.customerMagnets} />
         </div>
-        <p className="mt-2 text-xs text-ink-soft">{evidenceText(t, r, 'target')}</p>
+        <p className="mt-2 text-xs text-ink-soft">{evidenceText(t, r, 'target', nf)}</p>
       </Section>
 
       <Section title={t('Details.roadsTitle')}>
-        <p className="text-ink-soft">{evidenceText(t, r, 'accessibility')}</p>
+        <p className="text-ink-soft">{evidenceText(t, r, 'accessibility', nf)}</p>
         {near && wide && (
           <p className="mt-1 text-sm text-muted">
             {t('Details.roadsTable', {

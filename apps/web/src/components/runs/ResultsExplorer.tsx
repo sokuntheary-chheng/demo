@@ -152,7 +152,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
               return (
                 <li
                   key={item.key}
-                  className={`rounded-xl border bg-white p-3 ${isActive ? 'border-brand shadow-sm' : 'border-line'}`}
+                  className={`rounded-xl border bg-surface p-3 ${isActive ? 'border-brand shadow-sm' : 'border-line'}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <button

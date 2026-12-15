@@ -10,7 +10,7 @@ import type { Translate } from '../../lib/format';
 import { formatMoney } from '../subscription/format';
 import { ErrorBox, Spinner } from '../ui';
 
-const input = 'rounded-lg border border-line bg-white px-3 py-2';
+const input = 'rounded-lg border border-line bg-surface px-3 py-2';
 
 const numberOrNull = (v: string) => (v.trim() === '' ? null : Number(v));
 
@@ -66,7 +66,7 @@ function PlanForm({ plan, canEdit }: { plan: PlanSummary; canEdit: boolean }) {
 
   return (
     <form
-      className="grid gap-3 rounded-xl border border-line bg-white p-4"
+      className="grid gap-3 rounded-xl border border-line bg-surface p-4"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate();

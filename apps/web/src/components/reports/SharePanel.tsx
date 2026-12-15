@@ -85,7 +85,7 @@ export default function SharePanel({ reportId }: { reportId: string }) {
               readOnly
               value={fresh.url}
               onFocus={(e) => e.currentTarget.select()}
-              className="rounded-lg border border-line bg-white px-3 py-2 font-mono text-xs"
+              className="rounded-lg border border-line bg-surface px-3 py-2 font-mono text-xs"
             />
           </label>
           <div className="mt-2 flex items-center gap-3">
@@ -95,7 +95,7 @@ export default function SharePanel({ reportId }: { reportId: string }) {
                 await navigator.clipboard.writeText(fresh.url).catch(() => undefined);
                 setCopied(true);
               }}
-              className="rounded-lg border border-line bg-white px-3 py-1.5 font-semibold hover:bg-brand-soft"
+              className="rounded-lg border border-line bg-surface px-3 py-1.5 font-semibold hover:bg-brand-soft"
             >
               {t('copy')}
             </button>

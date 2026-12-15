@@ -29,7 +29,7 @@ export default function PlanStrip() {
   return (
     <section
       aria-label={t('planStripLabel')}
-      className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-line bg-white px-5 py-4"
+      className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-line bg-surface px-5 py-4"
     >
       {plan && usage && (
         <div className="flex min-w-0 items-center gap-3">

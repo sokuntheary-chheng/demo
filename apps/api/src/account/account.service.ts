@@ -46,6 +46,8 @@ export class AccountService {
             language: true,
             timezone: true,
             dateFormat: true,
+            numberFormat: true,
+            theme: true,
             defaultRadiusM: true,
             mapPreferences: true,
             notificationPreferences: true,
@@ -182,13 +184,13 @@ export class AccountService {
   }
 
   /**
-   * Removes the account and everything it owns in one transaction. Open data is never touched. The last active super
-   * admin cannot be deleted, so the system always has someone who can manage it.
+   * Soft delete: the account is closed and hidden from the app, every session ends, and the rows stay in the database.
+   * Nothing is purged. The last active super admin cannot be deleted, so the system always has someone who can manage it.
    */
   async deleteAccount(userId: string, password: string): Promise<void> {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
-      select: { id: true, email: true, role: true, passwordHash: true },
+      select: { id: true, role: true, passwordHash: true },
     });
     if (!user.passwordHash || !(await verifyPassword(password, user.passwordHash))) {
       throw new ApiError(403, 'wrong_password', 'The password is not correct.');
@@ -199,23 +201,12 @@ export class AccountService {
         throw new ApiError(409, 'last_super_admin', 'You are the only super admin. Make someone else a super admin first.');
       }
     }
-    await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`DELETE FROM ai_conversations WHERE user_id = ${userId}::uuid`;
-      await tx.$executeRaw`DELETE FROM location_comparisons WHERE user_id = ${userId}::uuid`;
-      await tx.$executeRaw`DELETE FROM research_notes WHERE user_id = ${userId}::uuid`;
-      await tx.$executeRaw`DELETE FROM saved_locations WHERE project_id IN (SELECT id FROM research_projects WHERE user_id = ${userId}::uuid)`;
-      await tx.$executeRaw`DELETE FROM location_analyses WHERE discovery_search_id IN (SELECT id FROM discovery_searches WHERE user_id = ${userId}::uuid)`;
-      await tx.$executeRaw`DELETE FROM candidate_locations WHERE discovery_search_id IN (SELECT id FROM discovery_searches WHERE user_id = ${userId}::uuid)`;
-      await tx.$executeRaw`DELETE FROM discovery_searches WHERE user_id = ${userId}::uuid`;
-      await tx.$executeRaw`DELETE FROM research_projects WHERE user_id = ${userId}::uuid`;
-      await tx.$executeRaw`DELETE FROM analysis_runs WHERE user_id = ${userId}::uuid`;
-      await tx.$executeRaw`DELETE FROM business_profiles WHERE user_id = ${userId}::uuid`;
-      await tx.$executeRaw`DELETE FROM scoring_configs WHERE owner_id = ${userId}::uuid`;
-      await tx.$executeRaw`DELETE FROM subscription_events WHERE user_id = ${userId}::uuid`;
-      await tx.$executeRaw`DELETE FROM dev_mails WHERE to_email = ${user.email}`;
-      await tx.$executeRaw`UPDATE audit_events SET actor_email = NULL WHERE actor_id = ${userId}::uuid`;
-      await tx.$executeRaw`DELETE FROM users WHERE id = ${userId}::uuid`;
-    });
+    const now = new Date();
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: userId }, data: { deletedAt: now, isActive: false } }),
+      this.prisma.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now } }),
+      this.prisma.emailToken.updateMany({ where: { userId, usedAt: null }, data: { usedAt: now } }),
+    ]);
     await this.audit.record(null, { action: 'account.deleted', targetType: 'user', targetId: userId });
   }
 }

@@ -14,7 +14,7 @@ export default function LandingView() {
           </Link>
           <Link
             href="/pricing"
-            className="rounded-lg border border-line bg-white px-6 py-3 font-semibold hover:bg-brand-soft"
+            className="rounded-lg border border-line bg-surface px-6 py-3 font-semibold hover:bg-brand-soft"
           >
             {t('hero.secondary')}
           </Link>
@@ -25,7 +25,7 @@ export default function LandingView() {
         <h2 className="text-2xl font-bold">{t('how.title')}</h2>
         <ol className="mt-3 grid gap-4 md:grid-cols-3">
           {(['s1', 's2', 's3'] as const).map((k, i) => (
-            <li key={k} className="rounded-xl border border-line bg-white p-4">
+            <li key={k} className="rounded-xl border border-line bg-surface p-4">
               <p className="text-sm font-bold text-brand">{i + 1}</p>
               <h3 className="font-semibold">{t(`how.${k}.title`)}</h3>
               <p className="text-muted">{t(`how.${k}.body`)}</p>
@@ -35,13 +35,13 @@ export default function LandingView() {
       </section>
 
       <section className="mx-auto max-w-5xl px-6 pb-14">
-        <div className="rounded-xl border border-line bg-white p-5">
+        <div className="rounded-xl border border-line bg-surface p-5">
           <h2 className="text-xl font-bold">{t('trust.title')}</h2>
           <p className="mt-1 text-muted">{t('trust.body')}</p>
         </div>
       </section>
 
-      <footer className="border-t border-line bg-white px-6 py-4 text-center text-xs text-muted">{t('footer')}</footer>
+      <footer className="border-t border-line bg-surface px-6 py-4 text-center text-xs text-muted">{t('footer')}</footer>
     </main>
   );
 }

@@ -127,6 +127,7 @@ model User {
   onboardedAt     DateTime? @map("onboarded_at") @db.Timestamptz(6)
   failedLogins    Int       @default(0) @map("failed_logins")
   lockedUntil     DateTime? @map("locked_until") @db.Timestamptz(6)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -164,6 +165,8 @@ model UserPreference {
   notificationPreferences Json     @default("{}") @map("notification_preferences")
   timezone                String   @default("Asia/Phnom_Penh") @db.VarChar(64)
   dateFormat              String   @default("dmy") @map("date_format") @db.VarChar(8)
+  numberFormat            String   @default("comma_dot") @map("number_format") @db.VarChar(16)
+  theme                   String   @default("system") @db.VarChar(8)
   createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt               DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 

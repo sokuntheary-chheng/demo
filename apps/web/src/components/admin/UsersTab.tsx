@@ -29,6 +29,11 @@ function UserDetail({ user, canManage, isSuper, isSelf, onClose }: { user: Admin
     onSuccess: refresh,
     onError: () => setFailed(true),
   });
+  const restore = useMutation({
+    mutationFn: () => adminApi.restoreUser(user.id),
+    onSuccess: refresh,
+    onError: () => setFailed(true),
+  });
   const changeRole = useMutation({
     mutationFn: () => adminApi.setRole(user.id, role),
     onSuccess: refresh,
@@ -83,6 +88,22 @@ function UserDetail({ user, canManage, isSuper, isSelf, onClose }: { user: Admin
           <p className="text-muted">{t('Admin.users.cannotSelf')}</p>
         ) : !canManage ? (
           <p className="text-muted">{t('Admin.users.cannotAdmin')}</p>
+        ) : user.deleted ? (
+          <div className="grid gap-2">
+            <p className="text-muted">{t('Admin.users.deletedNote')}</p>
+            <div>
+              <ConfirmDialog
+                trigger={t('Admin.users.restore')}
+                title={t('Admin.users.restoreTitle')}
+                body={t('Admin.users.restoreBody')}
+                confirmLabel={t('Admin.users.restore')}
+                cancelLabel={t('Admin.users.cancel')}
+                busy={restore.isPending}
+                onConfirm={() => restore.mutate()}
+                triggerClassName="rounded-lg border border-line px-4 py-2 font-semibold hover:bg-brand-soft"
+              />
+            </div>
+          </div>
         ) : (
           <>
             {user.isActive && (
@@ -114,7 +135,7 @@ function UserDetail({ user, canManage, isSuper, isSelf, onClose }: { user: Admin
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as UserRole)}
-                className="rounded-lg border border-line bg-white px-3 py-2"
+                className="rounded-lg border border-line bg-surface px-3 py-2"
               >
                 {USER_ROLES.map((r) => (
                   <option key={r} value={r}>
@@ -173,7 +194,7 @@ export default function UsersTab() {
         </label>
         <label className="grid gap-1">
           <span className="text-xs font-medium text-ink-soft">{t('Admin.users.role')}</span>
-          <select value={role} onChange={(e) => setRole(e.target.value)} className="rounded-lg border border-line bg-white px-3 py-2">
+          <select value={role} onChange={(e) => setRole(e.target.value)} className="rounded-lg border border-line bg-surface px-3 py-2">
             <option value="">{t('Admin.users.anyRole')}</option>
             {USER_ROLES.map((r) => (
               <option key={r} value={r}>
@@ -184,10 +205,11 @@ export default function UsersTab() {
         </label>
         <label className="grid gap-1">
           <span className="text-xs font-medium text-ink-soft">{t('Admin.users.status')}</span>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-line bg-white px-3 py-2">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-line bg-surface px-3 py-2">
             <option value="">{t('Admin.users.anyStatus')}</option>
             <option value="active">{t('Admin.users.active')}</option>
             <option value="suspended">{t('Admin.users.suspended')}</option>
+            <option value="deleted">{t('Admin.users.deleted')}</option>
           </select>
         </label>
       </div>
@@ -200,7 +222,7 @@ export default function UsersTab() {
           const isSelf = u.id === me?.id;
           const canManage = me?.role === 'super_admin' || u.role === 'user';
           return (
-            <li key={u.id} className="rounded-xl border border-line bg-white p-3">
+            <li key={u.id} className="rounded-xl border border-line bg-surface p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">
@@ -213,7 +235,11 @@ export default function UsersTab() {
                 </div>
                 <Badge tone="brand">{t(`Subscription.planNames.${u.planCode}`)}</Badge>
                 {u.role !== 'user' && <Badge tone="amber">{t(`Admin.users.roles.${u.role}`)}</Badge>}
-                {!u.isActive && <Badge tone="danger">{t('Admin.users.suspended')}</Badge>}
+                {u.deleted ? (
+                  <Badge tone="danger">{t('Admin.users.deleted')}</Badge>
+                ) : (
+                  !u.isActive && <Badge tone="danger">{t('Admin.users.suspended')}</Badge>
+                )}
                 {!u.emailVerified && <Badge>{t('Admin.users.unverified')}</Badge>}
                 <button
                   type="button"

@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { Link, useRouter } from '../../i18n/navigation';
 import { useCompareDetails, useDeleteComparison, useSaveComparison, useUpdateComparison } from '../../lib/queries';
 import { FACTOR_KEYS, type ComparisonResult } from '../../lib/types';
+import { useDisplay } from '../../lib/use-display';
 import ConfirmDialog from '../ConfirmDialog';
 import GroupedBars from '../charts/GroupedBars';
 import { useCompare } from '../shell/CompareTray';
@@ -30,6 +31,8 @@ export default function ComparisonView({ comparison, mode }: Props) {
   const t = useTranslations('Compare');
   const factors = useTranslations('Factors');
   const conf = useTranslations('Run.confidence');
+  const display = useDisplay();
+  const n = (v: number | null | undefined) => (v === null || v === undefined ? t('noData') : display.number(v));
   const router = useRouter();
   const { remove } = useCompare();
   const items = comparison.items;
@@ -235,7 +238,7 @@ export default function ComparisonView({ comparison, mode }: Props) {
                 </th>
                 {items.map((it, i) => (
                   <td key={it.analysisId} className="py-1.5 pr-3 tabular-nums">
-                    {wide(i)?.residents?.toLocaleString() ?? t('noData')}
+                    {n(wide(i)?.residents)}
                   </td>
                 ))}
               </tr>
@@ -245,7 +248,7 @@ export default function ComparisonView({ comparison, mode }: Props) {
                 </th>
                 {items.map((it, i) => (
                   <td key={it.analysisId} className="py-1.5 pr-3 tabular-nums">
-                    {wide(i)?.competitorsPer10k?.toLocaleString() ?? t('noData')}
+                    {n(wide(i)?.competitorsPer10k)}
                   </td>
                 ))}
               </tr>
@@ -255,7 +258,7 @@ export default function ComparisonView({ comparison, mode }: Props) {
                 </th>
                 {items.map((it, i) => (
                   <td key={it.analysisId} className="py-1.5 pr-3 tabular-nums">
-                    {wide(i)?.facilities?.toLocaleString() ?? t('noData')}
+                    {n(wide(i)?.facilities)}
                   </td>
                 ))}
               </tr>
@@ -346,7 +349,7 @@ export default function ComparisonView({ comparison, mode }: Props) {
             maxLength={200}
             onChange={(e) => setName(e.target.value)}
             placeholder={t('namePlaceholder')}
-            className="rounded-lg border border-line bg-white px-3 py-2"
+            className="rounded-lg border border-line bg-surface px-3 py-2"
           />
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -365,7 +368,7 @@ export default function ComparisonView({ comparison, mode }: Props) {
                 type="button"
                 disabled={update.isPending}
                 onClick={() => void rename()}
-                className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft disabled:opacity-60"
+                className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft disabled:opacity-60"
               >
                 {t('rename')}
               </button>

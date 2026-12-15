@@ -110,6 +110,15 @@ describe('settings: profile, preferences, password, email, sessions, notificatio
       const res = await api().put('/me/preferences').set(as('ann')).send({ dateFormat: 'ymd' }).expect(200);
       expect(res.body.user.dateFormat).toBe('ymd');
       await api().put('/me/preferences').set(as('ann')).send({ dateFormat: 'yyyy' }).expect(422);
+      const num = await api().put('/me/preferences').set(as('ann')).send({ numberFormat: 'dot_comma' }).expect(200);
+      expect(num.body.user).toMatchObject({ numberFormat: 'dot_comma', dateFormat: 'ymd' });
+      await api().put('/me/preferences').set(as('ann')).send({ numberFormat: '1.234,5' }).expect(422);
+      expect((await api().get('/me').set(as('ann')).expect(200)).body.user.theme).toBe('system');
+      const dark = await api().put('/me/preferences').set(as('ann')).send({ theme: 'dark' }).expect(200);
+      expect(dark.body.user).toMatchObject({ theme: 'dark', numberFormat: 'dot_comma' });
+      await api().put('/me/preferences').set(as('ann')).send({ theme: 'sepia' }).expect(422);
+      expect((await api().get('/me').set(as('bob')).expect(200)).body.user.theme).toBe('system');
+      expect((await api().get('/me').set(as('bob')).expect(200)).body.user.numberFormat).toBe('comma_dot');
       await api().put('/me/preferences').set(as('ann')).send({}).expect(422);
     });
 
@@ -343,15 +352,18 @@ describe('settings: profile, preferences, password, email, sessions, notificatio
       expect(await prisma.user.count({ where: { id: ids.gone } })).toBe(1);
     });
 
-    it('removes the account, its preferences, security events and sessions, and nobody else', async () => {
+    it('soft deletes: closes the account and signs it out, keeps the rows, and touches nobody else', async () => {
       await api().post('/me/delete').set(as('gone')).send({ password: PASSWORD, confirm: 'DELETE' }).expect(204);
-      expect(await prisma.user.count({ where: { id: ids.gone } })).toBe(0);
-      expect(await prisma.userPreference.count({ where: { userId: ids.gone } })).toBe(0);
-      expect(await prisma.securityEvent.count({ where: { userId: ids.gone } })).toBe(0);
-      expect(await prisma.session.count({ where: { userId: ids.gone } })).toBe(0);
+      const row = await prisma.user.findUniqueOrThrow({ where: { id: ids.gone } });
+      expect(row.deletedAt).not.toBeNull();
+      expect(row.isActive).toBe(false);
+      expect(await prisma.userPreference.count({ where: { userId: ids.gone } })).toBe(1);
+      expect(await prisma.securityEvent.count({ where: { userId: ids.gone } })).toBeGreaterThan(0);
+      expect(await prisma.session.count({ where: { userId: ids.gone, revokedAt: null } })).toBe(0);
       await api().get('/me').set(as('gone')).expect(401);
+      await api().post('/auth/login').send({ email: email('gone'), password: PASSWORD }).expect(401);
       await api().get('/me').set(as('ann')).expect(200);
-      expect(await prisma.user.count({ where: { id: { in: [ids.ann, ids.bob] } } })).toBe(2);
+      expect(await prisma.user.count({ where: { id: { in: [ids.ann, ids.bob] }, deletedAt: null } })).toBe(2);
     });
   });
 });

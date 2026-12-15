@@ -45,6 +45,13 @@ describe('preference validation', () => {
     expect(updatePreferencesSchema.safeParse({ timezone: 'Asia/Tokyo' }).success).toBe(true);
     expect(updatePreferencesSchema.safeParse({ dateFormat: 'yyyy' }).success).toBe(false);
   });
+
+  it('validates number format and theme', () => {
+    expect(updatePreferencesSchema.safeParse({ numberFormat: 'dot_comma' }).success).toBe(true);
+    expect(updatePreferencesSchema.safeParse({ numberFormat: '1.234,5' }).success).toBe(false);
+    for (const theme of ['system', 'light', 'dark']) expect(updatePreferencesSchema.safeParse({ theme }).success).toBe(true);
+    expect(updatePreferencesSchema.safeParse({ theme: 'sepia' }).success).toBe(false);
+  });
 });
 
 describe('password and email change validation', () => {

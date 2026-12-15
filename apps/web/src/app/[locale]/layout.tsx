@@ -4,6 +4,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import { notFound } from 'next/navigation';
 import HtmlLang from '../../components/HtmlLang';
 import Providers from '../../components/Providers';
+import ThemeSync from '../../components/ThemeSync';
 import { AuthProvider } from '../../lib/auth';
 import { routing } from '../../i18n/routing';
 
@@ -32,7 +33,10 @@ export default async function LocaleLayout({
     <NextIntlClientProvider locale={locale} messages={messages}>
       <HtmlLang locale={locale} />
       <Providers>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <ThemeSync />
+          {children}
+        </AuthProvider>
       </Providers>
     </NextIntlClientProvider>
   );

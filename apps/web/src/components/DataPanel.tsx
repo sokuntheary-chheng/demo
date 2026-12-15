@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiRequestError } from '../lib/api';
 import type { Translate } from '../lib/format';
+import { useDisplay } from '../lib/use-display';
 import { DATA_CLASSES, KNOWN_LIMIT_KEYS } from '../lib/limits';
 import type { DatasetInfo } from '../lib/types';
 import { Badge, ErrorBox, Spinner } from './ui';
@@ -13,6 +14,7 @@ type State = { status: 'loading' } | { status: 'ready'; items: DatasetInfo[] } |
 
 export default function DataPanel() {
   const t = useTranslations() as Translate;
+  const display = useDisplay();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<State>({ status: 'loading' });
 
@@ -31,14 +33,14 @@ export default function DataPanel() {
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="whitespace-nowrap rounded-lg border border-line bg-white px-3 py-1.5 font-semibold text-brand hover:bg-brand-soft">
+      <Dialog.Trigger className="whitespace-nowrap rounded-lg border border-line bg-surface px-3 py-1.5 font-semibold text-brand hover:bg-brand-soft">
         {t('Header.dataButton')}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[2000] bg-ink/40" />
         <Dialog.Content
           aria-describedby="data-subtitle"
-          className="fixed left-1/2 top-1/2 z-[2001] max-h-[88vh] w-[min(760px,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line bg-white p-0 text-ink shadow-2xl"
+          className="fixed left-1/2 top-1/2 z-[2001] max-h-[88vh] w-[min(760px,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl"
         >
           <div className="p-5">
             <div className="flex items-start justify-between gap-3">
@@ -111,7 +113,7 @@ export default function DataPanel() {
                             <span className="block text-muted">{t('Data.version', { version: d.version })}</span>
                           ) : null}
                         </td>
-                        <td className="py-2 text-right tabular-nums">{d.rowCount.toLocaleString('en-US')}</td>
+                        <td className="py-2 text-right tabular-nums">{display.number(d.rowCount)}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -125,16 +125,28 @@ describe('account: email change, export and deletion', () => {
     await api().post('/me/delete').set(as('leaver')).send({ password: PASSWORD, confirm: 'DELETE' }).expect(204);
 
     const id = ids.leaver;
-    expect(await prisma.user.count({ where: { id } })).toBe(0);
-    expect(await prisma.analysisRun.count({ where: { userId: id } })).toBe(0);
-    expect(await prisma.businessProfile.count({ where: { userId: id } })).toBe(0);
-    expect(await prisma.session.count({ where: { userId: id } })).toBe(0);
-    expect(await prisma.supportMessage.count({ where: { userId: id } })).toBe(0);
-    expect(await prisma.subscription.count({ where: { userId: id } })).toBe(0);
-    expect(await prisma.subscriptionEvent.count({ where: { userId: id } })).toBe(0);
-    expect(await prisma.devMail.count({ where: { toEmail: email('leaver') } })).toBe(0);
+    const row = await prisma.user.findUniqueOrThrow({ where: { id } });
+    expect(row.deletedAt).not.toBeNull();
+    expect(row.isActive).toBe(false);
+    expect(await prisma.subscription.count({ where: { userId: id } })).toBeGreaterThan(0);
+    expect(await prisma.session.count({ where: { userId: id, revokedAt: null } })).toBe(0);
     await api().get('/me').set(as('leaver')).expect(401);
     await api().post('/auth/login').send({ email: email('leaver'), password: PASSWORD }).expect(401);
+
+    const listed = await api().get('/admin/users').query({ q: email('leaver') }).set(as('root')).expect(200);
+    expect(listed.body.items).toHaveLength(0);
+    const deletedList = await api().get('/admin/users').query({ q: email('leaver'), status: 'deleted' }).set(as('root')).expect(200);
+    expect(deletedList.body.items.map((u: { id: string }) => u.id)).toEqual([id]);
+    expect((await api().get(`/admin/users/${id}`).set(as('root')).expect(200)).body.deleted).toBe(true);
+    await api().post(`/admin/users/${id}/active`).set(as('root')).send({ active: true }).expect(404);
+    await api().post(`/admin/users/${id}/restore`).set(as('leaver')).expect(401);
+    await api().post(`/admin/users/${id}/restore`).set(as('mover')).expect(403);
+    await api().post(`/admin/users/${id}/restore`).set(as('root')).expect(204);
+    await api().post(`/admin/users/${id}/restore`).set(as('root')).expect(409);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id } })).deletedAt).toBeNull();
+    await api().get('/me').set(as('leaver')).expect(401);
+    await api().post('/auth/login').send({ email: email('leaver'), password: PASSWORD }).expect(200);
+    expect(await prisma.auditEvent.count({ where: { action: 'user.restored', targetId: id } })).toBe(1);
 
     const audit = await prisma.auditEvent.findFirst({ where: { action: 'account.deleted', targetId: id } });
     expect(audit).not.toBeNull();
@@ -151,6 +163,6 @@ describe('account: email change, export and deletion', () => {
       await prisma.user.update({ where: { id: ids.root2 }, data: { isActive: true } });
     }
     await api().post('/me/delete').set(as('root')).send({ password: PASSWORD, confirm: 'DELETE' }).expect(204);
-    expect(await prisma.user.count({ where: { id: ids.root } })).toBe(0);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: ids.root } })).deletedAt).not.toBeNull();
   });
 });

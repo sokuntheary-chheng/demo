@@ -5,7 +5,7 @@ import { Badge } from '../ui';
 function Plan({ id, features, highlight }: { id: 'free' | 'business'; features: string[]; highlight?: boolean }) {
   const t = useTranslations('Pricing');
   return (
-    <section className={`rounded-xl border bg-white p-5 ${highlight ? 'border-brand shadow-md' : 'border-line'}`}>
+    <section className={`rounded-xl border bg-surface p-5 ${highlight ? 'border-brand shadow-md' : 'border-line'}`}>
       <h2 className="text-xl font-bold">{t(`${id}.name`)}</h2>
       <p className="text-muted">{t(`${id}.tagline`)}</p>
       <ul className="mt-3 grid gap-1">
@@ -43,7 +43,7 @@ export default function PricingView() {
         <Plan id="free" features={['f1', 'f2', 'f3']} />
         <Plan id="business" features={['f1', 'f2', 'f3', 'f4']} highlight />
       </div>
-      <p className="rounded-lg border border-dashed border-line bg-white p-4 text-muted">{t('note')}</p>
+      <p className="rounded-lg border border-dashed border-line bg-surface p-4 text-muted">{t('note')}</p>
     </main>
   );
 }

@@ -53,7 +53,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-6 py-4">
         <div>
           <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-sm text-muted">{t('welcome', { name })}</p>
@@ -61,7 +61,7 @@ export default function Dashboard() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/evaluate"
-            className="rounded-lg border border-line bg-white px-4 py-2 font-semibold hover:bg-brand-soft"
+            className="rounded-lg border border-line bg-surface px-4 py-2 font-semibold hover:bg-brand-soft"
           >
             {t('evaluate')}
           </Link>
@@ -83,7 +83,7 @@ export default function Dashboard() {
           <span className="h-px flex-1 bg-line" />
         </p>
 
-        <section aria-labelledby="dash-list" className="rounded-xl border border-line bg-white">
+        <section aria-labelledby="dash-list" className="rounded-xl border border-line bg-surface">
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
             <h2 id="dash-list" className="text-xl font-semibold">
               {t('listHeading', { count: items.length })}
@@ -95,7 +95,7 @@ export default function Dashboard() {
                   type="button"
                   aria-pressed={tab === value}
                   onClick={() => setTab(value)}
-                  className={`rounded-full px-3 py-1 font-medium ${tab === value ? 'bg-white text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}
+                  className={`rounded-full px-3 py-1 font-medium ${tab === value ? 'bg-surface text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}
                 >
                   {t(`tabs.${key}`)}
                   {counts[value] !== undefined && ` (${counts[value]})`}
@@ -117,7 +117,7 @@ export default function Dashboard() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t('filters.search')}
-                className="w-full rounded-lg border border-line bg-white px-3 py-1.5"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-1.5"
               />
             </label>
             <label>
@@ -125,7 +125,7 @@ export default function Dashboard() {
               <select
                 value={typeId}
                 onChange={(e) => setTypeId(e.target.value)}
-                className="w-full rounded-lg border border-line bg-white px-3 py-1.5"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-1.5"
               >
                 <option value="">{t('filters.anyType')}</option>
                 {types.data?.map((b) => (
@@ -140,7 +140,7 @@ export default function Dashboard() {
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as 'updated' | 'name' | 'score')}
-                className="w-full rounded-lg border border-line bg-white px-3 py-1.5"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-1.5"
               >
                 <option value="updated">{t('filters.sortUpdated')}</option>
                 <option value="name">{t('filters.sortName')}</option>

@@ -10,7 +10,7 @@ import { Badge, EmptyState, ErrorBox, Spinner } from '../ui';
 function PlanRow({ plan }: { plan: AdminPlanRow }) {
   const t = useTranslations() as Translate;
   return (
-    <li className="rounded-xl border border-line bg-white p-3">
+    <li className="rounded-xl border border-line bg-surface p-3">
       <div className="flex flex-wrap items-center gap-3">
         <p className="font-semibold">{t(`Subscription.planNames.${plan.code}`)}</p>
         <Badge>{t('Admin.plans.subscribers', { count: plan.activeSubscribers })}</Badge>
@@ -49,7 +49,7 @@ export default function PlansTab() {
           {usage.data?.map((u) => {
             const near = u.quota !== null && u.used >= u.quota * 0.8;
             return (
-              <li key={u.userId} className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white p-3">
+              <li key={u.userId} className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-3">
                 <p className="min-w-0 flex-1 truncate font-semibold">
                   {u.fullName} <span className="font-normal text-muted">· {u.email}</span>
                 </p>

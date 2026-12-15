@@ -2,6 +2,7 @@
 
 import type { ReportData, ReportSite } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
+import { useDisplay } from '../../lib/use-display';
 import PairBars from '../charts/PairBars';
 import { Badge, Section } from '../ui';
 
@@ -9,14 +10,15 @@ const tone = (c: string) => (c === 'high' ? 'teal' : c === 'medium' ? 'amber' : 
 
 function SiteBlock({ site }: { site: ReportSite }) {
   const t = useTranslations('Report');
+  const display = useDisplay();
   const factors = useTranslations('Factors');
   const conf = useTranslations('Run.confidence');
   const near = site.catchments.find((c) => c.radiusM === 500);
   const wide = site.catchments.find((c) => c.radiusM === 1000);
-  const fmt = (n: number | null | undefined) => (n === null || n === undefined ? t('noData') : n.toLocaleString());
+  const fmt = (n: number | null | undefined) => (n === null || n === undefined ? t('noData') : display.number(n));
   const title = site.rank === 0 ? t('yourLocation') : t('siteTitle', { rank: site.rank });
   return (
-    <details className="rounded-xl border border-line bg-white p-4" open={site.rank <= 1}>
+    <details className="rounded-xl border border-line bg-surface p-4" open={site.rank <= 1}>
       <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 font-semibold">
         <span>
           {title} <span className="font-normal text-muted">· {site.khan ?? t('unknownArea')}</span>
@@ -109,6 +111,7 @@ function SiteBlock({ site }: { site: ReportSite }) {
 /** The frozen report, as a page. The same view is used for the owner's preview and for a shared link. */
 export default function ReportView({ report }: { report: ReportData }) {
   const t = useTranslations('Report');
+  const display = useDisplay();
   const factors = useTranslations('Factors');
   const cells = report.run.cells;
   const all = report.yourLocation ? [report.yourLocation, ...report.sites] : report.sites;
@@ -141,11 +144,11 @@ export default function ReportView({ report }: { report: ReportData }) {
         {cells && (
           <p className="mt-3 text-ink-soft">
             {t('howFound', {
-              total: cells.total.toLocaleString(),
-              water: cells.water.toLocaleString(),
-              noRoad: cells.noRoad.toLocaleString(),
-              kept: cells.kept.toLocaleString(),
-              scored: cells.scored.toLocaleString(),
+              total: display.number(cells.total),
+              water: display.number(cells.water),
+              noRoad: display.number(cells.noRoad),
+              kept: display.number(cells.kept),
+              scored: display.number(cells.scored),
             })}
           </p>
         )}

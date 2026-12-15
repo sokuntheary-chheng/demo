@@ -1,3 +1,5 @@
+import type { NumberFormat } from '@where2open/contracts';
+import { formatNumber } from './display-format';
 import type { AnalysisResult, FactorKey } from './types';
 
 /** The shape of a next-intl translator, kept loose so these helpers stay pure and easy to test. */
@@ -5,8 +7,7 @@ export type Translate = (key: string, values?: Record<string, string | number>) 
 
 export const PIN_LETTERS = 'ABCDEFGH';
 
-const nf = new Intl.NumberFormat('en-US');
-export const num = (n: number) => nf.format(Math.round(n));
+export const num = (n: number, format: NumberFormat = 'comma_dot') => formatNumber(Math.round(n), format);
 
 const MISSING_CODES = ['no-data', 'no-types-configured', 'thin-coverage', 'no-variation', 'no-reference'];
 
@@ -16,7 +17,12 @@ export function missingText(t: Translate, code: string | undefined): string {
 }
 
 /** Plain-language evidence line for one factor, built only from the stored result. */
-export function evidenceText(t: Translate, result: AnalysisResult, key: FactorKey): string {
+export function evidenceText(
+  t: Translate,
+  result: AnalysisResult,
+  key: FactorKey,
+  numberFormat: NumberFormat = 'comma_dot',
+): string {
   const f = result.factors[key];
   const radius = result.radiusM;
   if (f.status === 'missing') return t('Evidence.leftOut', { reason: missingText(t, f.missingReason?.code) });
@@ -26,10 +32,10 @@ export function evidenceText(t: Translate, result: AnalysisResult, key: FactorKe
     case 'target':
     case 'competition':
     case 'facilities':
-      return t(`Evidence.${key}`, { value: num(raw as number), radius });
+      return t(`Evidence.${key}`, { value: num(raw as number, numberFormat), radius });
     case 'accessibility': {
       const a = raw as { roadM: number | null; roadKm: number | null; bus: number | null };
-      const parts = [a.roadM === null ? t('Evidence.noRoad') : t('Evidence.nearestRoad', { value: num(a.roadM) })];
+      const parts = [a.roadM === null ? t('Evidence.noRoad') : t('Evidence.nearestRoad', { value: num(a.roadM, numberFormat) })];
       if (a.roadKm !== null) parts.push(t('Evidence.roadKm', { value: a.roadKm.toFixed(1), radius }));
       if (a.bus !== null) parts.push(t('Evidence.busStops', { count: a.bus }));
       return `${parts.join(', ')}.`;

@@ -64,7 +64,7 @@ function FaqCard() {
   });
 
   return (
-    <section aria-labelledby={`${baseId}-title`} className="rounded-xl border border-line bg-white p-4">
+    <section aria-labelledby={`${baseId}-title`} className="rounded-xl border border-line bg-surface p-4">
       <h2 id={`${baseId}-title`} className="text-sm font-bold uppercase tracking-wide text-ink-soft">
         {t('Help.faqTitle')}
       </h2>
@@ -75,7 +75,7 @@ function FaqCard() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('Help.searchPlaceholder')}
-          className="w-full rounded-lg border border-line bg-white py-2 pl-3 pr-3"
+          className="w-full rounded-lg border border-line bg-surface py-2 pl-3 pr-3"
         />
       </label>
       <div role="group" aria-label={t('Help.filterLabel')} className="mt-3 flex flex-wrap gap-1.5">
@@ -88,7 +88,7 @@ function FaqCard() {
             className={`rounded-full border px-3 py-1 text-sm font-medium ${
               filter === f
                 ? 'border-brand bg-brand-soft text-brand-dark'
-                : 'border-line bg-white text-ink-soft hover:bg-canvas'
+                : 'border-line bg-surface text-ink-soft hover:bg-canvas'
             }`}
           >
             {t(`Help.categories.${f}`)} ({counts[f]})
@@ -211,7 +211,7 @@ function ContactForm() {
   }
 
   return (
-    <section className="rounded-xl border border-line bg-white p-4">
+    <section className="rounded-xl border border-line bg-surface p-4">
       <h2 className="text-lg font-bold">{t('Help.formTitle')}</h2>
       <p className="text-muted">{t('Help.formIntro')}</p>
       <form onSubmit={submit} className="mt-3 grid gap-3" noValidate>
@@ -220,7 +220,7 @@ function ContactForm() {
           <select
             value={kind}
             onChange={(e) => setKind(e.target.value as SupportKind)}
-            className="rounded-lg border border-line bg-white px-3 py-2"
+            className="rounded-lg border border-line bg-surface px-3 py-2"
           >
             {SUPPORT_KINDS.map((k) => (
               <option key={k} value={k}>
@@ -236,7 +236,7 @@ function ContactForm() {
             <select
               value={runId}
               onChange={(e) => setRunId(e.target.value)}
-              className="rounded-lg border border-line bg-white px-3 py-2"
+              className="rounded-lg border border-line bg-surface px-3 py-2"
             >
               <option value="">{t('Help.relatedNone')}</option>
               {choices.map((r) => (
@@ -285,7 +285,7 @@ function ContactForm() {
             <select
               value={rating}
               onChange={(e) => setRating(e.target.value)}
-              className="rounded-lg border border-line bg-white px-3 py-2"
+              className="rounded-lg border border-line bg-surface px-3 py-2"
             >
               <option value="">{t('Help.noRating')}</option>
               {[5, 4, 3, 2, 1].map((n) => (
@@ -323,7 +323,7 @@ function MyMessages() {
   const query = useQuery({ queryKey: ['support', 'mine'], queryFn: supportApi.mine });
   const tone = { open: 'neutral', in_progress: 'amber', resolved: 'teal', dismissed: 'neutral' } as const;
   return (
-    <section className="rounded-xl border border-line bg-white p-4">
+    <section className="rounded-xl border border-line bg-surface p-4">
       <h2 className="text-sm font-bold uppercase tracking-wide text-ink-soft">{t('Help.mineTitle')}</h2>
       <p className="text-muted">{t('Help.mineIntro')}</p>
       {query.isPending && (

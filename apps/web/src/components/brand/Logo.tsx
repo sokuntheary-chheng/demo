@@ -66,8 +66,8 @@ export function LogoMark({ className = 'h-9 w-auto' }: { className?: string }) {
 export function LogoWordmark({ className = 'text-xl' }: { className?: string }) {
   return (
     <span className={`font-extrabold tracking-tight ${className}`}>
-      <span className="text-[#0A2A52]">Where2</span>
-      <span className="text-[#1670B8]">OPEN</span>
+      <span className="text-[#0A2A52] dark:text-[#e8eefb]">Where2</span>
+      <span className="text-[#1670B8] dark:text-[#5aa9f0]">OPEN</span>
     </span>
   );
 }

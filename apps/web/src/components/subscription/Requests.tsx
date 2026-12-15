@@ -10,7 +10,7 @@ import ConfirmDialog from '../ConfirmDialog';
 import { Badge, ErrorBox, Spinner } from '../ui';
 import { formatDate, formatMoney, PAYMENT_TONE, REQUEST_TONE, type RequestDraft } from './format';
 
-const field = 'rounded-lg border border-line bg-white px-3 py-2';
+const field = 'rounded-lg border border-line bg-surface px-3 py-2';
 
 function RequestForm({ view, draft, onDone }: { view: SubscriptionView; draft: RequestDraft; onDone: () => void }) {
   const t = useTranslations() as Translate;
@@ -150,7 +150,7 @@ function RequestForm({ view, draft, onDone }: { view: SubscriptionView; draft: R
         </span>
         <textarea rows={3} maxLength={1000} value={requirements} onChange={(e) => setRequirements(e.target.value)} className={field} />
       </label>
-      <p className="rounded-lg bg-white p-3 text-sm text-muted">{t('Subscription.form.explain')}</p>
+      <p className="rounded-lg bg-surface p-3 text-sm text-muted">{t('Subscription.form.explain')}</p>
       {view.pendingRequest && <p className="text-sm text-amber">{t('Subscription.form.alreadyOpen')}</p>}
       {problem && <ErrorBox message={problem} />}
       {sent && (
@@ -239,7 +239,7 @@ export default function Requests({ view, draft, onClear }: { view: SubscriptionV
   });
 
   return (
-    <section id="requests" aria-labelledby="sub-requests" className="scroll-mt-24 rounded-xl border border-line bg-white p-5">
+    <section id="requests" aria-labelledby="sub-requests" className="scroll-mt-24 rounded-xl border border-line bg-surface p-5">
       <h2 id="sub-requests" className="text-lg font-bold">
         {t('Subscription.requests.title')}
       </h2>

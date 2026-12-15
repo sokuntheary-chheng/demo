@@ -10,7 +10,7 @@ export default function PublicHeader() {
   const t = useTranslations('Landing.nav');
   const { state } = useAuth();
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-3">
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
       <Link href="/">
         <Logo markClassName="h-9 w-auto" textClassName="text-xl" />
       </Link>

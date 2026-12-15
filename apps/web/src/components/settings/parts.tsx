@@ -28,7 +28,7 @@ export function SettingsSection({ id, title, description, danger, children }: Se
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`scroll-mt-4 rounded-xl border bg-white p-5 ${danger ? 'border-danger/40' : 'border-line'}`}
+      className={`scroll-mt-4 rounded-xl border bg-surface p-5 ${danger ? 'border-danger/40' : 'border-line'}`}
     >
       <h2 id={`${id}-title`} className={`text-lg font-semibold ${danger ? 'text-danger' : ''}`}>
         {title}
@@ -100,7 +100,7 @@ export function SelectField({
       <select
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="rounded-lg border border-line bg-white px-3 py-2"
+        className="rounded-lg border border-line bg-surface px-3 py-2"
         {...select}
       >
         {children}

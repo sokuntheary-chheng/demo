@@ -217,6 +217,8 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
     return () => {
       clearTimeout(viewportTimer.current);
       Object.values(aborts.current).forEach((a) => a?.abort());
+      map.off();
+      map.stop();
       map.remove();
       mapRef.current = null;
       dataLayers.current = {};
@@ -237,7 +239,7 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !fit || fit.points.length === 0) return;
-    map.fitBounds(L.latLngBounds(fit.points), { padding: [70, 70], maxZoom: 14 });
+    map.fitBounds(L.latLngBounds(fit.points), { padding: [70, 70], maxZoom: 14, animate: false });
     // Only a new fit id moves the map; the points are read from the same render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fit?.id]);
