@@ -4,7 +4,7 @@
 
 FROM node:24-slim AS build
 WORKDIR /repo
-RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update -y && apt-get install -y openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN corepack enable
 
 # Dependency layer: only the manifests, so it is cached until a dependency changes.
@@ -25,13 +25,14 @@ RUN pnpm --filter @where2open/scoring build \
   && pnpm --filter @where2open/api deploy --prod --legacy /out \
   && cp -r apps/api/prisma /out/prisma \
   && cp apps/api/prisma.config.ts /out/prisma.config.ts \
-  && node /out/node_modules/.pnpm/@prisma+engines@*/node_modules/@prisma/engines/build/index.js \
-  && chmod -R a+rwX /out/node_modules
+  && mkdir -p /out/.cache \
+  && XDG_CACHE_HOME=/out/.cache DATABASE_URL="postgresql://build:build@localhost:5432/build" /out/node_modules/.bin/prisma migrate status || true
 
 FROM node:24-slim AS run
 ENV NODE_ENV=production
+ENV XDG_CACHE_HOME=/app/.cache
 WORKDIR /app
-RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update -y && apt-get install -y openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY --from=build --chown=node:node /out/ ./
 USER node
 EXPOSE 4000
