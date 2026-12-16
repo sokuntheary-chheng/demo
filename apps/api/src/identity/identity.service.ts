@@ -21,6 +21,8 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Mailer } from './mailer.js';
 import { burnPasswordCheck, hashPassword, verifyPassword } from './password.js';
+import { assertNotDemo } from './demo-lock.js';
+import { DemoPoolService } from './demo-pool.service.js';
 import { hashToken, issueToken } from './tokens.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -60,6 +62,7 @@ function toSessionUser(row: UserRow): SessionUser {
     role: row.role as UserRole,
     emailVerified: row.emailVerifiedAt !== null,
     onboarded: row.onboardedAt !== null,
+    isDemo: row.isDemo,
     language: row.preferences?.language === 'km' ? 'km' : 'en',
     timezone: row.preferences?.timezone ?? DEFAULT_TIMEZONE,
     dateFormat: (DATE_FORMATS as readonly string[]).includes(row.preferences?.dateFormat ?? '')
@@ -85,6 +88,7 @@ export class IdentityService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly mailer: Mailer,
+    private readonly demo: DemoPoolService,
     config: ConfigService,
   ) {
     this.webBase = (config.get<string>('WEB_BASE_URL') ?? 'http://localhost:3000').replace(/\/+$/, '');
@@ -94,6 +98,18 @@ export class IdentityService {
 
   emailDelivery(): 'enabled' | 'disabled' {
     return this.emailDisabled ? 'disabled' : 'enabled';
+  }
+
+  demoEnabled(): boolean {
+    return this.demo.enabled();
+  }
+
+  /** Signs a visitor in to a shared demo account, with a shorter session than a normal sign-in (D-56). */
+  async demoLogin(client: ClientInfo): Promise<{ token: string; ttlMs: number; user: SessionUser }> {
+    if (!this.demo.enabled()) throw new ApiError(404, 'not_found', 'Not found.');
+    const claimed = await this.demo.claim(client);
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: claimed.userId }, include: { preferences: true } });
+    return { token: claimed.token, ttlMs: claimed.ttlMs, user: toSessionUser(user) };
   }
 
   /** In a pilot without a mail sender every flow that depends on an email link is closed, with one clear message. */
@@ -145,7 +161,7 @@ export class IdentityService {
 
   async login(email: string, password: string, client: ClientInfo): Promise<{ token: string; user: SessionUser }> {
     const user = await this.prisma.user.findUnique({ where: { email }, include: { preferences: true } });
-    if (!user?.passwordHash || !user.isActive) {
+    if (!user?.passwordHash || !user.isActive || user.isDemo) {
       await burnPasswordCheck(password);
       throw invalidCredentials();
     }
@@ -268,6 +284,7 @@ export class IdentityService {
   }
 
   async changePassword(auth: AuthContext, currentPassword: string, newPassword: string, ip?: string): Promise<void> {
+    assertNotDemo(auth.user);
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: auth.user.id },
       select: { passwordHash: true },
@@ -291,6 +308,7 @@ export class IdentityService {
 
   /** Answers the same way whether or not the new address is already taken, so it cannot be used to probe for accounts. */
   async requestEmailChange(auth: AuthContext, newEmail: string, password: string): Promise<void> {
+    assertNotDemo(auth.user);
     this.requireEmail();
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: auth.user.id },
@@ -442,7 +460,10 @@ export class IdentityService {
       ...(input.timezone ? { timezone: input.timezone } : {}),
     };
     await this.prisma.$transaction([
-      this.prisma.user.update({ where: { id: auth.user.id }, data: { fullName: input.fullName } }),
+      this.prisma.user.update({
+        where: { id: auth.user.id },
+        data: { fullName: auth.user.isDemo ? undefined : input.fullName },
+      }),
       ...(Object.keys(preferences).length
         ? [
             this.prisma.userPreference.upsert({

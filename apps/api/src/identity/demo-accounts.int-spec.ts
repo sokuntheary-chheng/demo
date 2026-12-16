@@ -38,7 +38,7 @@ describe('pilot without email: demo accounts and the disabled flag', () => {
   });
 
   it('reports that email is disabled and refuses every flow that needs an email link, with one clear message', async () => {
-    expect((await api().get('/features').expect(200)).body).toEqual({ emailDelivery: 'disabled' });
+    expect((await api().get('/features').expect(200)).body).toEqual({ emailDelivery: 'disabled', demo: false });
     const signup = await api().post('/auth/register').send({ fullName: 'New Person', email: email('new'), password: PASSWORD, acceptTerms: true }).expect(503);
     expect(signup.body.error).toMatchObject({ code: 'email_disabled', message: expect.stringMatching(/demo accounts/i) });
     await api().post('/auth/forgot-password').send({ email: email('free') }).expect(503);

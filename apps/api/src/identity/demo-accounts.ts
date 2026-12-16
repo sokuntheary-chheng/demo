@@ -9,6 +9,7 @@ export interface DemoAccountSpec {
   role: UserRole;
   planCode: 'free' | 'business' | 'enterprise';
   planDays?: number;
+  isDemo?: boolean;
 }
 
 export type DemoAccountResult = 'created' | 'password_reset' | 'unchanged';
@@ -27,11 +28,12 @@ export async function ensureDemoAccount(
   options: { resetPassword?: boolean; now?: Date } = {},
 ): Promise<DemoAccountResult> {
   const now = options.now ?? new Date();
-  const existing = await db.user.findUnique({ where: { email: spec.email }, select: { id: true } });
+  const existing = await db.user.findUnique({ where: { email: spec.email }, select: { id: true, isDemo: true } });
   let result: DemoAccountResult = 'unchanged';
   let userId: string;
   if (existing) {
     userId = existing.id;
+    if (spec.isDemo && !existing.isDemo) await db.user.update({ where: { id: userId }, data: { isDemo: true } });
     if (options.resetPassword) {
       await db.user.update({
         where: { id: userId },
@@ -46,6 +48,7 @@ export async function ensureDemoAccount(
         fullName: spec.fullName,
         passwordHash: await hashPassword(spec.password),
         role: spec.role,
+        isDemo: spec.isDemo ?? false,
         emailVerifiedAt: now,
         onboardedAt: now,
       },

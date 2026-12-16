@@ -10,6 +10,7 @@ import { ApiRequestError, authApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { authFieldErrorText } from '../../lib/form-errors';
 import type { Translate } from '../../lib/format';
+import { useDemoEnabled } from '../../lib/queries';
 import { ErrorBox } from '../ui';
 import AuthFrame from './AuthFrame';
 import { AuthLink } from './AuthModalContext';
@@ -23,7 +24,9 @@ export function safeNext(next: string | undefined): string {
 export default function LoginForm({ next }: { next?: string }) {
   const t = useTranslations() as Translate;
   const router = useRouter();
-  const { signIn } = useAuth();
+  const { signIn, signInDemo } = useAuth();
+  const demoEnabled = useDemoEnabled();
+  const [demoBusy, setDemoBusy] = useState(false);
   const target = safeNext(next);
   useRedirectIfSignedIn(target);
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
@@ -42,7 +45,21 @@ export default function LoginForm({ next }: { next?: string }) {
       email_not_verified: t('Auth.errors.notVerified'),
       account_locked: t('Auth.errors.locked'),
       rate_limited: t('Auth.errors.rateLimited'),
+      demo_busy: t('Auth.errors.demoBusy'),
     })[code] ?? t('Auth.errors.generic');
+
+  const onDemo = async () => {
+    setError(null);
+    setDemoBusy(true);
+    try {
+      const user = await signInDemo();
+      router.replace(user.onboarded ? target : '/onboarding');
+    } catch (e) {
+      const code = e instanceof ApiRequestError ? e.code : 'generic';
+      setError({ code, message: messageFor(code) });
+      setDemoBusy(false);
+    }
+  };
 
   const onSubmit = handleSubmit(async ({ email, password }) => {
     setError(null);
@@ -134,6 +151,21 @@ export default function LoginForm({ next }: { next?: string }) {
         )}
         <SubmitButton busy={isSubmitting}>{t('Auth.login.submit')}</SubmitButton>
       </form>
+      {demoEnabled && (
+        <div className="mt-4 grid gap-2 border-t border-line pt-4 text-center">
+          <p className="text-sm text-muted">{t('Auth.login.demoOr')}</p>
+          <button
+            type="button"
+            onClick={onDemo}
+            disabled={demoBusy}
+            aria-busy={demoBusy}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand px-4 py-2 font-semibold text-brand transition-colors hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
+          >
+            {t('Auth.login.demoButton')}
+          </button>
+          <p className="text-xs text-muted">{t('Auth.login.demoNote')}</p>
+        </div>
+      )}
     </AuthFrame>
   );
 }

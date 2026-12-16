@@ -197,7 +197,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
 
-        <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {user.isDemo && (
+            <p role="status" className="border-b border-line bg-brand/10 px-4 py-1.5 text-center text-sm text-ink-soft">
+              {t('demoBanner')}
+            </p>
+          )}
+          <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
+        </div>
         <CompareTray />
       </div>
     </CompareProvider>

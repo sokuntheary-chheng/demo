@@ -95,6 +95,11 @@ export function useCandidatePreview(params: { districtId?: string }) {
   });
 }
 
+export function useDemoEnabled(): boolean {
+  const query = useQuery({ queryKey: ['features'], queryFn: authApi.features, staleTime: 5 * 60_000 });
+  return query.data?.demo === true;
+}
+
 export function useEmailDisabled(): boolean {
   const query = useQuery({ queryKey: ['features'], queryFn: authApi.features, staleTime: 5 * 60_000 });
   return query.data?.emailDelivery === 'disabled';

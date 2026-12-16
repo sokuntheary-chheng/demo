@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useAuth } from '../../lib/auth';
 import DeleteSection from '../settings/DeleteSection';
 import EmailSection from '../settings/EmailSection';
 import NotificationsSection from '../settings/NotificationsSection';
@@ -14,6 +15,8 @@ import SettingsNav from '../settings/SettingsNav';
 
 export default function Settings() {
   const t = useTranslations('Settings');
+  const { state } = useAuth();
+  const demo = state.status === 'signedIn' && state.user.isDemo;
   return (
     <div className="mx-auto max-w-5xl px-6 pb-6">
       <header className="pt-6">
@@ -23,15 +26,20 @@ export default function Settings() {
       <div className="lg:mt-5 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-5">
         <SettingsNav />
         <div className="mt-5 grid min-w-0 gap-5 lg:mt-0">
+          {demo && (
+            <p role="status" className="rounded-lg border border-line bg-surface p-4 text-sm text-ink-soft">
+              {t('demoLocked')}
+            </p>
+          )}
           <ProfileSection />
-          <EmailSection />
-          <PasswordSection />
-          <SecuritySection />
-          <SessionsSection />
+          {!demo && <EmailSection />}
+          {!demo && <PasswordSection />}
+          {!demo && <SecuritySection />}
+          {!demo && <SessionsSection />}
           <NotificationsSection />
           <PreferencesSection />
           <PrivacySection />
-          <DeleteSection />
+          {!demo && <DeleteSection />}
         </div>
       </div>
     </div>

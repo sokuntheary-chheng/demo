@@ -157,7 +157,8 @@ export interface SessionItem {
 }
 
 export const authApi = {
-  features: () => request<{ emailDelivery: 'enabled' | 'disabled' }>('/features'),
+  features: () => request<{ emailDelivery: 'enabled' | 'disabled'; demo: boolean }>('/features'),
+  demoLogin: () => request<{ user: SessionUser }>('/auth/demo', { method: 'POST' }).then((r) => r.user),
   me: () => request<{ user: SessionUser }>('/me').then((r) => r.user),
   register: (body: { fullName: string; email: string; password: string; acceptTerms: true }) =>
     request<{ status: string }>('/auth/register', { method: 'POST', body }),

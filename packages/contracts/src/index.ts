@@ -133,6 +133,7 @@ export interface SessionUser {
   role: UserRole;
   emailVerified: boolean;
   onboarded: boolean;
+  isDemo: boolean;
   language: 'en' | 'km';
   timezone: string;
   dateFormat: DateFormat;

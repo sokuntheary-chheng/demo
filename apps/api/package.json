@@ -22,6 +22,7 @@
     "load:runs": "node scripts/load-runs.mjs",
     "demo:seed": "nest build && node dist/cli/demo.js seed",
     "demo:accounts": "nest build && node dist/cli/demo-accounts.js",
+    "demo:pool": "nest build && node dist/cli/demo-pool.js",
     "demo:reset": "nest build && node dist/cli/demo.js reset",
     "demo:status": "nest build && node dist/cli/demo.js status",
     "test:db": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.int.json"

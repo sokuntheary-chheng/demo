@@ -30,7 +30,16 @@ export class IdentityController {
 
   @Get('features')
   features() {
-    return { emailDelivery: this.identity.emailDelivery() };
+    return { emailDelivery: this.identity.emailDelivery(), demo: this.identity.demoEnabled() };
+  }
+
+  @Post('auth/demo')
+  @RateLimit('auth')
+  @HttpCode(200)
+  async demo(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const { token, ttlMs, user } = await this.identity.demoLogin({ ip: req.ip, userAgent: req.headers['user-agent'] });
+    res.cookie(SESSION_COOKIE, token, { ...this.cookieOptions(), maxAge: ttlMs });
+    return { user };
   }
 
   @Post('auth/register')

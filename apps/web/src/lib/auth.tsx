@@ -10,6 +10,7 @@ type AuthState =
 interface AuthValue {
   state: AuthState;
   signIn: (email: string, password: string) => Promise<SessionUser>;
+  signInDemo: () => Promise<SessionUser>;
   signOut: () => Promise<void>;
   setUser: (user: SessionUser) => void;
 }
@@ -39,6 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return user;
   }, []);
 
+  const signInDemo = useCallback(async () => {
+    const user = await authApi.demoLogin();
+    setState({ status: 'signedIn', user });
+    return user;
+  }, []);
+
   const signOut = useCallback(async () => {
     await authApi.logout().catch(() => undefined);
     setState({ status: 'anonymous', loggedOut: true });
@@ -46,7 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setUser = useCallback((user: SessionUser) => setState({ status: 'signedIn', user }), []);
 
-  const value = useMemo(() => ({ state, signIn, signOut, setUser }), [state, signIn, signOut, setUser]);
+  const value = useMemo(
+    () => ({ state, signIn, signInDemo, signOut, setUser }),
+    [state, signIn, signInDemo, signOut, setUser],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

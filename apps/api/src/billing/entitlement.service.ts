@@ -8,6 +8,9 @@ import { periodOf } from './period.js';
 export const ANALYSIS_KIND = 'analysis_run';
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** A shared demo account never gets more analyses than this, whatever plan it sits on (D-56). Its data is erased between visitors. */
+export const DEMO_RUN_LIMIT = 10;
+
 type Db = PrismaService | Prisma.TransactionClient;
 type PlanRow = Prisma.PlanGetPayload<Record<string, never>>;
 type SubscriptionRow = Prisma.SubscriptionGetPayload<Record<string, never>>;
@@ -19,6 +22,15 @@ export interface Entitlement {
   expiresAt: Date | null;
   inGrace: boolean;
   graceEndsAt: Date | null;
+}
+
+type ActiveRow = Prisma.SubscriptionGetPayload<{ include: { plan: true; user: { select: { isDemo: true } } } }>;
+
+function withDemoCap({ user, ...row }: ActiveRow) {
+  if (!user.isDemo) return row;
+  const quota = row.plan.monthlyAnalysisQuota;
+  const monthlyAnalysisQuota = quota === null ? DEMO_RUN_LIMIT : Math.min(quota, DEMO_RUN_LIMIT);
+  return { ...row, plan: { ...row.plan, monthlyAnalysisQuota } };
 }
 
 export function toPlanSummary(plan: PlanRow): PlanSummary {
@@ -52,7 +64,11 @@ export class EntitlementService {
   constructor(private readonly prisma: PrismaService) {}
 
   async entitlementFor(userId: string, db: Db = this.prisma, now = new Date()): Promise<Entitlement> {
-    const active = await db.subscription.findFirst({ where: { userId, status: 'active' }, include: { plan: true } });
+    const found = await db.subscription.findFirst({
+      where: { userId, status: 'active' },
+      include: { plan: true, user: { select: { isDemo: true } } },
+    });
+    const active = found && withDemoCap(found);
     if (active) {
       const { plan, ...subscription } = active;
       if (!active.expiresAt || active.expiresAt > now) {

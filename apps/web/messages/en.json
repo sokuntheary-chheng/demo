@@ -334,6 +334,7 @@
     "navLabel": "Main navigation",
     "menu": "Menu",
     "checkingSession": "Checking your session…",
+    "demoBanner": "Demo account: shared with other visitors, and your work is erased after 30 minutes without activity. Do not enter personal data.",
     "accountMenu": "Account menu",
     "settings": "Settings",
     "help": "Help",
@@ -377,7 +378,8 @@
       "rateLimited": "Too many requests. Wait a moment and try again.",
       "terms": "You need to accept the terms to continue.",
       "passwordMismatch": "The passwords do not match.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "demoBusy": "All demo accounts are in use right now. Try again in a few minutes."
     },
     "login": {
       "title": "Sign in",
@@ -389,7 +391,10 @@
       "show": "Show",
       "hide": "Hide",
       "noAccount": "New to Where2Open?",
-      "register": "Create an account"
+      "register": "Create an account",
+      "demoOr": "or",
+      "demoButton": "Try a demo account",
+      "demoNote": "Opens a shared demo account. Your work is erased after 30 minutes without activity, and the password and email cannot be changed."
     },
     "register": {
       "title": "Create your account",
@@ -950,6 +955,7 @@
   "Settings": {
     "title": "Settings",
     "description": "Manage your account, security, and application preferences.",
+    "demoLocked": "You are on a shared demo account, so email, password, sessions and account deletion are not available here.",
     "backToTop": "Back to top",
     "keep": "Keep it",
     "rateLimited": "Too many attempts. Wait a minute and try again.",

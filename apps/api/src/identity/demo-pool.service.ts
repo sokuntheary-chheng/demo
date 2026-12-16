@@ -1,0 +1,140 @@
+import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { ApiError } from '../common/api-error.js';
+import { positiveInt } from '../common/env.js';
+import { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { eraseDemoData } from './demo-erase.js';
+import { issueToken } from './tokens.js';
+
+const HOUR_MS = 60 * 60 * 1000;
+const SWEEP_MS = 10 * 60 * 1000;
+
+export interface DemoClaim {
+  token: string;
+  userId: string;
+  ttlMs: number;
+}
+
+/**
+ * The shared demo accounts of the public pilot (D-56). A visitor is signed in by the server to an account nobody has used
+ * for DEMO_IDLE_MINUTES, after that account's data is erased, so every visitor starts clean and storage stays bounded to
+ * the size of the pool. The passwords are random and unknown: nobody signs in to these accounts with a password.
+ */
+@Injectable()
+export class DemoPoolService implements OnApplicationBootstrap, OnModuleDestroy {
+  private readonly logger = new Logger(DemoPoolService.name);
+  private timer: NodeJS.Timeout | undefined;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: ConfigService,
+  ) {}
+
+  enabled(): boolean {
+    return this.config.get<string>('DEMO_MODE') === 'true';
+  }
+
+  private idleMinutes(): number {
+    return positiveInt(this.config.get<string>('DEMO_IDLE_MINUTES'), 30);
+  }
+
+  private sessionTtlMs(): number {
+    return positiveInt(this.config.get<string>('DEMO_SESSION_HOURS'), 4) * HOUR_MS;
+  }
+
+  /** With DEMO_EMAIL_DOMAIN set, only the demo accounts at that domain belong to the pool. */
+  private scope(): Prisma.Sql {
+    const domain = this.config.get<string>('DEMO_EMAIL_DOMAIN')?.trim();
+    return domain ? Prisma.sql`AND u.email LIKE ${`%@${domain}`}` : Prisma.empty;
+  }
+
+  onApplicationBootstrap() {
+    if (!this.enabled() || this.config.get<string>('RUN_WORKER_ENABLED') === 'false') return;
+    this.timer = setInterval(() => void this.sweep().catch((e) => this.logger.warn(`Demo sweep failed: ${String(e)}`)), SWEEP_MS);
+    this.logger.log(`Demo pool on: idle after ${this.idleMinutes()} min`);
+  }
+
+  onModuleDestroy() {
+    if (this.timer) clearInterval(this.timer);
+  }
+
+  /** Takes an idle demo account, erases its data and opens a short session on it. Answers 503 when every account is busy. */
+  async claim(client: { ip?: string; userAgent?: string }): Promise<DemoClaim> {
+    const idle = this.idleMinutes();
+    const ttlMs = this.sessionTtlMs();
+    const scope = this.scope();
+    const claimed = await this.prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<{ id: string }[]>`
+        SELECT u.id::text AS id FROM users u
+         WHERE u.is_demo AND u.is_active AND u.deleted_at IS NULL ${scope}
+           AND NOT EXISTS (
+             SELECT 1 FROM sessions s
+              WHERE s.user_id = u.id AND s.revoked_at IS NULL AND s.expires_at > now()
+                AND s.last_seen_at > now() - make_interval(mins => ${idle}::int))
+         ORDER BY EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = u.id), random()
+         LIMIT 1
+         FOR UPDATE OF u SKIP LOCKED`;
+      const userId = rows[0]?.id;
+      if (!userId) return null;
+      await this.erase(tx, userId);
+      const { token, hash } = issueToken();
+      await tx.session.create({
+        data: {
+          userId,
+          tokenHash: hash,
+          ip: client.ip?.slice(0, 64) ?? null,
+          userAgent: client.userAgent?.slice(0, 300) ?? null,
+          expiresAt: new Date(Date.now() + ttlMs),
+        },
+      });
+      return { token, userId, ttlMs };
+    });
+    if (!claimed) {
+      throw new ApiError(503, 'demo_busy', 'All demo accounts are in use right now. Try again in a few minutes.');
+    }
+    return claimed;
+  }
+
+  /** Erases the data of every idle demo account that holds some, so a left-over session or analysis does not stay stored. */
+  async sweep(): Promise<number> {
+    const idle = this.idleMinutes();
+    const scope = this.scope();
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT u.id::text AS id FROM users u
+       WHERE u.is_demo ${scope}
+         AND NOT EXISTS (
+           SELECT 1 FROM sessions s
+            WHERE s.user_id = u.id AND s.revoked_at IS NULL AND s.expires_at > now()
+              AND s.last_seen_at > now() - make_interval(mins => ${idle}::int))
+         AND (EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = u.id)
+           OR EXISTS (SELECT 1 FROM business_profiles b WHERE b.user_id = u.id)
+           OR EXISTS (SELECT 1 FROM usage_records r WHERE r.user_id = u.id)
+           OR EXISTS (SELECT 1 FROM notifications n WHERE n.user_id = u.id)
+           OR EXISTS (SELECT 1 FROM support_messages m WHERE m.user_id = u.id))`;
+    let erased = 0;
+    for (const { id } of rows) {
+      const done = await this.prisma.$transaction(async (tx) => {
+        const locked = await tx.$queryRaw<{ id: string }[]>`
+          SELECT u.id::text AS id FROM users u
+           WHERE u.id = ${id}::uuid AND u.is_demo ${scope}
+             AND NOT EXISTS (
+               SELECT 1 FROM sessions s
+                WHERE s.user_id = u.id AND s.revoked_at IS NULL AND s.expires_at > now()
+                  AND s.last_seen_at > now() - make_interval(mins => ${idle}::int))
+           FOR UPDATE OF u SKIP LOCKED`;
+        if (locked.length === 0) return false;
+        await this.erase(tx, id);
+        return true;
+      });
+      if (done) erased++;
+    }
+    if (erased > 0) this.logger.log(`Erased the data of ${erased} idle demo account(s)`);
+    return erased;
+  }
+
+  /** Everything the visitor entered or generated. Plans, open data and the account itself stay. */
+  erase(tx: Prisma.TransactionClient, userId: string): Promise<void> {
+    return eraseDemoData(tx, userId);
+  }
+}

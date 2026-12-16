@@ -121,6 +121,7 @@ model User {
   email           String    @unique @db.VarChar(255)
   fullName        String    @map("full_name") @db.VarChar(150)
   isActive        Boolean   @default(true) @map("is_active")
+  isDemo          Boolean   @default(false) @map("is_demo")
   passwordHash    String?   @map("password_hash") @db.VarChar(255)
   role            UserRole  @default(user)
   emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz(6)
