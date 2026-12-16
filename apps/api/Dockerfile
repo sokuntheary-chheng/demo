@@ -25,7 +25,8 @@ RUN pnpm --filter @where2open/scoring build \
   && pnpm --filter @where2open/api deploy --prod --legacy /out \
   && cp -r apps/api/prisma /out/prisma \
   && cp apps/api/prisma.config.ts /out/prisma.config.ts \
-  && DATABASE_URL="postgresql://build:build@localhost:5432/build" /out/node_modules/.bin/prisma -v
+  && node /out/node_modules/.pnpm/@prisma+engines@*/node_modules/@prisma/engines/build/index.js \
+  && chmod -R a+rwX /out/node_modules
 
 FROM node:24-slim AS run
 ENV NODE_ENV=production
