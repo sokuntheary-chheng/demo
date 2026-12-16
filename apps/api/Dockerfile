@@ -24,13 +24,14 @@ RUN pnpm --filter @where2open/scoring build \
   && pnpm --filter @where2open/api build \
   && pnpm --filter @where2open/api deploy --prod --legacy /out \
   && cp -r apps/api/prisma /out/prisma \
-  && cp apps/api/prisma.config.ts /out/prisma.config.ts
+  && cp apps/api/prisma.config.ts /out/prisma.config.ts \
+  && DATABASE_URL="postgresql://build:build@localhost:5432/build" /out/node_modules/.bin/prisma -v
 
 FROM node:24-slim AS run
 ENV NODE_ENV=production
 WORKDIR /app
 RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
-COPY --from=build /out/ ./
+COPY --from=build --chown=node:node /out/ ./
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
