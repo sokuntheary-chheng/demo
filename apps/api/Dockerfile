@@ -18,17 +18,19 @@ COPY packages/scoring packages/scoring
 COPY packages/contracts packages/contracts
 COPY apps/api apps/api
 RUN pnpm --filter @where2open/scoring build \
- && pnpm --filter @where2open/contracts build \
- && DATABASE_URL="postgresql://build:build@localhost:5432/build" pnpm --filter @where2open/api exec prisma generate \
- && pnpm --filter @where2open/api build \
- && pnpm --filter @where2open/api deploy --prod --legacy /out
+  && pnpm --filter @where2open/contracts build \
+  && DATABASE_URL="postgresql://build:build@localhost:5432/build" pnpm --filter @where2open/api exec prisma generate \
+  && pnpm --filter @where2open/api build \
+  && pnpm --filter @where2open/api deploy --prod --legacy /out \
+  && cp -r apps/api/prisma /out/prisma
 
 FROM node:24-slim AS run
 ENV NODE_ENV=production
 WORKDIR /app
+RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
 COPY --from=build /out/ ./
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
   CMD node -e "fetch('http://localhost:'+(process.env.PORT||process.env.API_PORT||4000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "dist/main.js"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/main.js"]
