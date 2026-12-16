@@ -4,6 +4,7 @@
 
 FROM node:24-slim AS build
 WORKDIR /repo
+RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
 RUN corepack enable
 
 # Dependency layer: only the manifests, so it is cached until a dependency changes.
@@ -22,7 +23,8 @@ RUN pnpm --filter @where2open/scoring build \
   && DATABASE_URL="postgresql://build:build@localhost:5432/build" pnpm --filter @where2open/api exec prisma generate \
   && pnpm --filter @where2open/api build \
   && pnpm --filter @where2open/api deploy --prod --legacy /out \
-  && cp -r apps/api/prisma /out/prisma
+  && cp -r apps/api/prisma /out/prisma \
+  && cp apps/api/prisma.config.ts /out/prisma.config.ts
 
 FROM node:24-slim AS run
 ENV NODE_ENV=production
