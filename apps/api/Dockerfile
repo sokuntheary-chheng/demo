@@ -26,7 +26,9 @@ RUN pnpm --filter @where2open/scoring build \
   && cp -r apps/api/prisma /out/prisma \
   && cp apps/api/prisma.config.ts /out/prisma.config.ts \
   && mkdir -p /out/.cache \
-  && XDG_CACHE_HOME=/out/.cache DATABASE_URL="postgresql://build:build@localhost:5432/build" /out/node_modules/.bin/prisma migrate status || true
+  && cd /out \
+  && (XDG_CACHE_HOME=/out/.cache DATABASE_URL="postgresql://build:build@localhost:5432/build" ./node_modules/.bin/prisma migrate status || true) \
+  && ls node_modules/.pnpm/@prisma+engines@*/node_modules/@prisma/engines/schema-engine-*
 
 FROM node:24-slim AS run
 ENV NODE_ENV=production
