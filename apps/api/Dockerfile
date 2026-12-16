@@ -4,7 +4,7 @@
 
 FROM node:24-slim AS build
 WORKDIR /repo
-RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update -y && apt-get install -y openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN corepack enable
 
 # Dependency layer: only the manifests, so it is cached until a dependency changes.
@@ -24,13 +24,18 @@ RUN pnpm --filter @where2open/scoring build \
   && pnpm --filter @where2open/api build \
   && pnpm --filter @where2open/api deploy --prod --legacy /out \
   && cp -r apps/api/prisma /out/prisma \
-  && cp apps/api/prisma.config.ts /out/prisma.config.ts
+  && cp apps/api/prisma.config.ts /out/prisma.config.ts \
+  && mkdir -p /out/.cache \
+  && cd /out \
+  && (XDG_CACHE_HOME=/out/.cache DATABASE_URL="postgresql://build:build@localhost:5432/build" ./node_modules/.bin/prisma migrate status || true) \
+  && ls node_modules/.pnpm/@prisma+engines@*/node_modules/@prisma/engines/schema-engine-*
 
 FROM node:24-slim AS run
 ENV NODE_ENV=production
+ENV XDG_CACHE_HOME=/app/.cache
 WORKDIR /app
-RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
-COPY --from=build /out/ ./
+RUN apt-get update -y && apt-get install -y openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=build --chown=node:node /out/ ./
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
