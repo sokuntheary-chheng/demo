@@ -104,10 +104,16 @@ export class IdentityService {
     return this.demo.enabled();
   }
 
-  /** Signs a visitor in to a shared demo account, with a shorter session than a normal sign-in (D-56). */
-  async demoLogin(client: ClientInfo): Promise<{ token: string; ttlMs: number; user: SessionUser }> {
+  /** The demo accounts nobody is using right now, for the chooser on the sign-in page. */
+  async demoAccounts(): Promise<{ accounts: string[]; total: number }> {
     if (!this.demo.enabled()) throw new ApiError(404, 'not_found', 'Not found.');
-    const claimed = await this.demo.claim(client);
+    return this.demo.available();
+  }
+
+  /** Signs a visitor in to a shared demo account, with a shorter session than a normal sign-in (D-56). */
+  async demoLogin(client: ClientInfo, account?: string): Promise<{ token: string; ttlMs: number; user: SessionUser }> {
+    if (!this.demo.enabled()) throw new ApiError(404, 'not_found', 'Not found.');
+    const claimed = await this.demo.claim(client, account);
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: claimed.userId }, include: { preferences: true } });
     return { token: claimed.token, ttlMs: claimed.ttlMs, user: toSessionUser(user) };
   }

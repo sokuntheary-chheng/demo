@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req, 
 import { ConfigService } from '@nestjs/config';
 import {
   changePasswordSchema,
+  demoLoginSchema,
   emailChangeSchema,
   emailSchema,
   forgotPasswordSchema,
@@ -33,11 +34,17 @@ export class IdentityController {
     return { emailDelivery: this.identity.emailDelivery(), demo: this.identity.demoEnabled() };
   }
 
+  @Get('auth/demo/accounts')
+  demoAccounts() {
+    return this.identity.demoAccounts();
+  }
+
   @Post('auth/demo')
   @RateLimit('auth')
   @HttpCode(200)
-  async demo(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const { token, ttlMs, user } = await this.identity.demoLogin({ ip: req.ip, userAgent: req.headers['user-agent'] });
+  async demo(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const { account } = parseOrThrow(demoLoginSchema, body ?? {});
+    const { token, ttlMs, user } = await this.identity.demoLogin({ ip: req.ip, userAgent: req.headers['user-agent'] }, account);
     res.cookie(SESSION_COOKIE, token, { ...this.cookieOptions(), maxAge: ttlMs });
     return { user };
   }

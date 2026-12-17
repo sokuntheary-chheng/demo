@@ -13,7 +13,7 @@
     "typecheck": "pnpm --filter @where2open/scoring build && pnpm --filter @where2open/contracts build && pnpm -r --if-present typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "postinstall": "pnpm --filter @where2open/api db:generate",
+    "postinstall": "DATABASE_URL=${DATABASE_URL:-postgresql://generate:generate@localhost:5432/generate} pnpm --filter @where2open/api db:generate",
     "test:db": "pnpm --filter @where2open/scoring build && pnpm --filter @where2open/contracts build && pnpm --filter @where2open/api test:db",
     "e2e": "pnpm --filter @where2open/web e2e",
     "e2e:all": "bash scripts/e2e.sh all",

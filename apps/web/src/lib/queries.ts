@@ -100,6 +100,17 @@ export function useDemoEnabled(): boolean {
   return query.data?.demo === true;
 }
 
+/** The demo accounts nobody is using, refreshed while the chooser is open so a freed account appears by itself. */
+export function useDemoAccounts(open: boolean) {
+  return useQuery({
+    queryKey: ['demo-accounts'],
+    queryFn: authApi.demoAccounts,
+    enabled: open,
+    staleTime: 0,
+    refetchInterval: open ? 10_000 : false,
+  });
+}
+
 export function useEmailDisabled(): boolean {
   const query = useQuery({ queryKey: ['features'], queryFn: authApi.features, staleTime: 5 * 60_000 });
   return query.data?.emailDelivery === 'disabled';

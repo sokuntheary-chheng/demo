@@ -64,6 +64,20 @@ export const loginSchema = z.object({
 
 export type LoginRequest = z.infer<typeof loginSchema>;
 
+export const demoLoginSchema = z.object({
+  account: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9][a-z0-9._-]{0,63}$/)
+    .optional(),
+});
+
+export interface DemoAccountsResponse {
+  accounts: string[];
+  total: number;
+}
+
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 
 export const tokenSchema = z.string().trim().min(20).max(200);

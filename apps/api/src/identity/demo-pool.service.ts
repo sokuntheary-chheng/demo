@@ -59,19 +59,37 @@ export class DemoPoolService implements OnApplicationBootstrap, OnModuleDestroy 
     if (this.timer) clearInterval(this.timer);
   }
 
-  /** Takes an idle demo account, erases its data and opens a short session on it. Answers 503 when every account is busy. */
-  async claim(client: { ip?: string; userAgent?: string }): Promise<DemoClaim> {
+  /** True when nobody has used the account for the idle time. A sign-out ends the session, so the account is free at once. */
+  private free(idle: number): Prisma.Sql {
+    return Prisma.sql`NOT EXISTS (
+      SELECT 1 FROM sessions s
+       WHERE s.user_id = u.id AND s.revoked_at IS NULL AND s.expires_at > now()
+         AND s.last_seen_at > now() - make_interval(mins => ${idle}::int))`;
+  }
+
+  /** The accounts a visitor can choose from, by the part of the email before the @. Busy accounts are left out. */
+  async available(): Promise<{ accounts: string[]; total: number }> {
+    const rows = await this.prisma.$queryRaw<{ slot: string; free: boolean }[]>`
+      SELECT split_part(u.email, '@', 1) AS slot, ${this.free(this.idleMinutes())} AS free FROM users u
+       WHERE u.is_demo AND u.is_active AND u.deleted_at IS NULL ${this.scope()}
+       ORDER BY u.email`;
+    return { accounts: rows.filter((r) => r.free).map((r) => r.slot), total: rows.length };
+  }
+
+  /**
+   * Takes an idle demo account, erases its data and opens a short session on it: the named account, or any when none is
+   * named. Answers 409 when the named one is taken or unknown, and 503 when every account is busy.
+   */
+  async claim(client: { ip?: string; userAgent?: string }, account?: string): Promise<DemoClaim> {
     const idle = this.idleMinutes();
     const ttlMs = this.sessionTtlMs();
     const scope = this.scope();
+    const named = account ? Prisma.sql`AND split_part(u.email, '@', 1) = ${account}` : Prisma.empty;
     const claimed = await this.prisma.$transaction(async (tx) => {
       const rows = await tx.$queryRaw<{ id: string }[]>`
         SELECT u.id::text AS id FROM users u
-         WHERE u.is_demo AND u.is_active AND u.deleted_at IS NULL ${scope}
-           AND NOT EXISTS (
-             SELECT 1 FROM sessions s
-              WHERE s.user_id = u.id AND s.revoked_at IS NULL AND s.expires_at > now()
-                AND s.last_seen_at > now() - make_interval(mins => ${idle}::int))
+         WHERE u.is_demo AND u.is_active AND u.deleted_at IS NULL ${scope} ${named}
+           AND ${this.free(idle)}
          ORDER BY EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = u.id), random()
          LIMIT 1
          FOR UPDATE OF u SKIP LOCKED`;
@@ -90,6 +108,9 @@ export class DemoPoolService implements OnApplicationBootstrap, OnModuleDestroy 
       });
       return { token, userId, ttlMs };
     });
+    if (!claimed && account) {
+      throw new ApiError(409, 'demo_taken', 'That demo account was just taken. Choose another one.');
+    }
     if (!claimed) {
       throw new ApiError(503, 'demo_busy', 'All demo accounts are in use right now. Try again in a few minutes.');
     }
@@ -103,10 +124,7 @@ export class DemoPoolService implements OnApplicationBootstrap, OnModuleDestroy 
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT u.id::text AS id FROM users u
        WHERE u.is_demo ${scope}
-         AND NOT EXISTS (
-           SELECT 1 FROM sessions s
-            WHERE s.user_id = u.id AND s.revoked_at IS NULL AND s.expires_at > now()
-              AND s.last_seen_at > now() - make_interval(mins => ${idle}::int))
+         AND ${this.free(idle)}
          AND (EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = u.id)
            OR EXISTS (SELECT 1 FROM business_profiles b WHERE b.user_id = u.id)
            OR EXISTS (SELECT 1 FROM usage_records r WHERE r.user_id = u.id)
@@ -118,10 +136,7 @@ export class DemoPoolService implements OnApplicationBootstrap, OnModuleDestroy 
         const locked = await tx.$queryRaw<{ id: string }[]>`
           SELECT u.id::text AS id FROM users u
            WHERE u.id = ${id}::uuid AND u.is_demo ${scope}
-             AND NOT EXISTS (
-               SELECT 1 FROM sessions s
-                WHERE s.user_id = u.id AND s.revoked_at IS NULL AND s.expires_at > now()
-                  AND s.last_seen_at > now() - make_interval(mins => ${idle}::int))
+             AND ${this.free(idle)}
            FOR UPDATE OF u SKIP LOCKED`;
         if (locked.length === 0) return false;
         await this.erase(tx, id);

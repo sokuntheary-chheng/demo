@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { loginSchema, type LoginRequest } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -14,6 +15,7 @@ import { useDemoEnabled } from '../../lib/queries';
 import { ErrorBox } from '../ui';
 import AuthFrame from './AuthFrame';
 import { AuthLink } from './AuthModalContext';
+import DemoAccountDialog from './DemoAccountDialog';
 import Field, { SubmitButton } from './Field';
 import { useRedirectIfSignedIn } from './useRedirectIfSignedIn';
 
@@ -26,7 +28,10 @@ export default function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
   const { signIn, signInDemo } = useAuth();
   const demoEnabled = useDemoEnabled();
-  const [demoBusy, setDemoBusy] = useState(false);
+  const queryClient = useQueryClient();
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [picking, setPicking] = useState<string | null>(null);
+  const [demoError, setDemoError] = useState<string | null>(null);
   const target = safeNext(next);
   useRedirectIfSignedIn(target);
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
@@ -46,18 +51,26 @@ export default function LoginForm({ next }: { next?: string }) {
       account_locked: t('Auth.errors.locked'),
       rate_limited: t('Auth.errors.rateLimited'),
       demo_busy: t('Auth.errors.demoBusy'),
+      demo_taken: t('Auth.errors.demoTaken'),
     })[code] ?? t('Auth.errors.generic');
 
-  const onDemo = async () => {
-    setError(null);
-    setDemoBusy(true);
+  const openDemo = () => {
+    setDemoError(null);
+    setDemoOpen(true);
+  };
+
+  const onPickDemo = async (account: string) => {
+    setDemoError(null);
+    setPicking(account);
     try {
-      const user = await signInDemo();
+      const user = await signInDemo(account);
+      setDemoOpen(false);
       router.replace(user.onboarded ? target : '/onboarding');
     } catch (e) {
       const code = e instanceof ApiRequestError ? e.code : 'generic';
-      setError({ code, message: messageFor(code) });
-      setDemoBusy(false);
+      setDemoError(messageFor(code));
+      setPicking(null);
+      if (code === 'demo_taken' || code === 'demo_busy') void queryClient.invalidateQueries({ queryKey: ['demo-accounts'] });
     }
   };
 
@@ -156,14 +169,14 @@ export default function LoginForm({ next }: { next?: string }) {
           <p className="text-sm text-muted">{t('Auth.login.demoOr')}</p>
           <button
             type="button"
-            onClick={onDemo}
-            disabled={demoBusy}
-            aria-busy={demoBusy}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand px-4 py-2 font-semibold text-brand transition-colors hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
+            onClick={openDemo}
+            aria-haspopup="dialog"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand px-4 py-2 font-semibold text-brand transition-colors hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             {t('Auth.login.demoButton')}
           </button>
           <p className="text-xs text-muted">{t('Auth.login.demoNote')}</p>
+          <DemoAccountDialog open={demoOpen} onOpenChange={setDemoOpen} onPick={onPickDemo} picking={picking} error={demoError} />
         </div>
       )}
     </AuthFrame>
