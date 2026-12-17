@@ -379,7 +379,8 @@
       "terms": "You need to accept the terms to continue.",
       "passwordMismatch": "The passwords do not match.",
       "generic": "Something went wrong. Please try again.",
-      "demoBusy": "All demo accounts are in use right now. Try again in a few minutes."
+      "demoBusy": "All demo accounts are in use right now. Try again in a few minutes.",
+      "demoTaken": "Someone just took that account. Choose another one."
     },
     "login": {
       "title": "Sign in",
@@ -394,7 +395,16 @@
       "register": "Create an account",
       "demoOr": "or",
       "demoButton": "Try a demo account",
-      "demoNote": "Opens a shared demo account. Your work is erased after 30 minutes without activity, and the password and email cannot be changed."
+      "demoNote": "You choose a shared demo account. Your work is erased after 30 minutes without activity, and the password and email cannot be changed.",
+      "demoTitle": "Choose a demo account",
+      "demoIntro": "Each account is used by one person at a time. It appears here again when the person signs out or stops using it. No password is needed.",
+      "demoFree": "{free} of {total} available",
+      "demoAccount": "Demo {n}",
+      "demoNone": "No demo account is available at the moment. Please try again in a few minutes. This list refreshes by itself.",
+      "demoLoading": "Looking for free accounts…",
+      "demoLoadFailed": "Could not load the demo accounts.",
+      "demoRetry": "Try again",
+      "demoClose": "Close"
     },
     "register": {
       "title": "Create your account",

@@ -32,6 +32,7 @@ interface RouteInfo {
 const PUBLIC_ROUTES = [
   '0 /analyses/:id',
   '0 /areas',
+  '0 /auth/demo/accounts',
   '0 /business-types',
   '0 /comparisons/:id',
   '0 /datasets',
@@ -45,6 +46,7 @@ const PUBLIC_ROUTES = [
   '1 /ai/explain',
   '1 /analyses',
   '1 /auth/confirm-email-change',
+  '1 /auth/demo',
   '1 /auth/forgot-password',
   '1 /auth/login',
   '1 /auth/register',

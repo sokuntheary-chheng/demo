@@ -10,7 +10,7 @@ type AuthState =
 interface AuthValue {
   state: AuthState;
   signIn: (email: string, password: string) => Promise<SessionUser>;
-  signInDemo: () => Promise<SessionUser>;
+  signInDemo: (account?: string) => Promise<SessionUser>;
   signOut: () => Promise<void>;
   setUser: (user: SessionUser) => void;
 }
@@ -40,8 +40,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return user;
   }, []);
 
-  const signInDemo = useCallback(async () => {
-    const user = await authApi.demoLogin();
+  const signInDemo = useCallback(async (account?: string) => {
+    const user = await authApi.demoLogin(account);
     setState({ status: 'signedIn', user });
     return user;
   }, []);

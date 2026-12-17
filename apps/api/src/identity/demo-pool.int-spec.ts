@@ -172,4 +172,32 @@ describe('demo pool: server-side sign-in, locks, limits and erasing', () => {
     const sub = await api().get('/me/subscription').set('Cookie', cookie).expect(200);
     expect(sub.body.usage).toMatchObject({ used: 10, quota: 10, remaining: 0 });
   });
+
+  it('lists only free accounts, hands a named account to one visitor at a time, and frees it on sign-out', async () => {
+    await prisma.session.updateMany({ where: { user: { email: { endsWith: `@${DOMAIN}` } } }, data: { revokedAt: new Date() } });
+    const list = async () => (await api().get('/auth/demo/accounts').expect(200)).body;
+    expect(await list()).toEqual({ accounts: ['demo01', 'demo02'], total: 2 });
+
+    const mine = await api().post('/auth/demo').send({ account: 'demo02' }).expect(200);
+    expect((await api().get('/me').set('Cookie', cookieOf(mine)).expect(200)).body.user.email).toBe(demoEmail(2, DOMAIN));
+    expect(await list()).toEqual({ accounts: ['demo01'], total: 2 });
+
+    expect((await api().post('/auth/demo').send({ account: 'demo02' }).expect(409)).body.error.code).toBe('demo_taken');
+    expect((await api().post('/auth/demo').send({ account: 'nobody' }).expect(409)).body.error.code).toBe('demo_taken');
+    await api().post('/auth/demo').send({ account: 'bad name!' }).expect(422);
+
+    const other = await api().post('/auth/demo').send({ account: 'DEMO01' }).expect(200);
+    expect(await list()).toEqual({ accounts: [], total: 2 });
+    expect((await api().post('/auth/demo').expect(503)).body.error.code).toBe('demo_busy');
+
+    await api().post('/auth/logout').set('Cookie', cookieOf(mine)).expect(204);
+    expect(await list()).toEqual({ accounts: ['demo02'], total: 2 });
+    await api().post('/auth/logout').set('Cookie', cookieOf(other)).expect(204);
+
+    const race = await Promise.all([
+      api().post('/auth/demo').send({ account: 'demo01' }),
+      api().post('/auth/demo').send({ account: 'demo01' }),
+    ]);
+    expect(race.map((r) => r.status).sort()).toEqual([200, 409]);
+  });
 });

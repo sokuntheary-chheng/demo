@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "pnpm --filter @where2open/scoring build && pnpm --filter @where2open/contracts build && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "e2e": "node e2e/workbench.e2e.mjs",
