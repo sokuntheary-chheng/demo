@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { DemoAccountsResponse } from '@where2open/contracts';
 import { ApiError } from '../common/api-error.js';
 import { positiveInt } from '../common/env.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -67,13 +68,13 @@ export class DemoPoolService implements OnApplicationBootstrap, OnModuleDestroy 
          AND s.last_seen_at > now() - make_interval(mins => ${idle}::int))`;
   }
 
-  /** The accounts a visitor can choose from, by the part of the email before the @. Busy accounts are left out. */
-  async available(): Promise<{ accounts: string[]; total: number }> {
-    const rows = await this.prisma.$queryRaw<{ slot: string; free: boolean }[]>`
-      SELECT split_part(u.email, '@', 1) AS slot, ${this.free(this.idleMinutes())} AS free FROM users u
+  /** The accounts a visitor can choose from: the name before the @ and the email. Busy accounts are left out. */
+  async available(): Promise<DemoAccountsResponse> {
+    const rows = await this.prisma.$queryRaw<{ slot: string; email: string; free: boolean }[]>`
+      SELECT split_part(u.email, '@', 1) AS slot, u.email AS email, ${this.free(this.idleMinutes())} AS free FROM users u
        WHERE u.is_demo AND u.is_active AND u.deleted_at IS NULL ${this.scope()}
        ORDER BY u.email`;
-    return { accounts: rows.filter((r) => r.free).map((r) => r.slot), total: rows.length };
+    return { accounts: rows.filter((r) => r.free).map(({ slot, email }) => ({ slot, email })), total: rows.length };
   }
 
   /**

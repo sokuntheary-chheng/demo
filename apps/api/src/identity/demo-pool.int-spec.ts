@@ -175,8 +175,13 @@ describe('demo pool: server-side sign-in, locks, limits and erasing', () => {
 
   it('lists only free accounts, hands a named account to one visitor at a time, and frees it on sign-out', async () => {
     await prisma.session.updateMany({ where: { user: { email: { endsWith: `@${DOMAIN}` } } }, data: { revokedAt: new Date() } });
-    const list = async () => (await api().get('/auth/demo/accounts').expect(200)).body;
+    const raw = async () => (await api().get('/auth/demo/accounts').expect(200)).body as { accounts: { slot: string; email: string }[]; total: number };
+    const list = async () => {
+      const body = await raw();
+      return { accounts: body.accounts.map((a) => a.slot), total: body.total };
+    };
     expect(await list()).toEqual({ accounts: ['demo01', 'demo02'], total: 2 });
+    expect((await raw()).accounts[0]).toEqual({ slot: 'demo01', email: demoEmail(1, DOMAIN) });
 
     const mine = await api().post('/auth/demo').send({ account: 'demo02' }).expect(200);
     expect((await api().get('/me').set('Cookie', cookieOf(mine)).expect(200)).body.user.email).toBe(demoEmail(2, DOMAIN));

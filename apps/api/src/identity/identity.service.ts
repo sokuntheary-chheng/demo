@@ -6,6 +6,7 @@ import {
   NUMBER_FORMATS,
   THEMES,
   type DateFormat,
+  type DemoAccountsResponse,
   type Theme,
   type NumberFormat,
   type OnboardingRequest,
@@ -105,7 +106,7 @@ export class IdentityService {
   }
 
   /** The demo accounts nobody is using right now, for the chooser on the sign-in page. */
-  async demoAccounts(): Promise<{ accounts: string[]; total: number }> {
+  async demoAccounts(): Promise<DemoAccountsResponse> {
     if (!this.demo.enabled()) throw new ApiError(404, 'not_found', 'Not found.');
     return this.demo.available();
   }

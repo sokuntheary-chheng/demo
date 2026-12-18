@@ -73,8 +73,13 @@ export const demoLoginSchema = z.object({
     .optional(),
 });
 
+export interface DemoAccount {
+  slot: string;
+  email: string;
+}
+
 export interface DemoAccountsResponse {
-  accounts: string[];
+  accounts: DemoAccount[];
   total: number;
 }
 
