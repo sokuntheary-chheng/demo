@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req, 
 import { ConfigService } from '@nestjs/config';
 import {
   changePasswordSchema,
+  demoLeaveSchema,
   demoLoginSchema,
   emailChangeSchema,
   emailSchema,
@@ -92,6 +93,20 @@ export class IdentityController {
   async logout(@Auth() auth: AuthContext, @Res({ passthrough: true }) res: Response) {
     await this.identity.logout(auth.sessionId);
     res.clearCookie(SESSION_COOKIE, { ...this.cookieOptions(), maxAge: undefined });
+  }
+
+  @Post('auth/demo/leave')
+  @Authenticated()
+  @HttpCode(204)
+  async demoLeave(@Auth() auth: AuthContext, @Body() body: unknown) {
+    await this.identity.demoLeave(auth, parseOrThrow(demoLeaveSchema, body ?? {}).reason);
+  }
+
+  @Post('auth/demo/stay')
+  @Authenticated()
+  @HttpCode(204)
+  async demoStay(@Auth() auth: AuthContext) {
+    await this.identity.demoStay(auth);
   }
 
   @Post('auth/forgot-password')

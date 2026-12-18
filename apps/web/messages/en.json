@@ -338,7 +338,7 @@
     "navLabel": "Main navigation",
     "menu": "Menu",
     "checkingSession": "Checking your session…",
-    "demoBanner": "Demo account: shared with other visitors, and your work is erased after 30 minutes without activity. Do not enter personal data.",
+    "demoBanner": "Demo account shared with other visitors. Sign out when you finish so the next person can use it; leaving the page also ends your session, and your work is erased. Do not enter personal data.",
     "accountMenu": "Account menu",
     "settings": "Settings",
     "help": "Help",

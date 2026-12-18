@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { DemoAccountsResponse } from '@where2open/contracts';
+import type { DemoAccountsResponse, DemoLeaveReason } from '@where2open/contracts';
 import { ApiError } from '../common/api-error.js';
 import { positiveInt } from '../common/env.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -10,6 +10,7 @@ import { issueToken } from './tokens.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const SWEEP_MS = 10 * 60 * 1000;
+const CLOSING_GRACE_SECONDS = 20;
 
 export interface DemoClaim {
   token: string;
@@ -42,6 +43,10 @@ export class DemoPoolService implements OnApplicationBootstrap, OnModuleDestroy 
 
   private sessionTtlMs(): number {
     return positiveInt(this.config.get<string>('DEMO_SESSION_HOURS'), 4) * HOUR_MS;
+  }
+
+  private awaySeconds(): number {
+    return positiveInt(this.config.get<string>('DEMO_AWAY_MINUTES'), 5) * 60;
   }
 
   /** With DEMO_EMAIL_DOMAIN set, only the demo accounts at that domain belong to the pool. */
@@ -116,6 +121,26 @@ export class DemoPoolService implements OnApplicationBootstrap, OnModuleDestroy 
       throw new ApiError(503, 'demo_busy', 'All demo accounts are in use right now. Try again in a few minutes.');
     }
     return claimed;
+  }
+
+  /**
+   * The visitor's page is closing or hidden: the session now ends after a short grace (20 seconds when the page closes, so a
+   * reload still works; DEMO_AWAY_MINUTES when it is only hidden, such as a switch to another app). The account is free as
+   * soon as the session has ended. The shorter of the old and new end time is kept.
+   */
+  async leave(sessionId: string, reason: DemoLeaveReason): Promise<void> {
+    const seconds = reason === 'closing' ? CLOSING_GRACE_SECONDS : this.awaySeconds();
+    await this.prisma.$executeRaw`
+      UPDATE sessions SET expires_at = LEAST(expires_at, now() + make_interval(secs => ${seconds}::int))
+       WHERE id = ${sessionId}::uuid AND revoked_at IS NULL`;
+  }
+
+  /** The visitor is back (or still here): the session gets its full length again, counted from when it was opened. */
+  async stay(sessionId: string): Promise<void> {
+    const seconds = Math.round(this.sessionTtlMs() / 1000);
+    await this.prisma.$executeRaw`
+      UPDATE sessions SET expires_at = created_at + make_interval(secs => ${seconds}::int)
+       WHERE id = ${sessionId}::uuid AND revoked_at IS NULL AND expires_at > now()`;
   }
 
   /** Erases the data of every idle demo account that holds some, so a left-over session or analysis does not stay stored. */

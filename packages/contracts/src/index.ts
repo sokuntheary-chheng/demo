@@ -73,6 +73,10 @@ export const demoLoginSchema = z.object({
     .optional(),
 });
 
+export const DEMO_LEAVE_REASONS = ['closing', 'hidden'] as const;
+export const demoLeaveSchema = z.object({ reason: z.enum(DEMO_LEAVE_REASONS) });
+export type DemoLeaveReason = (typeof DEMO_LEAVE_REASONS)[number];
+
 export interface DemoAccount {
   slot: string;
   email: string;

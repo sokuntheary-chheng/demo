@@ -7,6 +7,7 @@ import {
   THEMES,
   type DateFormat,
   type DemoAccountsResponse,
+  type DemoLeaveReason,
   type Theme,
   type NumberFormat,
   type OnboardingRequest,
@@ -109,6 +110,15 @@ export class IdentityService {
   async demoAccounts(): Promise<DemoAccountsResponse> {
     if (!this.demo.enabled()) throw new ApiError(404, 'not_found', 'Not found.');
     return this.demo.available();
+  }
+
+  /** Only a shared demo account is affected: an ordinary account keeps its session when the page is closed. */
+  async demoLeave(auth: AuthContext, reason: DemoLeaveReason): Promise<void> {
+    if (auth.user.isDemo) await this.demo.leave(auth.sessionId, reason);
+  }
+
+  async demoStay(auth: AuthContext): Promise<void> {
+    if (auth.user.isDemo) await this.demo.stay(auth.sessionId);
   }
 
   /** Signs a visitor in to a shared demo account, with a shorter session than a normal sign-in (D-56). */
