@@ -5,7 +5,7 @@ import { provisionDemoPool, removeDemoPool } from '../identity/demo-pool-provisi
 /**
  * Creates the shared demo accounts of the public pilot in the database named by DATABASE_URL (D-56). Safe to repeat:
  * existing accounts are left as they are. No password is asked or printed; the accounts are entered by the server.
- *   DATABASE_URL=... node dist/cli/demo-pool.js --yes [--count 10] [--domain demo.where2open.example]
+ *   DATABASE_URL=... node dist/cli/demo-pool.js --yes [--count 15] [--domain demo.where2open.example]
  * With --remove it deletes the pool accounts at that domain and all their data (for test pools and starting over).
  */
 function option(name: string, fallback: string): string {
@@ -19,7 +19,7 @@ async function main() {
     console.error('Set DATABASE_URL to the database that should get the demo pool.');
     process.exit(2);
   }
-  const count = Number(option('count', '10'));
+  const count = Number(option('count', '15'));
   const domain = option('domain', 'demo.where2open.example');
   const parsedUrl = new URL(url);
   console.log(`Target database: ${parsedUrl.hostname}${parsedUrl.pathname} (credentials not shown)`);

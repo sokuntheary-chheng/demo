@@ -2,13 +2,14 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { loginSchema, type LoginRequest } from '@where2open/contracts';
+import { loginSchema, type DemoAccount, type LoginRequest } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useRouter } from '../../i18n/navigation';
 import { ApiRequestError, authApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { DEMO_PASSWORD_MASK, demoNumber } from '../../lib/demo';
 import { authFieldErrorText } from '../../lib/form-errors';
 import type { Translate } from '../../lib/format';
 import { useDemoEnabled } from '../../lib/queries';
@@ -30,8 +31,8 @@ export default function LoginForm({ next }: { next?: string }) {
   const demoEnabled = useDemoEnabled();
   const queryClient = useQueryClient();
   const [demoOpen, setDemoOpen] = useState(false);
-  const [picking, setPicking] = useState<string | null>(null);
-  const [demoError, setDemoError] = useState<string | null>(null);
+  const [demoReady, setDemoReady] = useState(false);
+  const [demoPick, setDemoPick] = useState<DemoAccount | null>(null);
   const target = safeNext(next);
   useRedirectIfSignedIn(target);
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
@@ -41,8 +42,15 @@ export default function LoginForm({ next }: { next?: string }) {
     register,
     handleSubmit,
     getValues,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginRequest>({ resolver: zodResolver(loginSchema) });
+
+  useEffect(() => {
+    if (!demoEnabled) return;
+    const timer = setTimeout(() => setDemoReady(true), 2000);
+    return () => clearTimeout(timer);
+  }, [demoEnabled]);
 
   const messageFor = (code: string) =>
     ({
@@ -54,34 +62,36 @@ export default function LoginForm({ next }: { next?: string }) {
       demo_taken: t('Auth.errors.demoTaken'),
     })[code] ?? t('Auth.errors.generic');
 
-  const openDemo = () => {
-    setDemoError(null);
-    setDemoOpen(true);
+  const demoLabel = (slot: string) => {
+    const n = demoNumber(slot);
+    return n ? t('Auth.login.demoAccount', { n }) : slot;
   };
 
-  const onPickDemo = async (account: string) => {
-    setDemoError(null);
-    setPicking(account);
-    try {
-      const user = await signInDemo(account);
-      setDemoOpen(false);
-      router.replace(user.onboarded ? target : '/onboarding');
-    } catch (e) {
-      const code = e instanceof ApiRequestError ? e.code : 'generic';
-      setDemoError(messageFor(code));
-      setPicking(null);
-      if (code === 'demo_taken' || code === 'demo_busy') void queryClient.invalidateQueries({ queryKey: ['demo-accounts'] });
-    }
+  const clearDemo = () => {
+    setDemoPick(null);
+    setValue('password', '');
+  };
+
+  const onPickDemo = (account: DemoAccount) => {
+    setError(null);
+    setDemoPick(account);
+    setValue('email', account.email, { shouldValidate: true });
+    setValue('password', DEMO_PASSWORD_MASK, { shouldValidate: true });
+    setDemoOpen(false);
   };
 
   const onSubmit = handleSubmit(async ({ email, password }) => {
     setError(null);
     try {
-      const user = await signIn(email, password);
+      const user = demoPick ? await signInDemo(demoPick.slot) : await signIn(email, password);
       router.replace(user.onboarded ? target : '/onboarding');
     } catch (e) {
       const code = e instanceof ApiRequestError ? e.code : 'generic';
       setError({ code, message: messageFor(code) });
+      if (demoPick && (code === 'demo_taken' || code === 'demo_busy')) {
+        clearDemo();
+        void queryClient.invalidateQueries({ queryKey: ['demo-accounts'] });
+      }
     }
   });
 
@@ -111,12 +121,13 @@ export default function LoginForm({ next }: { next?: string }) {
             </svg>
           }
           error={authFieldErrorText(t, errors.email, 'email')}
-          {...register('email')}
+          {...register('email', { onChange: () => demoPick && clearDemo() })}
         />
         <Field
           label={t('Auth.password')}
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
+          readOnly={demoPick !== null}
           error={authFieldErrorText(t, errors.password, 'text')}
           labelAction={
             <Link href="/forgot-password" className="text-sm font-medium text-brand hover:underline">
@@ -140,6 +151,11 @@ export default function LoginForm({ next }: { next?: string }) {
           }
           {...register('password')}
         />
+        {demoPick && (
+          <p role="status" className="rounded-lg bg-brand-soft p-2 text-sm text-ink">
+            {t('Auth.login.demoPicked', { name: demoLabel(demoPick.slot) })}
+          </p>
+        )}
         {error && <ErrorBox message={error.message} />}
         {error?.code === 'email_not_verified' && (
           <div className="flex flex-wrap items-center gap-3">
@@ -165,18 +181,22 @@ export default function LoginForm({ next }: { next?: string }) {
         <SubmitButton busy={isSubmitting}>{t('Auth.login.submit')}</SubmitButton>
       </form>
       {demoEnabled && (
-        <div className="mt-4 grid gap-2 border-t border-line pt-4 text-center">
-          <p className="text-sm text-muted">{t('Auth.login.demoOr')}</p>
-          <button
-            type="button"
-            onClick={openDemo}
-            aria-haspopup="dialog"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand px-4 py-2 font-semibold text-brand transition-colors hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          >
-            {t('Auth.login.demoButton')}
-          </button>
-          <p className="text-xs text-muted">{t('Auth.login.demoNote')}</p>
-          <DemoAccountDialog open={demoOpen} onOpenChange={setDemoOpen} onPick={onPickDemo} picking={picking} error={demoError} />
+        <div className="mt-4 min-h-[9rem] border-t border-line pt-4 text-center">
+          {demoReady && (
+            <div data-state="open" className="w2o-fade grid gap-2">
+              <p className="text-sm text-muted">{t('Auth.login.demoOr')}</p>
+              <button
+                type="button"
+                onClick={() => setDemoOpen(true)}
+                aria-haspopup="dialog"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand px-4 py-2 font-semibold text-brand transition-colors hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                {t('Auth.login.demoButton')}
+              </button>
+              <p className="text-xs text-muted">{t('Auth.login.demoNote')}</p>
+              <DemoAccountDialog open={demoOpen} onOpenChange={setDemoOpen} onPick={onPickDemo} />
+            </div>
+          )}
         </div>
       )}
     </AuthFrame>
