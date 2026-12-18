@@ -9,6 +9,7 @@ import Logo from '../brand/Logo';
 import { NAV_SECTIONS, SECTION_IDS } from '../landing/content';
 import LanguageSwitcher from '../LanguageSwitcher';
 import Icon from '../shell/Icon';
+import ThemeToggle from '../ThemeToggle';
 
 const registerClass = 'rounded-lg bg-brand px-4 py-1.5 font-semibold text-white hover:bg-brand-dark';
 
@@ -73,6 +74,7 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
           )}
           {account}
           <LanguageSwitcher />
+          <ThemeToggle />
         </nav>
       </header>
     );
@@ -112,6 +114,7 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
           <span className="hidden md:inline">
             <LanguageSwitcher />
           </span>
+          <ThemeToggle />
           <button
             type="button"
             aria-expanded={menuOpen}

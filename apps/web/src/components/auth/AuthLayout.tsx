@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '../../i18n/navigation';
 import { LogoMark, LogoWordmark } from '../brand/Logo';
 import LanguageSwitcher from '../LanguageSwitcher';
+import ThemeToggle from '../ThemeToggle';
 import AuthMapBackdrop from './AuthMapBackdrop';
 
 /** Full-screen sign-in layout: brand top-left, language top-right, centered card, soft map behind. */
@@ -25,7 +26,10 @@ export default function AuthLayout({
           <LogoMark className="h-11 w-auto shrink-0" />
           <LogoWordmark className="text-2xl" />
         </Link>
-        <LanguageSwitcher withIcon />
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher withIcon />
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="relative z-10 grid flex-1 place-items-center px-4 py-6">

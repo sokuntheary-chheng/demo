@@ -3,6 +3,7 @@
 import { Link } from '../../i18n/navigation';
 import Logo from '../brand/Logo';
 import LanguageSwitcher from '../LanguageSwitcher';
+import ThemeToggle from '../ThemeToggle';
 import { useInAuthModal } from './AuthModalContext';
 import AuthPanel from './AuthPanel';
 
@@ -32,7 +33,10 @@ export default function AuthCard({
           <Link href="/">
             <Logo markClassName="h-9 w-auto" textClassName="text-xl" />
           </Link>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
         </div>
         <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
           <h1 className="text-xl font-bold">{title}</h1>
