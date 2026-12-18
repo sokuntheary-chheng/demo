@@ -1,6 +1,7 @@
 import type { IconName } from '../shell/Icon';
 
 export const SECTION_IDS = {
+  home: 'top',
   how: 'how-it-works',
   why: 'why',
   platform: 'platform',
@@ -13,7 +14,7 @@ export const SECTION_IDS = {
   contact: 'contact',
 } as const;
 
-export const NAV_SECTIONS = ['how', 'platform', 'data', 'team', 'faq'] as const;
+export const NAV_SECTIONS = ['home', 'platform', 'data', 'team', 'faq'] as const;
 
 export const HOW_STEPS = [
   { key: 's1', icon: 'search' },

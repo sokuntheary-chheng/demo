@@ -4,6 +4,7 @@ import { useLocale } from 'next-intl';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { getPathname, Link } from '../../i18n/navigation';
 import type { Locale } from '../../i18n/routing';
+import { useSignUpOpen } from '../../lib/queries';
 
 export type AuthMode = 'login' | 'register';
 
@@ -85,14 +86,16 @@ export function AuthLink({
   onClick?: () => void;
 }) {
   const modal = useAuthModal();
+  const signUpOpen = useSignUpOpen();
+  const target: AuthMode = mode === 'register' && !signUpOpen ? 'login' : mode;
   const handle = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.();
     if (!modal || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    modal.open(mode);
+    modal.open(target);
   };
   return (
-    <Link href={`/${mode}`} className={className} onClick={handle}>
+    <Link href={`/${target}`} className={className} onClick={handle}>
       {children}
     </Link>
   );

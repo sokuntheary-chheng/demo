@@ -480,13 +480,14 @@
     "nav": {
       "pricing": "Pricing",
       "login": "Sign in",
-      "register": "Get started",
+      "register": "Sign up",
       "dashboard": "Dashboard",
       "label": "Main",
       "sectionsLabel": "Page sections",
       "openMenu": "Open the menu",
       "closeMenu": "Close the menu",
       "sections": {
+        "home": "Home",
         "how": "How it works",
         "platform": "Platform",
         "data": "Data",

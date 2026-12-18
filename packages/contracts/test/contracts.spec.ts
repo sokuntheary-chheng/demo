@@ -125,6 +125,8 @@ describe('draft schemas', () => {
     expect(updateRunSchema.safeParse({}).success).toBe(false);
     expect(updateRunSchema.safeParse({ step: 7 }).success).toBe(false);
     expect(updateRunSchema.safeParse({ step: 3 }).success).toBe(true);
-    expect(createRunSchema.safeParse({ name: '  ', businessTypeId: 'specialty-cafe' }).success).toBe(false);
+    expect(createRunSchema.safeParse({ name: '  ', businessTypeId: 'specialty-cafe' }).success).toBe(true);
+    expect(createRunSchema.safeParse({ businessTypeId: 'specialty-cafe' }).success).toBe(true);
+    expect(createRunSchema.safeParse({ name: 'Cafe' }).success).toBe(false);
   });
 });

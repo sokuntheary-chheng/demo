@@ -12,7 +12,7 @@ import { useAuth } from '../../lib/auth';
 import { DEMO_PASSWORD_MASK, demoNumber } from '../../lib/demo';
 import { authFieldErrorText } from '../../lib/form-errors';
 import type { Translate } from '../../lib/format';
-import { useDemoEnabled } from '../../lib/queries';
+import { useDemoEnabled, useSignUpOpen } from '../../lib/queries';
 import { ErrorBox } from '../ui';
 import AuthFrame from './AuthFrame';
 import { AuthLink } from './AuthModalContext';
@@ -29,6 +29,7 @@ export default function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
   const { signIn, signInDemo } = useAuth();
   const demoEnabled = useDemoEnabled();
+  const signUpOpen = useSignUpOpen();
   const queryClient = useQueryClient();
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoReady, setDemoReady] = useState(false);
@@ -100,12 +101,14 @@ export default function LoginForm({ next }: { next?: string }) {
       title={t('Auth.login.title')}
       subtitle={t('Auth.login.subtitle')}
       footer={
-        <>
-          {t('Auth.login.noAccount')}{' '}
-          <AuthLink mode="register" className="font-semibold text-brand">
-            {t('Auth.login.register')}
-          </AuthLink>
-        </>
+        signUpOpen ? (
+          <>
+            {t('Auth.login.noAccount')}{' '}
+            <AuthLink mode="register" className="font-semibold text-brand">
+              {t('Auth.login.register')}
+            </AuthLink>
+          </>
+        ) : undefined
       }
     >
       <form onSubmit={onSubmit} noValidate className="grid gap-3">

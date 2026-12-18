@@ -111,6 +111,12 @@ export function useDemoAccounts(open: boolean) {
   });
 }
 
+/** Sign-up is offered only once the server says it can send the confirmation email (false while that is still unknown). */
+export function useSignUpOpen(): boolean {
+  const query = useQuery({ queryKey: ['features'], queryFn: authApi.features, staleTime: 5 * 60_000 });
+  return query.data?.emailDelivery === 'enabled';
+}
+
 export function useEmailDisabled(): boolean {
   const query = useQuery({ queryKey: ['features'], queryFn: authApi.features, staleTime: 5 * 60_000 });
   return query.data?.emailDelivery === 'disabled';

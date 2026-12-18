@@ -309,13 +309,14 @@
     "nav": {
       "pricing": "ផែនការ",
       "login": "ចូលគណនី",
-      "register": "ចាប់ផ្តើម",
+      "register": "ចុះឈ្មោះ",
       "dashboard": "ផ្ទាំងគ្រប់គ្រង",
       "label": "មេនុយចម្បង",
       "sectionsLabel": "ផ្នែកនៃទំព័រ",
       "openMenu": "បើកម៉ឺនុយ",
       "closeMenu": "បិទម៉ឺនុយ",
       "sections": {
+        "home": "ទំព័រដើម",
         "how": "របៀបដំណើរការ",
         "platform": "វេទិកា",
         "data": "ទិន្នន័យ",
