@@ -74,11 +74,13 @@ export class RunsService {
 
   async create(
     userId: string,
-    input: { name: string; businessTypeId: string; businessId?: string; kind?: RunKind; inputs?: DraftInputs },
+    input: { name?: string; businessTypeId: string; businessId?: string; description?: string; kind?: RunKind; inputs?: DraftInputs },
   ): Promise<RunView> {
     const category = await this.prisma.businessCategory.findUnique({ where: { slug: input.businessTypeId } });
     if (!category) throw new ApiError(404, 'business_type_not_found', `Unknown business type "${input.businessTypeId}".`);
     if (!category.isActive) throw new ApiError(422, 'business_type_inactive', `"${category.name}" is not available yet.`);
+    const name = input.name?.trim() || `${category.name} analysis`;
+    const description = input.description?.trim() || undefined;
 
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
@@ -98,7 +100,8 @@ export class RunsService {
           data: {
             userId,
             categoryId: category.id,
-            name: input.name,
+            name,
+            ...(description ? { description } : {}),
             ...(input.inputs?.existingLocation ? { locationPreferences: { existing: input.inputs.existingLocation } } : {}),
           },
           select: { id: true },
@@ -109,7 +112,7 @@ export class RunsService {
         data: {
           userId,
           businessProfileId: businessId,
-          name: input.name,
+          name,
           kind: input.kind ?? 'search',
           ...(input.inputs ? { inputs: input.inputs as Prisma.InputJsonValue } : {}),
         },

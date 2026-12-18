@@ -13,7 +13,8 @@ interface BusinessTypeSeed {
   isTuned: boolean;
 }
 
-const ACTIVE_TYPE_IDS = new Set(['specialty_cafe']);
+const PREVIEW_TYPE_IDS = new Set(['restaurant']);
+const ACTIVE_TYPE_IDS = new Set(['specialty_cafe', ...PREVIEW_TYPE_IDS]);
 const DEMO_EMAIL = 'demo@where2open.local';
 
 const FACTORS: Array<{ code: FactorKey; name: string; method: string; required: boolean }> = [
@@ -49,7 +50,7 @@ async function main() {
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          ON CONFLICT (slug) DO UPDATE SET slug = EXCLUDED.slug
          RETURNING id`,
-        [t.name, t.slug, t.parentCategory, t.competitorCategories, t.driverCategories, t.customerSegments, t.isTuned, ACTIVE_TYPE_IDS.has(t.id)],
+        [t.name, t.slug, t.parentCategory, t.competitorCategories, t.driverCategories, t.customerSegments, t.isTuned && !PREVIEW_TYPE_IDS.has(t.id), ACTIVE_TYPE_IDS.has(t.id)],
       );
       const categoryId = category.rows[0].id;
 

@@ -471,9 +471,10 @@ export const draftInputsSchema = z
 export type DraftInputs = z.infer<typeof draftInputsSchema>;
 
 export const createRunSchema = z.object({
-  name: z.string().trim().min(1).max(150),
+  name: z.string().trim().max(150).optional(),
   businessTypeId: z.string().trim().min(1).max(100),
   businessId: z.string().uuid().optional(),
+  description: z.string().trim().max(1000).optional(),
 });
 
 export const updateRunSchema = z

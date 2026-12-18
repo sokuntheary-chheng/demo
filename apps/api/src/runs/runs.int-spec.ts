@@ -66,8 +66,9 @@ describe('analysis runs and drafts', () => {
   });
 
   it('creates a draft with its business and rejects bad input', async () => {
-    await api().post('/analysis-runs').set('Cookie', cookies.a).send({ name: ' ', businessTypeId: 'specialty-cafe' }).expect(422);
     await api().post('/analysis-runs').set('Cookie', cookies.a).send({ name: 'Cafe', businessTypeId: 'no-such-type' }).expect(404);
+    const inactive = await api().post('/analysis-runs').set('Cookie', cookies.a).send({ name: 'Bread', businessTypeId: 'bakery' }).expect(422);
+    expect(inactive.body.error.code).toBe('business_type_inactive');
     const created = await api().post('/analysis-runs').set('Cookie', cookies.a).send({ name: ' Riverside Cafe ', businessTypeId: 'specialty-cafe' }).expect(201);
     expect(created.body).toMatchObject({ name: 'Riverside Cafe', status: 'draft', step: 1, businessTypeId: 'specialty-cafe', inputs: {} });
     const businesses = await api().get('/businesses').set('Cookie', cookies.a).expect(200);
@@ -151,5 +152,20 @@ describe('analysis runs and drafts', () => {
     });
     const blocked = await api().post('/analysis-runs').set('Cookie', cookies.b).send({ name: 'One too many', businessTypeId: 'specialty-cafe' }).expect(403);
     expect(blocked.body.error.code).toBe('draft_limit');
+  });
+
+  it('names a draft after its business type when the name is left empty and keeps the optional description', async () => {
+    const blank = await api().post('/analysis-runs').set('Cookie', cookies.a).send({ name: ' ', businessTypeId: 'specialty-cafe', description: ' A quiet cafe for students ' }).expect(201);
+    expect(blank.body.name).toBe('Specialty Café analysis');
+    const business = await prisma.businessProfile.findUniqueOrThrow({ where: { id: blank.body.businessId } });
+    expect(business).toMatchObject({ name: 'Specialty Café analysis', description: 'A quiet cafe for students' });
+
+    const unnamed = await api().post('/analysis-runs').set('Cookie', cookies.a).send({ businessTypeId: 'restaurant' }).expect(201);
+    expect(unnamed.body).toMatchObject({ name: 'Restaurant analysis', businessTypeId: 'restaurant' });
+    expect((await prisma.businessProfile.findUniqueOrThrow({ where: { id: unnamed.body.businessId } })).description).toBeNull();
+
+    await api().post('/analysis-runs').set('Cookie', cookies.a).send({ businessTypeId: 'specialty-cafe', description: 'x'.repeat(1001) }).expect(422);
+    await api().delete(`/analysis-runs/${blank.body.id}`).set('Cookie', cookies.a).expect(204);
+    await api().delete(`/analysis-runs/${unnamed.body.id}`).set('Cookie', cookies.a).expect(204);
   });
 });

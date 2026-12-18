@@ -295,7 +295,7 @@ export const runsApi = {
     return request<{ items: RunView[] }>(`/analysis-runs${qs ? `?${qs}` : ''}`).then((r) => r.items);
   },
   get: (id: string) => request<RunView>(`/analysis-runs/${id}`),
-  create: (body: { name: string; businessTypeId: string; businessId?: string }) =>
+  create: (body: { name?: string; businessTypeId: string; businessId?: string; description?: string }) =>
     request<RunView>('/analysis-runs', { method: 'POST', body }),
   update: (id: string, body: { name?: string; step?: number; inputs?: DraftInputs }) =>
     request<RunView>(`/analysis-runs/${id}`, { method: 'PATCH', body }),

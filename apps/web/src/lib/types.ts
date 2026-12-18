@@ -4,6 +4,7 @@ export const FACTOR_KEYS: FactorKey[] = ['population', 'target', 'competition', 
 export interface BusinessType {
   id: string;
   name: string;
+  parentCategory: string | null;
   competitorCategories: string[];
   driverCategories: string[];
   customerSegments: string[];

@@ -91,8 +91,11 @@ await step('wizard: creates a draft, validates each step, keeps answers across a
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Dashboard' }).click();
   await page.getByRole('link', { name: 'New analysis' }).first().click();
   await page.waitForURL(/\/analyses\/new$/);
-  await page.getByRole('button', { name: 'Create draft and continue' }).click();
-  await page.getByRole('alert').filter({ hasText: 'Enter a name.' }).waitFor();
+  await page.getByRole('heading', { name: 'What would you like to do?' }).waitFor();
+  if (!(await page.getByRole('button', { name: /Explore locations without a business/ }).isDisabled())) {
+    throw new Error('the Concept card must not be clickable');
+  }
+  await page.getByRole('button', { name: /I am starting a business/ }).click();
   await page.getByLabel('Business name').fill('E2E Cafe');
   await page.getByRole('button', { name: 'Create draft and continue' }).click();
   await page.waitForURL(/\/analyses\/[0-9a-f-]+\/edit\?step=2$/);
@@ -157,6 +160,7 @@ await step('wizard: creates a draft, validates each step, keeps answers across a
 
 await step('run: generates an analysis, shows progress and the top sites, lists it, notifies and uses one unit', async () => {
   await page.goto(`${WEB_URL}/analyses/new`);
+  await page.getByRole('button', { name: /I am starting a business/ }).click();
   await page.getByLabel('Business name').fill('E2E Run');
   await page.getByRole('button', { name: 'Create draft and continue' }).click();
   await page.getByRole('heading', { name: 'Who are your customers?' }).waitFor();

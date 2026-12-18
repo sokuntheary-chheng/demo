@@ -64,6 +64,15 @@ describe('POST /analyses against PostGIS', () => {
     30_000,
   );
 
+  it('scores the restaurant preview type with every factor present but never with high confidence', async () => {
+    const res = await analyse({ lng: sites['sensok-st1003'].lng, lat: sites['sensok-st1003'].lat, radiusM: 1000, businessTypeId: 'restaurant' }).expect(201);
+    created.push(res.body.id);
+    expect(res.body.businessType).toMatchObject({ id: 'restaurant', isTuned: false });
+    for (const key of ['population', 'target', 'competition', 'accessibility', 'facilities']) expect(res.body.factors[key].status).toBe('ok');
+    expect(res.body.confidence).not.toBe('high');
+    expect(res.body.confidenceReason).toBe('custom-generic-model');
+  });
+
   it('stores the analysis and returns the same result by id', async () => {
     const created1 = await analyse({ lng: sites['tk-st315'].lng, lat: sites['tk-st315'].lat, businessTypeId: 'specialty-cafe' }).expect(201);
     created.push(created1.body.id);
@@ -113,7 +122,10 @@ describe('POST /analyses against PostGIS', () => {
     const datasets = await request(app.getHttpServer()).get('/datasets').expect(200);
     expect(datasets.body.items.map((d: { dataset: string }) => d.dataset).sort()).toEqual(['khan_boundaries', 'major_roads', 'osm_water', 'places', 'population_grid_2020']);
     const types = await request(app.getHttpServer()).get('/business-types').expect(200);
-    expect(types.body.items.map((t: { id: string }) => t.id)).toEqual(['specialty-cafe']);
+    expect(types.body.items.map((t: { id: string; isTuned: boolean; parentCategory: string }) => [t.id, t.isTuned, t.parentCategory])).toEqual([
+      ['specialty-cafe', true, 'food'],
+      ['restaurant', false, 'food'],
+    ]);
   });
 
   it('can use the GiST indexes for the three spatial predicates', async () => {

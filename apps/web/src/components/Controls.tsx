@@ -73,9 +73,9 @@ export default function Controls({
           onChange={(e) => onType(e.target.value)}
           className="w-full rounded-lg border border-line bg-surface px-3 py-2"
         >
-          {types.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
+          {types.map((type) => (
+            <option key={type.id} value={type.id}>
+              {type.isTuned ? type.name : t('Wizard.previewSuffix', { name: type.name })}
             </option>
           ))}
         </select>
