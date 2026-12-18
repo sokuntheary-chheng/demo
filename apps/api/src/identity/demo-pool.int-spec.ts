@@ -240,4 +240,14 @@ describe('demo pool: server-side sign-in, locks, limits and erasing', () => {
     await api().get('/me').set('Cookie', cookie).expect(401);
     expect(await freeSlots()).toContain('demo02');
   });
+
+  it('takes the session length in minutes when DEMO_SESSION_MINUTES is set', async () => {
+    process.env.DEMO_SESSION_MINUTES = '30';
+    try {
+      const claim = await api().post('/auth/demo').send({ account: 'demo02' }).expect(200);
+      expect(claim.headers['set-cookie'][0]).toMatch(/Max-Age=1800/);
+    } finally {
+      delete process.env.DEMO_SESSION_MINUTES;
+    }
+  });
 });

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '../../i18n/navigation';
@@ -52,8 +53,12 @@ export default function Dashboard() {
   };
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-6 py-4">
+    <div className="relative min-h-full">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[url('/images/product/map_background.webp')] bg-cover bg-top opacity-60 dark:opacity-[0.07] dark:invert"
+      />
+      <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-6 py-4">
         <div>
           <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-sm text-muted">{t('welcome', { name })}</p>
@@ -75,7 +80,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-6xl space-y-5 p-6">
+      <div className="relative mx-auto max-w-6xl space-y-5 p-6">
         <PlanStrip />
 
         <p aria-hidden className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-muted">
@@ -153,12 +158,25 @@ export default function Dashboard() {
             {runs.isPending && <Spinner label={t('loading')} />}
             {runs.isError && <ErrorBox message={t('loadFailed')} onRetry={() => void runs.refetch()} />}
             {runs.isSuccess && items.length === 0 && !filtered && (
-              <EmptyState title={t('emptyTitle')}>
-                <p>{t('emptyBody')}</p>
-                <Link href="/analyses/new" className="mt-3 inline-block font-semibold text-brand">
+              <div className="grid justify-items-center gap-2 rounded-xl border border-line bg-canvas px-5 py-8 text-center">
+                <Image
+                  src="/images/product/chosen_place.jpeg"
+                  alt=""
+                  width={1107}
+                  height={896}
+                  sizes="260px"
+                  className="h-auto w-[220px] mix-blend-multiply sm:w-[260px] dark:rounded-xl dark:mix-blend-normal"
+                />
+                <p className="mt-2 font-semibold text-ink">{t('emptyTitle')}</p>
+                <p className="max-w-md text-muted">{t('emptyBody')}</p>
+                <Link
+                  href="/analyses/new"
+                  className="mt-2 inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2 font-semibold text-white hover:bg-brand-dark"
+                >
+                  <Icon name="plus" size={16} strokeWidth={2.4} />
                   {t('create')}
                 </Link>
-              </EmptyState>
+              </div>
             )}
             {runs.isSuccess && items.length === 0 && filtered && (
               <EmptyState title={t('noMatchTitle')}>

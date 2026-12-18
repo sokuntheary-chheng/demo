@@ -8,7 +8,8 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { eraseDemoData } from './demo-erase.js';
 import { issueToken } from './tokens.js';
 
-const HOUR_MS = 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
 const SWEEP_MS = 10 * 60 * 1000;
 const CLOSING_GRACE_SECONDS = 20;
 
@@ -41,8 +42,10 @@ export class DemoPoolService implements OnApplicationBootstrap, OnModuleDestroy 
     return positiveInt(this.config.get<string>('DEMO_IDLE_MINUTES'), 30);
   }
 
+  /** DEMO_SESSION_MINUTES, when set, wins over DEMO_SESSION_HOURS. Both take whole numbers. */
   private sessionTtlMs(): number {
-    return positiveInt(this.config.get<string>('DEMO_SESSION_HOURS'), 4) * HOUR_MS;
+    const minutes = positiveInt(this.config.get<string>('DEMO_SESSION_MINUTES'), 0);
+    return minutes > 0 ? minutes * MINUTE_MS : positiveInt(this.config.get<string>('DEMO_SESSION_HOURS'), 1) * HOUR_MS;
   }
 
   private awaySeconds(): number {
