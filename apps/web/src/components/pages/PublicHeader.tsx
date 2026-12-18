@@ -1,14 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { Link } from '../../i18n/navigation';
 import { AuthLink } from '../auth/AuthModalContext';
 import { useAuth } from '../../lib/auth';
+import { useSignUpOpen } from '../../lib/queries';
 import Logo from '../brand/Logo';
 import { NAV_SECTIONS, SECTION_IDS } from '../landing/content';
 import LanguageSwitcher from '../LanguageSwitcher';
 import Icon from '../shell/Icon';
+import ThemeToggle from '../ThemeToggle';
 
 const registerClass = 'rounded-lg bg-brand px-4 py-1.5 font-semibold text-white hover:bg-brand-dark';
 
@@ -16,9 +18,11 @@ function useActiveSection(enabled: boolean): string | null {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     if (!enabled) return;
-    const targets = NAV_SECTIONS.map((k) => document.getElementById(SECTION_IDS[k])).filter(
-      (el): el is HTMLElement => el !== null,
-    );
+    const targets = NAV_SECTIONS.filter((k) => k !== 'home')
+      .map((k) => document.getElementById(SECTION_IDS[k]))
+      .filter((el): el is HTMLElement => el !== null);
+    const onScroll = () => window.scrollY < 120 && setActive(null);
+    window.addEventListener('scroll', onScroll, { passive: true });
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
@@ -27,9 +31,19 @@ function useActiveSection(enabled: boolean): string | null {
       { rootMargin: '-80px 0px -55% 0px', threshold: [0, 0.25, 0.5] },
     );
     targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [enabled]);
   return active;
+}
+
+/** "Home" goes to the very top of the page, not to the start of the content under the fixed header. */
+function toTop(event: MouseEvent<HTMLAnchorElement>) {
+  event.preventDefault();
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
 }
 
 export default function PublicHeader({ sections = false }: { sections?: boolean }) {
@@ -38,6 +52,7 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
   const [menuOpen, setMenuOpen] = useState(false);
   const active = useActiveSection(sections);
   const signedIn = state.status === 'signedIn';
+  const signUpOpen = useSignUpOpen();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -50,9 +65,13 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
     <Link href="/dashboard" className={registerClass}>
       {t('dashboard')}
     </Link>
-  ) : (
+  ) : signUpOpen ? (
     <AuthLink mode="register" className={registerClass}>
       {t('register')}
+    </AuthLink>
+  ) : (
+    <AuthLink mode="login" className={registerClass}>
+      {t('login')}
     </AuthLink>
   );
 
@@ -66,13 +85,14 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
           <Link href="/pricing" className="font-medium text-ink-soft hover:text-brand">
             {t('pricing')}
           </Link>
-          {!signedIn && (
+          {!signedIn && signUpOpen && (
             <AuthLink mode="login" className="font-medium text-ink-soft hover:text-brand">
               {t('login')}
             </AuthLink>
           )}
           {account}
           <LanguageSwitcher />
+          <ThemeToggle />
         </nav>
       </header>
     );
@@ -86,11 +106,12 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
         </Link>
         <nav aria-label={t('sectionsLabel')} className="hidden items-center gap-1 lg:flex">
           {NAV_SECTIONS.map((k) => {
-            const isActive = active === SECTION_IDS[k];
+            const isActive = k === 'home' ? active === null : active === SECTION_IDS[k];
             return (
               <a
                 key={k}
                 href={`#${SECTION_IDS[k]}`}
+                onClick={k === 'home' ? toTop : undefined}
                 aria-current={isActive ? 'location' : undefined}
                 className={`rounded-md px-3 py-2 font-medium hover:bg-brand-soft hover:text-brand ${isActive ? 'bg-brand-soft text-brand-dark dark:text-brand' : 'text-ink-soft'}`}
               >
@@ -103,7 +124,7 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
           <Link href="/pricing" className="hidden font-medium text-ink-soft hover:text-brand md:inline">
             {t('pricing')}
           </Link>
-          {!signedIn && (
+          {!signedIn && signUpOpen && (
             <AuthLink mode="login" className="hidden font-medium text-ink-soft hover:text-brand md:inline">
               {t('login')}
             </AuthLink>
@@ -112,6 +133,7 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
           <span className="hidden md:inline">
             <LanguageSwitcher />
           </span>
+          <ThemeToggle />
           <button
             type="button"
             aria-expanded={menuOpen}
@@ -131,7 +153,10 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
               <li key={k}>
                 <a
                   href={`#${SECTION_IDS[k]}`}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(e) => {
+                    if (k === 'home') toTop(e);
+                    setMenuOpen(false);
+                  }}
                   className="flex min-h-11 items-center font-medium text-ink-soft hover:text-brand"
                 >
                   {t(`sections.${k}`)}
@@ -143,7 +168,7 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
                 {t('pricing')}
               </Link>
             </li>
-            {!signedIn && (
+            {!signedIn && signUpOpen && (
               <li className="md:hidden">
                 <AuthLink mode="login" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center font-medium text-ink-soft hover:text-brand">
                   {t('login')}

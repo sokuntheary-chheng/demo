@@ -8,7 +8,7 @@ import { applyTheme } from '../lib/theme';
 
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 
-/** One click between light and dark. Signed in, the choice is saved to the account; otherwise it stays on this browser. */
+/** One click between light and dark. Signed in, the choice is saved to the account; signed out, or on a shared demo account, it stays on this browser. */
 export default function ThemeToggle({ className = '' }: { className?: string }) {
   const t = useTranslations('Theme');
   const { state, setUser } = useAuth();
@@ -25,7 +25,7 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
   async function toggle() {
     const next = dark ? 'light' : 'dark';
     applyTheme(next);
-    if (state.status !== 'signedIn') return;
+    if (state.status !== 'signedIn' || state.user.isDemo) return;
     try {
       setUser(await authApi.updatePreferences({ theme: next }));
     } catch {

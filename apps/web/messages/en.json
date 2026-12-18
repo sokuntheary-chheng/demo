@@ -18,6 +18,10 @@
     "en": "English",
     "km": "ខ្មែរ (draft)"
   },
+  "Theme": {
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode"
+  },
   "Header": {
     "tagline": "Compare candidate sites in Phnom Penh with open data. Suitability, not a sales forecast.",
     "attribution": "Map data © OpenStreetMap contributors (ODbL) · Population: WorldPop (CC BY 4.0)",
@@ -334,7 +338,7 @@
     "navLabel": "Main navigation",
     "menu": "Menu",
     "checkingSession": "Checking your session…",
-    "demoBanner": "Demo account: shared with other visitors, and your work is erased after 30 minutes without activity. Do not enter personal data.",
+    "demoBanner": "Demo account shared with other visitors. Sign out when you finish so the next person can use it; leaving the page also ends your session, and your work is erased. Do not enter personal data.",
     "accountMenu": "Account menu",
     "settings": "Settings",
     "help": "Help",
@@ -476,13 +480,14 @@
     "nav": {
       "pricing": "Pricing",
       "login": "Sign in",
-      "register": "Get started",
+      "register": "Sign up",
       "dashboard": "Dashboard",
       "label": "Main",
       "sectionsLabel": "Page sections",
       "openMenu": "Open the menu",
       "closeMenu": "Close the menu",
       "sections": {
+        "home": "Home",
         "how": "How it works",
         "platform": "Platform",
         "data": "Data",
@@ -1904,6 +1909,34 @@
     "existingNone": "A new business",
     "create": "Create draft and continue",
     "cancelNew": "Cancel",
+    "back": "Back",
+    "nameOptional": "Business name (optional)",
+    "nameHint": "Left empty, we name the analysis after the business type.",
+    "description": "Describe your business (optional)",
+    "descriptionHint": "Saved with your business as context. It does not change the score.",
+    "previewSuffix": "{name} (preview)",
+    "previewNote": "Preview type: its competitors and customer places come from open place data and have not been calibrated against real openings. Scores show a lower confidence.",
+    "groups": {
+      "food": "Food and drink",
+      "retail": "Retail",
+      "personal_care": "Personal care",
+      "professional": "Professional services",
+      "health": "Health",
+      "hospitality": "Hospitality",
+      "other": "Other"
+    },
+    "objective": {
+      "title": "What would you like to do?",
+      "intro": "Tell us what you are looking for and we will guide you through the analysis.",
+      "haveTitle": "I already have a business or a site",
+      "haveBody": "Score a place you already have or are considering, and see better places nearby.",
+      "startTitle": "I am starting a business",
+      "startBody": "Describe your idea and find the most suitable places in an area.",
+      "exploreTitle": "Explore locations without a business",
+      "exploreBody": "Discover promising areas without a specific business idea.",
+      "concept": "Concept",
+      "exploreNote": "Not available yet. It needs a general location-attractiveness model that is not built."
+    },
     "stepsLabel": "Steps",
     "stepOf": "Step {n} of {total}",
     "steps": {

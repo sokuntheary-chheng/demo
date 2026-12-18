@@ -28,7 +28,7 @@ export class BusinessTypesService {
   async listActive(): Promise<BusinessTypeView[]> {
     const rows = await this.prisma.businessCategory.findMany({
       where: { isActive: true },
-      orderBy: { name: 'asc' },
+      orderBy: [{ isTuned: 'desc' }, { name: 'asc' }],
       select: { slug: true },
     });
     const resolved = await Promise.all(rows.map((r) => this.resolve(r.slug)));

@@ -1,6 +1,7 @@
 import type {
   DateFormat,
   DemoAccountsResponse,
+  DemoLeaveReason,
   NotificationPreferences,
   NumberFormat,
   PendingEmailChange,
@@ -85,7 +86,7 @@ const TIMEOUT_MS = 20_000;
 
 export async function request<T>(
   path: string,
-  init: { method?: string; body?: unknown; signal?: AbortSignal } = {},
+  init: { method?: string; body?: unknown; signal?: AbortSignal; keepalive?: boolean } = {},
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -96,6 +97,7 @@ export async function request<T>(
       headers: init.body === undefined ? undefined : { 'content-type': 'application/json' },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
       signal: controller.signal,
+      keepalive: init.keepalive,
       cache: 'no-store',
       credentials: 'include',
     });
@@ -162,6 +164,9 @@ export const authApi = {
   demoAccounts: () => request<DemoAccountsResponse>('/auth/demo/accounts'),
   demoLogin: (account?: string) =>
     request<{ user: SessionUser }>('/auth/demo', { method: 'POST', body: account ? { account } : undefined }).then((r) => r.user),
+  demoLeave: (reason: DemoLeaveReason) =>
+    request<null>('/auth/demo/leave', { method: 'POST', body: { reason }, keepalive: true }),
+  demoStay: () => request<null>('/auth/demo/stay', { method: 'POST' }),
   me: () => request<{ user: SessionUser }>('/me').then((r) => r.user),
   register: (body: { fullName: string; email: string; password: string; acceptTerms: true }) =>
     request<{ status: string }>('/auth/register', { method: 'POST', body }),
@@ -290,7 +295,7 @@ export const runsApi = {
     return request<{ items: RunView[] }>(`/analysis-runs${qs ? `?${qs}` : ''}`).then((r) => r.items);
   },
   get: (id: string) => request<RunView>(`/analysis-runs/${id}`),
-  create: (body: { name: string; businessTypeId: string; businessId?: string }) =>
+  create: (body: { name?: string; businessTypeId: string; businessId?: string; description?: string }) =>
     request<RunView>('/analysis-runs', { method: 'POST', body }),
   update: (id: string, body: { name?: string; step?: number; inputs?: DraftInputs }) =>
     request<RunView>(`/analysis-runs/${id}`, { method: 'PATCH', body }),

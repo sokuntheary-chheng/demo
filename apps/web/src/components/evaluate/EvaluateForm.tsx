@@ -107,7 +107,7 @@ export default function EvaluateForm() {
           >
             {types.data?.map((b) => (
               <option key={b.id} value={b.id}>
-                {b.name}
+                {b.isTuned ? b.name : t('Wizard.previewSuffix', { name: b.name })}
               </option>
             ))}
           </select>

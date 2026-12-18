@@ -22,7 +22,7 @@ function golden(name: string, text: string) {
     mkdirSync(goldenDir, { recursive: true });
     writeFileSync(file, text + '\n');
   }
-  expect(text + '\n').toBe(readFileSync(file, 'utf8'));
+  expect(text + '\n').toBe(readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
 }
 
 const QUESTIONS: Array<[string, typeof a[]]> = [

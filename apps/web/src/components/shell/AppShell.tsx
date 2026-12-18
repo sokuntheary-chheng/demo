@@ -10,8 +10,10 @@ import LanguageSwitcher from '../LanguageSwitcher';
 import { Spinner } from '../ui';
 import AccountMenu from './AccountMenu';
 import CompareTray, { CompareProvider } from './CompareTray';
+import DemoPresence from './DemoPresence';
 import Icon from './Icon';
 import { NAV_ITEMS } from './nav';
+import SignOutButton from './SignOutButton';
 
 const SIDEBAR_KEY = 'w2o.sidebar.collapsed';
 
@@ -71,20 +73,24 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <CompareProvider>
+      <DemoPresence />
       <div className="flex h-screen flex-col lg:flex-row">
         <header className="flex items-center justify-between border-b border-line bg-surface px-3 py-2 lg:hidden">
           <Link href="/dashboard">
             <Logo markClassName="h-8 w-auto" textClassName="text-lg" />
           </Link>
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="app-sidebar"
-            onClick={() => setOpen((v) => !v)}
-            className="rounded-lg border border-line px-3 py-1.5 font-semibold"
-          >
-            {t('menu')}
-          </button>
+          <div className="flex items-center gap-2">
+            {!user.isDemo && <SignOutButton compact />}
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls="app-sidebar"
+              onClick={() => setOpen((v) => !v)}
+              className="rounded-lg border border-line px-3 py-1.5 font-semibold"
+            >
+              {t('menu')}
+            </button>
+          </div>
         </header>
 
         <aside
@@ -179,6 +185,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </nav>
           <div className="mt-auto grid gap-2 border-t border-line pt-3">
             <AccountMenu collapsed={collapsed} />
+            <SignOutButton collapsed={collapsed} />
             <div className={`flex items-center justify-between px-1 ${collapsed ? 'lg:justify-center' : ''}`}>
               {subscription.data && (
                 <span className="rounded-full border border-line bg-canvas px-2 py-0.5 text-xs font-medium text-ink-soft">
@@ -199,9 +206,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {user.isDemo && (
-            <p role="status" className="border-b border-line bg-brand/10 px-4 py-1.5 text-center text-sm text-ink-soft">
-              {t('demoBanner')}
-            </p>
+            <div role="status" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-b border-line bg-brand/10 px-4 py-1.5 text-sm text-ink-soft">
+              <p>{t('demoBanner')}</p>
+              <SignOutButton compact />
+            </div>
           )}
           <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
         </div>

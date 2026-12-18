@@ -205,4 +205,49 @@ describe('demo pool: server-side sign-in, locks, limits and erasing', () => {
     ]);
     expect(race.map((r) => r.status).sort()).toEqual([200, 409]);
   });
+
+  it('ends a demo session shortly after the page is closed, survives a reload, and frees the account', async () => {
+    const email = demoEmail(2, DOMAIN);
+    const claim = await api().post('/auth/demo').send({ account: 'demo02' }).expect(200);
+    const cookie = cookieOf(claim);
+    const secondsLeft = async () => {
+      const session = await prisma.session.findFirstOrThrow({ where: { revokedAt: null, user: { email } } });
+      return (session.expiresAt.getTime() - Date.now()) / 1000;
+    };
+    const freeSlots = async () => ((await api().get('/auth/demo/accounts').expect(200)).body.accounts as { slot: string }[]).map((a) => a.slot);
+    expect(await secondsLeft()).toBeGreaterThan(14000);
+
+    await api().post('/auth/demo/leave').set('Cookie', cookie).send({ reason: 'later' }).expect(422);
+    await api().post('/auth/demo/leave').send({ reason: 'hidden' }).expect(401);
+
+    await api().post('/auth/demo/leave').set('Cookie', cookie).send({ reason: 'hidden' }).expect(204);
+    expect(await secondsLeft()).toBeLessThanOrEqual(300);
+    expect(await secondsLeft()).toBeGreaterThan(250);
+
+    await api().post('/auth/demo/stay').set('Cookie', cookie).expect(204);
+    expect(await secondsLeft()).toBeGreaterThan(14000);
+
+    await api().post('/auth/demo/leave').set('Cookie', cookie).send({ reason: 'closing' }).expect(204);
+    expect(await secondsLeft()).toBeLessThanOrEqual(20);
+    await api().get('/me').set('Cookie', cookie).expect(200);
+    expect(await freeSlots()).not.toContain('demo02');
+
+    await api().post('/auth/demo/stay').set('Cookie', cookie).expect(204);
+    expect(await secondsLeft()).toBeGreaterThan(14000);
+
+    await api().post('/auth/demo/leave').set('Cookie', cookie).send({ reason: 'closing' }).expect(204);
+    await prisma.session.updateMany({ where: { user: { email } }, data: { expiresAt: new Date(Date.now() - 1000) } });
+    await api().get('/me').set('Cookie', cookie).expect(401);
+    expect(await freeSlots()).toContain('demo02');
+  });
+
+  it('takes the session length in minutes when DEMO_SESSION_MINUTES is set', async () => {
+    process.env.DEMO_SESSION_MINUTES = '30';
+    try {
+      const claim = await api().post('/auth/demo').send({ account: 'demo02' }).expect(200);
+      expect(claim.headers['set-cookie'][0]).toMatch(/Max-Age=1800/);
+    } finally {
+      delete process.env.DEMO_SESSION_MINUTES;
+    }
+  });
 });
