@@ -27,14 +27,23 @@ export interface MapNearby {
 interface Props {
   sites: MapSite[];
   existing: { lng: number; lat: number } | null;
-  /** Where the 500 m and 1 km circles are drawn. */
+  /** Where the circles are drawn. */
   circleAt: { lng: number; lat: number } | null;
   nearby: MapNearby[];
   onPick: (key: string) => void;
   label: string;
   /** Changes when the list of sites changes, so the map zooms to fit them again. */
   fitKey: string;
+  /** The radius the scores were calculated with. Its circle is drawn solid; the others are dashed guides. */
+  scoringRadiusM?: number | null;
+  show500?: boolean;
+  show1k?: boolean;
+  showCompetitors?: boolean;
+  showMagnets?: boolean;
 }
+
+const GUIDE_COLOR = '#64748b';
+const SCORING_COLOR = '#2563eb';
 
 function pinIcon(rank: number | string, active: boolean): L.DivIcon {
   return L.divIcon({
@@ -45,13 +54,28 @@ function pinIcon(rank: number | string, active: boolean): L.DivIcon {
   });
 }
 
-/** Ranked pins, the owner's own location, the 500 m and 1 km circles and the places around the selected site. */
-export default function ResultsMap({ sites, existing, circleAt, nearby, onPick, label, fitKey }: Props) {
+/** Ranked pins, the owner's own location, the distance circles and the places around the selected site. */
+export default function ResultsMap({
+  sites,
+  existing,
+  circleAt,
+  nearby,
+  onPick,
+  label,
+  fitKey,
+  scoringRadiusM = null,
+  show500 = true,
+  show1k = true,
+  showCompetitors = true,
+  showMagnets = true,
+}: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const pins = useRef<L.LayerGroup | null>(null);
   const overlay = useRef<L.LayerGroup | null>(null);
   const latest = useRef(onPick);
+  const fitNow = useRef<() => void>(() => {});
+  const fitted = useRef(false);
   latest.current = onPick;
 
   useEffect(() => {
@@ -64,7 +88,16 @@ export default function ResultsMap({ sites, existing, circleAt, nearby, onPick, 
     pins.current = L.layerGroup().addTo(m);
     overlay.current = L.layerGroup().addTo(m);
     map.current = m;
+    const observer = new ResizeObserver(() => {
+      m.invalidateSize();
+      if (!fitted.current && el.clientWidth > 0 && el.clientHeight > 0) {
+        fitted.current = true;
+        fitNow.current();
+      }
+    });
+    observer.observe(el);
     return () => {
+      observer.disconnect();
       m.stop();
       m.remove();
       map.current = null;
@@ -106,17 +139,24 @@ export default function ResultsMap({ sites, existing, circleAt, nearby, onPick, 
     layer.clearLayers();
     if (circleAt) {
       const at: L.LatLngExpression = [circleAt.lat, circleAt.lng];
-      L.circle(at, {
-        radius: 1000,
-        color: '#2563eb',
-        weight: 2,
-        fill: false,
-        dashArray: '6 6',
-        interactive: false,
-      }).addTo(layer);
-      L.circle(at, { radius: 500, color: '#0d9488', weight: 2, fill: false, interactive: false }).addTo(layer);
+      const radii = new Set<number>();
+      if (show1k) radii.add(1000);
+      if (show500) radii.add(500);
+      if (scoringRadiusM) radii.add(scoringRadiusM);
+      for (const radius of [...radii].sort((a, b) => b - a)) {
+        const scoring = radius === scoringRadiusM;
+        L.circle(at, {
+          radius,
+          color: scoring ? SCORING_COLOR : GUIDE_COLOR,
+          weight: scoring ? 3 : 1.5,
+          dashArray: scoring ? undefined : '6 6',
+          fill: false,
+          interactive: false,
+        }).addTo(layer);
+      }
     }
     for (const p of nearby) {
+      if (p.kind === 'competitor' ? !showCompetitors : !showMagnets) continue;
       const color = p.kind === 'competitor' ? '#b04535' : '#0d9488';
       const dot = L.circleMarker([p.lat, p.lng], {
         radius: 5,
@@ -127,14 +167,23 @@ export default function ResultsMap({ sites, existing, circleAt, nearby, onPick, 
       }).addTo(layer);
       if (p.name) dot.bindTooltip(p.name);
     }
-  }, [circleAt, nearby]);
+  }, [circleAt, nearby, scoringRadiusM, show500, show1k, showCompetitors, showMagnets]);
 
   useEffect(() => {
     const m = map.current;
-    if (!m) return;
-    const points: L.LatLngTuple[] = sites.map((s) => [s.lat, s.lng]);
-    if (existing) points.push([existing.lat, existing.lng]);
-    if (points.length) m.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 15, animate: false });
+    const el = host.current;
+    if (!m || !el) return;
+    fitNow.current = () => {
+      const points: L.LatLngTuple[] = sites.map((s) => [s.lat, s.lng]);
+      if (existing) points.push([existing.lat, existing.lng]);
+      if (points.length) m.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 15, animate: false });
+    };
+    if (el.clientWidth > 0 && el.clientHeight > 0) {
+      fitted.current = true;
+      fitNow.current();
+    } else {
+      fitted.current = false;
+    }
     // refit only when the set of sites changes, not when one is selected
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey]);
