@@ -3,7 +3,7 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import type { RunView } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useRouter } from '../../i18n/navigation';
 import { ApiRequestError } from '../../lib/api';
 import { useArchiveRun, useDeleteRun, useRerunRun, useRestoreRun } from '../../lib/queries';
@@ -11,7 +11,7 @@ import { useRunFavorite } from '../../lib/use-run-favorite';
 import Icon from '../shell/Icon';
 import DeleteDraftDialog from '../wizard/DeleteDraftDialog';
 
-const MENU_ITEM =
+export const MENU_ITEM =
   'cursor-pointer rounded-md px-3 py-1.5 outline-none data-[highlighted]:bg-brand-soft data-[disabled]:opacity-60';
 
 export type RunActionError = 'quota' | 'failed';
@@ -22,10 +22,12 @@ interface Props {
   onError: (error: RunActionError | null) => void;
   onArchived?: () => void;
   onDeleted?: () => void;
+  /** Extra menu items for one page, shown above the common ones. */
+  extra?: ReactNode;
 }
 
 /** The "more actions" menu for one analysis, shared by the dashboard rows and the analysis page. */
-export default function RunActionsMenu({ run, vertical, onError, onArchived, onDeleted }: Props) {
+export default function RunActionsMenu({ run, vertical, onError, onArchived, onDeleted, extra }: Props) {
   const t = useTranslations('Dashboard');
   const router = useRouter();
   const remove = useDeleteRun();
@@ -82,6 +84,12 @@ export default function RunActionsMenu({ run, vertical, onError, onArchived, onD
             sideOffset={6}
             className="z-[2000] min-w-48 rounded-lg border border-line bg-surface p-1 shadow-lg"
           >
+            {extra && (
+              <>
+                {extra}
+                <DropdownMenu.Separator className="my-1 h-px bg-line" />
+              </>
+            )}
             {run.status === 'done' && (
               <DropdownMenu.Item
                 disabled={favorite.toggle.isPending}

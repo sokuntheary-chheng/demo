@@ -16,15 +16,19 @@ interface Props {
   /** Names shown to the user for each chosen site, in the same order as analysisIds. */
   names: string[];
   runId: string;
+  /** Shows a header that opens and closes the panel. */
+  collapsible?: boolean;
+  defaultOpen?: boolean;
 }
 
 /**
  * The advisor answers only from the numbers stored for these sites and for the run. It shows which fields it used and
  * says so when the data cannot answer. It never sees a price, rent or sales figure, because none is stored.
  */
-export default function AdvisorPanel({ analysisIds, names, runId }: Props) {
+export default function AdvisorPanel({ analysisIds, names, runId, collapsible = false, defaultOpen = true }: Props) {
   const t = useTranslations('Advisor');
   const ask = useAskAdvisor();
+  const [open, setOpen] = useState(defaultOpen);
   const [question, setQuestion] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [answer, setAnswer] = useState<{ data: ExplainResult; question: string } | null>(null);
@@ -52,12 +56,11 @@ export default function AdvisorPanel({ analysisIds, names, runId }: Props) {
 
   if (analysisIds.length === 0) return null;
 
-  return (
-    <Section title={t('title')} aside={<Badge tone="teal">{t('badge')}</Badge>}>
-      <p className="text-ink-soft">{t('intro')}</p>
-      <p className="mt-1 text-sm text-muted">
-        {t('scope', { names: names.map((n, i) => (names.length > 1 ? `${'ABC'[i]} = ${n}` : n)).join(', ') })}
-      </p>
+  const scope = t('scope', { names: names.map((n, i) => (names.length > 1 ? `${'ABC'[i]} = ${n}` : n)).join(', ') });
+
+  const content = (
+    <>
+      <p className={collapsible ? 'text-xs text-muted' : 'text-ink-soft'}>{t('intro')}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -66,6 +69,11 @@ export default function AdvisorPanel({ analysisIds, names, runId }: Props) {
         noValidate
         className="mt-3"
       >
+        <p className="mb-2">
+          <span className="inline-block max-w-full truncate rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-dark">
+            {scope}
+          </span>
+        </p>
         <label htmlFor="advisor-question" className="mb-1 block text-xs font-semibold text-ink-soft">
           {t('yourQuestion')}
         </label>
@@ -87,11 +95,15 @@ export default function AdvisorPanel({ analysisIds, names, runId }: Props) {
           {t('submit')}
         </button>
       </form>
-      <ul className="mt-3 flex flex-wrap gap-2" aria-label={t('suggestionsLabel')}>
+      <ul
+        className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+        aria-label={t('suggestionsLabel')}
+      >
         {SUGGESTIONS.map((s) => {
           const text = t(`suggestions.${s}`);
           return (
-            <li key={s}>
+            <li key={s} className="shrink-0">
+
               <button
                 type="button"
                 onClick={() => {
@@ -155,6 +167,55 @@ export default function AdvisorPanel({ analysisIds, names, runId }: Props) {
           </p>
         </div>
       )}
-    </Section>
+    </>
+  );
+
+  if (!collapsible) {
+    return (
+      <Section title={t('title')} aside={<Badge tone="teal">{t('badge')}</Badge>}>
+        {content}
+      </Section>
+    );
+  }
+
+  return (
+    <section aria-labelledby="advisor-title" className="rounded-xl border border-line bg-surface">
+      <div className="flex items-center gap-2 p-3">
+        <div className="min-w-0 flex-1">
+          <h2 id="advisor-title" className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls="advisor-body"
+              onClick={() => setOpen((v) => !v)}
+              className="flex items-center gap-2 text-left uppercase"
+            >
+              {t('title')}
+              <svg
+                aria-hidden
+                viewBox="0 0 20 20"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={open ? 'rotate-180' : ''}
+              >
+                <path d="m5 8 5 5 5-5" />
+              </svg>
+            </button>
+          </h2>
+          {!open && <p className="mt-0.5 truncate text-xs text-muted">{scope}</p>}
+        </div>
+        <Badge tone="teal">{t('badge')}</Badge>
+      </div>
+      {open && (
+        <div id="advisor-body" className="border-t border-line p-4">
+          {content}
+        </div>
+      )}
+    </section>
   );
 }

@@ -1,19 +1,20 @@
 'use client';
 
 import { MIN_SITE_SPACING_M, TOP_SITES, type RunResultsView, type RunSite, type RunView } from '@where2open/contracts';
+import { combineExact, radiusLabel, type Weights } from '@where2open/scoring';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useRouter } from '../../i18n/navigation';
 import { factorLists } from '../../lib/clientFactors';
-import { rankCells, samePlace, sameWeights } from '../../lib/rerank';
+import { FACTOR_ORDER, cellFactors, rankCells, samePlace, sameWeights } from '../../lib/rerank';
 import { useAnalysis, useOpenDetails, useRunCells } from '../../lib/queries';
 import DataPanel from '../DataPanel';
 import { useCompare } from '../shell/CompareTray';
 import AdvisorPanel from './AdvisorPanel';
 import { Badge, ErrorBox, Spinner } from '../ui';
 import type { MapNearby, MapSite } from './ResultsMap';
-import WeightSliders from './WeightSliders';
+import WeightSliders, { type WeightStats } from './WeightSliders';
 
 const ResultsMap = dynamic(() => import('./ResultsMap'), {
   ssr: false,
@@ -28,8 +29,83 @@ interface Item {
   score: number | null;
   stored: RunSite | null;
   cellIndex: number | null;
+  factors: Record<string, number | null>;
   strengths: string[];
   weaknesses: string[];
+}
+
+type Confidence = 'high' | 'medium' | 'low';
+
+const CONFIDENCE_TONE: Record<Confidence, 'teal' | 'amber' | 'danger'> = {
+  high: 'teal',
+  medium: 'amber',
+  low: 'danger',
+};
+
+function onDesktop(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches;
+}
+
+function FactorBars({ factors }: { factors: Record<string, number | null> }) {
+  const t = useTranslations('Results');
+  const full = useTranslations('Factors');
+  const short = useTranslations('FactorsShort');
+  const text = (k: string) => {
+    const v = factors[k];
+    return typeof v === 'number'
+      ? t('factorBar', { factor: full(k), value: Math.round(v) })
+      : t('factorMissing', { factor: full(k) });
+  };
+  return (
+    <span
+      role="img"
+      aria-label={t('barsLabel', { list: FACTOR_ORDER.map(text).join(', ') })}
+      className="mt-2 grid grid-cols-5 gap-1.5"
+    >
+      {FACTOR_ORDER.map((k) => {
+        const v = factors[k];
+        const known = typeof v === 'number';
+        const tone = !known ? '' : v >= 65 ? 'bg-teal' : v < 45 ? 'bg-danger' : 'bg-brand';
+        return (
+          <span key={k} title={text(k)} className="grid gap-0.5">
+            <span
+              className={`h-1.5 overflow-hidden rounded-full ${known ? 'bg-canvas' : 'border border-dashed border-line'}`}
+            >
+              {known && <span className={`block h-full rounded-full ${tone}`} style={{ width: `${v}%` }} />}
+            </span>
+            <span aria-hidden className="truncate text-[10px] leading-none text-muted">
+              {short(k)}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+function LayerToggle({
+  checked,
+  onChange,
+  swatch,
+  children,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  swatch: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs hover:bg-brand-soft has-[:checked]:border-brand/50 has-[:checked]:bg-brand-soft">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-3.5 w-3.5 accent-brand"
+      />
+      {swatch}
+      {children}
+    </label>
+  );
 }
 
 export default function ResultsExplorer({ run, results }: { run: RunView; results: RunResultsView }) {
@@ -43,11 +119,18 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
   const [weights, setWeights] = useState<Record<string, number> | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [openFailed, setOpenFailed] = useState(false);
+  const [view, setView] = useState<'list' | 'map'>('list');
+  const [show500, setShow500] = useState(true);
+  const [show1k, setShow1k] = useState(true);
+  const [showCompetitors, setShowCompetitors] = useState(true);
+  const [showMagnets, setShowMagnets] = useState(true);
+  const [advisorOpen] = useState(onDesktop);
 
   const original = cells.data?.weights;
   const current = weights ?? original ?? null;
   const preview = Boolean(original && current && !sameWeights(current, original));
   const existingScore = results.existing?.score ?? null;
+  const scoringRadiusM = cells.data?.radiusM ?? run.summary.radiusM ?? null;
 
   const items: Item[] = useMemo(() => {
     if (!preview || !cells.data || !current) {
@@ -59,6 +142,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
         score: s.score,
         stored: s,
         cellIndex: null,
+        factors: s.factors,
         strengths: s.strengths,
         weaknesses: s.weaknesses,
       }));
@@ -74,11 +158,32 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
         score: Math.round(c.score),
         stored,
         cellIndex: c.index,
+        factors: c.factors,
         strengths: lists.strengths,
         weaknesses: lists.weaknesses,
       };
     });
   }, [preview, cells.data, current, results.sites]);
+
+  const stats: (WeightStats & { count: number }) | null = useMemo(() => {
+    if (!cells.data || !current) return null;
+    const w = current as unknown as Weights;
+    const scores: number[] = [];
+    for (const row of cells.data.cells) {
+      const s = combineExact(cellFactors(row), w);
+      if (s !== null && Number.isFinite(s)) scores.push(s);
+    }
+    if (scores.length === 0) return null;
+    scores.sort((a, b) => a - b);
+    const mid = scores.length >> 1;
+    const median = scores.length % 2 ? scores[mid]! : (scores[mid - 1]! + scores[mid]!) / 2;
+    return {
+      scored: run.summary.cells?.scored ?? scores.length,
+      best: scores[scores.length - 1]!,
+      median,
+      count: scores.length,
+    };
+  }, [cells.data, current, run.summary.cells?.scored]);
 
   const active = items.find((i) => i.key === selected) ?? items[0] ?? null;
   useEffect(() => {
@@ -126,93 +231,199 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
     }
   }
 
+  function pickFromMap(key: string) {
+    setSelected(key);
+    window.requestAnimationFrame(() => document.getElementById(`site-${key}`)?.scrollIntoView({ block: 'nearest' }));
+  }
+
+  const radiusText = scoringRadiusM ? radiusLabel(scoringRadiusM) : null;
+  const scoringTag = (
+    <span className="rounded bg-brand px-1 text-[10px] font-bold uppercase leading-4 text-white">
+      {t('scoringRadius')}
+    </span>
+  );
+  const circleSwatch = (scoring: boolean) => (
+    <span
+      aria-hidden
+      className={`inline-block h-0 w-5 border-t-2 ${scoring ? 'border-brand' : 'border-dashed border-muted'}`}
+    />
+  );
+
+  function moveChip(item: Item) {
+    if (!preview) return null;
+    if (!item.stored) {
+      return (
+        <span
+          title={t('movedNewLabel')}
+          className="rounded bg-brand-soft px-1.5 text-[11px] font-bold leading-5 text-brand-dark"
+        >
+          {t('movedNew')}
+          <span className="sr-only"> {t('movedNewLabel')}</span>
+        </span>
+      );
+    }
+    const up = item.stored.rank - item.rank;
+    if (up === 0) return null;
+    const label = up > 0 ? t('movedUp', { n: up, from: item.stored.rank }) : t('movedDown', { n: -up, from: item.stored.rank });
+    return (
+      <span title={label} className={`text-[11px] font-bold tabular-nums ${up > 0 ? 'text-teal' : 'text-amber'}`}>
+        <span aria-hidden>
+          {up > 0 ? '▲' : '▼'}
+          {Math.abs(up)}
+        </span>
+        <span className="sr-only">{label}</span>
+      </span>
+    );
+  }
+
+  function sideNote(item: Item) {
+    if (existingScore !== null && item.score !== null) {
+      const delta = item.score - existingScore;
+      return (
+        <span className={`text-[11px] tabular-nums ${delta > 0 ? 'font-semibold text-teal' : 'text-muted'}`}>
+          {t('vsYours', { delta: `${delta > 0 ? '+' : ''}${delta}` })}
+        </span>
+      );
+    }
+    if (preview && item.stored && item.score !== null && item.stored.score !== null) {
+      const delta = item.score - item.stored.score;
+      if (delta === 0) return null;
+      return (
+        <span className="text-[11px] tabular-nums text-muted">
+          {t('pointsChange', { delta: `${delta > 0 ? '+' : ''}${delta}` })}
+        </span>
+      );
+    }
+    return null;
+  }
+
+  const resetWeights = () => original && setWeights({ ...original });
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{results.existing ? t('alternatives') : t('title')}</h2>
-        <DataPanel />
-      </div>
+    <div className="space-y-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 xl:grid-cols-[16rem_minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
+        {preview && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber/40 bg-amber-soft px-3 py-2 text-sm lg:col-span-2 xl:col-span-3"
+          >
+            <p className="min-w-0">
+              <strong className="text-amber">{t('previewBar')}</strong>{' '}
+              <span className="text-ink-soft">{t('previewBanner')}</span>
+            </p>
+            <button
+              type="button"
+              onClick={resetWeights}
+              className="shrink-0 rounded-md border border-amber/50 bg-surface px-2.5 py-1 font-semibold hover:bg-brand-soft"
+            >
+              {t('previewReset')}
+            </button>
+          </div>
+        )}
 
-      {cells.isPending && <Spinner label={t('loadingCells')} />}
-      {cells.isError && <ErrorBox message={t('cellsFailed')} onRetry={() => void cells.refetch()} />}
-      {cells.data && current && original && (
-        <WeightSliders weights={current} original={original} changed={preview} onChange={setWeights} />
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <div>
-          {preview && (
-            <p className="mb-2 rounded-lg border border-amber/40 bg-amber-soft p-2 text-sm">{t('previewBanner')}</p>
+        <div className="lg:col-span-2 xl:col-span-1 xl:sticky xl:top-4 xl:self-start">
+          {cells.isPending && <Spinner label={t('loadingCells')} />}
+          {cells.isError && <ErrorBox message={t('cellsFailed')} onRetry={() => void cells.refetch()} />}
+          {cells.data && current && original && (
+            <WeightSliders
+              weights={current}
+              original={original}
+              changed={preview}
+              onChange={setWeights}
+              stats={stats}
+              statsCount={stats?.count ?? 0}
+            />
           )}
+        </div>
+
+        <div
+          role="group"
+          aria-label={t('viewSwitch')}
+          className="grid grid-cols-2 gap-1 rounded-lg bg-canvas p-1 lg:hidden"
+        >
+          {(['list', 'map'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+              className={`rounded-md px-3 py-2 text-sm font-semibold ${
+                view === v ? 'bg-surface text-brand shadow-sm' : 'text-ink-soft hover:bg-surface/60'
+              }`}
+            >
+              {t(v === 'list' ? 'viewList' : 'viewMap')}
+            </button>
+          ))}
+        </div>
+
+        <section aria-labelledby="top-sites-title" className={view === 'map' ? 'hidden lg:block' : ''}>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="top-sites-title" className="text-base font-semibold">
+              {results.existing ? t('alternatives') : t('topSites', { count: items.length })}
+            </h2>
+            <DataPanel />
+          </div>
           {openFailed && <ErrorBox message={t('openFailed')} />}
           <ol aria-label={t('listLabel')} className="grid gap-2">
             {items.map((item) => {
               const isActive = item.key === active?.key;
-              const delta = existingScore !== null && item.score !== null ? item.score - existingScore : null;
               return (
                 <li
                   key={item.key}
-                  className={`rounded-xl border bg-surface p-3 ${isActive ? 'border-brand shadow-sm' : 'border-line'}`}
+                  id={`site-${item.key}`}
+                  className={`scroll-mt-4 rounded-xl border bg-surface transition-colors ${
+                    isActive ? 'border-brand shadow-sm ring-1 ring-brand/30' : 'border-line hover:border-brand/40'
+                  }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setSelected(item.key)}
-                      aria-pressed={isActive}
-                      className="min-w-0 flex-1 text-left"
-                    >
-                      <span className="flex items-center gap-2">
-                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand font-bold text-white">
-                          {item.rank}
+                  <button
+                    type="button"
+                    onClick={() => setSelected(item.key)}
+                    aria-pressed={isActive}
+                    className="block w-full rounded-t-xl p-3 text-left"
+                  >
+                    <span className="flex items-start gap-2.5">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold tabular-nums text-white">
+                        {item.rank}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-x-2">
+                          <span className="truncate font-semibold">{item.stored?.khan ?? t('unknownArea')}</span>
+                          {moveChip(item)}
                         </span>
-                        <span className="font-semibold">{item.stored?.khan ?? t('unknownArea')}</span>
-                        {item.stored?.confidence ? (
-                          <Badge
-                            tone={
-                              item.stored.confidence === 'high'
-                                ? 'teal'
-                                : item.stored.confidence === 'medium'
-                                  ? 'amber'
-                                  : 'danger'
-                            }
-                          >
-                            {conf(item.stored.confidence)}
-                          </Badge>
-                        ) : (
-                          <Badge tone="neutral">{t('noConfidence')}</Badge>
+                        <span className="block text-xs tabular-nums text-muted">
+                          {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className="block text-xl font-extrabold leading-none tabular-nums">
+                          {item.score ?? '–'}
+                          <span className="text-xs font-normal text-muted">/100</span>
+                        </span>
+                        {sideNote(item)}
+                      </span>
+                    </span>
+                    <FactorBars factors={item.factors} />
+                    {isActive && (
+                      <span className="mt-2 block text-sm text-ink-soft">
+                        {item.strengths.length > 0 && (
+                          <span>{t('strongAt', { list: item.strengths.map((k) => factors(k)).join(', ') })} </span>
+                        )}
+                        {item.weaknesses.length > 0 && (
+                          <span className="text-danger">
+                            {t('weakAt', { list: item.weaknesses.map((k) => factors(k)).join(', ') })}
+                          </span>
+                        )}
+                        {item.strengths.length === 0 && item.weaknesses.length === 0 && (
+                          <span className="text-muted">{t('balanced')}</span>
                         )}
                       </span>
-                      <span className="mt-1 block text-xs text-muted">
-                        {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
-                      </span>
-                    </button>
-                    <div className="text-right">
-                      <p className="text-2xl font-extrabold leading-none">{item.score ?? '–'}</p>
-                      {delta !== null && (
-                        <p className={`text-xs ${delta > 0 ? 'font-semibold text-teal' : 'text-muted'}`}>
-                          {t('vsYours', { delta: `${delta > 0 ? '+' : ''}${delta}` })}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <p className="mt-2 text-sm text-ink-soft">
-                    {item.strengths.length > 0 && (
-                      <span>{t('strongAt', { list: item.strengths.map((k) => factors(k)).join(', ') })} </span>
                     )}
-                    {item.weaknesses.length > 0 && (
-                      <span className="text-danger">
-                        {t('weakAt', { list: item.weaknesses.map((k) => factors(k)).join(', ') })}
-                      </span>
-                    )}
-                    {item.strengths.length === 0 && item.weaknesses.length === 0 && (
-                      <span className="text-muted">{t('balanced')}</span>
-                    )}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-4">
+                  </button>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-3 py-2">
                     {item.stored ? (
                       <Link
                         href={`/analyses/${run.id}/sites/${item.stored.analysisId}`}
-                        className="font-semibold text-brand"
+                        className="text-sm font-semibold text-brand"
                       >
                         {t('details')}
                       </Link>
@@ -221,13 +432,20 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                         type="button"
                         disabled={open.isPending}
                         onClick={() => void openDetails(item)}
-                        className="font-semibold text-brand disabled:opacity-60"
+                        className="text-sm font-semibold text-brand disabled:opacity-60"
                       >
                         {open.isPending ? t('opening') : t('loadDetails')}
                       </button>
                     )}
+                    {item.stored?.confidence ? (
+                      <Badge tone={CONFIDENCE_TONE[item.stored.confidence as Confidence]}>
+                        {conf(item.stored.confidence)}
+                      </Badge>
+                    ) : (
+                      <Badge tone="neutral">{t('noConfidence')}</Badge>
+                    )}
                     {item.stored && (
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm">
+                      <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-sm">
                         <input
                           type="checkbox"
                           checked={compare.has(item.stored.analysisId)}
@@ -244,45 +462,83 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
             })}
           </ol>
           {items.length === 0 && <p className="text-muted">{t('noSites')}</p>}
-        </div>
+        </section>
 
-        <div className="lg:sticky lg:top-4 lg:h-[520px]">
-          <ResultsMap
-            sites={mapSites}
-            existing={results.existing ? { lng: results.existing.lng, lat: results.existing.lat } : null}
-            circleAt={active ? { lng: active.lng, lat: active.lat } : null}
-            nearby={nearby}
-            onPick={setSelected}
-            label={t('mapLabel')}
-            fitKey={items.map((i) => i.key).join('|')}
-          />
-          <ul className="mt-2 flex flex-wrap gap-3 text-xs text-muted" aria-label={t('legend')}>
-            <li>
-              <span className="mr-1 inline-block h-0.5 w-5 bg-teal align-middle" />
-              {t('circle500')}
-            </li>
-            <li>
-              <span className="mr-1 inline-block h-0.5 w-5 border-t-2 border-dashed border-brand align-middle" />
-              {t('circle1k')}
-            </li>
-            <li>
-              <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-danger align-middle" />
-              {t('competitors')}
-            </li>
-            <li>
-              <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-teal align-middle" />
-              {t('magnets')}
-            </li>
-          </ul>
+        <div className="grid gap-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:p-0.5">
+          <div className={view === 'list' ? 'hidden lg:block' : ''}>
+            <div className="h-[min(62dvh,34rem)] min-h-80 lg:h-[24rem] xl:h-[min(26rem,50dvh)]">
+              <ResultsMap
+                sites={mapSites}
+                existing={results.existing ? { lng: results.existing.lng, lat: results.existing.lat } : null}
+                circleAt={active ? { lng: active.lng, lat: active.lat } : null}
+                nearby={nearby}
+                onPick={pickFromMap}
+                label={t('mapLabel')}
+                fitKey={items.map((i) => i.key).join('|')}
+                scoringRadiusM={scoringRadiusM}
+                show500={show500}
+                show1k={show1k}
+                showCompetitors={showCompetitors}
+                showMagnets={showMagnets}
+              />
+            </div>
+            <div role="group" aria-label={t('layers')} className="mt-2 flex flex-wrap gap-1.5">
+              <LayerToggle checked={show500} onChange={setShow500} swatch={circleSwatch(scoringRadiusM === 500)}>
+                {t('layer500')}
+                {scoringRadiusM === 500 && scoringTag}
+              </LayerToggle>
+              <LayerToggle checked={show1k} onChange={setShow1k} swatch={circleSwatch(scoringRadiusM === 1000)}>
+                {t('layer1k')}
+                {scoringRadiusM === 1000 && scoringTag}
+              </LayerToggle>
+              <LayerToggle
+                checked={showCompetitors}
+                onChange={setShowCompetitors}
+                swatch={<span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full bg-danger" />}
+              >
+                {t('competitors')}
+              </LayerToggle>
+              <LayerToggle
+                checked={showMagnets}
+                onChange={setShowMagnets}
+                swatch={<span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full bg-teal" />}
+              >
+                {t('magnets')}
+              </LayerToggle>
+            </div>
+            {radiusText && (
+              <p className="mt-2 text-xs text-muted">
+                {scoringRadiusM !== 500 && scoringRadiusM !== 1000 && (
+                  <span className="mr-1 inline-flex items-center gap-1">
+                    {circleSwatch(true)}
+                    {scoringTag}
+                  </span>
+                )}
+                {t('radiusNote', { radius: radiusText })}
+              </p>
+            )}
+            {active && (
+              <p className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-canvas px-3 py-2 text-sm lg:hidden">
+                <span className="min-w-0 truncate">
+                  <span className="sr-only">{t('selectedSite')}: </span>
+                  <strong className="tabular-nums">#{active.rank}</strong> {active.stored?.khan ?? t('unknownArea')}
+                </span>
+                <span className="shrink-0 font-bold tabular-nums">{active.score ?? '–'}/100</span>
+              </p>
+            )}
+          </div>
+
+          {active?.stored && (
+            <AdvisorPanel
+              collapsible
+              defaultOpen={advisorOpen}
+              runId={run.id}
+              analysisIds={[active.stored.analysisId]}
+              names={[active.stored.khan ? `#${active.rank} ${active.stored.khan}` : `#${active.rank}`]}
+            />
+          )}
         </div>
       </div>
-      {active?.stored && (
-        <AdvisorPanel
-          runId={run.id}
-          analysisIds={[active.stored.analysisId]}
-          names={[active.stored.khan ? `#${active.rank} ${active.stored.khan}` : `#${active.rank}`]}
-        />
-      )}
     </div>
   );
 }
