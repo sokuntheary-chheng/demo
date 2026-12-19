@@ -1,6 +1,4 @@
 import { useTranslations } from 'next-intl';
-import { Link } from '../../i18n/navigation';
-import Icon from '../shell/Icon';
 import { Badge } from '../ui';
 import { ROADMAP_PREVIEW, SECTION_IDS } from './content';
 import { containerClass, floatDelay, sectionClass, SectionHeader } from './parts';
