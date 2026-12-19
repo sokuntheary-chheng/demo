@@ -39,6 +39,7 @@ const cspViolations = [];
 let runId;
 async function newPerson() {
   const context = await browser.newContext({ viewport: { width: 1360, height: 860 } });
+  await context.addInitScript(() => window.localStorage.setItem('w2o.quickGuideDismissed', '1'));
   const page = await context.newPage();
   await page.exposeFunction('__reportCsp', (text) => cspViolations.push(text));
   await page.addInitScript(() => {
@@ -214,7 +215,7 @@ await step('an ordinary user cannot open the admin console', async () => {
 });
 
 await step('accessibility basics hold on every signed-in page: language, one h1, names on controls, landmarks', async () => {
-  const pages = ['/dashboard', '/analyze', '/favorites', '/reports', '/notifications', '/subscription', '/settings', '/help', '/roadmap'];
+  const pages = ['/dashboard', '/analyze', '/favorites', '/reports', '/notifications', '/subscription', '/settings', '/help'];
   const problems = [];
   for (const path of pages) {
     await user.goto(`${WEB_URL}${path}`);

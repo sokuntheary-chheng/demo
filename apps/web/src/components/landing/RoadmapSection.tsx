@@ -1,6 +1,4 @@
 import { useTranslations } from 'next-intl';
-import { Link } from '../../i18n/navigation';
-import Icon from '../shell/Icon';
 import { Badge } from '../ui';
 import { ROADMAP_PREVIEW, SECTION_IDS } from './content';
 import { containerClass, floatDelay, sectionClass, SectionHeader } from './parts';
@@ -20,12 +18,6 @@ export default function RoadmapSection() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-center">
-          <Link href="/roadmap" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline">
-            {t('all')}
-            <Icon name="arrowRight" size={16} />
-          </Link>
-        </p>
       </div>
     </section>
   );

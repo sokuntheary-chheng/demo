@@ -928,7 +928,15 @@
     "dismissGuide": "Dismiss the quick guide",
     "planned": "Saved list: planned",
     "emptyTitle": "Create your first analysis",
-    "emptyBody": "Describe your business, choose an area and save it as a draft you can finish later.",
+    "emptyBody": "Tell us what you want to open and where. Where2Open scores places in Phnom Penh with open data, and every analysis you make is listed here.",
+    "emptyFind": "Find your first business place",
+    "emptyEvaluate": "Analyze my business location",
+    "emptyHint": "Search and filters appear here as soon as you have an analysis.",
+    "welcomeCard": {
+      "title": "Welcome to Where2Open",
+      "start": "New analysis",
+      "skip": "Skip"
+    },
     "stepsTitle": "How to start (Quick guide)",
     "steps": {
       "s1": {
@@ -1009,7 +1017,51 @@
   "Settings": {
     "title": "Settings",
     "description": "Manage your account, security, and application preferences.",
-    "demoLocked": "You are on a shared demo account, so email, password, sessions and account deletion are not available here.",
+    "demoLocked": "You are on a shared demo account, so email, password, sessions and account deletion are locked. Each locked section below says why.",
+    "demoSections": {
+      "badge": "Locked on shared demo accounts",
+      "shared": "Shared",
+      "ownAccountOpen": "Want an account of your own, with its own password and settings?",
+      "ownAccountCta": "Create an account",
+      "ownAccountClosed": "Own accounts are not open in this pilot yet. Sign-up opens when email delivery is switched on.",
+      "email": {
+        "title": "Email address",
+        "body": "A demo account keeps one fixed email address, so it cannot be changed.",
+        "row": "Email on this account"
+      },
+      "password": {
+        "title": "Password",
+        "body": "Demo accounts have no password you can use. The server signs you in, so nothing is typed, saved in your browser or shared.",
+        "row": "Sign in with a password",
+        "rowNote": "Blocked on purpose, so nobody can take over a shared account.",
+        "rowValue": "Blocked"
+      },
+      "security": {
+        "title": "Security",
+        "body": "These protections are always on for a demo account.",
+        "passwordRow": "Password",
+        "passwordNote": "None. The server signs you in.",
+        "blocked": "Blocked",
+        "emailRow": "Email address",
+        "eraseRow": "Your work is erased",
+        "eraseNote": "When the session ends, and after a period without activity, so the next visitor starts clean.",
+        "oneRow": "One visitor at a time",
+        "oneNote": "While you use this account nobody else can sign in to it.",
+        "on": "On"
+      },
+      "sessions": {
+        "title": "Sessions",
+        "body": "A demo account has one session at a time.",
+        "current": "This browser",
+        "currentNote": "Signed in now. The session ends when you sign out, leave the page, or stay away for a while. The account is then free for the next visitor.",
+        "now": "Active now"
+      },
+      "delete": {
+        "title": "Delete account",
+        "body": "Demo accounts cannot be deleted.",
+        "note": "Nothing you do here is kept. Your analyses on this account are erased automatically when your session ends."
+      }
+    },
     "backToTop": "Back to top",
     "keep": "Keep it",
     "rateLimited": "Too many attempts. Wait a minute and try again.",

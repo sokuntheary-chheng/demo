@@ -28,7 +28,6 @@ export default function LandingFooter() {
             <li><AuthLink mode="register" className={linkClass}>{t('getStarted')}</AuthLink></li>
             <li><a href={`#${SECTION_IDS.platform}`} className={linkClass}>{t('analysis')}</a></li>
             <li><Link href="/pricing" className={linkClass}>{t('pricing')}</Link></li>
-            <li><Link href="/roadmap" className={linkClass}>{t('roadmap')}</Link></li>
           </ul>
         </nav>
 

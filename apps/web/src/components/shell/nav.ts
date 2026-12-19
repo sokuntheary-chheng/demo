@@ -18,6 +18,5 @@ export const NAV_ITEMS: NavItem[] = [
   { href: '/subscription', key: 'subscription', icon: 'card', group: 'account' },
   { href: '/settings', key: 'settings', icon: 'gear', group: 'account' },
   { href: '/help', key: 'help', icon: 'help', group: 'account' },
-  { href: '/roadmap', key: 'roadmap', icon: 'calendar', group: 'account', isNew: true },
   { href: '/admin', key: 'admin', icon: 'users', group: 'account', admin: true },
 ];

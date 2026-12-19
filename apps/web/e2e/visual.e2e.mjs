@@ -48,6 +48,7 @@ const sizes = { desktop: { width: 1360, height: 900 }, phone: { width: 390, heig
 async function capture(person, label, steps) {
   for (const [size, viewport] of Object.entries(sizes)) {
     const context = await browser.newContext({ viewport });
+    await context.addInitScript(() => window.localStorage.setItem('w2o.quickGuideDismissed', '1'));
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -109,6 +110,7 @@ try {
   ]);
   for (const [size, viewport] of Object.entries(sizes)) {
     const context = await browser.newContext({ viewport });
+    await context.addInitScript(() => window.localStorage.setItem('w2o.quickGuideDismissed', '1'));
     const page = await context.newPage();
     await signIn(page, people.user);
     await page.goto(`${WEB_URL}/subscription`);
@@ -133,6 +135,7 @@ try {
   }
   {
     const context = await browser.newContext({ viewport: sizes.phone });
+    await context.addInitScript(() => window.localStorage.setItem('w2o.quickGuideDismissed', '1'));
     const page = await context.newPage();
     await signIn(page, people.user);
     await page.goto(`${WEB_URL}/subscription`);
@@ -147,6 +150,7 @@ try {
   }
   {
     const context = await browser.newContext({ viewport: sizes.phone });
+    await context.addInitScript(() => window.localStorage.setItem('w2o.quickGuideDismissed', '1'));
     const page = await context.newPage();
     await signIn(page, people.admin);
     for (const [slug, tab] of [['requests', 'Requests'], ['subscriptions', 'Subscriptions'], ['pricing', 'Plan pricing']]) {

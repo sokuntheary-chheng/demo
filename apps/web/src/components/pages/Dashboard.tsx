@@ -45,6 +45,7 @@ export default function Dashboard() {
 
   const items = runs.data ?? [];
   const filtered = Boolean(search || tab || typeId);
+  const showControls = (summary?.total ?? 0) > 0 || items.length > 0 || filtered;
   const counts: Record<Tab, number | undefined> = {
     '': summary?.total,
     done: summary?.byStatus.done,
@@ -93,89 +94,108 @@ export default function Dashboard() {
             <h2 id="dash-list" className="text-xl font-semibold">
               {t('listHeading', { count: items.length })}
             </h2>
-            <div role="group" aria-label={t('filters.status')} className="flex gap-1 rounded-full bg-canvas p-1 text-sm">
-              {TABS.map(({ value, key }) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={tab === value}
-                  onClick={() => setTab(value)}
-                  className={`rounded-full px-3 py-1 font-medium ${tab === value ? 'bg-surface text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}
-                >
-                  {t(`tabs.${key}`)}
-                  {counts[value] !== undefined && ` (${counts[value]})`}
-                </button>
-              ))}
-            </div>
+            {showControls && (
+              <div role="group" aria-label={t('filters.status')} className="flex gap-1 rounded-full bg-canvas p-1 text-sm">
+                {TABS.map(({ value, key }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={tab === value}
+                    onClick={() => setTab(value)}
+                    className={`rounded-full px-3 py-1 font-medium ${tab === value ? 'bg-surface text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}
+                  >
+                    {t(`tabs.${key}`)}
+                    {counts[value] !== undefined && ` (${counts[value]})`}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          <form
-            role="search"
-            aria-label={t('filters.label')}
-            onSubmit={(e) => e.preventDefault()}
-            className="grid gap-2 border-t border-line px-5 py-3 md:grid-cols-[2fr_1fr_1fr]"
-          >
-            <label>
-              <span className="sr-only">{t('filters.search')}</span>
-              <input
-                type="search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder={t('filters.search')}
-                className="w-full rounded-lg border border-line bg-surface px-3 py-1.5"
-              />
-            </label>
-            <label>
-              <span className="sr-only">{t('filters.type')}</span>
-              <select
-                value={typeId}
-                onChange={(e) => setTypeId(e.target.value)}
-                className="w-full rounded-lg border border-line bg-surface px-3 py-1.5"
-              >
-                <option value="">{t('filters.anyType')}</option>
-                {types.data?.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span className="sr-only">{t('filters.sort')}</span>
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as 'updated' | 'name' | 'score')}
-                className="w-full rounded-lg border border-line bg-surface px-3 py-1.5"
-              >
-                <option value="updated">{t('filters.sortUpdated')}</option>
-                <option value="name">{t('filters.sortName')}</option>
-                <option value="score">{t('filters.sortScore')}</option>
-              </select>
-            </label>
-          </form>
+          {showControls && (
+            <form
+              role="search"
+              aria-label={t('filters.label')}
+              onSubmit={(e) => e.preventDefault()}
+              className="grid gap-2 border-t border-line px-5 py-3 md:grid-cols-[2fr_1fr_1fr]"
+            >
+              <label>
+                <span className="sr-only">{t('filters.search')}</span>
+                <input
+                  type="search"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder={t('filters.search')}
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-1.5"
+                />
+              </label>
+              <label>
+                <span className="sr-only">{t('filters.type')}</span>
+                <select
+                  value={typeId}
+                  onChange={(e) => setTypeId(e.target.value)}
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-1.5"
+                >
+                  <option value="">{t('filters.anyType')}</option>
+                  {types.data?.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className="sr-only">{t('filters.sort')}</span>
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as 'updated' | 'name' | 'score')}
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-1.5"
+                >
+                  <option value="updated">{t('filters.sortUpdated')}</option>
+                  <option value="name">{t('filters.sortName')}</option>
+                  <option value="score">{t('filters.sortScore')}</option>
+                </select>
+              </label>
+            </form>
+          )}
 
           <div className="space-y-3 border-t border-line p-5">
             {runs.isPending && <Spinner label={t('loading')} />}
             {runs.isError && <ErrorBox message={t('loadFailed')} onRetry={() => void runs.refetch()} />}
             {runs.isSuccess && items.length === 0 && !filtered && (
-              <div className="grid justify-items-center gap-2 rounded-xl border border-line bg-canvas px-5 py-8 text-center">
-                <Image
-                  src="/images/product/chosen_place.jpeg"
-                  alt=""
-                  width={1107}
-                  height={896}
-                  sizes="260px"
-                  className="h-auto w-[220px] mix-blend-multiply sm:w-[260px] dark:rounded-xl dark:mix-blend-normal"
+              <div className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-brand-soft to-surface px-5 py-10 text-center">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-[url('/images/product/map_background.webp')] bg-cover bg-center opacity-40 dark:opacity-[0.06] dark:invert"
                 />
-                <p className="mt-2 font-semibold text-ink">{t('emptyTitle')}</p>
-                <p className="max-w-md text-muted">{t('emptyBody')}</p>
-                <Link
-                  href="/analyses/new"
-                  className="mt-2 inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2 font-semibold text-white hover:bg-brand-dark"
-                >
-                  <Icon name="plus" size={16} strokeWidth={2.4} />
-                  {t('create')}
-                </Link>
+                <div className="relative grid justify-items-center gap-2">
+                  <Image
+                    src="/images/product/chosen_place.jpeg"
+                    alt=""
+                    width={1107}
+                    height={896}
+                    sizes="260px"
+                    className="h-auto w-[220px] mix-blend-multiply sm:w-[260px] dark:rounded-xl dark:mix-blend-normal"
+                  />
+                  <h3 className="mt-2 text-lg font-bold text-ink">{t('emptyTitle')}</h3>
+                  <p className="max-w-md text-ink-soft">{t('emptyBody')}</p>
+                  <div className="mt-3 flex flex-wrap justify-center gap-3">
+                    <Link
+                      href="/analyses/new"
+                      className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 font-semibold text-white shadow-sm hover:bg-brand-dark"
+                    >
+                      <Icon name="plus" size={16} strokeWidth={2.4} />
+                      {t('emptyFind')}
+                    </Link>
+                    <Link
+                      href="/evaluate"
+                      className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-5 py-2.5 font-semibold hover:bg-brand-soft"
+                    >
+                      {t('emptyEvaluate')}
+                    </Link>
+                  </div>
+                  <p className="mt-2 text-xs text-muted">{t('emptyHint')}</p>
+                </div>
               </div>
             )}
             {runs.isSuccess && items.length === 0 && filtered && (
