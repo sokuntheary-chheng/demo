@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useAuth } from '../../lib/auth';
 import DeleteSection from '../settings/DeleteSection';
+import DemoLockedSection from '../settings/DemoLockedSection';
 import EmailSection from '../settings/EmailSection';
 import NotificationsSection from '../settings/NotificationsSection';
 import PasswordSection from '../settings/PasswordSection';
@@ -32,14 +33,14 @@ export default function Settings() {
             </p>
           )}
           <ProfileSection />
-          {!demo && <EmailSection />}
-          {!demo && <PasswordSection />}
-          {!demo && <SecuritySection />}
-          {!demo && <SessionsSection />}
+          {demo ? <DemoLockedSection id="email" /> : <EmailSection />}
+          {demo ? <DemoLockedSection id="password" /> : <PasswordSection />}
+          {demo ? <DemoLockedSection id="security" /> : <SecuritySection />}
+          {demo ? <DemoLockedSection id="sessions" /> : <SessionsSection />}
           <NotificationsSection />
           <PreferencesSection />
           <PrivacySection />
-          {!demo && <DeleteSection />}
+          {demo ? <DemoLockedSection id="delete" /> : <DeleteSection />}
         </div>
       </div>
     </div>

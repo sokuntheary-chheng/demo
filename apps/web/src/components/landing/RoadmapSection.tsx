@@ -20,12 +20,6 @@ export default function RoadmapSection() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-center">
-          <Link href="/roadmap" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline">
-            {t('all')}
-            <Icon name="arrowRight" size={16} />
-          </Link>
-        </p>
       </div>
     </section>
   );

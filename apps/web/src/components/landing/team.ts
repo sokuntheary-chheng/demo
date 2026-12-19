@@ -70,8 +70,8 @@ export const TEAM: TeamMember[] = [
     institute: INSTITUTE,
     year: 'Year 3',
     photo: '/images/team/member-4.webp',
-    bio: TBD,
-    funFact: TBD,
-    links: { linkedin: '', github: '' },
+    bio: 'Data Science student with a strong interest in applying analytical and technical skills to real-world challenges. Focused on data analysis, machine learning, and data pipeline design, with an emphasis on converting raw data into actionable insights and user-centered solutions. Committed to leveraging open data and emerging technologies to support evidence-based decision-making and sustainable urban development.',
+    funFact: "I try to live my life as honestly as possible",
+    links: { linkedin: '', github: 'https://github.com/sreynithchim' },
   },
 ];

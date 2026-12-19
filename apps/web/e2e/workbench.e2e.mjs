@@ -64,6 +64,20 @@ async function openWorkbench() {
 
 await step('registers, confirms by the dev inbox, signs in and finishes onboarding', signIn);
 
+await step('welcome card: opens on the first dashboard visit, skips with the button, and stays away after a reload', async () => {
+  const card = page.getByRole('dialog', { name: 'Welcome to Where2Open' });
+  await card.waitFor();
+  for (const title of ['Create', 'Answer', 'Generate']) await card.getByText(title, { exact: true }).waitFor();
+  await card.getByRole('button', { name: 'Dismiss the quick guide' }).waitFor();
+  await card.getByRole('button', { name: 'Skip' }).click();
+  await card.waitFor({ state: 'detached' });
+  await page.reload();
+  await page.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
+  await page.waitForTimeout(800);
+  if ((await page.getByRole('dialog').count()) !== 0) throw new Error('the welcome card came back after it was skipped');
+  if ((await page.getByText('How to start (Quick guide)').count()) !== 0) throw new Error('the old quick guide card is still on the dashboard');
+});
+
 await step('the shell shows the left navigation and a signed-in account menu', async () => {
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   for (const name of ['Dashboard', 'Site analysis', 'Favorites', 'Reports', 'Notifications', 'Subscription', 'Settings', 'Help'])
@@ -494,7 +508,7 @@ await step('reports: create versions, preview, download PDF and CSV, see the pai
   await page.getByText('No reports created yet').waitFor();
 });
 
-await step('help: FAQ, send a question and an incorrect-data report, see them in your messages; roadmap marks concepts', async () => {
+await step('help: FAQ, send a question and an incorrect-data report, see them in your messages; the roadmap page is gone', async () => {
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await nav.getByRole('link', { name: 'Help' }).click();
   await page.getByRole('heading', { name: 'Help', exact: true }).waitFor();
@@ -526,10 +540,9 @@ await step('help: FAQ, send a question and an incorrect-data report, see them in
   await page.getByText('Cafe near the market closed').waitFor();
   await page.getByRole('listitem').getByText('Incorrect data', { exact: true }).first().waitFor();
 
-  await nav.getByRole('link', { name: 'Coming next' }).click();
-  await page.getByRole('heading', { name: 'Coming next', exact: true }).waitFor();
-  await page.getByText('Location evidence card for lenders').waitFor();
-  if ((await page.getByText('Concept', { exact: true }).count()) < 3) throw new Error('concept features are not labelled');
+  if ((await nav.getByRole('link', { name: 'Coming next' }).count()) !== 0) throw new Error('the roadmap link must be gone from the navigation');
+  const gone = await page.goto(`${WEB_URL}/roadmap`);
+  if (gone && gone.status() !== 404) throw new Error(`/roadmap should answer 404, got ${gone.status()}`);
 });
 
 await step('settings: change the email by the dev inbox, sign in with it, and download your data', async () => {

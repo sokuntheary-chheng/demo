@@ -185,36 +185,34 @@ export default function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="mt-auto grid gap-2 border-t border-line pt-3">
+            {collapsed && subscription.data && (
+              <span
+                title={tp('planChip', { plan: tp(`planNames.${subscription.data.plan.code}`) })}
+                className="mx-auto hidden h-9 w-9 place-items-center rounded-full border border-line bg-canvas text-ink-soft lg:grid"
+              >
+                <Icon name="card" size={16} />
+                <span className="sr-only">{tp('planChip', { plan: tp(`planNames.${subscription.data.plan.code}`) })}</span>
+              </span>
+            )}
             <AccountMenu collapsed={collapsed} />
             <SignOutButton collapsed={collapsed} />
-            <div className={`flex items-center justify-between px-1 ${collapsed ? 'lg:justify-center' : ''}`}>
+            <div className={`flex items-center justify-between px-1 ${collapsed ? 'lg:flex-col lg:justify-center lg:gap-2 lg:px-0' : ''}`}>
               {subscription.data && (
-                <span className="rounded-full border border-line bg-canvas px-2 py-0.5 text-xs font-medium text-ink-soft">
-                  <span className={collapsed ? 'lg:hidden' : ''}>
-                    {tp('planChip', { plan: tp(`planNames.${subscription.data.plan.code}`) })}
-                  </span>
-                  <span className={`hidden ${collapsed ? 'lg:inline' : ''}`}>
-                    {tp(`planNames.${subscription.data.plan.code}`)}
-                  </span>
+                <span
+                  className={`rounded-full border border-line bg-canvas px-2 py-0.5 text-xs font-medium text-ink-soft ${collapsed ? 'lg:hidden' : ''}`}
+                >
+                  {tp('planChip', { plan: tp(`planNames.${subscription.data.plan.code}`) })}
                 </span>
               )}
-              <span className={`ml-auto flex items-center gap-2 ${collapsed ? 'lg:flex-col' : ''}`}>
+              <span className={`ml-auto flex items-center gap-2 ${collapsed ? 'lg:ml-0 lg:flex-col' : ''}`}>
                 <ThemeToggle />
-                <span className={collapsed ? 'lg:hidden' : ''}>
-                  <LanguageSwitcher compact />
-                </span>
+                <LanguageSwitcher compact />
               </span>
             </div>
           </div>
         </aside>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {user.isDemo && (
-            <div role="status" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-b border-line bg-brand/10 px-4 py-1.5 text-sm text-ink-soft">
-              <p>{t('demoBanner')}</p>
-              <SignOutButton compact />
-            </div>
-          )}
           <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</main>
         </div>
         <CompareTray />
