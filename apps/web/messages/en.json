@@ -928,7 +928,10 @@
     "dismissGuide": "Dismiss the quick guide",
     "planned": "Saved list: planned",
     "emptyTitle": "Create your first analysis",
-    "emptyBody": "Describe your business, choose an area and save it as a draft you can finish later.",
+    "emptyBody": "Tell us what you want to open and where. Where2Open scores places in Phnom Penh with open data, and every analysis you make is listed here.",
+    "emptyFind": "Find your first business place",
+    "emptyEvaluate": "Analyze my business location",
+    "emptyHint": "Search and filters appear here as soon as you have an analysis.",
     "welcomeCard": {
       "title": "Welcome to Where2Open",
       "start": "New analysis",
