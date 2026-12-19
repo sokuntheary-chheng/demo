@@ -18,6 +18,44 @@
     "en": "English",
     "km": "ខ្មែរ (draft)"
   },
+  "CostCheck": {
+    "title": "Cost check",
+    "yours": "Your own figures",
+    "noBudget": "You did not set a budget for this analysis. Use \"Edit as a new draft\" to add one, then compare it with what a place would cost.",
+    "budgetIs": "Your budget: {min} to {max}.",
+    "label": "What you expect to spend to open here ({currency})",
+    "invalid": "Type a plain number, for example 25000.",
+    "inside": "Inside your budget",
+    "above": "Above your highest figure by {amount}",
+    "below": "Below your lowest figure by {amount}",
+    "hint": "Where2Open has no rent or price data, so it cannot estimate this. The figure is yours, stays in this browser, and is not part of the score or the report."
+  },
+  "RadiusCompare": {
+    "title": "Compare at another radius",
+    "body": "This analysis was scored within {radius}. Pick another radius to start a copy and see the two side by side.",
+    "radiusLabel": "Radius for the copy",
+    "cost": "The copy is a new analysis, so it uses one analysis from your monthly plan. It runs in the background and the comparison fills in when it finishes.",
+    "cancel": "Cancel",
+    "start": "Start and compare",
+    "starting": "Starting…",
+    "quota": "You have used all your analyses this month, so the copy cannot start.",
+    "failed": "Could not start the copy. Try again.",
+    "pageTitle": "Compare radii",
+    "intro": "The same analysis at two radii. Each radius is its own run.",
+    "loading": "Loading the two analyses…",
+    "loadFailed": "Could not load one of the analyses.",
+    "scoredWithin": "Scored within {radius}",
+    "running": "Still running, {percent}% done. This page updates by itself.",
+    "notFinished": "This run did not finish, so there is nothing to compare.",
+    "unknownArea": "Phnom Penh",
+    "summary": "What changed",
+    "calculated": "Calculated from the two runs",
+    "sameBest": "The best place is the same at both radii.",
+    "differentBest": "The best place changes with the radius.",
+    "overlap": "{n} of the top {k} places appear at both radii (within 250 m of each other).",
+    "note": "Each radius is scored against its own city references, so compare the order of the places more than the exact numbers.",
+    "toDashboard": "Back to the dashboard"
+  },
   "Theme": {
     "toDark": "Switch to dark mode",
     "toLight": "Switch to light mode"
@@ -1536,12 +1574,38 @@
     "loading": "Loading…",
     "refresh": "Refresh",
     "none": "Nothing to show.",
+    "types": {
+      "title": "Business types",
+      "intro": "A business type is a set of place types and weights for one kind of business. A type switched on here is a preview: it is not hand-tuned, and its confidence is capped at medium.",
+      "other": "Other",
+      "status": { "tuned": "Hand-tuned", "preview": "Preview", "off": "Off" },
+      "places": "{competitors} competitor place types, {drivers} customer place types",
+      "lastOn": "Switched on {date}.",
+      "lastOff": "Switched off {date}.",
+      "enable": "Switch on",
+      "disable": "Switch off",
+      "checklist": "Before you switch a type on, check on a sample of points that its competitors and customers are not mostly cafés, and that the places are not too sparse. Write down what you checked.",
+      "noteLabel": "What did you check? (at least {min} characters)",
+      "noteHelp": "This note is kept in the audit log.",
+      "referencesWarning": "The first analysis of a new type builds its city references, which can take minutes on the free servers. Load them first (DEPLOY.md section 4a).",
+      "disableHelp": "The type disappears from new analyses. Analyses that already exist are not changed.",
+      "confirmOn": "Switch on for everyone",
+      "confirmOff": "Switch off",
+      "cancel": "Cancel",
+      "errors": {
+        "business_type_not_mapped": "This type has no competitor or customer place types mapped yet.",
+        "last_active_type": "At least one business type must stay available.",
+        "last_tuned_type": "The last hand-tuned business type cannot be switched off.",
+        "failed": "Could not change this type. Try again."
+      }
+    },
     "tabsLabel": "Admin sections",
     "tabs": {
       "overview": "Overview",
       "users": "Users",
       "upgrades": "Requests",
       "plans": "Plans and usage",
+      "types": "Business types",
       "jobs": "Jobs",
       "support": "Support inbox",
       "audit": "Audit log",
@@ -1913,7 +1977,7 @@
     "nameOptional": "Business name (optional)",
     "nameHint": "Left empty, we name the analysis after the business type.",
     "description": "Describe your business (optional)",
-    "descriptionHint": "Saved with your business as context. It does not change the score.",
+    "descriptionHint": "Saved with your business as context. It is shown in your reports and quoted by the advisor, labelled as your own words. It does not change the score.",
     "previewSuffix": "{name} (preview)",
     "previewNote": "Preview type: its competitors and customer places come from open place data and have not been calibrated against real openings. Scores show a lower confidence.",
     "groups": {
@@ -1923,6 +1987,7 @@
       "professional": "Professional services",
       "health": "Health",
       "hospitality": "Hospitality",
+      "general": "General",
       "other": "Other"
     },
     "objective": {
@@ -1934,9 +1999,11 @@
       "startBody": "Describe your idea and find the most suitable places in an area.",
       "exploreTitle": "Explore locations without a business",
       "exploreBody": "Discover promising areas without a specific business idea.",
-      "concept": "Concept",
-      "exploreNote": "Not available yet. It needs a general location-attractiveness model that is not built."
+      "preview": "Preview",
+      "exploreNote": "Scores population, places that draw customers, access and commercial activity. It leaves out competition because no business type is chosen."
     },
+    "exploreFormTitle": "Find the best areas for any business",
+    "exploreModeNote": "This scores how populated, busy and well connected each place is. It does not compare competitors, because no business type is chosen, and it is not a forecast for any business. It is a preview, so its confidence is never high.",
     "stepsLabel": "Steps",
     "stepOf": "Step {n} of {total}",
     "steps": {
@@ -2111,6 +2178,7 @@
     "scoredWithin": "Scored within {radius}",
     "breadcrumb": "Site analysis #{code}",
     "rerunRadius": "Re-run at another radius",
+    "compareRadii": "Compare at another radius",
     "best": "Best site scores {score} out of 100.",
     "sitesTitle": "Top sites",
     "loadingSites": "Loading the top sites…",
@@ -2281,7 +2349,38 @@
     "exportCsv": "Export CSV",
     "search": "Search districts",
     "searchLabel": "Search the listed sites by district or rank",
-    "noMatch": "No listed site matches your search."
+    "noMatch": "No listed site matches your search.",
+    "enterFullscreen": "View the map full screen",
+    "exitFullscreen": "Exit full screen",
+    "mapFullscreen": "Map, full screen",
+    "tiers": {
+      "label": "Score colours",
+      "strong": "80 and above: strong",
+      "good": "60 to 79: good",
+      "fair": "40 to 59: fair",
+      "weak": "Under 40: weak"
+    },
+    "tierWord": {
+      "strong": "strong score",
+      "good": "good score",
+      "fair": "fair score",
+      "weak": "weak score",
+      "none": "no score"
+    },
+    "finder": {
+      "searchLabel": "Find a district, sangkat or place on the map",
+      "placeholder": "Search a district, sangkat or place",
+      "districtLabel": "Show a district on the map",
+      "allDistricts": "All districts",
+      "clear": "Clear the search",
+      "results": "Search results",
+      "searching": "Searching places…",
+      "noResults": "Nothing found.",
+      "hintEnglish": "Most place names in the open data are written in English letters, so try the English spelling. Khmer names work for districts and sangkats.",
+      "khan": "District (khan)",
+      "sangkatIn": "Sangkat in {khan}. Its boundary is not loaded, so the map shows the whole district.",
+      "place": "Place"
+    }
   },
   "Details": {
     "back": "Back to results",
@@ -2499,6 +2598,7 @@
     "about": "About this analysis",
     "business": "Business",
     "type": "Business type",
+    "description": "In your words (not open data):",
     "area": "Area",
     "wholeCity": "All of {city}",
     "radius": "Catchment radius",

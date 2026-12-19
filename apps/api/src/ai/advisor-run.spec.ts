@@ -10,6 +10,7 @@ const { a, b } = sampleAnalyses();
 
 const run: RunFacts = {
   name: 'Riverside Cafe',
+  description: null,
   kind: 'search',
   radiusM: 1000,
   cellM: 250,
@@ -63,6 +64,16 @@ describe('the run answer', () => {
     expect(ungroundedNumbers(out.answer, withExisting)).toEqual([]);
   });
 
+  it('quotes the written description only when there is one, and keeps every number grounded', async () => {
+    const withText = { ...buildFacts([a, b], { ...run, description: 'A small café, about 20 seats' }) };
+    const out = await provider.explain({ facts: withText, question: 'How was this analysis made?', intent: 'run_info' });
+    expect(out.answer).toContain('You described this business as: "A small café, about 20 seats" (your own words, not open data).');
+    expect(ungroundedNumbers(out.answer, withText)).toEqual([]);
+    const plain = buildFacts([a, b], run);
+    const none = await provider.explain({ facts: plain, question: 'How was this analysis made?', intent: 'run_info' });
+    expect(none.answer).not.toContain('You described');
+  });
+
   it('says when there is no run to describe instead of inventing one', async () => {
     const out = await provider.explain({ facts: buildFacts([a]), question: 'How many sites?', intent: 'run_info' });
     expect(out.answer).toContain('not available here');
@@ -75,7 +86,7 @@ describe('AnalystService.explainForUser', () => {
   const findManyForUser = jest.fn(async (ids: string[], userId: string) => (userId === 'me' ? owned.filter((s) => ids.includes(s.result.id)) : []));
   const findFirst = jest.fn(async ({ where }: { where: { id: string; userId: string } }) =>
     where.userId === 'me' && where.id === '3f2b8c1e-5d4a-4e7b-9a6c-1b2c3d4e5f60'
-      ? { name: 'Riverside Cafe', kind: 'search', status: 'done', summary: { radiusM: 1000, top: 10, cells: { total: 100, water: 5, noRoad: 20, kept: 75, scored: 75 }, coverage: 'high', weights: run.weights, datasets: ['places'] }, inputs: {} }
+      ? { name: 'Riverside Cafe', kind: 'search', status: 'done', summary: { radiusM: 1000, top: 10, cells: { total: 100, water: 5, noRoad: 20, kept: 75, scored: 75 }, coverage: 'high', weights: run.weights, datasets: ['places'] }, inputs: {}, business: { description: 'A small café for students, about 20 seats' } }
       : null,
   );
 
@@ -88,6 +99,7 @@ describe('AnalystService.explainForUser', () => {
     const res = await service.explainForUser('me', { analysisIds: [ID_A], question: 'How many sites were checked?', runId: '3f2b8c1e-5d4a-4e7b-9a6c-1b2c3d4e5f60' });
     expect(res.intent).toBe('run_info');
     expect(res.answer).toContain('75 usable sites');
+    expect(res.answer).toContain('You described this business as: "A small café for students, about 20 seats"');
     expect(res.provider).toBe('rules');
   });
 

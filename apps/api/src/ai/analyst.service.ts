@@ -81,7 +81,7 @@ export class AnalystService {
   private async runFacts(userId: string, runId: string): Promise<RunFacts> {
     const run = await this.prisma.analysisRun.findFirst({
       where: { id: runId, userId, deletedAt: null },
-      select: { name: true, kind: true, status: true, summary: true, inputs: true },
+      select: { name: true, kind: true, status: true, summary: true, inputs: true, business: { select: { description: true } } },
     });
     if (!run) throw new ApiError(404, 'run_not_found', 'Analysis not found.');
     const summary = run.summary as RunSummary;
@@ -89,6 +89,7 @@ export class AnalystService {
     const cells = summary.cells;
     return {
       name: run.name,
+      description: run.business.description?.trim() || null,
       kind: run.kind === 'evaluate' ? 'evaluate' : 'search',
       radiusM: summary.radiusM ?? inputs.preferences?.radiusM ?? null,
       cellM: DEFAULT_CELL_M,

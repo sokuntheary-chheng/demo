@@ -100,6 +100,27 @@ export function useDemoEnabled(): boolean {
   return query.data?.demo === true;
 }
 
+/** The khan boundaries, with the code and name of each. They do not change while the dataset stays the same. */
+export function useKhans(enabled = true) {
+  return useQuery({
+    queryKey: ['layer-khans'],
+    queryFn: () => api.layer('khans', {}),
+    enabled,
+    staleTime: Infinity,
+  });
+}
+
+/** Places in the open data whose name contains the text. Waits for two characters. */
+export function usePlaceSearch(text: string) {
+  const q = text.trim();
+  return useQuery({
+    queryKey: ['place-search', q],
+    queryFn: ({ signal }) => api.placeSearch(q, signal),
+    enabled: q.length >= 2,
+    staleTime: 5 * 60_000,
+  });
+}
+
 /** The demo accounts nobody is using, refreshed while the chooser is open so a freed account appears by itself. */
 export function useDemoAccounts(open: boolean) {
   return useQuery({

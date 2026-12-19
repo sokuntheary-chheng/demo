@@ -109,7 +109,7 @@ describe('versioned reports, downloads and share links', () => {
     const res = await api().get(`/reports/${first}`).set('Cookie', cookies.a).expect(200);
     const report = res.body as ReportData;
     expect(report).toMatchObject({ schema: 1, version: 1, title: 'Reports run: report v1' });
-    expect(report.business).toEqual({ name: 'Reports run', type: 'Specialty Café' });
+    expect(report.business).toEqual({ name: 'Reports run', type: 'Specialty Café', description: null });
     expect(report.sites.map((s) => s.rank)).toEqual([...report.sites.map((s) => s.rank)].sort((x, y) => x - y));
     for (const site of report.sites) {
       expect(site.factors).toHaveLength(5);
@@ -140,7 +140,7 @@ describe('versioned reports, downloads and share links', () => {
     expect(text.charCodeAt(0)).toBe(0xfeff);
     const lines = text.slice(1).trim().split('\r\n');
     expect(lines).toHaveLength(1 + report.sites.length);
-    expect(lines[0].split(',')).toHaveLength(29);
+    expect(lines[0].split(',')).toHaveLength(30);
 
     const pdf = await api().get(`/reports/${first}/pdf`).set('Cookie', cookies.a).buffer(true).parse(binary).expect(200);
     expect(pdf.headers['content-type']).toBe('application/pdf');

@@ -32,6 +32,8 @@ export interface ComparisonFacts {
 /** What the run itself did. Only numbers and names the run stored, so the advisor can explain how an analysis was made. */
 export interface RunFacts {
   name: string;
+  /** What the owner wrote about the business. User-entered text, never a source of figures about the city. */
+  description: string | null;
   kind: 'search' | 'evaluate';
   radiusM: number | null;
   cellM: number;

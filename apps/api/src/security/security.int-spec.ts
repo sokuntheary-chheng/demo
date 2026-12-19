@@ -41,6 +41,7 @@ const PUBLIC_ROUTES = [
   '0 /dev/inbox',
   '0 /health',
   '0 /layers/:name',
+  '0 /places/search',
   '0 /plans',
   '0 /ready',
   '1 /ai/explain',

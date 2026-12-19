@@ -10,11 +10,11 @@ const catchments = [
   { radiusM: 1000, residents: 36000, competitors: 15, competitorsPer10k: 4.2, magnets: 9, facilities: 120, busStops: 7, roadKm: 11.4 },
 ];
 
-function build(withYours = false) {
+function build(withYours = false, description?: string) {
   return buildReportData({
     version: 2,
     now: new Date('2026-12-16T03:00:00Z'),
-    business: { name: 'Riverside Cafe', type: 'Specialty Café' },
+    business: { name: 'Riverside Cafe', type: 'Specialty Café', ...(description ? { description } : {}) },
     run: {
       id: 'run-1',
       name: 'Riverside Cafe',
@@ -64,6 +64,24 @@ describe('buildReportData', () => {
   });
 });
 
+describe('the description the owner wrote', () => {
+  it('is frozen into the report, kept apart from open data, and written to the CSV', () => {
+    const text = 'A small café for students, about 20 seats';
+    const r = build(false, text);
+    expect(r.business.description).toBe(text);
+    const lines = reportCsv(r).replace(/^\uFEFF/, '').trim().split('\r\n');
+    expect(lines[0].endsWith('business_description_by_you')).toBe(true);
+    expect(lines[1]).toContain(text);
+  });
+
+  it('is left out when the owner wrote none', () => {
+    const r = build();
+    expect(r.business.description).toBeUndefined();
+    const lines = reportCsv(r).replace(/^\uFEFF/, '').trim().split('\r\n');
+    expect(lines[1].endsWith(',')).toBe(true);
+  });
+});
+
 describe('factorEvidence', () => {
   it('writes the number a score rests on, or says why the factor was left out', () => {
     expect(factorEvidence(1000, 'competition', 12, null)).toBe('12 mapped competitors within 1000 m.');
@@ -76,7 +94,7 @@ describe('reportCsv', () => {
   it('writes a header and one row per site, your own location first', () => {
     const lines = reportCsv(build(true)).replace(/^\uFEFF/, '').trim().split('\r\n');
     expect(lines).toHaveLength(1 + 3);
-    expect(lines[0].split(',')).toHaveLength(29);
+    expect(lines[0].split(',')).toHaveLength(30);
     expect(lines[1]).toContain(',0,Your location,');
     expect(lines[2]).toContain(',1,Site #1,');
   });

@@ -6,6 +6,7 @@ import { Link } from '../../i18n/navigation';
 import { confidenceText, evidenceText, scoreBand, type Translate } from '../../lib/format';
 import { useAnalysis, useCatchments, useRunResults, useSavedSite, useSaveSite } from '../../lib/queries';
 import { factorLists } from '../../lib/clientFactors';
+import { parseMoney } from '../../lib/wizard';
 import { FACTOR_KEYS } from '../../lib/types';
 import { useDisplay } from '../../lib/use-display';
 import { FactorBar, Nearby } from '../AnalysisPanel';
@@ -82,6 +83,93 @@ function SavePanel({ analysisId }: { analysisId: string }) {
         </span>
       </div>
       <p className="mt-2 text-xs text-muted">{t('private')}</p>
+    </Section>
+  );
+}
+
+function CostCheck({
+  analysisId,
+  budget,
+}: {
+  analysisId: string;
+  budget: { min?: number; max?: number; currency: string } | undefined;
+}) {
+  const t = useTranslations('CostCheck');
+  const display = useDisplay();
+  const key = `w2o-cost-${analysisId}`;
+  const [text, setText] = useState('');
+
+  useEffect(() => {
+    try {
+      setText(window.localStorage.getItem(key) ?? '');
+    } catch {
+      setText('');
+    }
+  }, [key]);
+
+  function change(next: string) {
+    setText(next);
+    try {
+      if (next.trim()) window.localStorage.setItem(key, next);
+      else window.localStorage.removeItem(key);
+    } catch {
+      /* storage can be blocked; the figure then lasts until the page is left */
+    }
+  }
+
+  const hasBudget = budget !== undefined && (budget.min !== undefined || budget.max !== undefined);
+  const value = parseMoney(text);
+  const money = (n: number) => `${display.number(n)} ${budget?.currency ?? ''}`.trim();
+  let verdict: { tone: 'teal' | 'amber' | 'neutral'; text: string } | null = null;
+  if (hasBudget && typeof value === 'number') {
+    if (budget.max !== undefined && value > budget.max) {
+      verdict = { tone: 'amber', text: t('above', { amount: money(value - budget.max) }) };
+    } else if (budget.min !== undefined && value < budget.min) {
+      verdict = { tone: 'neutral', text: t('below', { amount: money(budget.min - value) }) };
+    } else {
+      verdict = { tone: 'teal', text: t('inside') };
+    }
+  }
+
+  return (
+    <Section title={t('title')} aside={<Badge>{t('yours')}</Badge>}>
+      {!hasBudget ? (
+        <p className="text-ink-soft">{t('noBudget')}</p>
+      ) : (
+        <div className="grid gap-2">
+          <p className="text-sm text-ink-soft">
+            {t('budgetIs', {
+              min: budget.min === undefined ? '–' : money(budget.min),
+              max: budget.max === undefined ? '–' : money(budget.max),
+            })}
+          </p>
+          <label htmlFor={`${key}-input`} className="text-sm font-medium text-ink-soft">
+            {t('label', { currency: budget.currency })}
+          </label>
+          <input
+            id={`${key}-input`}
+            inputMode="decimal"
+            value={text}
+            aria-invalid={value === 'invalid' ? true : undefined}
+            aria-describedby={`${key}-hint`}
+            onChange={(e) => change(e.target.value)}
+            className="w-full max-w-xs rounded-lg border border-line bg-surface px-3 py-2"
+          />
+          {value === 'invalid' && (
+            <p role="alert" className="text-sm text-danger">
+              {t('invalid')}
+            </p>
+          )}
+          {verdict && (
+            <p aria-live="polite" className="flex flex-wrap items-center gap-2">
+              <Badge tone={verdict.tone}>{verdict.text}</Badge>
+            </p>
+          )}
+          <p id={`${key}-hint`} className="text-xs text-muted">
+            {t('hint')}
+          </p>
+        </div>
+      )}
     </Section>
   );
 }
@@ -358,6 +446,8 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
       </Section>
 
       <SavePanel analysisId={analysisId} />
+
+      <CostCheck analysisId={analysisId} budget={results.data?.run.inputs.budget} />
 
       <AdvisorPanel runId={runId} analysisIds={[analysisId]} names={[title]} />
     </div>

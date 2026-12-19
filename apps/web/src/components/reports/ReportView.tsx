@@ -141,6 +141,11 @@ export default function ReportView({ report }: { report: ReportData }) {
             </div>
           ))}
         </dl>
+        {report.business.description && (
+          <p className="mt-3 rounded-lg bg-canvas p-3 text-ink-soft">
+            <span className="font-semibold text-ink">{t('description')}</span> {report.business.description}
+          </p>
+        )}
         {cells && (
           <p className="mt-3 text-ink-soft">
             {t('howFound', {

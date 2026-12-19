@@ -15,6 +15,25 @@ export interface MapSite {
   lng: number;
   lat: number;
   active: boolean;
+  /** Colours the pin by how strong the score is. */
+  tone?: 'strong' | 'good' | 'fair' | 'weak' | 'none';
+}
+
+export interface MapFocus {
+  /** Changes each time the map should move, even to the same place. */
+  key: number;
+  /** South-west and north-east corners as [lat, lng]. */
+  bounds?: [[number, number], [number, number]];
+  point?: { lng: number; lat: number };
+  zoom?: number;
+  /** Go back to showing all the listed sites. */
+  reset?: boolean;
+}
+
+export interface MapSearchPoint {
+  lng: number;
+  lat: number;
+  label: string;
 }
 
 export interface MapNearby {
@@ -40,15 +59,20 @@ interface Props {
   show1k?: boolean;
   showCompetitors?: boolean;
   showMagnets?: boolean;
+  focus?: MapFocus | null;
+  /** A khan boundary drawn as a dashed outline. */
+  outline?: GeoJSON.Feature | null;
+  searchPoint?: MapSearchPoint | null;
 }
 
 const GUIDE_COLOR = '#64748b';
 const SCORING_COLOR = '#2563eb';
 
-function pinIcon(rank: number | string, active: boolean): L.DivIcon {
+function pinIcon(rank: number | string, active: boolean, tone: MapSite['tone']): L.DivIcon {
+  const toned = tone ? `w2o-pin-${tone}` : '';
   return L.divIcon({
     className: '',
-    html: `<div class="w2o-pin ${active ? 'w2o-pin-active' : ''}">${rank}</div>`,
+    html: `<div class="w2o-pin ${toned} ${active ? (tone ? 'w2o-pin-focus' : 'w2o-pin-active') : ''}">${rank}</div>`,
     iconSize: [30, 30],
     iconAnchor: [15, 15],
   });
@@ -68,11 +92,15 @@ export default function ResultsMap({
   show1k = true,
   showCompetitors = true,
   showMagnets = true,
+  focus = null,
+  outline = null,
+  searchPoint = null,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const pins = useRef<L.LayerGroup | null>(null);
   const overlay = useRef<L.LayerGroup | null>(null);
+  const extra = useRef<L.LayerGroup | null>(null);
   const latest = useRef(onPick);
   const fitNow = useRef<() => void>(() => {});
   const fitted = useRef(false);
@@ -87,6 +115,7 @@ export default function ResultsMap({
     );
     pins.current = L.layerGroup().addTo(m);
     overlay.current = L.layerGroup().addTo(m);
+    extra.current = L.layerGroup().addTo(m);
     map.current = m;
     const observer = new ResizeObserver(() => {
       m.invalidateSize();
@@ -103,6 +132,7 @@ export default function ResultsMap({
       map.current = null;
       pins.current = null;
       overlay.current = null;
+      extra.current = null;
     };
   }, []);
 
@@ -112,7 +142,7 @@ export default function ResultsMap({
     layer.clearLayers();
     for (const s of sites) {
       L.marker([s.lat, s.lng], {
-        icon: pinIcon(s.text ?? s.rank, s.active),
+        icon: pinIcon(s.text ?? s.rank, s.active, s.tone),
         zIndexOffset: s.active ? 1000 : 0,
         title: s.text ?? `#${s.rank}`,
       })
@@ -168,6 +198,41 @@ export default function ResultsMap({
       if (p.name) dot.bindTooltip(p.name);
     }
   }, [circleAt, nearby, scoringRadiusM, show500, show1k, showCompetitors, showMagnets]);
+
+  useEffect(() => {
+    const layer = extra.current;
+    if (!layer) return;
+    layer.clearLayers();
+    if (outline) {
+      L.geoJSON(outline, {
+        style: { color: '#7c3aed', weight: 2.5, dashArray: '2 6', fill: false, interactive: false },
+      }).addTo(layer);
+    }
+    if (searchPoint) {
+      L.marker([searchPoint.lat, searchPoint.lng], {
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="w2o-pin w2o-pin-search">◎</div>',
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+        }),
+        keyboard: false,
+        zIndexOffset: 3000,
+      })
+        .bindTooltip(searchPoint.label, { permanent: true, direction: 'top', offset: [0, -14] })
+        .addTo(layer);
+    }
+  }, [outline, searchPoint]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !focus) return;
+    if (focus.reset) fitNow.current();
+    else if (focus.bounds) m.fitBounds(focus.bounds, { padding: [30, 30], maxZoom: 16 });
+    else if (focus.point) m.setView([focus.point.lat, focus.point.lng], focus.zoom ?? 17);
+    // move only when a new request arrives
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.key]);
 
   useEffect(() => {
     const m = map.current;

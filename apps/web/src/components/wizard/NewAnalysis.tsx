@@ -11,7 +11,11 @@ import { ErrorBox, Spinner } from '../ui';
 
 const cardClass = 'flex h-full w-full flex-col gap-2 rounded-xl border p-5 text-left';
 
-function ObjectiveCards({ onStart }: { onStart: () => void }) {
+const GENERAL_TYPE = 'general';
+
+type Mode = 'start' | 'explore';
+
+function ObjectiveCards({ onStart }: { onStart: (mode: Mode) => void }) {
   const t = useTranslations('Wizard.objective');
   return (
     <ul className="grid gap-4 md:grid-cols-3">
@@ -23,19 +27,19 @@ function ObjectiveCards({ onStart }: { onStart: () => void }) {
         </Link>
       </li>
       <li>
-        <button type="button" onClick={onStart} className={`${cardClass} border-line bg-surface hover:border-brand hover:bg-brand-soft`}>
+        <button type="button" onClick={() => onStart('start')} className={`${cardClass} border-line bg-surface hover:border-brand hover:bg-brand-soft`}>
           <span className="text-xs font-semibold tracking-wider text-brand">02</span>
           <span className="text-lg font-bold">{t('startTitle')}</span>
           <span className="text-muted">{t('startBody')}</span>
         </button>
       </li>
       <li>
-        <button type="button" disabled className={`${cardClass} cursor-not-allowed border-dashed border-line bg-canvas`}>
-          <span className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted">
+        <button type="button" onClick={() => onStart('explore')} className={`${cardClass} border-line bg-surface hover:border-brand hover:bg-brand-soft`}>
+          <span className="flex items-center gap-2 text-xs font-semibold tracking-wider text-brand">
             03
-            <span className="rounded-full border border-line px-2 py-0.5 normal-case tracking-normal">{t('concept')}</span>
+            <span className="rounded-full border border-line px-2 py-0.5 normal-case tracking-normal text-muted">{t('preview')}</span>
           </span>
-          <span className="text-lg font-bold text-ink-soft">{t('exploreTitle')}</span>
+          <span className="text-lg font-bold">{t('exploreTitle')}</span>
           <span className="text-muted">{t('exploreBody')}</span>
           <span className="text-xs text-muted">{t('exploreNote')}</span>
         </button>
@@ -51,13 +55,15 @@ export default function NewAnalysis() {
   const businesses = useBusinesses();
   const create = useCreateRun();
   const [started, setStarted] = useState(false);
+  const [mode, setMode] = useState<Mode>('start');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [typeId, setTypeId] = useState('');
   const [businessId, setBusinessId] = useState('');
 
-  const groups = groupTypes(types.data ?? []);
-  const selectedType = typeId || types.data?.[0]?.id || '';
+  const ownTypes = (types.data ?? []).filter((b) => b.id !== GENERAL_TYPE);
+  const groups = groupTypes(ownTypes);
+  const selectedType = mode === 'explore' ? GENERAL_TYPE : typeId || ownTypes[0]?.id || '';
   const selected = types.data?.find((b) => b.id === selectedType);
   const mine = (businesses.data ?? []).filter((b) => b.businessTypeId === selectedType);
   const groupNames = useTranslations('Wizard.groups');
@@ -93,7 +99,12 @@ export default function NewAnalysis() {
           <h1 className="text-2xl font-bold">{t('Wizard.objective.title')}</h1>
           <p className="text-muted">{t('Wizard.objective.intro')}</p>
         </div>
-        <ObjectiveCards onStart={() => setStarted(true)} />
+        <ObjectiveCards
+          onStart={(next) => {
+            setMode(next);
+            setStarted(true);
+          }}
+        />
         <Link href="/dashboard" className="inline-block rounded-lg border border-line bg-surface px-5 py-2 font-semibold hover:bg-brand-soft">
           {t('Wizard.cancelNew')}
         </Link>
@@ -104,40 +115,46 @@ export default function NewAnalysis() {
   return (
     <form onSubmit={submit} noValidate className="mx-auto max-w-2xl space-y-5 p-6">
       <div>
-        <h1 className="text-2xl font-bold">{t('Wizard.newTitle')}</h1>
+        <h1 className="text-2xl font-bold">{t(mode === 'explore' ? 'Wizard.exploreFormTitle' : 'Wizard.newTitle')}</h1>
         <p className="text-muted">{t('Wizard.newIntro')}</p>
       </div>
       <div className="grid gap-4 rounded-xl border border-line bg-surface p-5">
-        <div className="grid gap-1">
-          <label htmlFor="new-type" className="font-medium text-ink-soft">
-            {t('Wizard.type')}
-          </label>
-          <select
-            id="new-type"
-            aria-describedby={selected && !selected.isTuned ? 'new-type-note' : undefined}
-            value={selectedType}
-            onChange={(e) => {
-              setTypeId(e.target.value);
-              setBusinessId('');
-            }}
-            className="rounded-lg border border-line bg-surface px-3 py-2"
-          >
-            {groups.map(({ group, items }) => (
-              <optgroup key={group} label={groupLabel(group)}>
-                {items.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.isTuned ? b.name : t('Wizard.previewSuffix', { name: b.name })}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          {selected && !selected.isTuned && (
-            <p id="new-type-note" role="note" className="rounded-lg bg-brand-soft p-2 text-sm text-ink-soft">
-              {t('Wizard.previewNote')}
-            </p>
-          )}
-        </div>
+        {mode === 'explore' ? (
+          <p role="note" className="rounded-lg bg-brand-soft p-3 text-sm text-ink-soft">
+            {t('Wizard.exploreModeNote')}
+          </p>
+        ) : (
+          <div className="grid gap-1">
+            <label htmlFor="new-type" className="font-medium text-ink-soft">
+              {t('Wizard.type')}
+            </label>
+            <select
+              id="new-type"
+              aria-describedby={selected && !selected.isTuned ? 'new-type-note' : undefined}
+              value={selectedType}
+              onChange={(e) => {
+                setTypeId(e.target.value);
+                setBusinessId('');
+              }}
+              className="rounded-lg border border-line bg-surface px-3 py-2"
+            >
+              {groups.map(({ group, items }) => (
+                <optgroup key={group} label={groupLabel(group)}>
+                  {items.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.isTuned ? b.name : t('Wizard.previewSuffix', { name: b.name })}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            {selected && !selected.isTuned && (
+              <p id="new-type-note" role="note" className="rounded-lg bg-brand-soft p-2 text-sm text-ink-soft">
+                {t('Wizard.previewNote')}
+              </p>
+            )}
+          </div>
+        )}
         <div className="grid gap-1">
           <label htmlFor="new-name" className="font-medium text-ink-soft">
             {t('Wizard.nameOptional')}
@@ -171,7 +188,7 @@ export default function NewAnalysis() {
             {t('Wizard.descriptionHint')}
           </span>
         </div>
-        {mine.length > 0 && (
+        {mode === 'start' && mine.length > 0 && (
           <label className="grid gap-1">
             <span className="font-medium text-ink-soft">{t('Wizard.existing')}</span>
             <select

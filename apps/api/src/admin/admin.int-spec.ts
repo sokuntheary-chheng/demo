@@ -59,7 +59,7 @@ describe('admin console and support', () => {
   });
 
   it('keeps every admin endpoint away from ordinary users and signed-out visitors', async () => {
-    for (const path of ['/admin/overview', '/admin/users', '/admin/plans', '/admin/usage', '/admin/jobs', '/admin/audit', '/admin/support']) {
+    for (const path of ['/admin/overview', '/admin/users', '/admin/plans', '/admin/usage', '/admin/jobs', '/admin/audit', '/admin/support', '/admin/business-types']) {
       await api().get(path).expect(401);
       await api().get(path).set(as('user')).expect(403);
     }
@@ -112,6 +112,42 @@ describe('admin console and support', () => {
     expect((await prisma.user.findUniqueOrThrow({ where: { id: ids.other } })).role).toBe('admin');
     await api().post(`/admin/users/${ids.other}/role`).set(as('root')).send({ role: 'user' }).expect(204);
     await api().post(`/admin/users/${ids.other}/role`).set(as('root')).send({ role: 'owner' }).expect(422);
+  });
+
+  it('switches a business type on with a written note, as a preview, and back off, with an audit trail', async () => {
+    await api().get('/admin/business-types').set(as('user')).expect(403);
+    const list = await api().get('/admin/business-types').set(as('admin')).expect(200);
+    const rows = list.body.items as Array<{ slug: string; isActive: boolean; isTuned: boolean; competitorPlaceTypes: number; driverPlaceTypes: number }>;
+    expect(rows.some((r) => r.isActive && r.isTuned)).toBe(true);
+    const target = rows.find((r) => !r.isActive && r.competitorPlaceTypes > 0 && r.driverPlaceTypes > 0);
+    if (!target) throw new Error('the seed has no inactive, mapped business type to test with');
+
+    await api().post(`/admin/business-types/${target.slug}/active`).set(as('user')).send({ active: true, note: 'x'.repeat(30) }).expect(403);
+    await api().post(`/admin/business-types/${target.slug}/active`).set(as('admin')).send({ active: true }).expect(422);
+    await api().post(`/admin/business-types/${target.slug}/active`).set(as('admin')).send({ active: true, note: 'too short' }).expect(422);
+    await api().post('/admin/business-types/no-such-type/active').set(as('admin')).send({ active: true, note: 'x'.repeat(30) }).expect(404);
+
+    const note = 'Checked 400 sample points: competitor set is not mostly cafes.';
+    await api().post(`/admin/business-types/${target.slug}/active`).set(as('admin')).send({ active: true, note }).expect(204);
+    const after = await api().get('/admin/business-types').set(as('admin')).expect(200);
+    const row = after.body.items.find((r: { slug: string }) => r.slug === target.slug);
+    expect(row).toMatchObject({ isActive: true, isTuned: false, lastChange: { action: 'enabled', note } });
+    const visible = await api().get('/business-types').expect(200);
+    expect(visible.body.items.some((t: { id: string }) => t.id === target.slug)).toBe(true);
+
+    const audit = await api().get('/admin/audit').query({ action: 'business_type.enabled' }).set(as('admin')).expect(200);
+    expect(audit.body.items[0]).toMatchObject({ targetType: 'business_type', targetId: target.slug });
+
+    await api().post(`/admin/business-types/${target.slug}/active`).set(as('admin')).send({ active: false }).expect(204);
+    const off = await api().get('/admin/business-types').set(as('admin')).expect(200);
+    expect(off.body.items.find((r: { slug: string }) => r.slug === target.slug)).toMatchObject({ isActive: false, lastChange: { action: 'disabled' } });
+  });
+
+  it('never switches off the last hand-tuned type or the last available type', async () => {
+    const list = await api().get('/admin/business-types').set(as('admin')).expect(200);
+    const tuned = list.body.items.filter((r: { isActive: boolean; isTuned: boolean }) => r.isActive && r.isTuned);
+    expect(tuned.length).toBe(1);
+    await api().post(`/admin/business-types/${tuned[0].slug}/active`).set(as('admin')).send({ active: false }).expect(409);
   });
 
   it('lists plans, and changes a quota only for a super admin through plan pricing', async () => {

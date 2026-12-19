@@ -92,9 +92,14 @@ await step('wizard: creates a draft, validates each step, keeps answers across a
   await page.getByRole('link', { name: 'New analysis' }).first().click();
   await page.waitForURL(/\/analyses\/new$/);
   await page.getByRole('heading', { name: 'What would you like to do?' }).waitFor();
-  if (!(await page.getByRole('button', { name: /Explore locations without a business/ }).isDisabled())) {
-    throw new Error('the Concept card must not be clickable');
-  }
+  const explore = page.getByRole('button', { name: /Explore locations without a business/ });
+  if (await explore.isDisabled()) throw new Error('the general-areas card must be clickable');
+  await explore.click();
+  await page.getByRole('heading', { name: 'Find the best areas for any business' }).waitFor();
+  await page.getByText(/does not compare competitors/).waitFor();
+  if ((await page.getByLabel('Business type').count()) !== 0) throw new Error('the explore form must not ask for a business type');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('heading', { name: 'What would you like to do?' }).waitFor();
   await page.getByRole('button', { name: /I am starting a business/ }).click();
   await page.getByLabel('Business name').fill('E2E Cafe');
   await page.getByRole('button', { name: 'Create draft and continue' }).click();
@@ -293,6 +298,43 @@ await step('results: ranked map with circles, live weights, details and a saved 
   await items.first().waitFor();
   await page.waitForFunction((n) => document.querySelectorAll('.w2o-pin').length >= n, count);
   await page.waitForFunction(() => document.querySelectorAll('.leaflet-overlay-pane path').length >= 2);
+
+  const fullRegion = page.getByRole('region', { name: 'Map, full screen' });
+  await page.getByRole('button', { name: 'View the map full screen' }).click();
+  await fullRegion.waitFor();
+  await page.keyboard.press('Escape');
+  await fullRegion.waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: 'View the map full screen' }).click();
+  await fullRegion.waitFor();
+  await page.getByRole('button', { name: /^Exit full screen/ }).first().click();
+  await fullRegion.waitFor({ state: 'detached' });
+
+  const finder = page.getByRole('combobox', { name: 'Find a district, sangkat or place on the map' });
+  await finder.fill('ទួលគោក');
+  await page.getByRole('option', { name: /Toul Kork/ }).first().waitFor();
+  await page.keyboard.press('Enter');
+  const districtPicker = page.getByLabel('Show a district on the map');
+  if ((await districtPicker.inputValue()) !== 'toul_kork') throw new Error('Khmer district search did not pick Toul Kork');
+  await districtPicker.selectOption('chamkar_mon');
+  await finder.fill('thorm');
+  await page.getByRole('option', { name: /Thorm/i }).first().waitFor();
+  await page.keyboard.press('Enter');
+  await page.locator('.leaflet-tooltip').filter({ hasText: /thorm/i }).waitFor();
+  await page.getByRole('button', { name: 'Clear the search' }).click();
+  await districtPicker.selectOption('');
+  await page.getByRole('button', { name: 'Switch to dark mode' }).first().waitFor();
+
+  const runId = page.url().match(/\/analyses\/([0-9a-f-]{36})/)[1];
+  await page.getByRole('button', { name: /More actions/ }).click();
+  await page.getByRole('menuitem', { name: 'Compare at another radius' }).click();
+  await page.getByRole('dialog').getByLabel('Radius for the copy').waitFor();
+  await page.keyboard.press('Escape');
+  await page.goto(`${WEB_URL}/analyses/compare?a=${runId}&b=${runId}`);
+  await page.getByRole('heading', { name: 'Compare radii' }).waitFor();
+  await page.getByText('The best place is the same at both radii.').waitFor();
+  await page.goBack();
+  await page.getByRole('heading', { name: 'Analysis finished' }).waitFor();
+  await page.locator('.leaflet-container').waitFor();
 
   const sliders = page.getByRole('slider');
   await sliders.first().waitFor({ timeout: 30000 });

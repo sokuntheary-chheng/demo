@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  AdminBusinessTypeRow,
   AdminJobRow,
   AdminOverview,
   AdminPlanRow,
@@ -208,6 +209,71 @@ export class AdminService {
       targetType: 'user',
       targetId: id,
       details: { from: target.role, to: role },
+    });
+  }
+
+  async businessTypes(): Promise<AdminBusinessTypeRow[]> {
+    const [rows, events] = await Promise.all([
+      this.prisma.businessCategory.findMany({ orderBy: [{ isActive: 'desc' }, { parentCategory: 'asc' }, { name: 'asc' }] }),
+      this.prisma.auditEvent.findMany({
+        where: { action: { in: ['business_type.enabled', 'business_type.disabled'] } },
+        orderBy: { createdAt: 'desc' },
+        take: 300,
+      }),
+    ]);
+    const latest = new Map<string, (typeof events)[number]>();
+    for (const e of events) if (e.targetId && !latest.has(e.targetId)) latest.set(e.targetId, e);
+    return rows.map((r) => {
+      const e = latest.get(r.slug);
+      const details = (e?.details ?? {}) as { note?: string };
+      return {
+        slug: r.slug,
+        name: r.name,
+        group: r.parentCategory,
+        isActive: r.isActive,
+        isTuned: r.isTuned,
+        competitorPlaceTypes: r.competitorCategories.length,
+        driverPlaceTypes: r.driverCategories.length,
+        lastChange: e
+          ? {
+              action: e.action === 'business_type.enabled' ? 'enabled' : 'disabled',
+              note: details.note ?? null,
+              at: e.createdAt.toISOString(),
+              by: e.actorEmail,
+            }
+          : null,
+      };
+    });
+  }
+
+  /**
+   * Switches a business type on or off for every user. A type switched on here is always a preview (not hand-tuned), needs
+   * its place types mapped, and needs a written note that is kept in the audit log. The last active type and the last
+   * hand-tuned type cannot be switched off.
+   */
+  async setBusinessTypeActive(actor: AdminActor, slug: string, active: boolean, note: string | undefined): Promise<void> {
+    const type = await this.prisma.businessCategory.findUnique({ where: { slug } });
+    if (!type) throw new ApiError(404, 'business_type_not_found', 'Business type not found.');
+    if (type.isActive === active) return;
+    if (active) {
+      if (type.competitorCategories.length === 0 || type.driverCategories.length === 0) {
+        throw new ApiError(422, 'business_type_not_mapped', 'This type has no competitor or customer place types mapped yet.');
+      }
+      await this.prisma.businessCategory.update({ where: { slug }, data: { isActive: true, isTuned: false } });
+    } else {
+      const others = await this.prisma.businessCategory.count({ where: { isActive: true, slug: { not: slug } } });
+      if (others === 0) throw new ApiError(409, 'last_active_type', 'At least one business type must stay available.');
+      if (type.isTuned) {
+        const tunedOthers = await this.prisma.businessCategory.count({ where: { isActive: true, isTuned: true, slug: { not: slug } } });
+        if (tunedOthers === 0) throw new ApiError(409, 'last_tuned_type', 'The last hand-tuned business type cannot be switched off.');
+      }
+      await this.prisma.businessCategory.update({ where: { slug }, data: { isActive: false } });
+    }
+    await this.audit.record(actor, {
+      action: active ? 'business_type.enabled' : 'business_type.disabled',
+      targetType: 'business_type',
+      targetId: slug,
+      details: note ? { note } : {},
     });
   }
 

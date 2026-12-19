@@ -144,6 +144,9 @@ await step('admin: finds the request, approves it with an end date, and the audi
   await card.getByRole('button', { name: 'Activate', exact: true }).click();
   await admin.getByRole('dialog').getByRole('button', { name: 'Activate', exact: true }).click();
   await card.getByText('Activated').first().waitFor();
+  await admin.getByRole('tab', { name: 'Business types' }).click();
+  await admin.getByText('Hand-tuned', { exact: true }).first().waitFor();
+  await admin.getByRole('button', { name: /Switch on Pharmacy|Switch off Pharmacy/ }).waitFor();
   await admin.getByRole('tab', { name: 'Audit log' }).click();
   await admin.getByRole('listitem').filter({ hasText: 'Activated a subscription' }).first().waitFor();
 });

@@ -909,7 +909,7 @@ export interface ReportData {
   generatedAt: string;
   version: number;
   title: string;
-  business: { name: string; type: string };
+  business: { name: string; type: string; description?: string | null };
   run: {
     id: string;
     name: string;
@@ -1048,6 +1048,28 @@ export interface AdminUserDetail extends AdminUserRow {
   activeSessions: number;
   recentRuns: { id: string; name: string; status: string; createdAt: string }[];
   recentEvents: { type: string; createdAt: string }[];
+}
+
+export const BUSINESS_TYPE_NOTE_MIN = 20;
+
+/** Enabling a business type for every user needs a written note on what was checked. Switching one off needs none. */
+export const setBusinessTypeActiveSchema = z
+  .object({ active: z.boolean(), note: z.string().trim().max(500).optional() })
+  .refine((v) => !v.active || (v.note?.length ?? 0) >= BUSINESS_TYPE_NOTE_MIN, {
+    message: `Write at least ${BUSINESS_TYPE_NOTE_MIN} characters about what you checked.`,
+    path: ['note'],
+  });
+
+export interface AdminBusinessTypeRow {
+  slug: string;
+  name: string;
+  group: string | null;
+  isActive: boolean;
+  /** True only for a type calibrated by hand. A type switched on from the admin screen is always a preview. */
+  isTuned: boolean;
+  competitorPlaceTypes: number;
+  driverPlaceTypes: number;
+  lastChange: { action: 'enabled' | 'disabled'; note: string | null; at: string; by: string | null } | null;
 }
 
 export interface AdminPlanRow {

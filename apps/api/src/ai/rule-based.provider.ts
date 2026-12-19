@@ -263,6 +263,7 @@ export class RuleBasedProvider implements AnalystProvider {
           `${r.get<number>(`${e}.betterAlternatives`)} of the best sites nearby scored higher${run.existing.bestAlternativeScore !== null ? ` (the best scored ${r.get<number>(`${e}.bestAlternativeScore`)})` : ''}.`,
       );
     }
+    if (run.description) lines.push(`You described this business as: "${r.get<string>('run.description')}" (your own words, not open data).`);
     if (run.datasets.length) lines.push(`Open datasets used: ${run.datasets.map((_, i) => r.get<string>(`run.datasets.${i}`)).join(', ')}.`);
     return lines.join('\n\n');
   }

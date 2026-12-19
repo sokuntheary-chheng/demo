@@ -112,7 +112,7 @@ export function toReportSite({ rank, label, result, catchments }: SiteInput): Re
 export interface BuildInput {
   version: number;
   now: Date;
-  business: { name: string; type: string };
+  business: { name: string; type: string; description?: string | null };
   run: {
     id: string;
     name: string;

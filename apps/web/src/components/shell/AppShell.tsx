@@ -7,6 +7,7 @@ import { useAuth } from '../../lib/auth';
 import { useSubscription, useUnreadCount } from '../../lib/queries';
 import Logo, { LogoMark, LogoWordmark } from '../brand/Logo';
 import LanguageSwitcher from '../LanguageSwitcher';
+import ThemeToggle from '../ThemeToggle';
 import { Spinner } from '../ui';
 import AccountMenu from './AccountMenu';
 import CompareTray, { CompareProvider } from './CompareTray';
@@ -197,8 +198,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   </span>
                 </span>
               )}
-              <span className={`ml-auto ${collapsed ? 'lg:hidden' : ''}`}>
-                <LanguageSwitcher compact />
+              <span className={`ml-auto flex items-center gap-2 ${collapsed ? 'lg:flex-col' : ''}`}>
+                <ThemeToggle />
+                <span className={collapsed ? 'lg:hidden' : ''}>
+                  <LanguageSwitcher compact />
+                </span>
               </span>
             </div>
           </div>

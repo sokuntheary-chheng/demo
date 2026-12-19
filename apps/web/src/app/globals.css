@@ -108,6 +108,35 @@ textarea:focus-visible,
     0 2px 8px rgba(15, 23, 42, 0.35);
 }
 
+.w2o-pin-strong {
+  background: #0f766e;
+}
+
+.w2o-pin-good {
+  background: #2563eb;
+}
+
+.w2o-pin-fair {
+  background: #b45309;
+}
+
+.w2o-pin-weak {
+  background: #b04535;
+}
+
+.w2o-pin-focus {
+  transform: scale(1.2);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px rgba(15, 23, 42, 0.55),
+    0 2px 8px rgba(15, 23, 42, 0.35);
+}
+
+.w2o-pin-search {
+  background: #7c3aed;
+  font-size: 16px;
+}
+
 .w2o-pin-error {
   background: #b04535;
 }

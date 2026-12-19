@@ -30,6 +30,7 @@ const COLUMNS = [
   'bus_stops_1km',
   'major_road_km_1km',
   'data_warnings',
+  'business_description_by_you',
 ];
 
 /**
@@ -77,6 +78,7 @@ function row(report: ReportData, site: ReportSite): unknown[] {
     wide?.busStops ?? null,
     wide?.roadKm ?? null,
     site.warnings.map((w) => w.message).join(' | '),
+    report.business.description ?? null,
   ];
 }
 
