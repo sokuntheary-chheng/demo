@@ -9,6 +9,7 @@ import type {
   Theme,
   AdminJobRow,
   AdminOverview,
+  AdminBusinessTypeRow,
   AdminPlanRow,
   AdminSupportMessageView,
   AdminUpgradeRequestView,
@@ -60,6 +61,7 @@ import type {
   DatasetInfo,
   ExplainResult,
   LayerCollection,
+  PlaceSearch,
 } from './types';
 
 export class ApiRequestError extends Error {
@@ -140,6 +142,8 @@ export const api = {
     const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
     return request<LayerCollection>(`/layers/${name}?${qs.toString()}`, { signal });
   },
+  placeSearch: (q: string, signal?: AbortSignal) =>
+    request<PlaceSearch>(`/places/search?${new URLSearchParams({ q, limit: '6' }).toString()}`, { signal }),
 };
 
 export interface DevMailItem {
@@ -413,6 +417,9 @@ export const adminApi = {
     request<null>(`/admin/users/${id}/active`, { method: 'POST', body }),
   restoreUser: (id: string) => request<null>(`/admin/users/${id}/restore`, { method: 'POST' }),
   setRole: (id: string, role: UserRole) => request<null>(`/admin/users/${id}/role`, { method: 'POST', body: { role } }),
+  businessTypes: () => request<{ items: AdminBusinessTypeRow[] }>('/admin/business-types').then((r) => r.items),
+  setBusinessTypeActive: (slug: string, body: { active: boolean; note?: string }) =>
+    request<null>(`/admin/business-types/${encodeURIComponent(slug)}/active`, { method: 'POST', body }),
   plans: () => request<{ items: AdminPlanRow[] }>('/admin/plans').then((r) => r.items),
   usage: () => request<{ items: AdminUsageRow[] }>('/admin/usage').then((r) => r.items),
   jobs: (filter: 'active' | 'failed' | 'recent') =>

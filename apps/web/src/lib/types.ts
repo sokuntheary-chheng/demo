@@ -124,6 +124,19 @@ export interface DatasetInfo {
   limitations: string | null;
 }
 
+export interface PlaceHit {
+  name: string;
+  category: string | null;
+  subcategory: string | null;
+  lng: number;
+  lat: number;
+}
+
+export interface PlaceSearch {
+  items: PlaceHit[];
+  meta: { class: string; source: string; licence: string | null; version: string; retrievedAt: string };
+}
+
 export interface LayerCollection {
   type: 'FeatureCollection';
   features: GeoJSON.Feature[];

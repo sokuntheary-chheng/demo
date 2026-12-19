@@ -5,10 +5,11 @@ import { BusinessTypesService } from './business-types.service.js';
 import { DatasetsController } from './datasets.controller.js';
 import { LayersController } from './layers.controller.js';
 import { LayersRepository } from './layers.repository.js';
+import { PlacesController } from './places.controller.js';
 
 @Module({
   imports: [SpatialModule],
-  controllers: [BusinessTypesController, DatasetsController, LayersController],
+  controllers: [BusinessTypesController, DatasetsController, LayersController, PlacesController],
   providers: [BusinessTypesService, LayersRepository],
   exports: [BusinessTypesService],
 })

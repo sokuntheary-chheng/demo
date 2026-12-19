@@ -103,7 +103,7 @@ export class ReportsService {
       const data = buildReportData({
         version,
         now: new Date(),
-        business: { name: run.business.name, type: run.business.category.name },
+        business: { name: run.business.name, type: run.business.category.name, description: run.business.description },
         run: {
           id: run.id,
           name: run.name,

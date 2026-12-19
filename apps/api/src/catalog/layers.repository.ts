@@ -12,9 +12,32 @@ interface FeatureRow {
   feature: unknown;
 }
 
+export interface PlaceHit {
+  name: string;
+  category: string | null;
+  subcategory: string | null;
+  lng: number;
+  lat: number;
+}
+
 @Injectable()
 export class LayersRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  /** Places whose name contains the text, names that start with it first. `%`, `_` and `\` in the text match themselves. */
+  async searchPlaces(versionId: string, text: string, limit: number): Promise<PlaceHit[]> {
+    const escaped = text.replace(/[\\%_]/g, (c) => `\\${c}`);
+    const contains = `%${escaped}%`;
+    const starts = `${escaped}%`;
+    return this.prisma.$queryRaw<PlaceHit[]>`
+      SELECT name, category, subcategory, ST_X(location::geometry) AS lng, ST_Y(location::geometry) AS lat
+        FROM points_of_interest
+       WHERE dataset_version_id = ${versionId}::uuid
+         AND is_active AND name IS NOT NULL AND location IS NOT NULL
+         AND name ILIKE ${contains}
+       ORDER BY (name ILIKE ${starts}) DESC, length(name), name
+       LIMIT ${limit}::int`;
+  }
 
   async pois(versionId: string, bbox: BBox, subcategories: string[] | null, limit: number): Promise<unknown[]> {
     const rows = await this.prisma.$queryRaw<FeatureRow[]>`

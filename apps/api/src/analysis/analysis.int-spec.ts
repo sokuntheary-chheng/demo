@@ -73,6 +73,19 @@ describe('POST /analyses against PostGIS', () => {
     expect(res.body.confidenceReason).toBe('custom-generic-model');
   });
 
+  it('scores the general type without a competition factor and re-normalizes the other weights', async () => {
+    const res = await analyse({ lng: sites['sensok-st1003'].lng, lat: sites['sensok-st1003'].lat, radiusM: 1000, businessTypeId: 'general' }).expect(201);
+    created.push(res.body.id);
+    expect(res.body.businessType).toMatchObject({ id: 'general', isTuned: false });
+    expect(res.body.factors.competition.status).toBe('missing');
+    expect(res.body.factors.competition.missingReason.code).toBe('no-types-configured');
+    expect(res.body.missingFactors).toContain('competition');
+    for (const key of ['population', 'target', 'accessibility', 'facilities']) expect(res.body.factors[key].status).toBe('ok');
+    const effective = ['population', 'target', 'accessibility', 'facilities'].reduce((sum, k) => sum + res.body.factors[k].effectiveWeight, 0);
+    expect(effective).toBeCloseTo(1, 5);
+    expect(res.body.confidence).not.toBe('high');
+  });
+
   it('stores the analysis and returns the same result by id', async () => {
     const created1 = await analyse({ lng: sites['tk-st315'].lng, lat: sites['tk-st315'].lat, businessTypeId: 'specialty-cafe' }).expect(201);
     created.push(created1.body.id);
@@ -124,6 +137,10 @@ describe('POST /analyses against PostGIS', () => {
     const types = await request(app.getHttpServer()).get('/business-types').expect(200);
     expect(types.body.items.map((t: { id: string; isTuned: boolean; parentCategory: string }) => [t.id, t.isTuned, t.parentCategory])).toEqual([
       ['specialty-cafe', true, 'food'],
+      ['general', false, 'general'],
+      ['convenience', false, 'retail'],
+      ['hotel', false, 'hospitality'],
+      ['pharmacy', false, 'health'],
       ['restaurant', false, 'food'],
     ]);
   });

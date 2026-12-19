@@ -121,6 +121,7 @@ function describe(report: ReportData): string[] {
   const lines = [
     `Business: ${report.business.name}`,
     `Business type: ${report.business.type}`,
+    ...(report.business.description ? [`About the business (written by you, not from open data): ${latin(report.business.description)}`] : []),
     `Area searched: ${report.run.district ? `${report.run.district}, ${report.run.city}` : `All of ${report.run.city}`}`,
     `Catchment radius: ${report.run.radiusM ?? '-'} m`,
     `Type of analysis: ${report.run.kind === 'evaluate' ? 'Evaluation of an existing location, with better places nearby' : 'Search for the best places'}`,

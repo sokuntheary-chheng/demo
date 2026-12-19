@@ -10,6 +10,7 @@ import PlansTab from '../admin/PlansTab';
 import PricingTab from '../admin/PricingTab';
 import SubscriptionsTab from '../admin/SubscriptionsTab';
 import SupportTab from '../admin/SupportTab';
+import TypesTab from '../admin/TypesTab';
 import UpgradesTab from '../admin/UpgradesTab';
 import UsersTab from '../admin/UsersTab';
 import { useAuth } from '../../lib/auth';
@@ -23,6 +24,7 @@ const TABS = [
   { id: 'subscriptions', Panel: SubscriptionsTab },
   { id: 'pricing', Panel: PricingTab },
   { id: 'plans', Panel: PlansTab },
+  { id: 'types', Panel: TypesTab },
   { id: 'jobs', Panel: JobsTab },
   { id: 'support', Panel: SupportTab },
   { id: 'audit', Panel: AuditTab },

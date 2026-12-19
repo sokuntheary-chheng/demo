@@ -12,6 +12,7 @@ import { STEP_IDS } from '../../lib/wizard';
 import { useAnalysis, useCancelRun, useDuplicateRun, useRunLive, useRunResults } from '../../lib/queries';
 import RunActionsMenu, { MENU_ITEM, type RunActionError } from '../pages/RunActionsMenu';
 import { Badge, ErrorBox, Spinner } from '../ui';
+import RadiusCompareDialog from './RadiusCompareDialog';
 import CreateReportButton, { ReportVersionItems } from './ReportActions';
 import ResultsExplorer from './ResultsExplorer';
 
@@ -202,6 +203,7 @@ function DoneView({ run }: { run: RunView }) {
   const router = useRouter();
   const duplicate = useDuplicateRun();
   const [actionError, setActionError] = useState<RunActionError | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
   const results = useRunResults(run.id, true);
   const cells = run.summary.cells;
   const radius = run.summary.radiusM;
@@ -272,6 +274,9 @@ function DoneView({ run }: { run: RunView }) {
                   >
                     {t('rerunRadius')}
                   </DropdownMenu.Item>
+                  <DropdownMenu.Item onSelect={() => setCompareOpen(true)} className={MENU_ITEM}>
+                    {t('compareRadii')}
+                  </DropdownMenu.Item>
                   <ReportVersionItems runId={run.id} />
                 </>
               }
@@ -289,6 +294,8 @@ function DoneView({ run }: { run: RunView }) {
           </p>
         )}
       </header>
+
+      <RadiusCompareDialog run={run} open={compareOpen} onOpenChange={setCompareOpen} />
 
       {existing && <ExistingCard existing={existing} />}
 

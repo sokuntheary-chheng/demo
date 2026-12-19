@@ -58,8 +58,8 @@ export const TEAM: TeamMember[] = [
     institute: INSTITUTE,
     year: 'Year 3',
     photo: '/images/team/member-3.webp',
-    bio: TBD,
-    funFact: TBD,
+    bio: 'Data Science Engineering student at the Institute of Technology of Cambodia (ITC), passionate about data analysis, and machine learning to support sound decision-making. Skilled in database management and building the technical foundation for systems that serve underserved communities. Committed to using data and open data to solve practical problems and deliver reliable, evidence-based solutions.',
+    funFact: "In a single semester I've worked on loan default risk, online retail sales, and heart disease data, so I like to say I've analyzed money, shopping, and health before I even graduated!",
     links: { linkedin: '', github: '' },
   },
   {

@@ -13,7 +13,7 @@ interface BusinessTypeSeed {
   isTuned: boolean;
 }
 
-const PREVIEW_TYPE_IDS = new Set(['restaurant']);
+const PREVIEW_TYPE_IDS = new Set(['restaurant', 'pharmacy', 'convenience', 'hotel', 'general']);
 const ACTIVE_TYPE_IDS = new Set(['specialty_cafe', ...PREVIEW_TYPE_IDS]);
 const DEMO_EMAIL = 'demo@where2open.local';
 

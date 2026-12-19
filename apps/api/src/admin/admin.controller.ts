@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import {
   analysisIdSchema,
+  setBusinessTypeActiveSchema,
   setUserActiveSchema,
   setUserRoleSchema,
   USER_ROLES,
@@ -75,6 +76,20 @@ export class AdminController {
   async setRole(@Auth() auth: AuthContext, @Param('id') id: string, @Body() body: unknown) {
     const { role } = parseOrThrow(setUserRoleSchema, body);
     await this.admin.setRole(auth.user, parseOrThrow(analysisIdSchema, id), role);
+  }
+
+  @Get('business-types')
+  @Authenticated('admin', 'super_admin')
+  async businessTypes() {
+    return { items: await this.admin.businessTypes() };
+  }
+
+  @Post('business-types/:slug/active')
+  @Authenticated('admin', 'super_admin')
+  @HttpCode(204)
+  async setBusinessTypeActive(@Auth() auth: AuthContext, @Param('slug') slug: string, @Body() body: unknown) {
+    const { active, note } = parseOrThrow(setBusinessTypeActiveSchema, body);
+    await this.admin.setBusinessTypeActive(auth.user, parseOrThrow(z.string().trim().min(1).max(100), slug), active, note);
   }
 
   @Get('plans')

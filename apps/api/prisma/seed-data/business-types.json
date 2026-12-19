@@ -44,6 +44,24 @@
       "isTuned": true
     },
     {
+      "id": "general",
+      "slug": "general",
+      "name": "Any business (general)",
+      "parentCategory": "general",
+      "competitorCategories": [],
+      "driverCategories": [
+        "mall",
+        "office",
+        "university",
+        "school",
+        "hotel",
+        "marketplace",
+        "bank"
+      ],
+      "customerSegments": [],
+      "isTuned": false
+    },
+    {
       "id": "restaurant",
       "slug": "restaurant",
       "name": "Restaurant",
