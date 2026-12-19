@@ -1923,7 +1923,11 @@
     "factorBar": "{factor} {value} ក្នុង 100",
     "factorMissing": "{factor} មិនមាន",
     "selectedSite": "ទីតាំងដែលបានជ្រើស",
-    "confidenceOf": "ទំនុកចិត្ត{level}"
+    "confidenceOf": "ទំនុកចិត្ត{level}",
+    "exportCsv": "នាំចេញ CSV",
+    "search": "ស្វែងរកខណ្ឌ",
+    "searchLabel": "ស្វែងរកទីតាំងដែលបានរាយតាមខណ្ឌ ឬលំដាប់",
+    "noMatch": "គ្មានទីតាំងដែលបានរាយត្រូវនឹងការស្វែងរកទេ។"
   },
   "Details": {
     "back": "ត្រឡប់ទៅលទ្ធផល",

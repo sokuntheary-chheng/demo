@@ -277,6 +277,20 @@ await step('results: ranked map with circles, live weights, details and a saved 
   await items.first().waitFor();
   const count = await items.count();
   if (count < 1 || count > 10) throw new Error(`expected 1 to 10 ranked sites, got ${count}`);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export CSV' }).click(),
+  ]);
+  if (!download.suggestedFilename().endsWith('-top-sites.csv')) throw new Error('unexpected CSV file name');
+  const csv = readFileSync(await download.path(), 'utf8');
+  const csvLines = csv.trim().split('\r\n');
+  if (csvLines.length !== count + 1) throw new Error(`CSV has ${csvLines.length - 1} rows for ${count} listed sites`);
+  if (!csvLines[0].includes('population_score') || !csvLines[1].includes('saved')) throw new Error('CSV columns are wrong');
+  const search = page.getByLabel('Search the listed sites by district or rank');
+  await search.fill('zzzz-no-such-district');
+  await page.getByText('No listed site matches your search.').waitFor();
+  await search.fill('');
+  await items.first().waitFor();
   await page.waitForFunction((n) => document.querySelectorAll('.w2o-pin').length >= n, count);
   await page.waitForFunction(() => document.querySelectorAll('.leaflet-overlay-pane path').length >= 2);
 

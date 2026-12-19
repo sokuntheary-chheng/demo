@@ -2277,7 +2277,11 @@
     "factorBar": "{factor} {value} of 100",
     "factorMissing": "{factor} not available",
     "selectedSite": "Selected site",
-    "confidenceOf": "{level} confidence"
+    "confidenceOf": "{level} confidence",
+    "exportCsv": "Export CSV",
+    "search": "Search districts",
+    "searchLabel": "Search the listed sites by district or rank",
+    "noMatch": "No listed site matches your search."
   },
   "Details": {
     "back": "Back to results",

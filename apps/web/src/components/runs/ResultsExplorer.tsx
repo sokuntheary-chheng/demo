@@ -42,6 +42,17 @@ const CONFIDENCE_TONE: Record<Confidence, 'teal' | 'amber' | 'danger'> = {
   low: 'danger',
 };
 
+function csvCell(value: string | number | null | undefined): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'number') return String(value);
+  const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function fileSlug(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'analysis';
+}
+
 function onDesktop(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches;
 }
@@ -125,6 +136,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
   const [showCompetitors, setShowCompetitors] = useState(true);
   const [showMagnets, setShowMagnets] = useState(true);
   const [advisorOpen] = useState(onDesktop);
+  const [query, setQuery] = useState('');
 
   const original = cells.data?.weights;
   const current = weights ?? original ?? null;
@@ -299,6 +311,58 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
 
   const resetWeights = () => original && setWeights({ ...original });
 
+  const needle = query.trim().toLowerCase();
+  const visible = needle
+    ? items.filter(
+        (i) =>
+          (i.stored?.khan ?? t('unknownArea')).toLowerCase().includes(needle) ||
+          String(i.rank) === needle.replace(/^#/, ''),
+      )
+    : items;
+
+  function exportCsv() {
+    const header = [
+      'rank',
+      'district',
+      'latitude',
+      'longitude',
+      'score',
+      'confidence',
+      ...FACTOR_ORDER.map((k) => `${k}_score`),
+      'ranking',
+      'scoring_radius_m',
+      'weights',
+      'analysis',
+      'datasets',
+      'exported_on',
+    ];
+    const weightsText = FACTOR_ORDER.map((k) => `${k}=${current?.[k] ?? ''}`).join(' ');
+    const rows = items.map((i) => [
+      i.rank,
+      i.stored?.khan ?? '',
+      i.lat.toFixed(6),
+      i.lng.toFixed(6),
+      i.score,
+      i.stored?.confidence ?? '',
+      ...FACTOR_ORDER.map((k) => (typeof i.factors[k] === 'number' ? Math.round(i.factors[k]!) : '')),
+      preview ? 'preview (not saved)' : 'saved',
+      scoringRadiusM,
+      weightsText,
+      run.name,
+      (run.summary.datasets ?? []).join('; '),
+      new Date().toISOString().slice(0, 10),
+    ]);
+    const text = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([`\uFEFF${text}\r\n`], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${fileSlug(run.name)}-top-sites.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 xl:grid-cols-[16rem_minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
@@ -361,11 +425,31 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
             <h2 id="top-sites-title" className="text-base font-semibold">
               {results.existing ? t('alternatives') : t('topSites', { count: items.length })}
             </h2>
-            <DataPanel />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={exportCsv}
+                disabled={items.length === 0}
+                className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-soft disabled:opacity-60"
+              >
+                {t('exportCsv')}
+              </button>
+              <DataPanel />
+            </div>
           </div>
+          <label className="mb-2 block">
+            <span className="sr-only">{t('searchLabel')}</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('search')}
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
+            />
+          </label>
           {openFailed && <ErrorBox message={t('openFailed')} />}
           <ol aria-label={t('listLabel')} className="grid gap-2">
-            {items.map((item) => {
+            {visible.map((item) => {
               const isActive = item.key === active?.key;
               return (
                 <li
@@ -462,6 +546,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
             })}
           </ol>
           {items.length === 0 && <p className="text-muted">{t('noSites')}</p>}
+          {items.length > 0 && visible.length === 0 && <p className="text-muted">{t('noMatch')}</p>}
         </section>
 
         <div className="grid gap-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:p-0.5">
