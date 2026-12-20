@@ -452,3 +452,57 @@ html[lang='km'] textarea {
     background-position: 50% 50%;
   }
 }
+
+@keyframes w2o-lb-in {
+  from {
+    opacity: 0;
+    transform: translateX(72px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes w2o-lb-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(72px);
+  }
+}
+
+@keyframes w2o-lb-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.w2o-lb.w2o-lb[data-state='open'] {
+  animation: w2o-lb-in 340ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.w2o-lb.w2o-lb[data-state='closed'] {
+  animation: w2o-lb-out 260ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.w2o-lb-overlay.w2o-lb-overlay[data-state='open'] {
+  animation: w2o-fade-in 260ms ease-out;
+}
+
+.w2o-lb-overlay.w2o-lb-overlay[data-state='closed'] {
+  animation: w2o-lb-fade-out 260ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w2o-lb.w2o-lb,
+  .w2o-lb-overlay.w2o-lb-overlay {
+    animation: none;
+  }
+}

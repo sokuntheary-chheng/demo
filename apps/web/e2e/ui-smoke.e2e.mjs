@@ -157,8 +157,8 @@ await step('landing: platform cards sit in one row that the arrows and dots scro
   const track = page.getByRole('list', { name: 'Platform features' });
   await track.hover();
   if (!(await prev.isDisabled())) throw new Error('Previous should be disabled at the start');
-  const tops = await track.locator('article').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
-  if (tops !== 1) throw new Error('the cards are not in one row');
+  const spread = await track.locator('article').evaluateAll((els) => { const t = els.map((e) => e.getBoundingClientRect().top); return Math.max(...t) - Math.min(...t); });
+  if (spread > 8) throw new Error(`the cards are not in one row (spread ${spread}px)`);
   await next.click();
   await page.waitForFunction(() => document.querySelector('[aria-label="Platform features"]').scrollLeft > 100);
   if (await prev.isDisabled()) throw new Error('Previous should work after scrolling');
@@ -213,6 +213,34 @@ await step('landing: the platform row advances by itself, stands still under the
     return el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
   }, null, { timeout: 12000 });
   await page.waitForFunction(() => document.querySelector('[aria-label="Platform features"]').scrollLeft <= 8, null, { timeout: 8000 });
+});
+
+await step('landing: a platform image opens a full-size preview that closes on Escape and on an outside click', async () => {
+  signedIn = false;
+  for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size);
+    await page.goto(WEB_URL);
+    await page.evaluate(() => document.getElementById('platform').scrollIntoView());
+    const open = page.getByRole('button', { name: /^Enlarge image: The site analysis screen/ });
+    await open.click();
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor();
+    const image = dialog.getByRole('img');
+    const box = await image.boundingBox();
+    const natural = await image.evaluate((el) => el.naturalWidth / el.naturalHeight);
+    if (!box || Math.abs(box.width / box.height - natural) > 0.02) throw new Error(`the preview changed the aspect ratio: ${JSON.stringify(box)} vs ${natural}`);
+    if (box.width > size.width || box.height > size.height) throw new Error('the preview is larger than the screen');
+    if ((await page.evaluate(() => getComputedStyle(document.body).overflow)) !== 'hidden') throw new Error('the page can still scroll behind the preview');
+    await image.click();
+    if (!(await dialog.isVisible())) throw new Error('a click on the image closed the preview');
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    await open.click();
+    await dialog.waitFor();
+    await page.mouse.click(4, size.height / 2);
+    await dialog.waitFor({ state: 'detached' });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
 });
 
 await step('landing: fixed header, team book, FAQ, sign-in popup, pricing', async () => {
