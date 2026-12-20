@@ -5,16 +5,19 @@ import { useId, useState } from 'react';
 import { Link } from '../../i18n/navigation';
 import { AuthLink } from '../auth/AuthModalContext';
 import Icon from '../shell/Icon';
-import { FAQ_KEYS, SECTION_IDS } from './content';
+import { anchorClass, FAQ_KEYS, SECTION_IDS } from './content';
+import FeedbackButton from './FeedbackButton';
 import { floatDelay, sectionClass, SectionHeader } from './parts';
 
 type FaqKey = (typeof FAQ_KEYS)[number];
 
-const ACTIONS: Partial<Record<FaqKey, { href: '/pricing' | '/register' | '/help'; label: 'toPricing' | 'toRegister' | 'toHelp' }>> = {
-  q10: { href: '/register', label: 'toRegister' },
-  q11: { href: '/pricing', label: 'toPricing' },
-  q12: { href: '/help', label: 'toHelp' },
+const ACTIONS: Partial<Record<FaqKey, { kind: 'register' | 'pricing' | 'feedback'; label: 'toRegister' | 'toPricing' | 'toFeedback' }>> = {
+  q10: { kind: 'register', label: 'toRegister' },
+  q11: { kind: 'pricing', label: 'toPricing' },
+  q12: { kind: 'feedback', label: 'toFeedback' },
 };
+
+const actionClass = 'mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline';
 
 export default function FaqSection() {
   const t = useTranslations('Landing.faq');
@@ -22,7 +25,7 @@ export default function FaqSection() {
   const [open, setOpen] = useState<FaqKey | null>('q1');
 
   return (
-    <section id={SECTION_IDS.faq} aria-labelledby="faq-title" className={`${sectionClass} bg-canvas`}>
+    <section id={SECTION_IDS.faq} aria-labelledby="faq-title" className={`${sectionClass} ${anchorClass} bg-canvas`}>
       <div className="mx-auto w-full max-w-3xl">
         <SectionHeader id="faq-title" eyebrow={t('eyebrow')} title={t('title')} />
         <ul className="mt-10 grid gap-3">
@@ -32,6 +35,12 @@ export default function FaqSection() {
             const buttonId = `${baseId}-b${n}`;
             const panelId = `${baseId}-p${n}`;
             const action = ACTIONS[key];
+            const label = action && (
+              <>
+                {t(action.label)}
+                <Icon name="arrowRight" size={14} />
+              </>
+            );
             return (
               <li key={key} data-float style={floatDelay(0)} className="rounded-xl border border-line bg-surface">
                 <h3>
@@ -64,23 +73,17 @@ export default function FaqSection() {
                   <div className="overflow-hidden" {...(expanded ? {} : { inert: true })}>
                     <div className="px-4 pb-4 pl-14 text-ink-soft">
                       <p>{t(`a${n}`)}</p>
-                      {action && (action.href === '/register' ? (
-                        <AuthLink
-                          mode="register"
-                          className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline"
-                        >
-                          {t(action.label)}
-                          <Icon name="arrowRight" size={14} />
+                      {action?.kind === 'register' && (
+                        <AuthLink mode="register" className={actionClass}>
+                          {label}
                         </AuthLink>
-                      ) : (
-                        <Link
-                          href={action.href}
-                          className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:underline"
-                        >
-                          {t(action.label)}
-                          <Icon name="arrowRight" size={14} />
+                      )}
+                      {action?.kind === 'pricing' && (
+                        <Link href="/pricing" className={actionClass}>
+                          {label}
                         </Link>
-                      ))}
+                      )}
+                      {action?.kind === 'feedback' && <FeedbackButton className={actionClass}>{label}</FeedbackButton>}
                     </div>
                   </div>
                 </div>

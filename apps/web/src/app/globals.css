@@ -212,15 +212,6 @@ textarea:focus-visible,
   }
 }
 
-@keyframes w2o-gradient-flow {
-  from {
-    background-position: 100% 100%;
-  }
-  to {
-    background-position: 0% 0%;
-  }
-}
-
 /* The fill mode is "backwards" so no transform stays on the page afterwards (it would trap fixed children). */
 .w2o-page {
   animation: w2o-page-in 220ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
@@ -273,38 +264,6 @@ textarea:focus-visible,
   }
 }
 
-@keyframes w2o-float {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -12px;
-  }
-}
-
-@keyframes w2o-float-soft {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -5px;
-  }
-}
-
-@keyframes w2o-bob {
-  0%,
-  100% {
-    translate: 0 0;
-    rotate: 0deg;
-  }
-  50% {
-    translate: 0 -5px;
-    rotate: 3deg;
-  }
-}
-
 /* Scroll-driven entrances. Browsers without scroll timelines simply show the content. */
 @supports (animation-timeline: view()) {
   .w2o-reveal {
@@ -324,43 +283,6 @@ textarea:focus-visible,
     animation-timeline: view();
     animation-range: entry 0% entry 80%;
   }
-}
-
-.w2o-float {
-  animation: w2o-float 7s ease-in-out infinite;
-}
-
-.w2o-float-soft {
-  animation: w2o-float-soft 8s ease-in-out infinite;
-}
-
-.w2o-bob {
-  animation: w2o-bob 5s ease-in-out infinite;
-}
-
-li:nth-child(2) > .w2o-bob,
-li:nth-child(2) .w2o-bob {
-  animation-delay: -1.1s;
-}
-
-li:nth-child(3) > .w2o-bob,
-li:nth-child(3) .w2o-bob {
-  animation-delay: -2.2s;
-}
-
-li:nth-child(4) > .w2o-bob,
-li:nth-child(4) .w2o-bob {
-  animation-delay: -3.3s;
-}
-
-li:nth-child(5) > .w2o-bob,
-li:nth-child(5) .w2o-bob {
-  animation-delay: -4.4s;
-}
-
-li:nth-child(6) > .w2o-bob,
-li:nth-child(6) .w2o-bob {
-  animation-delay: -0.6s;
 }
 
 .w2o-lift {
@@ -401,25 +323,6 @@ li:nth-child(6) .w2o-bob {
     translate: none;
     transition: none;
   }
-}
-
-.w2o-gradient-text {
-  background-image: linear-gradient(135deg, #0a2a52 0%, #1d4ed8 28%, #1b85d1 48%, #0f766e 62%, #1d4ed8 80%, #0a2a52 100%);
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  text-shadow: none;
-  filter: drop-shadow(0 2px 10px rgb(37 99 235 / 0.22));
-  animation:
-    w2o-rise 520ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards,
-    w2o-gradient-flow 10s ease-in-out infinite alternate;
-}
-
-:root[data-theme='dark'] .w2o-gradient-text {
-  background-image: linear-gradient(135deg, #cfe2ff 0%, #7db0ff 28%, #5aa9f0 48%, #5ddbc9 62%, #7db0ff 80%, #cfe2ff 100%);
-  filter: drop-shadow(0 2px 12px rgb(90 169 240 / 0.3));
 }
 
 @layer base {
@@ -481,17 +384,10 @@ li:nth-child(6) .w2o-bob {
     transition-duration: 0.01ms !important;
   }
 
-  .w2o-gradient-text {
-    animation: none;
-    background-position: 50% 50%;
-  }
-
   .w2o-reveal,
   .w2o-reveal-left,
   .w2o-reveal-right,
-  .w2o-float,
-  .w2o-float-soft,
-  .w2o-bob {
+  .w2o-menu {
     animation: none;
   }
 }
@@ -507,4 +403,52 @@ html[lang='km'] input,
 html[lang='km'] select,
 html[lang='km'] textarea {
   font-family: inherit;
+}
+
+@keyframes w2o-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.w2o-menu {
+  animation: w2o-menu-in 140ms ease-out;
+}
+
+@keyframes w2o-gradient-flow {
+  from {
+    background-position: 100% 100%;
+  }
+  to {
+    background-position: 0% 0%;
+  }
+}
+.w2o-gradient-text {
+  background-image: linear-gradient(135deg, #0a2a52 0%, #1d4ed8 28%, #1b85d1 48%, #0f766e 62%, #1d4ed8 80%, #0a2a52 100%);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 10px rgb(37 99 235 / 0.22));
+  animation:
+    w2o-rise 520ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards,
+    w2o-gradient-flow 10s ease-in-out infinite alternate;
+}
+:root[data-theme='dark'] .w2o-gradient-text {
+  background-image: linear-gradient(135deg, #cfe2ff 0%, #7db0ff 28%, #5aa9f0 48%, #5ddbc9 62%, #7db0ff 80%, #cfe2ff 100%);
+  filter: drop-shadow(0 2px 12px rgb(90 169 240 / 0.3));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w2o-gradient-text {
+    animation: none;
+    background-position: 50% 50%;
+  }
 }

@@ -49,7 +49,7 @@ export default function LoginForm({ next }: { next?: string }) {
 
   useEffect(() => {
     if (!demoEnabled) return;
-    const timer = setTimeout(() => setDemoReady(true), 2000);
+    const timer = setTimeout(() => setDemoReady(true), 1000);
     return () => clearTimeout(timer);
   }, [demoEnabled]);
 

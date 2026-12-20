@@ -1,24 +1,25 @@
 import { useTranslations } from 'next-intl';
 import { Badge } from '../ui';
-import { ROADMAP_PREVIEW, SECTION_IDS } from './content';
-import { containerClass, floatDelay, sectionClass, SectionHeader } from './parts';
+import { anchorClass, ROADMAP_PREVIEW, SECTION_IDS } from './content';
+import { floatDelay } from './parts';
 
 export default function RoadmapSection() {
   const t = useTranslations('Landing.roadmap');
   const items = useTranslations('Roadmap.items');
   return (
-    <section id={SECTION_IDS.roadmap} aria-labelledby="roadmap-title" className={sectionClass}>
-      <div className={containerClass}>
-        <SectionHeader id="roadmap-title" eyebrow={t('eyebrow')} title={t('title')} body={t('body')} />
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {ROADMAP_PREVIEW.map((item, i) => (
-            <li key={item.key} data-float style={floatDelay(i)} className="w2o-lift flex items-start justify-between gap-3 rounded-xl border border-line bg-surface p-4">
-              <span className="font-semibold text-ink">{items(`${item.key}.title`)}</span>
-              <Badge tone={item.kind === 'concept' ? 'amber' : 'neutral'}>{t(item.kind)}</Badge>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <div id={SECTION_IDS.roadmap} aria-labelledby="roadmap-title" role="group" className={`${anchorClass} mt-16`}>
+      <h3 id="roadmap-title" className="text-xl font-bold text-ink">
+        {t('title')}
+      </h3>
+      <p className="mt-1 max-w-3xl text-muted">{t('body')}</p>
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {ROADMAP_PREVIEW.map((item, i) => (
+          <li key={item.key} data-float style={floatDelay(i)} className="flex items-start justify-between gap-3 rounded-xl border border-line bg-surface p-4">
+            <span className="font-semibold text-ink">{items(`${item.key}.title`)}</span>
+            <Badge tone={item.kind === 'concept' ? 'amber' : 'neutral'}>{t(item.kind)}</Badge>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
