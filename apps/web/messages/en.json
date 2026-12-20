@@ -774,6 +774,10 @@
         "goTo": "Show feature {n}",
         "pause": "Pause automatic scrolling",
         "play": "Resume automatic scrolling"
+      },
+      "zoom": {
+        "open": "Enlarge image: {title}",
+        "close": "Close the image preview"
       }
     },
     "data": {
