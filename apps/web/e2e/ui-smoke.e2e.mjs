@@ -110,6 +110,111 @@ await step('landing page is public and links to sign-in and pricing', async () =
   await page.getByText('Concept: no online payment in this version').waitFor();
 });
 
+await step('landing: header menus open on click, close on Escape and outside click, reach their sections, mobile accordion', async () => {
+  signedIn = false;
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(WEB_URL);
+  const platform = page.getByRole('button', { name: 'Platform', exact: true });
+  await platform.click();
+  if ((await platform.getAttribute('aria-expanded')) !== 'true') throw new Error('the Platform menu did not open');
+  await page.keyboard.press('Escape');
+  if ((await platform.getAttribute('aria-expanded')) !== 'false') throw new Error('Escape did not close the menu');
+  await platform.click();
+  await page.mouse.click(640, 600);
+  if ((await platform.getAttribute('aria-expanded')) !== 'false') throw new Error('a click outside did not close the menu');
+
+  await platform.click();
+  await page.locator('[data-panel="platform"]').getByRole('link', { name: 'Reports' }).click();
+  await page.waitForTimeout(1200);
+  const top = await page.evaluate(() => document.getElementById('platform-reports').getBoundingClientRect().top);
+  if (top < 0 || top > 300) throw new Error(`Platform > Reports left the target at ${top}px`);
+
+  await page.getByRole('button', { name: 'Resources', exact: true }).click();
+  await page.locator('[data-panel="resources"]').getByRole('button', { name: 'Help & Feedback' }).click();
+  await page.getByRole('dialog').waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.getByRole('button', { name: 'Open the menu' }).click();
+  const mobilePlatform = page.getByRole('button', { name: 'Platform', exact: true });
+  await mobilePlatform.click();
+  if ((await mobilePlatform.getAttribute('aria-expanded')) !== 'true') throw new Error('the mobile Platform accordion did not open');
+  await page.getByRole('link', { name: 'Site Analysis' }).click();
+  await page.getByRole('button', { name: 'Open the menu' }).waitFor();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (overflow > 0) throw new Error(`the page scrolls sideways by ${overflow}px on a phone`);
+  await page.setViewportSize({ width: 1280, height: 800 });
+});
+
+await step('landing: platform cards sit in one row that the arrows and dots scroll sideways', async () => {
+  signedIn = false;
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(WEB_URL);
+  await page.evaluate(() => document.getElementById('platform').scrollIntoView());
+  const prev = page.getByRole('button', { name: 'Previous features' });
+  const next = page.getByRole('button', { name: 'Next features' });
+  const track = page.getByRole('list', { name: 'Platform features' });
+  await track.hover();
+  if (!(await prev.isDisabled())) throw new Error('Previous should be disabled at the start');
+  const tops = await track.locator('article').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+  if (tops !== 1) throw new Error('the cards are not in one row');
+  await next.click();
+  await page.waitForFunction(() => document.querySelector('[aria-label="Platform features"]').scrollLeft > 100);
+  if (await prev.isDisabled()) throw new Error('Previous should work after scrolling');
+  await page.getByRole('button', { name: 'Show feature 5' }).click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[aria-label="Platform features"]');
+    return el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
+  });
+  await page.waitForFunction(() => document.querySelector('[aria-label="Next features"]').disabled);
+});
+
+await step('sign-in card: the demo account button appears after about one second and a picked account fills the form', async () => {
+  signedIn = false;
+  const features = (r) => r.fulfill(json({ emailDelivery: 'disabled', demo: true }));
+  const accounts = (r) =>
+    r.fulfill(json({ accounts: [{ slot: 'demo01', email: 'demo01@demo.test' }, { slot: 'demo02', email: 'demo02@demo.test' }], total: 15 }));
+  await page.route('**/api/features', features);
+  await page.route('**/api/auth/demo/accounts', accounts);
+  try {
+    await page.goto(WEB_URL + '/login');
+    const button = page.getByRole('button', { name: 'Sign in with a demo account' });
+    const started = Date.now();
+    await button.waitFor({ timeout: 4000 });
+    const waited = Date.now() - started;
+    if (waited > 1900) throw new Error(`the demo button took ${waited} ms`);
+    await button.click();
+    await page.getByRole('button', { name: 'Demo 01', exact: true }).click();
+    await page.getByText(/Demo 01/).first().waitFor();
+    if ((await page.getByLabel('Email').inputValue()) !== 'demo01@demo.test') throw new Error('the picked demo account did not fill the email');
+  } finally {
+    await page.unroute('**/api/features', features);
+    await page.unroute('**/api/auth/demo/accounts', accounts);
+  }
+});
+
+await step('landing: the platform row advances by itself, stands still under the pointer and starts again from the first card', async () => {
+  signedIn = false;
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(WEB_URL);
+  await page.evaluate(() => document.getElementById('platform').scrollIntoView());
+  await page.mouse.move(640, 20);
+  const left = () => page.evaluate(() => document.querySelector('[aria-label="Platform features"]').scrollLeft);
+  await page.waitForFunction(() => document.querySelector('[aria-label="Platform features"]').scrollLeft > 100, null, { timeout: 8000 });
+  await page.getByRole('list', { name: 'Platform features' }).hover();
+  await page.waitForTimeout(800);
+  const held = await left();
+  await page.waitForTimeout(4500);
+  if ((await left()) !== held) throw new Error('the row moved while the pointer was on it');
+  await page.mouse.move(640, 20);
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[aria-label="Platform features"]');
+    return el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
+  }, null, { timeout: 12000 });
+  await page.waitForFunction(() => document.querySelector('[aria-label="Platform features"]').scrollLeft <= 8, null, { timeout: 8000 });
+});
+
 await step('landing: fixed header, team book, FAQ, sign-in popup, pricing', async () => {
   signedIn = false;
   await page.setViewportSize({ width: 1280, height: 800 });

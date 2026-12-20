@@ -63,12 +63,12 @@ export default function HowSection() {
         <ol className="relative mt-12 grid gap-6 md:grid-cols-3">
           <span aria-hidden className="absolute left-[16.7%] right-[16.7%] top-6 hidden h-px border-t-2 border-dashed border-brand/30 md:block" />
           {HOW_STEPS.map((step, i) => (
-            <li key={step.key} data-float style={floatDelay(i)} className="w2o-lift relative rounded-2xl border border-line bg-surface p-5 shadow-sm">
+            <li key={step.key} data-float style={floatDelay(i)} className="w2o-lift relative rounded-xl border border-line bg-surface p-5 shadow-sm">
               <div className="flex items-center gap-3">
                 <span className="relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-lg font-extrabold text-white ring-4 ring-surface">
                   {i + 1}
                 </span>
-                <span className="w2o-bob grid h-10 w-10 place-items-center rounded-lg bg-brand-soft text-brand-dark dark:text-brand">
+                <span className="grid h-10 w-10 place-items-center rounded-lg bg-brand-soft text-brand-dark dark:text-brand">
                   <Icon name={step.icon} size={20} />
                 </span>
                 <span className="sr-only">{t('stepLabel', { n: i + 1 })}</span>
@@ -82,7 +82,6 @@ export default function HowSection() {
           ))}
         </ol>
         <p className="mt-6 text-center text-sm text-muted">{t('illustrationNote')}</p>
-        <p className="mx-auto mt-2 max-w-2xl text-center text-sm font-medium text-ink-soft">{t('notGuarantee')}</p>
       </div>
     </section>
   );
