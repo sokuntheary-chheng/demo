@@ -7,6 +7,7 @@ import { AuthLink } from '../auth/AuthModalContext';
 import { useAuth } from '../../lib/auth';
 import { useSignUpOpen } from '../../lib/queries';
 import Logo from '../brand/Logo';
+import FeedbackDialog from '../feedback/FeedbackDialog';
 import { NAV_SECTIONS, SECTION_IDS } from '../landing/content';
 import LanguageSwitcher from '../LanguageSwitcher';
 import Icon from '../shell/Icon';
@@ -50,6 +51,7 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
   const t = useTranslations('Landing.nav');
   const { state } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const active = useActiveSection(sections);
   const signedIn = state.status === 'signedIn';
   const signUpOpen = useSignUpOpen();
@@ -119,6 +121,15 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
               </a>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setFeedbackOpen(true)}
+            aria-haspopup="dialog"
+            className="ml-2 inline-flex items-center gap-1.5 rounded-full border border-brand/40 px-3.5 py-1.5 font-medium text-brand-dark hover:bg-brand-soft dark:text-brand"
+          >
+            <Icon name="doc" size={15} />
+            {t('feedback')}
+          </button>
         </nav>
         <nav aria-label={t('label')} className="flex items-center gap-3">
           <Link href="/pricing" className="hidden font-medium text-ink-soft hover:text-brand md:inline">
@@ -163,6 +174,19 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
                 </a>
               </li>
             ))}
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setFeedbackOpen(true);
+                }}
+                aria-haspopup="dialog"
+                className="flex min-h-11 w-full items-center font-medium text-ink-soft hover:text-brand"
+              >
+                {t('feedback')}
+              </button>
+            </li>
             <li className="md:hidden">
               <Link href="/pricing" className="flex min-h-11 items-center font-medium text-ink-soft hover:text-brand">
                 {t('pricing')}
@@ -181,6 +205,7 @@ export default function PublicHeader({ sections = false }: { sections?: boolean 
           </div>
         </div>
       )}
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
     </header>
   );
 }

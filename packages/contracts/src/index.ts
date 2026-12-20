@@ -1113,3 +1113,22 @@ export interface AuditEventView {
   details: Record<string, unknown>;
   createdAt: string;
 }
+
+export const FEEDBACK_TOPICS = ['overall', 'assessment', 'data', 'feature', 'problem', 'other'] as const;
+export type FeedbackTopic = (typeof FEEDBACK_TOPICS)[number];
+
+export const FEEDBACK_MESSAGE_MIN = 3;
+export const FEEDBACK_MESSAGE_MAX = 2000;
+
+const blankToUndefined = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? undefined : value);
+
+/** Public feedback from the landing page. `website` is a honeypot: a person never fills it in. */
+export const createFeedbackSchema = z.object({
+  topic: z.enum(FEEDBACK_TOPICS),
+  rating: z.number().int().min(1).max(5).optional(),
+  message: z.string().trim().min(FEEDBACK_MESSAGE_MIN).max(FEEDBACK_MESSAGE_MAX),
+  email: z.preprocess(blankToUndefined, z.string().trim().max(254).email().optional()),
+  website: z.string().max(200).optional(),
+});
+
+export type CreateFeedback = z.infer<typeof createFeedbackSchema>;

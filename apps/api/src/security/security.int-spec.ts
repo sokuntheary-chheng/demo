@@ -55,6 +55,7 @@ const PUBLIC_ROUTES = [
   '1 /auth/reset-password',
   '1 /auth/verify-email',
   '1 /comparisons',
+  '1 /feedback',
 ];
 
 function joinPath(...parts: string[]): string {
