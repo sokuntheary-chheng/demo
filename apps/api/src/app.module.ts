@@ -8,6 +8,7 @@ import { BillingModule } from './billing/billing.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { ComparisonModule } from './comparison/comparison.module.js';
 import { CoverageModule } from './coverage/coverage.module.js';
+import { FeedbackModule } from './feedback/feedback.module.js';
 import { HealthModule } from './health/health.module.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
@@ -33,6 +34,7 @@ import { SupportModule } from './support/support.module.js';
     ReportsModule,
     AdminModule,
     SupportModule,
+    FeedbackModule,
     AccountModule,
   ],
 })

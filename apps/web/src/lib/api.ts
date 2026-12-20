@@ -22,6 +22,7 @@ import type {
   CatchmentView,
   CandidateSummary,
   CoverageView,
+  CreateFeedback,
   CreateSupportMessage,
   CreatedShare,
   DraftInputs,
@@ -375,6 +376,10 @@ export const compareApi = {
   update: (id: string, body: { name?: string; preferredAnalysisId?: string | null }) =>
     request<ComparisonResult>(`/me/comparisons/${id}`, { method: 'PUT', body }),
   remove: (id: string) => request<null>(`/me/comparisons/${id}`, { method: 'DELETE' }),
+};
+
+export const feedbackApi = {
+  send: (body: CreateFeedback) => request<null>('/feedback', { method: 'POST', body }),
 };
 
 export const advisorApi = {
