@@ -1,4 +1,5 @@
 import AboutSection from '../landing/AboutSection';
+import ChatWidget from '../landing/ChatWidget';
 import AudienceSection from '../landing/AudienceSection';
 import ContactSection from '../landing/ContactSection';
 import DataSection from '../landing/DataSection';
@@ -32,6 +33,7 @@ export default function LandingView() {
         <FinalCta />
       </main>
       <LandingFooter />
+      <ChatWidget />
     </>
   );
 }

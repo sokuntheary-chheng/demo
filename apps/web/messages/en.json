@@ -1,4 +1,71 @@
 {
+  "Chat": {
+    "title": "Where2Open assistant",
+    "status": "Demo assistant. AI answers are not available yet.",
+    "open": "Open the Where2Open assistant",
+    "close": "Close the assistant",
+    "teaser": "Questions about Where2Open? Tap to see answers.",
+    "teaserClose": "Dismiss",
+    "greeting": "Hi! This is a demo assistant. Pick a common question below, or type a message.",
+    "inputLabel": "Type your message",
+    "placeholder": "Type a message…",
+    "send": "Send",
+    "error": {
+      "empty": "Please type a message before sending.",
+      "tooLong": "That message is too long. Please shorten it."
+    },
+    "demoReply": "Thanks for your message. This chatbot is currently a demo, and AI-powered responses are not available yet. You can pick one of the ready-made questions, or explore Where2Open directly.",
+    "prompt": "Choose a question",
+    "more": "More questions",
+    "fewer": "Fewer questions",
+    "restart": "Start over",
+    "typing": "Typing",
+    "done": "That is all the questions I have. Need something else? Ask the team from the Help page after you sign in.",
+    "actions": {
+      "register": "Get started free",
+      "pricing": "See plans",
+      "help": "Open Help",
+      "how": "See how it works"
+    },
+    "q": {
+      "what": "What is Where2Open?",
+      "who": "Who is it for?",
+      "how": "How does it work?",
+      "factors": "What does it look at?",
+      "score": "What does the score mean?",
+      "data": "Where does the data come from?",
+      "accuracy": "Is the data accurate?",
+      "guarantee": "Does a high score guarantee success?",
+      "cities": "Which cities and businesses are covered?",
+      "compare": "Can I compare locations?",
+      "favorites": "Can I save favorites and notes?",
+      "reports": "Can I get a report?",
+      "advisor": "What is the AI advisor?",
+      "free": "Is it free?",
+      "start": "How do I get started?",
+      "language": "Is it available in Khmer?",
+      "contact": "How can I contact the team?"
+    },
+    "a": {
+      "what": "Where2Open helps small business owners compare candidate sites in Phnom Penh. It turns open map and population data into a 0 to 100 suitability score for each site, and shows the data behind it.",
+      "who": "Small business owners, entrepreneurs and startups, retail and food businesses, and consultants or researchers who need structured location information before choosing a site. The first business type is the coffee shop.",
+      "how": "Three steps: 1) describe your business and choose the area, 2) add candidate sites on the map, 3) read each score and the evidence behind it. Then compare sites side by side and use the findings to plan your site visits.",
+      "factors": "Five factors: population around the site, target customers nearby, competition, accessibility (such as roads) and nearby facilities. The default weights are 25, 25, 20, 15 and 15, and they are set per business type.",
+      "score": "The score compares a site with the rest of the city on the five factors, from 0 to 100. Higher means a better fit for your business type. If a factor has no data, it is left out and the other weights are re-balanced. It is never counted as zero, and the result tells you which factor was missing.",
+      "data": "Places and roads come from OpenStreetMap (ODbL licence). Population comes from WorldPop (CC BY 4.0). Every result shows its sources, licence and retrieval date.",
+      "accuracy": "Not always. OpenStreetMap coverage in Cambodia is uneven, so some places may be missing. Population is a 2020 model estimate, not a live count. A mapped place does not prove it is open. Please check the area yourself.",
+      "guarantee": "No. The score shows how well a site fits your business type using public data. It does not predict revenue, profit or demand. Treat it as early research that helps you decide where to look first.",
+      "cities": "Phnom Penh for now, and you can already ask for another city from the area step of an analysis. The coffee shop is the first business type; others are added over time.",
+      "compare": "Yes. Put candidate sites side by side and see where they differ on each factor. The Free plan compares up to 3 sites. The Subscription page shows the limit for each plan.",
+      "favorites": "Yes. Signed-in users can save sites to Favorites and add private notes that only they can see. Check your plan on the Subscription page for what it includes.",
+      "reports": "Yes. You can turn an analysis into a report. The pricing page lists PDF and CSV download with the Business plan. A share link only works for people who are signed in, and you can turn it off at any time.",
+      "advisor": "The advisor explains a stored analysis in plain language, for example why a site got its score. It only uses fields from your analysis and never invents numbers. It is rule-based by default and does not promise business results.",
+      "free": "There is a Free plan with a limited number of analyses each month, and a Business plan with a larger quota. Prices are not published yet, and there is no online payment in this version.",
+      "start": "Create a free account, confirm your email, then start a new analysis: describe your business, choose an area and add candidate sites on the map.",
+      "language": "Yes. Use the language switcher in the page header to switch between English and Khmer.",
+      "contact": "Signed-in users can send a message to the team from the Help page. A public email address is not set up yet."
+    }
+  },
   "Meta": {
     "title": "Where2Open: compare sites in Phnom Penh",
     "description": "Compare candidate sites for your business in Phnom Penh using open data."
@@ -1330,6 +1397,26 @@
       "top": "You are on the highest plan."
     },
     "noPayment": "Concept: there is no online payment in this version. Payment is arranged with the team outside the app, and your plan only changes when the team activates it.",
+    "paymentPreview": {
+      "title": "Payment (preview)",
+      "badge": "Not implemented",
+      "note": "Static preview only. No payment is taken, no card details are collected, and nothing here changes your plan.",
+      "summary": "Order summary",
+      "plan": "Plan",
+      "planValue": "Business",
+      "period": "Billing",
+      "periodValue": "Monthly",
+      "amount": "Amount",
+      "amountValue": "Price not set",
+      "method": "Payment method",
+      "methods": {
+        "khqr": "Bakong KHQR",
+        "card": "Bank card",
+        "transfer": "Bank transfer"
+      },
+      "pay": "Pay (not implemented)",
+      "footnote": "Online payment is planned. For now the team activates plans after an upgrade request."
+    },
     "history": "Your requests",
     "status": {
       "pending": "Waiting",
