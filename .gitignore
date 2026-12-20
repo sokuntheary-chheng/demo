@@ -31,9 +31,6 @@ docs/
 AGENTS.md
 AGENTS.local.md
 
-# Old notes backup, delete when no longer needed
-project-notes-old/
-
 project-notes/
 # Prisma generated client
 apps/api/src/generated/

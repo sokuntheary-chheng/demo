@@ -7,6 +7,7 @@ import { billingApi } from '../../lib/api';
 import type { Translate } from '../../lib/format';
 import { BillingSection, HistorySection } from '../subscription/Billing';
 import CurrentSubscription from '../subscription/CurrentSubscription';
+import PaymentPreview from '../subscription/PaymentPreview';
 import SubscriptionFaq from '../subscription/Faq';
 import type { RequestDraft } from '../subscription/format';
 import { PlanCards, PlanComparison } from '../subscription/Plans';
@@ -68,6 +69,7 @@ export default function Subscription() {
             </>
           )}
           <Requests view={view} draft={draft} onClear={() => setDraft(null)} />
+          <PaymentPreview />
           <BillingSection view={view} />
           <HistorySection />
           <SubscriptionFaq />
