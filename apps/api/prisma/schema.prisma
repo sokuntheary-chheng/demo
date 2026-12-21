@@ -311,6 +311,7 @@ model DatasetVersion {
   populationCells    PopulationGridCell[]
   roads              RoadSegment[]
   waterBodies        WaterBody[]
+  sangkats           Sangkat[]
   importJobs         ImportJob[]
   analysisReferences AnalysisDatasetReference[]
 
@@ -340,6 +341,32 @@ model GeographicArea {
   @@map("geographic_areas")
 }
 
+/// One row per sangkat (admin level 3). `pcode` is the join key; never join on names.
+/// Boundaries are open data; population and data_coverage are calculated from open data (E-2). D-60.
+model Sangkat {
+  pcode            String                                      @id @db.VarChar(20)
+  khanCode         String                                      @map("khan_code") @db.VarChar(50)
+  name             String                                      @db.VarChar(150)
+  nameKm           String?                                     @map("name_km") @db.VarChar(150)
+  nisCode          String?                                     @map("nis_code") @db.VarChar(10)
+  boundary         Unsupported("geometry(MultiPolygon, 4326)")
+  areaKm2          Decimal                                     @map("area_km2") @db.Decimal(10, 3)
+  population       Int
+  populationYear   Int                                         @map("population_year")
+  mappedPlaces     Int                                         @map("mapped_places")
+  dataCoverage     String                                      @map("data_coverage") @db.VarChar(10)
+  datasetVersionId String                                      @map("dataset_version_id") @db.Uuid
+  importedAt       DateTime                                    @default(now()) @map("imported_at") @db.Timestamptz(6)
+
+  datasetVersion DatasetVersion    @relation(fields: [datasetVersionId], references: [id])
+  pois           PointOfInterest[]
+
+  @@index([boundary], type: Gist)
+  @@index([khanCode])
+  @@index([datasetVersionId])
+  @@map("sangkats")
+}
+
 model PointOfInterest {
   id                String                                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   datasetVersionId  String                                   @map("dataset_version_id") @db.Uuid
@@ -355,12 +382,17 @@ model PointOfInterest {
   sourceUpdatedAt   DateTime?                                @map("source_updated_at") @db.Timestamptz(6)
   importedAt        DateTime                                 @default(now()) @map("imported_at") @db.Timestamptz(6)
   isActive          Boolean                                  @default(true) @map("is_active")
+  sangkatPcode      String?                                  @map("sangkat_pcode") @db.VarChar(20)
+  khanCode          String?                                  @map("khan_code") @db.VarChar(50)
 
   datasetVersion DatasetVersion @relation(fields: [datasetVersionId], references: [id])
+  sangkat        Sangkat?       @relation(fields: [sangkatPcode], references: [pcode], onDelete: SetNull)
 
   @@unique([datasetVersionId, sourceElementType, sourceElementId], map: "uq_poi_source_identity")
   @@index([datasetVersionId])
   @@index([category])
+  @@index([sangkatPcode])
+  @@index([khanCode])
   @@index([location], type: Gist)
   @@map("points_of_interest")
 }

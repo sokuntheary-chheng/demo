@@ -1,0 +1,1938 @@
+{
+ "type": "FeatureCollection",
+ "metadata": {
+  "generated": "2026-12-21",
+  "source": "OpenStreetMap contributors (ODbL 1.0), team export 2026-12-19",
+  "road_distance": "not computed: no road file (run fetch_osm.py first)",
+  "near_big_road_threshold_m": 150.0,
+  "reason": "point is in none of the 105 sangkats"
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/182979718",
+    "display_name": "Prek Russey Primary School",
+    "name": "បឋមសិក្សា​ព្រែកឫស្សី",
+    "name_en": "Prek Russey Primary School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "បឋមសិក្សា​ព្រែកឫស្សី",
+     "name:en": "Prek Russey Primary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9364173,
+     11.4685607
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/225638726",
+    "display_name": "Ta Khmao Primary School",
+    "name": "បឋមសិក្សា​តាខ្មៅ",
+    "name_en": "Ta Khmao Primary School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "បឋមសិក្សា​តាខ្មៅ",
+     "name:en": "Ta Khmao Primary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9505577,
+     11.4748923
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/225638727",
+    "display_name": "Unnamed school (OSM way/225638727)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.0300405,
+     11.4690435
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/226034305",
+    "display_name": "Unnamed school (OSM way/226034305)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.8794724,
+     11.4307145
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/227282972",
+    "display_name": "Ta Khmao High School",
+    "name": "វិទ្យាល័យ​តាខ្មៅ",
+    "name_en": "Ta Khmao High School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "វិទ្យាល័យ​តាខ្មៅ",
+     "name:en": "Ta Khmao High School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9517835,
+     11.4663754
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/227282980",
+    "display_name": "Chey Chom Nas Hospital",
+    "name": "មន្ទីរពេទ្យ​ជ័យជំនះ",
+    "name_en": "Chey Chom Nas Hospital",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "hospital",
+    "category_basis": "amenity=hospital",
+    "osm_tags": {
+     "amenity": "hospital",
+     "name": "មន្ទីរពេទ្យ​ជ័យជំនះ",
+     "name:en": "Chey Chom Nas Hospital"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9426287,
+     11.4808578
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/227282997",
+    "display_name": "Sereypheap High School",
+    "name": "វិទ្យាល័យ​សេរីភាព",
+    "name_en": "Sereypheap High School",
+    "name_km": "វិទ្យាល័យ​សេរីភាព",
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "វិទ្យាល័យ​សេរីភាព",
+     "name:en": "Sereypheap High School",
+     "name:km": "វិទ្យាល័យ​សេរីភាព"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9469354,
+     11.4804452
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/227283010",
+    "display_name": "Kandal Teacher Training Center",
+    "name": "មជ្ឈមណ្ឌល​គរុកោសល្យ​ខេត្តកណ្ដាល",
+    "name_en": "Kandal Teacher Training Center",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "មជ្ឈមណ្ឌល​គរុកោសល្យ​ខេត្តកណ្ដាល",
+     "name:en": "Kandal Teacher Training Center"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9541205,
+     11.4666625
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/227283017",
+    "display_name": "Khporb Veng Primary School",
+    "name": "បឋមសិក្សា​ខ្ពបវែង",
+    "name_en": "Khporb Veng Primary School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "បឋមសិក្សា​ខ្ពបវែង",
+     "name:en": "Khporb Veng Primary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9437363,
+     11.4617659
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/227287689",
+    "display_name": "Krabao School",
+    "name": "Krabao School",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "Krabao School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9506933,
+     11.4326988
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/227287718",
+    "display_name": "Krapeu Ha School",
+    "name": "បឋមសិក្សា​ក្រពើហា",
+    "name_en": "Krapeu Ha School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "បឋមសិក្សា​ក្រពើហា",
+     "name:en": "Krapeu Ha School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9409091,
+     11.4789431
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/227287742",
+    "display_name": "Prek Samrong Primary School",
+    "name": "បឋមសិក្សា​ព្រែកសំរោង",
+    "name_en": "Prek Samrong Primary School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "បឋមសិក្សា​ព្រែកសំរោង",
+     "name:en": "Prek Samrong Primary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9590237,
+     11.4620362
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/227287762",
+    "display_name": "Prek Ta Peuv Primary School",
+    "name": "បឋមសិក្សា​ព្រែកតាពៅ",
+    "name_en": "Prek Ta Peuv Primary School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "បឋមសិក្សា​ព្រែកតាពៅ",
+     "name:en": "Prek Ta Peuv Primary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9382178,
+     11.4839537
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/227287788",
+    "display_name": "Stung Chrao Primary School",
+    "name": "បឋមសិក្សា​ស្ទឹងជ្រៅ",
+    "name_en": "Stung Chrao Primary School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "បឋមសិក្សា​ស្ទឹងជ្រៅ",
+     "name:en": "Stung Chrao Primary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9371555,
+     11.4752493
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/227313398",
+    "display_name": "Prachum Ang Primary School",
+    "name": "សាលាបឋមសិក្សា ប្រជុំអង្គ",
+    "name_en": "Prachum Ang Primary School",
+    "name_km": "សាលាបឋមសិក្សា ប្រជុំអង្គ",
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "សាលាបឋមសិក្សា ប្រជុំអង្គ",
+     "name:en": "Prachum Ang Primary School",
+     "name:es": "Escuela Primaria Pradllum Ang",
+     "name:km": "សាលាបឋមសិក្សា ប្រជុំអង្គ"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9009956,
+     11.4205846
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/232726495",
+    "display_name": "Prek Ho Primary School",
+    "name": "បឋមសិក្សា​ព្រែកហូរ",
+    "name_en": "Prek Ho Primary School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "បឋមសិក្សា​ព្រែកហូរ",
+     "name:en": "Prek Ho Primary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9299985,
+     11.4557615
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/233196203",
+    "display_name": "Unnamed school (OSM way/233196203)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.7954542,
+     11.4198344
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/233200832",
+    "display_name": "សាលាបឋមសិក្សា ហ៊ុនសែន ព្រែកតាព្រីង",
+    "name": "សាលាបឋមសិក្សា ហ៊ុនសែន ព្រែកតាព្រីង",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "សាលាបឋមសិក្សា ហ៊ុនសែន ព្រែកតាព្រីង"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.0236418,
+     11.4574097
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/255874712",
+    "display_name": "Unnamed school (OSM way/255874712)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.0099356,
+     11.5536446
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/255875454",
+    "display_name": "Prek luong",
+    "name": "Prek luong",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "Prek luong"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9668942,
+     11.674445
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/269743818",
+    "display_name": "Prek Luong Primary school",
+    "name": "Prek Luong Primary school",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "Prek Luong Primary school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9539605,
+     11.6300291
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/269743836",
+    "display_name": "Prek Luong High School",
+    "name": "Prek Luong High School",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "Prek Luong High School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.952554,
+     11.6327348
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/269744387",
+    "display_name": "Unnamed school (OSM way/269744387)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9500278,
+     11.6162921
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/269744890",
+    "display_name": "Prek Takov Maternity School",
+    "name": "សាលាមត្តេយ ប៊ុន រ៉ានី ព្រែកតាកូវ",
+    "name_en": "Prek Takov Maternity School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "សាលាមត្តេយ ប៊ុន រ៉ានី ព្រែកតាកូវ",
+     "name:en": "Prek Takov Maternity School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9500513,
+     11.6158818
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/269745018",
+    "display_name": "Prek Ta Kov Primary School",
+    "name": "Prek Ta Kov Primary School",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "Prek Ta Kov Primary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9520447,
+     11.6153527
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/269745209",
+    "display_name": "Prek Takov Health Centre",
+    "name": "មណ្ឌលសុខភាព ព្រែក តាកូវ",
+    "name_en": "Prek Takov Health Centre",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "hospital",
+    "category_basis": "amenity=hospital",
+    "osm_tags": {
+     "amenity": "hospital",
+     "building": "yes",
+     "name": "មណ្ឌលសុខភាព ព្រែក តាកូវ",
+     "name:en": "Prek Takov Health Centre"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.951741,
+     11.6116537
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/303414194",
+    "display_name": "Unnamed school (OSM way/303414194)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.0105425,
+     11.4644553
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/316623974",
+    "display_name": "Unnamed school (OSM way/316623974)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.8186976,
+     11.4199642
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/377437402",
+    "display_name": "Phsar Ta Khmao",
+    "name": "ផ្សារតាខ្មៅ",
+    "name_en": "Phsar Ta Khmao",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "marketplace",
+    "category_basis": "amenity=marketplace",
+    "osm_tags": {
+     "amenity": "marketplace",
+     "landuse": "retail",
+     "name": "ផ្សារតាខ្មៅ",
+     "name:en": "Phsar Ta Khmao"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9453166,
+     11.4833457
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/377692233",
+    "display_name": "Military High Command School",
+    "name": "សាលាហ្វឹកហ្វឺន នែអគ្គពាក្យបញ្ជា",
+    "name_en": "Military High Command School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "landuse": "military",
+     "name": "សាលាហ្វឹកហ្វឺន នែអគ្គពាក្យបញ្ជា",
+     "name:en": "Military High Command School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9716602,
+     11.4584171
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/377926478",
+    "display_name": "Tamako Primary School",
+    "name": "សាលាបឋមសិក្សាតាម៉ាកុ",
+    "name_en": "Tamako Primary School",
+    "name_km": "សាលាបឋមសិក្សាតាម៉ាកុ",
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "addr:city": "ស្វាយរលំ",
+     "addr:street": "ផ្លូវជាតិលេខ២១A",
+     "amenity": "school",
+     "grades": "1-6",
+     "name": "សាលាបឋមសិក្សាតាម៉ាកុ",
+     "name:en": "Tamako Primary School",
+     "name:km": "សាលាបឋមសិក្សាតាម៉ាកុ"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9809365,
+     11.4595411
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/382209881",
+    "display_name": "Unnamed school (OSM way/382209881)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9851543,
+     11.4204938
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/384277076",
+    "display_name": "Kampong Samnang Primary School",
+    "name": "បឋមសិក្សា​ពង់សំណាញ់",
+    "name_en": "Kampong Samnang Primary School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "បឋមសិក្សា​ពង់សំណាញ់",
+     "name:en": "Kampong Samnang Primary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.945031,
+     11.4743864
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/389465196",
+    "display_name": "Kong Noy Primary and Secondary School",
+    "name": "សាលាបឋមសិក្សា និងអនុវិទ្យាល័យគងនយ",
+    "name_en": "Kong Noy Primary and Secondary School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "description": "ភូមិព្រពាំងសំរិត សង្កាត់គងនយ ខណ្ឌដង្កោ រាជធានីភ្នំពេញ",
+     "name": "សាលាបឋមសិក្សា និងអនុវិទ្យាល័យគងនយ",
+     "name:en": "Kong Noy Primary and Secondary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.8300041,
+     11.4299708
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/389529747",
+    "display_name": "Ta Khmao Phsar Thmei",
+    "name": "ផ្សារថ្មី​តាខ្មៅ",
+    "name_en": "Ta Khmao Phsar Thmei",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "marketplace",
+    "category_basis": "amenity=marketplace",
+    "osm_tags": {
+     "amenity": "marketplace",
+     "landuse": "retail",
+     "name": "ផ្សារថ្មី​តាខ្មៅ",
+     "name:en": "Ta Khmao Phsar Thmei"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9426623,
+     11.4884505
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/389838011",
+    "display_name": "Unnamed school (OSM way/389838011)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.0194953,
+     11.5504717
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/389838013",
+    "display_name": "Unnamed school (OSM way/389838013)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.029334,
+     11.5476869
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/399815290",
+    "display_name": "Unnamed school (OSM way/399815290)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9559077,
+     11.4664777
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/399885456",
+    "display_name": "Unnamed school (OSM way/399885456)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9887767,
+     11.5669518
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/399885668",
+    "display_name": "Unnamed school (OSM way/399885668)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9747417,
+     11.5609393
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/405427357",
+    "display_name": "Chhveang Primary School",
+    "name": "សាលាបឋមសិក្សា ឈ្វាំង",
+    "name_en": "Chhveang Primary School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "សាលាបឋមសិក្សា ឈ្វាំង",
+     "name:en": "Chhveang Primary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.7798179,
+     11.6748376
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/405583387",
+    "display_name": "Unnamed school (OSM way/405583387)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9556226,
+     11.5819118
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/405583388",
+    "display_name": "Unnamed school (OSM way/405583388)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9647864,
+     11.5758216
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/405583391",
+    "display_name": "Svay Chrum Primary and Secondary School",
+    "name": "សាលាបឋមសិក្សា និង អនុវិទ្យាល័យ ស្វាយជ្រំ",
+    "name_en": "Svay Chrum Primary and Secondary School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "សាលាបឋមសិក្សា និង អនុវិទ្យាល័យ ស្វាយជ្រំ",
+     "name:en": "Svay Chrum Primary and Secondary School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9537141,
+     11.596195
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/405583393",
+    "display_name": "Unnamed school (OSM way/405583393)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9845923,
+     11.5540039
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/405583394",
+    "display_name": "Unnamed school (OSM way/405583394)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9592537,
+     11.5707765
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/420695618",
+    "display_name": "Unnamed school (OSM way/420695618)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9288696,
+     11.447839
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/426525915",
+    "display_name": "Deum Angkol Primary School",
+    "name": "សាលាបឋមសិក្សា ដើមអង្កោល",
+    "name_en": "Deum Angkol Primary School",
+    "name_km": "សាលាបឋមសិក្សា ដើមអង្កោល",
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "addr:city": "ស្វាយរលំ",
+     "addr:street": "ផ្លូវជាតិលេខ២១A",
+     "amenity": "school",
+     "grades": "1-6",
+     "name": "សាលាបឋមសិក្សា ដើមអង្កោល",
+     "name:en": "Deum Angkol Primary School",
+     "name:km": "សាលាបឋមសិក្សា ដើមអង្កោល"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.0018908,
+     11.454212
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/426526842",
+    "display_name": "Svay Rolum Secondary and Primary School",
+    "name": "អនុវិទ្យាល័យ និងបឋមសិក្សា ហ៊ុនសែន ស្វាយរលំ",
+    "name_en": "Svay Rolum Secondary and Primary School",
+    "name_km": "អនុវិទ្យាល័យ និងបឋមសិក្សាស្វាយរលំ",
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "addr:city": "ស្វាយរលំ",
+     "addr:street": "ផ្លូវជាតិលេខ២១A",
+     "amenity": "school",
+     "grades": "1-10",
+     "name": "អនុវិទ្យាល័យ និងបឋមសិក្សា ហ៊ុនសែន ស្វាយរលំ",
+     "name:en": "Svay Rolum Secondary and Primary School",
+     "name:km": "អនុវិទ្យាល័យ និងបឋមសិក្សាស្វាយរលំ"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9896598,
+     11.4550411
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/431116683",
+    "display_name": "Unnamed school (OSM way/431116683)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9582652,
+     11.6455521
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/431116686",
+    "display_name": "Unnamed school (OSM way/431116686)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9640877,
+     11.6573306
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/431820372",
+    "display_name": "Unnamed school (OSM way/431820372)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9432123,
+     11.6327005
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/431820373",
+    "display_name": "Unnamed school (OSM way/431820373)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9412835,
+     11.6324897
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/431820374",
+    "display_name": "Unnamed school (OSM way/431820374)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.941806,
+     11.6283161
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/431820375",
+    "display_name": "Unnamed school (OSM way/431820375)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9449547,
+     11.643648
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/480346450",
+    "display_name": "Unnamed school (OSM way/480346450)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.8061014,
+     11.4294102
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/480346882",
+    "display_name": "Unnamed school (OSM way/480346882)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.8157302,
+     11.4286655
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/487899025",
+    "display_name": "Unnamed school (OSM way/487899025)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9584239,
+     11.5803197
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/514723949",
+    "display_name": "Kach Chrung Market",
+    "name": "ផ្សារកាចជ្រុង",
+    "name_en": "Kach Chrung Market",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "marketplace",
+    "category_basis": "amenity=marketplace",
+    "osm_tags": {
+     "amenity": "marketplace",
+     "landuse": "retail",
+     "name": "ផ្សារកាចជ្រុង",
+     "name:en": "Kach Chrung Market"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9520945,
+     11.4700216
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/545379151",
+    "display_name": "American Intercon Institute and School",
+    "name": "American Intercon Institute and School",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "addr:city": "Phnom Penh",
+     "addr:housenumber": "824",
+     "addr:postcode": "12353",
+     "addr:street": "ផ្លូវជាតិលេខ២",
+     "amenity": "school",
+     "name": "American Intercon Institute and School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9443026,
+     11.4925429
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/687478247",
+    "display_name": "Lucky",
+    "name": "ផ្សារទំនើប ឡាក់គី",
+    "name_en": "Lucky",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "marketplace",
+    "category_basis": "amenity=marketplace",
+    "osm_tags": {
+     "amenity": "marketplace",
+     "building": "yes",
+     "name": "ផ្សារទំនើប ឡាក់គី",
+     "name:en": "Lucky",
+     "shop": "supermarket"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9454731,
+     11.4798216
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/916803500",
+    "display_name": "Svay Ro Lum Health Center",
+    "name": "មណ្ឌលសុខភាពស្វាយរលំ",
+    "name_en": "Svay Ro Lum Health Center",
+    "name_km": "មណ្ឌលសុខភាពស្វាយរលំ",
+    "name_is_fallback": false,
+    "category": "hospital",
+    "category_basis": "amenity=hospital",
+    "osm_tags": {
+     "addr:city": "ស្វាយរលំ",
+     "addr:street": "ផ្លូវជាតិលេខ២១A",
+     "amenity": "hospital",
+     "healthcare": "hospital",
+     "name": "មណ្ឌលសុខភាពស្វាយរលំ",
+     "name:en": "Svay Ro Lum Health Center",
+     "name:km": "មណ្ឌលសុខភាពស្វាយរលំ"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9956103,
+     11.454861
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/982175695",
+    "display_name": "Unnamed marketplace (OSM way/982175695)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "marketplace",
+    "category_basis": "amenity=marketplace",
+    "osm_tags": {
+     "amenity": "marketplace"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9396487,
+     11.632349
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "way/1361363223",
+    "display_name": "ផ្សារហនុមាន",
+    "name": "ផ្សារហនុមាន",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "marketplace",
+    "category_basis": "amenity=marketplace",
+    "osm_tags": {
+     "amenity": "marketplace",
+     "landuse": "retail",
+     "name": "ផ្សារហនុមាន"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9571797,
+     11.5689382
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/4185753915",
+    "display_name": "Western International School Takhmao",
+    "name": "Western International School Takhmao",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name": "Western International School Takhmao"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9488487,
+     11.479228
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/4730360297",
+    "display_name": "Exotique",
+    "name": null,
+    "name_en": "Exotique",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "cafe",
+    "category_basis": "amenity=cafe",
+    "osm_tags": {
+     "amenity": "cafe",
+     "name:en": "Exotique"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9468694,
+     11.48302
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/4730360298",
+    "display_name": "Rosewood",
+    "name": null,
+    "name_en": "Rosewood",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "cafe",
+    "category_basis": "amenity=cafe",
+    "osm_tags": {
+     "amenity": "cafe",
+     "name:en": "Rosewood"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9513718,
+     11.477467
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/5779362553",
+    "display_name": "Unnamed marketplace (OSM node/5779362553)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "marketplace",
+    "category_basis": "amenity=marketplace",
+    "osm_tags": {
+     "amenity": "marketplace"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9537477,
+     11.6335397
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/6163286885",
+    "display_name": "LaValla School",
+    "name": null,
+    "name_en": "LaValla School",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "school",
+    "category_basis": "amenity=school",
+    "osm_tags": {
+     "amenity": "school",
+     "name:en": "LaValla School"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9475645,
+     11.4448515
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/6205729585",
+    "display_name": "Unnamed café (OSM node/6205729585)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "cafe",
+    "category_basis": "amenity=cafe",
+    "osm_tags": {
+     "amenity": "cafe"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9371723,
+     11.484799
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/7778139901",
+    "display_name": "Sokha Panha Clinic and Maternity",
+    "name": "គ្លីនិក​ និង​សម្ភព​ សុខាបញ្ញា​",
+    "name_en": "Sokha Panha Clinic and Maternity",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "hospital",
+    "category_basis": "amenity=hospital",
+    "osm_tags": {
+     "addr:housenumber": "22",
+     "addr:postcode": "08251",
+     "addr:street": "ផ្លូវ ១០៦",
+     "amenity": "hospital",
+     "internet_access": "wlan",
+     "name": "គ្លីនិក​ និង​សម្ភព​ សុខាបញ្ញា​",
+     "name:en": "Sokha Panha Clinic and Maternity",
+     "name:khm": "គ្លីនិក​និង​សម្ភព​ សុខាបញ្ញា​",
+     "opening_hours": "24/7",
+     "phone": "012333283"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9462412,
+     11.4819539
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/8044168393",
+    "display_name": "VN café by Ah Mouy",
+    "name": "VN café by Ah Mouy",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "cafe",
+    "category_basis": "amenity=cafe",
+    "osm_tags": {
+     "addr:city": "phnom penh",
+     "addr:housenumber": "855",
+     "addr:street": "ផ្លូវជាតិលេខ២១",
+     "amenity": "cafe",
+     "cuisine": "coffee_shop",
+     "internet_access": "no",
+     "name": "VN café by Ah Mouy",
+     "opening_hours": "Mo-Su 07:00-17:00",
+     "outdoor_seating": "yes"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9679332,
+     11.4415099
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/8044168394",
+    "display_name": "VN café by Ah Mouy",
+    "name": "VN café by Ah Mouy",
+    "name_en": null,
+    "name_km": "វីអ៊ីនកាហ្វេ អាមួយ",
+    "name_is_fallback": false,
+    "category": "cafe",
+    "category_basis": "amenity=cafe",
+    "osm_tags": {
+     "addr:city": "phnom penh",
+     "addr:housenumber": "855",
+     "addr:street": "ផ្លូវជាតិលេខ២១",
+     "amenity": "cafe",
+     "cuisine": "coffee_shop",
+     "internet_access": "no",
+     "name": "VN café by Ah Mouy",
+     "name:km": "វីអ៊ីនកាហ្វេ អាមួយ",
+     "opening_hours": "Mo-Sa 07:00-17:00",
+     "outdoor_seating": "yes"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9669172,
+     11.4429665
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/8044168395",
+    "display_name": "Unnamed café (OSM node/8044168395)",
+    "name": null,
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": true,
+    "category": "cafe",
+    "category_basis": "amenity=cafe",
+    "osm_tags": {
+     "amenity": "cafe"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9669198,
+     11.4429828
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/9437857963",
+    "display_name": "Nature Cafe",
+    "name": "Nature Cafe",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "cafe",
+    "category_basis": "amenity=cafe",
+    "osm_tags": {
+     "amenity": "cafe",
+     "name": "Nature Cafe"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.0186052,
+     11.6465933
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/9854718317",
+    "display_name": "Café Amazon",
+    "name": "Café Amazon",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "cafe",
+    "category_basis": "amenity=cafe",
+    "osm_tags": {
+     "amenity": "cafe",
+     "name": "Café Amazon",
+     "survey:date": "2022-06-29"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.957928,
+     11.4568497
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/10711378749",
+    "display_name": "Khemunik Hospital",
+    "name": "Khemunik Hospital",
+    "name_en": null,
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "hospital",
+    "category_basis": "amenity=hospital",
+    "osm_tags": {
+     "amenity": "hospital",
+     "healthcare": "hospital",
+     "name": "Khemunik Hospital"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.967749,
+     11.4408713
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "osm_id": "node/11109010205",
+    "display_name": "VESPA 1953 Cafe and Restaurant",
+    "name": null,
+    "name_en": "VESPA 1953 Cafe and Restaurant",
+    "name_km": null,
+    "name_is_fallback": false,
+    "category": "cafe",
+    "category_basis": "amenity=cafe",
+    "osm_tags": {
+     "amenity": "cafe",
+     "name:en": "VESPA 1953 Cafe and Restaurant"
+    }
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9313074,
+     11.4661865
+    ]
+   }
+  }
+ ]
+}

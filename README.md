@@ -1,6 +1,6 @@
 # Where2Open
 
-Where2Open (formerly UrbanScope) is an AI-assisted tool that helps SME owners in Phnom Penh compare candidate sites for a business, starting with coffee shops. It scores each site from open data (OpenStreetMap, WorldPop) and explains the result without inventing numbers.
+Where2Open is an AI-assisted tool that helps SME owners in Phnom Penh compare candidate sites for a business, starting with coffee shops. It scores each site from open data (OpenStreetMap, WorldPop) and explains the result without inventing numbers.
 
 Built for the Open Data x AI Venture Hackathon 1.0. Demo Day: 2026-12-26.
 

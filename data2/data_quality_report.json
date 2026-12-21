@@ -1,0 +1,132 @@
+{
+  "generated": "2026-12-21",
+  "input": {
+    "file": "labeled_locations.json",
+    "features": 1887
+  },
+  "invalid_coordinates": {
+    "count": 0,
+    "items": []
+  },
+  "duplicates_removed": {
+    "count": 6,
+    "items": [
+      {
+        "keep": "way/1157104784",
+        "drop": "way/171309638",
+        "reason": "same category and name within 25 m"
+      },
+      {
+        "keep": "node/12986152955",
+        "drop": "way/171309642",
+        "reason": "same category and name within 25 m"
+      },
+      {
+        "keep": "way/1264692549",
+        "drop": "node/2381914582",
+        "reason": "same category and name within 25 m"
+      },
+      {
+        "keep": "node/5123503321",
+        "drop": "node/5877851870",
+        "reason": "same category and name within 25 m"
+      },
+      {
+        "keep": "node/9712711017",
+        "drop": "node/9712714717",
+        "reason": "same category and name within 25 m"
+      },
+      {
+        "keep": "node/11940264769",
+        "drop": "node/11273530615",
+        "reason": "same category and name within 25 m"
+      }
+    ]
+  },
+  "outside_phnom_penh": {
+    "count": 78,
+    "handling": "moved to locations_outside_phnom_penh.json"
+  },
+  "kept": 1803,
+  "unnamed": {
+    "count": 235,
+    "handling": "display_name is 'Unnamed <category> (OSM <id>)'; no business name was invented"
+  },
+  "uncategorised": 0,
+  "categories": {
+    "cafe": 636,
+    "school": 391,
+    "office": 204,
+    "convenience": 146,
+    "marketplace": 109,
+    "hospital": 79,
+    "government": 70,
+    "supermarket": 57,
+    "university": 34,
+    "embassy": 33,
+    "internet_cafe": 18,
+    "training_center": 9,
+    "language_school": 8,
+    "coworking": 4,
+    "bus_station": 2,
+    "electronics": 2,
+    "atm": 1
+  },
+  "segments": {
+    "rule": "inferred from the standard category (see w2o_pipeline/locations.py SEGMENTS)",
+    "with_segment": 1144,
+    "counts": {
+      "Students": 442,
+      "Shoppers": 312,
+      "Office workers": 208,
+      "Healthcare workers": 79,
+      "Patients and visitors": 79,
+      "Government employees": 70,
+      "Professionals": 33
+    }
+  },
+  "road_distance": {
+    "status": "not computed: no road file (run fetch_osm.py first)",
+    "threshold_m": 150.0,
+    "method": "nearest trunk/primary/secondary road, planar distance in UTM 48N (EPSG:32648)",
+    "near_big_road": null
+  },
+  "khans_with_locations": 14,
+  "sangkats_with_locations": 96,
+  "sangkats_without_locations": [
+    "Krang Pongro",
+    "Sak Sampov",
+    "Kong Noy",
+    "Stueng Mean Chey Ti Bei",
+    "Bak Kaeng",
+    "Ponsang",
+    "Ovlaok",
+    "Snaor",
+    "Boeng Thum"
+  ],
+  "data_coverage": {
+    "counts": {
+      "High": 18,
+      "Medium": 51,
+      "Low": 36
+    },
+    "rule": [
+      "High   = at least 30 mapped places AND at least 10 per km2",
+      "Medium = at least 10 mapped places OR at least 3 per km2",
+      "Low    = anything less, including zero."
+    ]
+  },
+  "population": {
+    "source": "WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",
+    "year": 2020,
+    "total_in_sangkats": 2585775,
+    "method": "sum of WorldPop cells weighted by the share of each cell inside the sangkat",
+    "census": "not included: no sangkat-level census table is in the repository"
+  },
+  "ratings": "not available from OpenStreetMap; no ratings were added",
+  "limitations": [
+    "A missing place means it is not mapped in OSM, not that it does not exist.",
+    "Segments describe the kind of place, not measured visitors.",
+    "WorldPop is a 2020 model estimate, not a count."
+  ]
+}
