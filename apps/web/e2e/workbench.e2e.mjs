@@ -638,7 +638,7 @@ await step('opens the data and limitations panel with all datasets, licences and
   await dialog.waitFor();
   await dialog.getByRole('cell', { name: /OpenStreetMap contributors, ODbL 1\.0/ }).first().waitFor({ timeout: 15000 });
   const rows = await dialog.getByRole('table').locator('tbody tr').count();
-  if (rows !== 5) throw new Error(`expected 5 datasets, got ${rows}`);
+  if (rows !== 6) throw new Error(`expected 6 datasets, got ${rows}`);
   for (const name of ['places', 'khan_boundaries', 'major_roads', 'population_grid_2020', 'osm_water']) await dialog.getByRole('rowheader', { name: new RegExp(name) }).waitFor();
   await dialog.getByText(/CC BY 4\.0/).first().waitFor();
   await dialog.getByText(/not a forecast of sales, profit or success/).waitFor();
