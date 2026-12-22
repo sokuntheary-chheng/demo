@@ -11,7 +11,6 @@ export default tseslint.config(
       '**/dist/**',
       '**/.next/**',
       '**/coverage/**',
-      '0proto/**',
       'legacy/**',
       'data/**',
       'project-notes*/**',

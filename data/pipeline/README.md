@@ -4,7 +4,7 @@ Loads the open datasets into the PostGIS tables that Prisma created. **Python on
 
 ## What it loads
 
-Source: the bundles in `0proto/data/open/` (retrieved 2026-11-24 from OpenStreetMap and derived from the WorldPop 2020 raster).
+Source: the bundles in `data/pipeline/bundles/` (retrieved 2026-11-24 from OpenStreetMap and derived from the WorldPop 2020 raster).
 
 | Dataset | Table | Rows | Licence |
 |---|---|---|---|
@@ -47,6 +47,8 @@ cd ../../apps/api && pnpm db:migrate && pnpm db:seed && cd ../../data/pipeline
 | Residents within 1 km | 66,809 | 66,243 (area-weighted) | 0.85% apart |
 | Residents within 1 km | | 69,984 (cell centroid in buffer) | 4.7% high; do not use this method |
 
-## Not done here (decision D-26)
+## Refresh scripts (decision D-26, D-69)
 
-The scripts that re-download from Overpass and rebuild the bundles still live in `0proto/data/pipeline/` (`fetch_places.py`, `fetch_khans.py`, `fetch_roads.py`, `build_popgrid.py`) and write the bundle files this loader reads. The older Overpass client with disk cache in `legacy/api/app/services/` is also not ported. Moving or merging them, and the debug scripts in `0proto/data/` (`dbg*.py`, `probe_*.py`), needs the owner's decision.
+The scripts that re-download from Overpass and rebuild the bundles live in `data/pipeline/refresh/` (`fetch_places.py`, `fetch_khans.py`, `fetch_roads.py`, `build_popgrid.py`, `emit_taxonomy.py`, shared `common.py` and `taxonomy.json`). They write the bundle files this loader reads into `data/pipeline/bundles/`. They were moved from the removed `0proto/` folder on 2026-12-22 and only syntax-checked: they need network access (Overpass) or the WorldPop raster `khm_ppp_2020.tif`, which is not stored in git (put it in `data/pipeline/cache/`, and see the 2026-12-22 note in `04_STATE.md`). Run them from `data/pipeline/refresh/`. A changed bundle file changes its SHA-256, so the loader will treat it as a new version.
+
+Not ported: the older Overpass client with disk cache in `legacy/api/app/services/`, and the prototype debug scripts (`dbg*.py`, `probe_*.py`), which stay in git history at `85654a7`.

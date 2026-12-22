@@ -10,7 +10,7 @@ const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 const sites = Object.fromEntries(
-  JSON.parse(readFileSync(new URL('../../../0proto/data/pop_multi.json', import.meta.url), 'utf8')).map((s) => [s.id, s]),
+  JSON.parse(readFileSync(new URL('../../../packages/scoring/test/vectors/pop_multi.json', import.meta.url), 'utf8')).map((s) => [s.id, s]),
 );
 
 let failures = 0;

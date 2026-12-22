@@ -13,7 +13,7 @@ process.env.WARMUP = 'false';
 process.env.RATE_LIMIT_ENABLED = 'false';
 
 const root = new URL('../../../../', import.meta.url);
-const sites = (JSON.parse(readFileSync(new URL('0proto/data/pop_multi.json', root), 'utf8')) as Array<{ id: string; lng: number; lat: number }>);
+const sites = (JSON.parse(readFileSync(new URL('packages/scoring/test/vectors/pop_multi.json', root), 'utf8')) as Array<{ id: string; lng: number; lat: number }>);
 const BKK1 = sites.find((s) => s.id === 'bkk1-st282')!;
 
 describe('every supported radius against PostGIS (D-29)', () => {

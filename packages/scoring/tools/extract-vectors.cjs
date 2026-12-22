@@ -1,6 +1,9 @@
 "use strict";
 // Regenerates test/vectors/0proto-analyses.json from the 0proto prototype.
-// Run from the repo root: node packages/scoring/tools/extract-vectors.cjs
+// The 0proto folder was removed from the repo (D-69). To run this, first extract it from git history:
+//   git archive 85654a7 0proto | tar -x
+// Then run from the repo root: node packages/scoring/tools/extract-vectors.cjs
+// The vectors it wrote are committed, so the scoring tests do not need it.
 const fs = require("fs");
 const path = require("path");
 

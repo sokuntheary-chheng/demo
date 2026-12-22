@@ -10,24 +10,11 @@ The score is a location-suitability score, not a prediction of profit or foot tr
 
 | Part | State |
 |---|---|
-| `0proto/` | Working static prototype. Reference for UX, logic and test vectors, and the Demo Day fallback. |
+| `0proto/` | Removed on 2026-12-22 (D-69). The last version is in git history at commit `85654a7`. Its test vectors and data bundles now live in `packages/scoring/test/vectors/` and `data/pipeline/`. |
 | `apps/web`, `apps/api` | Being replaced by a Next.js and NestJS monorepo. The old FastAPI and Vite code moves to `legacy/`. |
 | `packages/scoring` | Planned: shared TypeScript scoring engine. |
 
 Current progress is in `project-notes/04_STATE.md`.
-
-## Run the prototype
-
-Open `0proto/index.html` in a browser, or serve it:
-
-```
-cd 0proto
-python -m http.server 8000
-```
-
-Then open http://localhost:8000/. Run the unit tests with `node --test tests/*.test.js` from `0proto/`.
-
-Plans, roles and checkout in the prototype are demos only. Nothing is charged and nothing is verified.
 
 ## Stack (decided)
 

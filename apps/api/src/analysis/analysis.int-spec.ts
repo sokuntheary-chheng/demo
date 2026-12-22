@@ -14,7 +14,7 @@ process.env.RATE_LIMIT_ENABLED = 'false';
 
 const root = new URL('../../../../', import.meta.url);
 const sites = Object.fromEntries(
-  (JSON.parse(readFileSync(new URL('0proto/data/pop_multi.json', root), 'utf8')) as Array<{ id: string; lng: number; lat: number }>).map((s) => [s.id, s]),
+  (JSON.parse(readFileSync(new URL('packages/scoring/test/vectors/pop_multi.json', root), 'utf8')) as Array<{ id: string; lng: number; lat: number }>).map((s) => [s.id, s]),
 );
 const vectors = (JSON.parse(readFileSync(new URL('packages/scoring/test/vectors/0proto-analyses.json', root), 'utf8')) as {
   cases: Array<{ name: string; expected: { score: number; factors: Record<string, { value: number | null }> } }>;

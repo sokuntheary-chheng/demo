@@ -1,6 +1,9 @@
 "use strict";
 // Regenerates seed-data/business-types.json from the built-in types in 0proto.
-// Run from apps/api: node prisma/tools/extract-business-types.cjs
+// The 0proto folder was removed from the repo (D-69). To run this, first extract it from git history:
+//   git archive 85654a7 0proto | tar -x
+// Then run from apps/api: node prisma/tools/extract-business-types.cjs
+// The seed file it wrote is committed, so seeding does not need it.
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");

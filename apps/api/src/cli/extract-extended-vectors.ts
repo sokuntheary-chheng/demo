@@ -17,7 +17,7 @@ async function main() {
   process.env.WARMUP = 'false';
   const root = new URL('../../../../', import.meta.url);
   const sites = Object.fromEntries(
-    (JSON.parse(readFileSync(new URL('0proto/data/pop_multi.json', root), 'utf8')) as Array<{ id: string; lng: number; lat: number }>).map((s) => [s.id, s]),
+    (JSON.parse(readFileSync(new URL('packages/scoring/test/vectors/pop_multi.json', root), 'utf8')) as Array<{ id: string; lng: number; lat: number }>).map((s) => [s.id, s]),
   );
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
   try {

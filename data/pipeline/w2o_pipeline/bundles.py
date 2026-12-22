@@ -1,4 +1,4 @@
-"""Pure transforms from the 0proto open-data bundles to database rows. No I/O except reading files."""
+"""Pure transforms from the open-data bundles (data/pipeline/bundles) to database rows. No I/O except reading files."""
 
 from __future__ import annotations
 

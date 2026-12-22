@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_BUNDLE_DIR = REPO_ROOT / "0proto" / "data" / "open"
+DEFAULT_BUNDLE_DIR = REPO_ROOT / "data" / "pipeline" / "bundles"
 
 
 def _read_dotenv(path: Path) -> dict[str, str]:
