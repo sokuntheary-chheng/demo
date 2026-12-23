@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useRouter } from '../../i18n/navigation';
 import { factorLists } from '../../lib/clientFactors';
+import { STREETS_MIN_ZOOM, type StreetsStatus } from '../../lib/streets';
 import { FACTOR_ORDER, cellFactors, rankCells, samePlace, sameWeights } from '../../lib/rerank';
 import { useAnalysis, useKhans, useOpenDetails, useRunCells } from '../../lib/queries';
 import DataPanel from '../DataPanel';
@@ -185,6 +186,8 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
   const [show1k, setShow1k] = useState(true);
   const [showCompetitors, setShowCompetitors] = useState(true);
   const [showMagnets, setShowMagnets] = useState(true);
+  const [showStreets, setShowStreets] = useState(false);
+  const [streets, setStreets] = useState<StreetsStatus>({ state: 'off' });
   const [advisorOpen] = useState(onDesktop);
   const [query, setQuery] = useState('');
   const [full, setFull] = useState(false);
@@ -693,6 +696,8 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                 focus={focus}
                 outline={khanFeature}
                 searchPoint={foundPlace}
+                showStreets={showStreets}
+                onStreetsStatus={setStreets}
               />
               <button
                 ref={fullButton}
@@ -740,7 +745,24 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
               >
                 {t('magnets')}
               </LayerToggle>
+              <LayerToggle
+                checked={showStreets}
+                onChange={setShowStreets}
+                swatch={<span aria-hidden className="inline-block h-0.5 w-3 rounded bg-ink-soft" />}
+              >
+                {t('streets.label')}
+              </LayerToggle>
             </div>
+            {showStreets && (
+              <p role="status" className="mt-1 text-xs text-muted">
+                {streets.state === 'zoom' && t('streets.zoom', { zoom: STREETS_MIN_ZOOM })}
+                {streets.state === 'loading' && t('streets.loading')}
+                {streets.state === 'error' && t('streets.error')}
+                {streets.state === 'ready' &&
+                  `${t('streets.shown', { count: streets.count })}${streets.truncated ? t('streets.truncated') : ''}`}{' '}
+                {t('streets.note')}
+              </p>
+            )}
             <ul aria-label={t('tiers.label')} className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
               {TIERS.map((k) => (
                 <li key={k} className="inline-flex items-center gap-1">

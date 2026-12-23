@@ -68,10 +68,10 @@ describe('every supported radius against PostGIS (D-29)', () => {
   }, 60_000);
 
   it('rejects radii outside the list with a 422', async () => {
-    for (const radiusM of [50, 750, 4000, 15000]) {
+    for (const radiusM of [25, 750, 2500, 4000, 15000]) {
       const res = await analyse({ lng: BKK1.lng, lat: BKK1.lat, radiusM, businessTypeId: 'specialty-cafe' }).expect(422);
       expect(res.body.error.code).toBe('validation_failed');
-      expect(res.body.error.details[0].message).toMatch(/radiusM must be one of 100, 300, 500, 1000, 2000, 3000, 5000, 10000/);
+      expect(res.body.error.details[0].message).toMatch(/radiusM must be one of 50, 100, 300, 500, 1000, 1500, 2000, 3000, 5000, 10000/);
     }
   });
 

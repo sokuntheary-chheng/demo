@@ -1,5 +1,6 @@
 export * from './types.js';
 export { DEFAULT_WEIGHTS, MODEL_VERSION, validateWeights } from './weights.js';
+export { WISH_BOOST, WISH_FACTOR, WISH_KEYS, isWishKey, weightsFromWishes, type WishKey } from './wishes.js';
 export { cityReference, relativeScore } from './reference.js';
 export { combine, combineExact } from './combine.js';
 export { distanceM, selectSpaced, type Scored } from './spacing.js';

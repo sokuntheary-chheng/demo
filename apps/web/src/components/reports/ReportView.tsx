@@ -84,6 +84,32 @@ function SiteBlock({ site }: { site: ReportSite }) {
           />
         </div>
       )}
+      {site.area && (
+        <div className="mt-3 rounded-lg border border-line bg-canvas p-3">
+          <h3 className="text-xs font-semibold text-ink-soft">
+            {t('areaTitle', { name: site.area.name })}
+            {site.area.khan ? ` · ${site.area.khan}` : ''}
+          </h3>
+          <p className="mt-0.5 text-xs text-muted">{t('areaContext', { coverage: site.area.coverage })}</p>
+          <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 text-xs">
+            <dt>{t('areaResidents')}</dt>
+            <dd className="tabular-nums">{fmt(site.area.population)}</dd>
+            <dt>{t('areaPlaces')}</dt>
+            <dd className="tabular-nums">{fmt(site.area.places)}</dd>
+            <dt>{t('areaPer10k')}</dt>
+            <dd className="tabular-nums">{fmt(site.area.placesPer10k)}</dd>
+            <dt>{t('areaRoadKm')}</dt>
+            <dd className="tabular-nums">{fmt(site.area.roadKm)}</dd>
+          </dl>
+          <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-muted">
+            {site.area.signal && <li>{site.area.signal}</li>}
+            {site.area.notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+            <li>{site.area.khanNote}</li>
+          </ul>
+        </div>
+      )}
       {site.competitors.length > 0 && (
         <div className="mt-3">
           <h3 className="text-xs font-semibold text-ink-soft">{t('nearest')}</h3>

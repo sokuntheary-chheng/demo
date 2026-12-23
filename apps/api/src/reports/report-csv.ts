@@ -31,6 +31,10 @@ const COLUMNS = [
   'major_road_km_1km',
   'data_warnings',
   'business_description_by_you',
+  'sangkat',
+  'sangkat_population_model_estimate',
+  'sangkat_places_per_10k',
+  'sangkat_data_coverage',
 ];
 
 /**
@@ -79,6 +83,10 @@ function row(report: ReportData, site: ReportSite): unknown[] {
     wide?.roadKm ?? null,
     site.warnings.map((w) => w.message).join(' | '),
     report.business.description ?? null,
+    site.area?.name ?? null,
+    site.area?.population ?? null,
+    site.area?.placesPer10k ?? null,
+    site.area?.coverage ?? null,
   ];
 }
 

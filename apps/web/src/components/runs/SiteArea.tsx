@@ -6,6 +6,7 @@ import type { Translate } from '../../lib/format';
 import { useInsight } from '../../lib/queries';
 import type { AnalysisResult } from '../../lib/types';
 import { useDisplay } from '../../lib/use-display';
+import RecommendationBlock from '../areas/RecommendationBlock';
 import { Badge, ErrorBox, Section, Spinner } from '../ui';
 
 const ROAD_CLASSES = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'];
@@ -49,6 +50,7 @@ function AreaCard({ area, result }: { area: SiteAreaView; result: AnalysisResult
           <p className="mt-1 text-xs text-muted">{t('SiteArea.signalDisclaimer')}</p>
         </div>
       )}
+      {area.recommendation && <RecommendationBlock recommendation={area.recommendation} />}
       <p className="text-xs text-muted">{area.attribution}</p>
       <ul className="space-y-0.5 text-xs text-muted">
         {area.provenance.map((p) => (

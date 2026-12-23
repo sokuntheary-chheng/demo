@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { REPORT_SCHEMA_VERSION } from '@where2open/contracts';
+import { REPORT_SCHEMA_VERSION, type SiteAreaView } from '@where2open/contracts';
 import { sampleAnalyses } from '../testing/analysis.fixture.js';
 import { reportCsv, csvCell } from './report-csv.js';
 import { buildReportData, factorEvidence, LIMITATIONS } from './report-model.js';
@@ -64,13 +64,72 @@ describe('buildReportData', () => {
   });
 });
 
+const areaView: SiteAreaView = {
+  pcode: 'KHM.012.001.001',
+  name: 'Tonle Basak',
+  nameKm: 'ទន្លេបាសាក់',
+  population: 37002,
+  densityPerKm2: 7954,
+  places: 488,
+  placesPer10k: 131.9,
+  roadKm: 25.7,
+  dataCoverage: 'High',
+  khan: { code: 'chamkar_mon', name: 'Chamkar Mon', source: 'COD-AB', note: 'The khan comes from the COD-AB outline.' },
+  signal: null,
+  signalFor: null,
+  notes: ['Population is a model estimate.'],
+  attribution: 'OCHA COD-AB Cambodia, via the Humanitarian Data Exchange',
+  provenance: [
+    { dataset: 'sangkat_boundaries', source: 'OCHA COD-AB', version: '2026-12-18', licence: 'CC BY-IGO', retrievedAt: '2026-12-18', limitations: null },
+  ],
+};
+
+function buildWithArea() {
+  return buildReportData({
+    version: 3,
+    now: new Date('2026-12-23T03:00:00Z'),
+    business: { name: 'Riverside Cafe', type: 'Specialty Café' },
+    run: { id: 'run-1', name: 'Riverside Cafe', kind: 'search', createdAt: new Date('2026-12-15T10:00:00Z'), completedAt: null, summary: { radiusM: 1000 }, inputs: {} },
+    districtName: null,
+    yourLocation: null,
+    sites: [
+      { rank: 1, label: 'Site #1', result: a, catchments, area: areaView },
+      { rank: 2, label: 'Site #2', result: b, catchments },
+    ],
+  });
+}
+
+describe('the area block (D-70 P4)', () => {
+  it('freezes the sangkat numbers as context and carries the sources, without touching the score', () => {
+    const data = buildWithArea();
+    expect(data.sites[0].area).toMatchObject({ name: 'Tonle Basak', khan: 'Chamkar Mon', population: 37002, coverage: 'High', places: 488, roadKm: 25.7 });
+    expect(data.sites[1].area).toBeNull();
+    expect(data.areaSources?.map((s) => s.dataset)).toEqual(['sangkat_boundaries']);
+    expect(data.areaAttribution).toMatch(/COD-AB/);
+    expect(data.sites[0].score).toBe(a.total);
+  });
+
+  it('writes the area to the CSV and leaves the cells empty when a site has none', () => {
+    const lines = reportCsv(buildWithArea()).trim().split('\r\n');
+    expect(lines[0].endsWith('sangkat,sangkat_population_model_estimate,sangkat_places_per_10k,sangkat_data_coverage')).toBe(true);
+    expect(lines[1].endsWith('Tonle Basak,37002,131.9,High')).toBe(true);
+    expect(lines[2].endsWith(',,,,')).toBe(true);
+  });
+
+  it('keeps reports made before the area section readable: the fields are optional', () => {
+    const r = build();
+    const old = { ...r, areaSources: undefined, areaAttribution: undefined, sites: r.sites.map(({ area: _area, ...site }) => site) };
+    expect(reportCsv(old).trim().split('\r\n')[1].endsWith(',,,,')).toBe(true);
+  });
+});
+
 describe('the description the owner wrote', () => {
   it('is frozen into the report, kept apart from open data, and written to the CSV', () => {
     const text = 'A small café for students, about 20 seats';
     const r = build(false, text);
     expect(r.business.description).toBe(text);
     const lines = reportCsv(r).replace(/^\uFEFF/, '').trim().split('\r\n');
-    expect(lines[0].endsWith('business_description_by_you')).toBe(true);
+    expect(lines[0].split(',')[29]).toBe('business_description_by_you');
     expect(lines[1]).toContain(text);
   });
 
@@ -78,7 +137,7 @@ describe('the description the owner wrote', () => {
     const r = build();
     expect(r.business.description).toBeUndefined();
     const lines = reportCsv(r).replace(/^\uFEFF/, '').trim().split('\r\n');
-    expect(lines[1].endsWith(',')).toBe(true);
+    expect(lines[1].endsWith(',,,,')).toBe(true);
   });
 });
 
@@ -94,7 +153,7 @@ describe('reportCsv', () => {
   it('writes a header and one row per site, your own location first', () => {
     const lines = reportCsv(build(true)).replace(/^\uFEFF/, '').trim().split('\r\n');
     expect(lines).toHaveLength(1 + 3);
-    expect(lines[0].split(',')).toHaveLength(30);
+    expect(lines[0].split(',')).toHaveLength(34);
     expect(lines[1]).toContain(',0,Your location,');
     expect(lines[2]).toContain(',1,Site #1,');
   });

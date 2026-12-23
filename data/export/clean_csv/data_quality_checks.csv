@@ -1,0 +1,19 @@
+﻿result,check,detail
+PASS,places: unique OSM ids,9319 rows
+PASS,places: every row kept or counted,9319 kept + 32 dropped = 9351
+PASS,places: every kept place is inside a sangkat,
+PASS,places: every row has a category,
+PASS,"places: cafe, restaurant and mart all present","{'cafe': 683, 'restaurant': 1572, 'mart': 333}"
+PASS,sangkats: 105 rows,105
+PASS,sangkats: café counts add up to the places file,683 = 683
+PASS,population: no cell dropped,29753 of 29753 cells
+PASS,population: cells inside Phnom Penh flagged,"13639 inside, 16114 outside (kept, flagged in_phnom_penh = no)"
+PASS,major roads: all exported,2478 rows
+PASS,major roads: only the five scoring classes,"['motorway', 'primary', 'secondary', 'tertiary', 'trunk']"
+PASS,streets: all exported,39021 rows
+PASS,streets: none of the scoring classes,"['living_street', 'pedestrian', 'residential', 'service', 'unclassified']"
+PASS,"provenance: places has source, licence and date",OpenStreetMap contributors | ODbL 1.0 | 2026-11-24
+PASS,"provenance: major_roads has source, licence and date",OpenStreetMap contributors | ODbL 1.0 | 2026-11-24
+PASS,"provenance: street_network has source, licence and date",OpenStreetMap contributors | ODbL 1.0 | 2026-12-23
+PASS,"provenance: population_grid_2020 has source, licence and date",WorldPop | CC BY 4.0 | 2026-11-24
+PASS,"provenance: sangkat_boundaries has source, licence and date","OCHA Common Operational Dataset (COD-AB), Cambodia | CC BY-IGO | 2026-12-18"

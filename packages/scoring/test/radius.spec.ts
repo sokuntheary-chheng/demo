@@ -33,14 +33,14 @@ function input(radius: number, over: Partial<ScoringInput> = {}): ScoringInput {
 }
 
 describe('supported radii (D-29)', () => {
-  it('are the eight agreed values, in order, with 1 km as the default', () => {
-    expect([...SUPPORTED_RADII_M]).toEqual([100, 300, 500, 1000, 2000, 3000, 5000, 10000]);
+  it('are the ten agreed values, in order, with 1 km as the default', () => {
+    expect([...SUPPORTED_RADII_M]).toEqual([50, 100, 300, 500, 1000, 1500, 2000, 3000, 5000, 10000]);
     expect(DEFAULT_RADIUS_M).toBe(1000);
   });
 
   it('recognise supported and unsupported values', () => {
     for (const r of SUPPORTED_RADII_M) expect(isSupportedRadius(r)).toBe(true);
-    for (const r of [0, 50, 750, 1500, 15000, -1000, Number.NaN]) expect(isSupportedRadius(r)).toBe(false);
+    for (const r of [0, 25, 750, 2500, 15000, -1000, Number.NaN]) expect(isSupportedRadius(r)).toBe(false);
   });
 
   it('keep 0proto parity only for 500 m, 1 km and 2 km', () => {
@@ -49,7 +49,18 @@ describe('supported radii (D-29)', () => {
   });
 
   it('format as metres or kilometres', () => {
-    expect(SUPPORTED_RADII_M.map(radiusLabel)).toEqual(['100 m', '300 m', '500 m', '1 km', '2 km', '3 km', '5 km', '10 km']);
+    expect(SUPPORTED_RADII_M.map(radiusLabel)).toEqual([
+      '50 m',
+      '100 m',
+      '300 m',
+      '500 m',
+      '1 km',
+      '1.5 km',
+      '2 km',
+      '3 km',
+      '5 km',
+      '10 km',
+    ]);
   });
 
   it('normalize an unsupported radius to 1 km', () => {
@@ -59,10 +70,12 @@ describe('supported radii (D-29)', () => {
 });
 
 describe('radius notes', () => {
-  it('warn at 100 m about data resolution', () => {
-    expect(radiusNote(100)).toMatchObject({ code: 'radius_below_resolution' });
-    expect(radiusNote(100)?.message).toMatch(/Below the population data resolution/);
-    expect(radiusNote(100)?.message).toMatch(/very noisy/);
+  it('warn at 50 m and 100 m about data resolution', () => {
+    for (const r of [50, 100]) {
+      expect(radiusNote(r)).toMatchObject({ code: 'radius_below_resolution' });
+      expect(radiusNote(r)?.message).toMatch(/Below the population data resolution/);
+      expect(radiusNote(r)?.message).toMatch(/very noisy/);
+    }
   });
 
   it('warn at 5 km and 10 km that the catchment is too wide', () => {
@@ -75,7 +88,7 @@ describe('radius notes', () => {
   });
 
   it('stay quiet inside the reliable range', () => {
-    for (const r of [300, 500, 1000, 2000, 3000]) expect(radiusNote(r)).toBeNull();
+    for (const r of [300, 500, 1000, 1500, 2000, 3000]) expect(radiusNote(r)).toBeNull();
   });
 });
 

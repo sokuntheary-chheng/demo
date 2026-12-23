@@ -1,6 +1,7 @@
 'use client';
 
 import type { AreasView } from '@where2open/contracts';
+import { FACTOR_KEYS, WISH_KEYS, weightsFromWishes, type WishKey } from '@where2open/scoring';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { Translate } from '../../lib/format';
@@ -249,11 +250,36 @@ export function AreaStep({
   );
 }
 
-export function PreferencesStep({ form, update }: StepProps) {
+export function PreferencesStep({ form, update, type }: StepProps & { type?: BusinessType }) {
   const t = useTranslations() as Translate;
+  const ticked = new Set<string>(form.wishes);
+  const used = type ? weightsFromWishes(type.weights, form.wishes) : null;
+  const toggleWish = (key: WishKey) =>
+    update({ wishes: WISH_KEYS.filter((k) => (k === key ? !ticked.has(k) : ticked.has(k))) });
   return (
     <div className="grid max-w-lg gap-3">
       <p className="text-muted">{t('Wizard.prefs.intro')}</p>
+      <fieldset className="grid gap-2 rounded-lg border border-line p-3">
+        <legend className="px-1 font-medium text-ink-soft">{t('Wizard.prefs.wishesTitle')}</legend>
+        <p className="text-xs text-muted">{t('Wizard.prefs.wishesHelp')}</p>
+        {WISH_KEYS.map((key) => (
+          <label key={key} className="flex cursor-pointer items-start gap-2">
+            <input
+              type="checkbox"
+              checked={ticked.has(key)}
+              onChange={() => toggleWish(key)}
+              className="mt-1 h-4 w-4 accent-brand"
+            />
+            <span>{t(`Wizard.prefs.wishes.${key}`)}</span>
+          </label>
+        ))}
+        {used && (
+          <p role="status" className="rounded-md bg-canvas p-2 text-xs text-ink-soft">
+            {form.wishes.length === 0 ? t('Wizard.prefs.weightsUsual') : t('Wizard.prefs.weightsRaised')}{' '}
+            {FACTOR_KEYS.map((k) => `${t(`Factors.${k}`)} ${used[k]}`).join(' · ')}
+          </p>
+        )}
+      </fieldset>
       <label className="grid gap-1">
         <span className="font-medium text-ink-soft">{t('Wizard.prefs.radius')}</span>
         <select
@@ -315,6 +341,7 @@ export function ReviewStep({
     [t('steps.budget'), money ? `${money} ${form.currency}` : t('review.notSet')],
     [t('area.district'), `${district}, ${t('area.cityName')}`],
     [t('prefs.radius'), `${form.radiusM} m`],
+    [t('prefs.wishesTitle'), form.wishes.length ? form.wishes.map((k) => t(`prefs.wishes.${k}`)).join(', ') : t('review.notSet')],
     [t('prefs.note'), form.note || t('review.notSet')],
   ];
 

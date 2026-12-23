@@ -1,7 +1,7 @@
 import { DEFAULT_RADIUS_M, SUPPORTED_RADII_M, radiusLabel } from '@where2open/scoring';
 import type { Translate } from './format';
 
-const HINTED: readonly number[] = [100, 300, 500, 1000, 5000, 10000];
+const HINTED: readonly number[] = [50, 100, 300, 500, 1000, 5000, 10000];
 
 export interface RadiusOption {
   value: number;

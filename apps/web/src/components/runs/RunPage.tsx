@@ -13,6 +13,7 @@ import { useAnalysis, useCancelRun, useDuplicateRun, useRunLive, useRunResults }
 import RunActionsMenu, { MENU_ITEM, type RunActionError } from '../pages/RunActionsMenu';
 import { Badge, ErrorBox, Spinner } from '../ui';
 import RadiusCompareDialog from './RadiusCompareDialog';
+import DataUsedCard from './DataUsedCard';
 import CreateReportButton, { ReportVersionItems } from './ReportActions';
 import ResultsExplorer from './ResultsExplorer';
 
@@ -302,6 +303,7 @@ function DoneView({ run }: { run: RunView }) {
       {results.isPending && <Spinner label={t('loadingSites')} />}
       {results.isError && <ErrorBox message={t('sitesFailed')} onRetry={() => void results.refetch()} />}
       {results.data && <ResultsExplorer run={run} results={results.data} />}
+      {results.data && run.status === 'done' && <DataUsedCard run={run} results={results.data} />}
       <BackLink />
     </div>
   );

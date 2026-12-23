@@ -1,5 +1,6 @@
 'use client';
 
+import type { SiteAreaView } from '@where2open/contracts';
 import type { MapNearby, MapSite } from '../runs/ResultsMap';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
@@ -37,7 +38,7 @@ export default function ComparisonView({ comparison, mode }: Props) {
   const { remove } = useCompare();
   const items = comparison.items;
   const ids = items.map((i) => i.analysisId);
-  const { analyses, catchments } = useCompareDetails(ids);
+  const { analyses, catchments, insights } = useCompareDetails(ids);
   const save = useSaveComparison();
   const update = useUpdateComparison(comparison.id);
   const deleteComparison = useDeleteComparison();
@@ -284,8 +285,50 @@ export default function ComparisonView({ comparison, mode }: Props) {
                   </td>
                 ))}
               </tr>
+              <tr className="border-t-2 border-line">
+                <th scope="col" colSpan={items.length + 1} className="pb-1 pt-3 text-left text-xs font-bold uppercase tracking-wide text-ink-soft">
+                  {t('areaHeading')}
+                </th>
+              </tr>
+              {(
+                [
+                  ['areaName', (a: SiteAreaView) => a.name],
+                  ['areaResidents', (a: SiteAreaView) => n(a.population)],
+                  ['areaPer10k', (a: SiteAreaView) => n(a.placesPer10k)],
+                  ['areaRoadKm', (a: SiteAreaView) => n(a.roadKm)],
+                  ['areaCoverage', (a: SiteAreaView) => a.dataCoverage],
+                ] as const
+              ).map(([key, value]) => (
+                <tr key={key} className="border-t border-line">
+                  <th scope="row" className="py-1.5 pr-3 text-left font-medium">
+                    {t(key)}
+                  </th>
+                  {items.map((it, i) => {
+                    const area = insights[i]?.data?.area;
+                    return (
+                      <td key={it.analysisId} className="py-1.5 pr-3 tabular-nums">
+                        {insights[i]?.isPending ? '…' : area ? value(area) : t('noData')}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+              <tr className="border-t border-line">
+                <th scope="row" className="py-1.5 pr-3 text-left font-medium">
+                  {t('areaRoad')}
+                </th>
+                {items.map((it, i) => {
+                  const road = insights[i]?.data?.road;
+                  return (
+                    <td key={it.analysisId} className="py-1.5 pr-3 text-xs">
+                      {insights[i]?.isPending ? '…' : road?.distanceM === null || !road ? t('noData') : t('areaRoadValue', { distance: road.distanceM, kind: road.roadClass ?? '' })}
+                    </td>
+                  );
+                })}
+              </tr>
             </tbody>
           </table>
+          <p className="mt-2 text-xs text-muted">{t('areaNote')}</p>
         </div>
       </Section>
 

@@ -11,8 +11,10 @@ import {
   type RunKind,
   type RunSummary,
   type SharedReportView,
+  type SiteAreaView,
 } from '@where2open/contracts';
 import { AnalysisService } from '../analysis/analysis.service.js';
+import { AreasService } from '../areas/areas.service.js';
 import type { AnalysisResult } from '../analysis/analysis.types.js';
 import { EntitlementService } from '../billing/entitlement.service.js';
 import { ApiError } from '../common/api-error.js';
@@ -50,7 +52,21 @@ export class ReportsService {
     private readonly prisma: PrismaService,
     private readonly analysis: AnalysisService,
     private readonly entitlements: EntitlementService,
+    private readonly areas: AreasService,
   ) {}
+
+  /** The sangkat of each site, for the area block. A site whose area cannot be worked out simply has none; the report is never blocked by it. */
+  private async areasFor(stored: Array<{ id: string; result: AnalysisResult }>): Promise<Map<string, SiteAreaView | null>> {
+    const out = new Map<string, SiteAreaView | null>();
+    for (let i = 0; i < stored.length; i += CATCHMENT_PARALLEL) {
+      const part = stored.slice(i, i + CATCHMENT_PARALLEL);
+      const views = await Promise.all(
+        part.map((s) => this.areas.atPoint(s.result.location, s.result.businessType.id, s.result.businessType.name).catch(() => null)),
+      );
+      part.forEach((s, k) => out.set(s.id, views[k]));
+    }
+    return out;
+  }
 
   private async catchmentsFor(ids: string[], userId: string): Promise<Map<string, CatchmentView[]>> {
     const out = new Map<string, CatchmentView[]>();
@@ -81,6 +97,7 @@ export class ReportsService {
     });
     if (stored.length === 0) throw new ApiError(409, 'run_not_ready', 'This analysis has no sites to report on.');
     const catchments = await this.catchmentsFor(stored.map((s) => s.id), userId);
+    const siteAreas = await this.areasFor(stored);
 
     const inputs = run.inputs as DraftInputs;
     const district = inputs.area?.districtId
@@ -91,6 +108,7 @@ export class ReportsService {
       label: s.rank === 0 ? 'Your location' : `Site #${s.rank}`,
       result: s.result,
       catchments: catchments.get(s.id) ?? [],
+      area: siteAreas.get(s.id) ?? null,
     });
 
     return this.prisma.$transaction(async (tx) => {

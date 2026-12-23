@@ -1,9 +1,10 @@
 'use client';
 
+import type { WishKey } from '@where2open/scoring';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link, useRouter } from '../../i18n/navigation';
-import { ApiRequestError } from '../../lib/api';
+import { ApiRequestError, runsApi } from '../../lib/api';
 import type { Translate } from '../../lib/format';
 import { useBusinesses, useBusinessTypes, useCreateRun } from '../../lib/queries';
 import { groupTypes } from '../../lib/type-groups';
@@ -48,17 +49,23 @@ function ObjectiveCards({ onStart }: { onStart: (mode: Mode) => void }) {
   );
 }
 
-export default function NewAnalysis() {
+/** Set when the area explorer sends a person here with ticks: the type and the wishes are carried into the new draft. */
+export interface NewAnalysisStart {
+  typeId: string;
+  wishes: WishKey[];
+}
+
+export default function NewAnalysis({ initial }: { initial?: NewAnalysisStart }) {
   const t = useTranslations() as Translate;
   const router = useRouter();
   const types = useBusinessTypes();
   const businesses = useBusinesses();
   const create = useCreateRun();
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(initial !== undefined);
   const [mode, setMode] = useState<Mode>('start');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [typeId, setTypeId] = useState('');
+  const [typeId, setTypeId] = useState(initial?.typeId ?? '');
   const [businessId, setBusinessId] = useState('');
 
   const ownTypes = (types.data ?? []).filter((b) => b.id !== GENERAL_TYPE);
@@ -78,6 +85,9 @@ export default function NewAnalysis() {
         ...(description.trim() && !businessId ? { description: description.trim() } : {}),
         ...(businessId ? { businessId } : {}),
       });
+      if (initial && initial.wishes.length > 0) {
+        await runsApi.update(run.id, { inputs: { preferences: { wishes: initial.wishes } } });
+      }
       router.replace(`/analyses/${run.id}/edit?step=2`);
     } catch {
       return;

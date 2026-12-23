@@ -183,8 +183,29 @@ describe('area analytics against PostGIS (sangkats and khans)', () => {
     const list: Item[] = (await get('/sangkats?coverage=High').expect(200)).body.items;
     const res = await get(`/sangkats/${list[0].pcode}?businessType=specialty-cafe`).expect(200);
     expect(res.body.signal.level).toBeTruthy();
+    expect(res.body.recommendation).toMatchObject({ kind: 'cafe', preview: false });
     await get('/sangkats/000000').expect(404);
     await get(`/sangkats/${'x'.repeat(60)}`).expect(422);
+  });
+
+  it('reads one sangkat for café, restaurant and mart in plain words: a verdict only where the data allows, previews marked, what to verify always listed', async () => {
+    const list: Item[] = (await get('/sangkats?coverage=High&sort=population&order=desc').expect(200)).body.items;
+    const code = list[0].pcode;
+    const plain = await get(`/sangkats/${code}`).expect(200);
+    expect(plain.body.recommendation).toBeUndefined();
+    for (const [type, kind, preview] of [['specialty-cafe', 'cafe', false], ['restaurant', 'restaurant', true], ['convenience', 'mart', true]] as const) {
+      const r = (await get(`/sangkats/${code}?businessType=${type}`).expect(200)).body.recommendation;
+      expect(r).toMatchObject({ kind, preview });
+      expect(['worth_a_look', 'in_line', 'crowded']).toContain(r.level);
+      expect(r.verify.length).toBeGreaterThanOrEqual(3);
+      expect(r.evidence.map((e: { field: string }) => e.field)).toEqual(expect.arrayContaining(['population', 'dataCoverage', 'signal.places']));
+      expect(r.headline).not.toMatch(/guarantee|profit|will succeed/i);
+    }
+    const low: Item[] = (await get('/sangkats?coverage=Low').expect(200)).body.items;
+    const thin = (await get(`/sangkats/${low[0].pcode}?businessType=specialty-cafe`).expect(200)).body.recommendation;
+    expect(thin).toMatchObject({ level: 'no_verdict', confidence: 'low' });
+    const general = (await get(`/sangkats/${code}?businessType=general`).expect(200)).body.recommendation;
+    expect(general).toMatchObject({ kind: 'general', level: 'no_verdict' });
   });
 
   it('summarises the 14 khans and keeps the totals equal to the sangkats', async () => {

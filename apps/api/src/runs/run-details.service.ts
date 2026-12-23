@@ -8,6 +8,7 @@ import { ApiError } from '../common/api-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { DatasetRepository } from '../spatial/dataset.repository.js';
 import { DATASET } from '../spatial/datasets.js';
+import { typeForRun } from './run-type.js';
 import { USAGE } from './usage.js';
 
 const SAME_PLACE_DEGREES = 1e-6;
@@ -64,7 +65,7 @@ export class RunDetailsService {
     const summary = run.summary as RunSummary;
     const inputs = run.inputs as DraftInputs;
     const radiusM = summary.radiusM ?? inputs.preferences?.radiusM ?? DEFAULT_RADIUS_M;
-    const type = await this.types.resolve(run.business.category.slug);
+    const type = typeForRun(await this.types.resolve(run.business.category.slug), inputs);
     const current = await this.datasets.current();
     const khans = current.get(DATASET.khans);
     if (!khans) throw new ApiError(503, 'dataset_unavailable', 'The district boundaries are not loaded.');

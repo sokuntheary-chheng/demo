@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { SiteAreaView } from '@where2open/contracts';
+import type { AreaRecommendation, AreaSignalView, SiteAreaView } from '@where2open/contracts';
 import type { ProvenanceEntry } from '../analysis/analysis.types.js';
 import { BusinessTypesService } from '../catalog/business-types.service.js';
 import { ApiError } from '../common/api-error.js';
@@ -7,6 +7,7 @@ import { DatasetRepository } from '../spatial/dataset.repository.js';
 import { DATASET, type DatasetInfo, type Point } from '../spatial/datasets.js';
 import { cityRate, opportunitySignal, per10k, sortAreas, type OpportunitySignal, type SortOrder } from './area-metrics.js';
 import { AreasRepository, type SangkatRow, type VersionIds } from './areas.repository.js';
+import { recommend } from './recommendations.js';
 
 export type AreaSort = 'name' | 'population' | 'density' | 'places' | 'placesPer10k' | 'roadKm' | 'gap';
 
@@ -100,9 +101,22 @@ export class AreasService {
       categories: counts.map((c) => ({ category: c.category, subcategory: c.subcategory, count: c.count, per10k: round(per10k(c.count, row.population), 2) })),
       roads: { km: round(row.roadKm, 2), byType: roadTypes.map((t) => ({ type: t.type, km: round(t.km, 2) })) },
       ...(ctx.subcategories ? { signal: this.signal(row, reference) } : {}),
+      ...(query.businessType ? { recommendation: await this.recommendation(query.businessType, row, ctx.subcategories ? this.signal(row, reference) : null) } : {}),
       limitations,
       meta: this.meta(ctx, reference, query, 1),
     };
+  }
+
+  private async recommendation(typeId: string, row: SangkatRow, signal: AreaSignalView | null): Promise<AreaRecommendation> {
+    const type = await this.types.resolve(typeId);
+    return recommend({
+      type: { id: type.id, name: type.name, isTuned: type.isTuned },
+      signal,
+      coverage: row.dataCoverage as 'High' | 'Medium' | 'Low',
+      population: row.population,
+      places: row.places,
+      roadKm: round(row.roadKm, 2),
+    });
   }
 
   /** The sangkat a point lies in, with its measures and the signal for one business type. Null outside every sangkat. */
@@ -127,6 +141,7 @@ export class AreasService {
       khan: { code: row.khanCode, name: row.khanName, source: KHAN_SOURCE, note: KHAN_NOTE },
       signal: hasSignal ? this.signal(row, reference) : null,
       signalFor: hasSignal ? businessTypeName : null,
+      recommendation: await this.recommendation(businessTypeId, row, hasSignal ? this.signal(row, reference) : null),
       notes: meta.notes,
       attribution: SANGKAT_ATTRIBUTION,
       provenance: meta.provenance.map((p) => ({

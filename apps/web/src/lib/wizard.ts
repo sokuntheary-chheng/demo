@@ -1,5 +1,5 @@
 import { budgetSchema, type DraftInputs, type RunView } from '@where2open/contracts';
-import { DEFAULT_RADIUS_M, isSupportedRadius } from '@where2open/scoring';
+import { DEFAULT_RADIUS_M, isSupportedRadius, type WishKey } from '@where2open/scoring';
 
 export const STEP_IDS = ['business', 'customers', 'budget', 'area', 'preferences', 'review'] as const;
 export type StepId = (typeof STEP_IDS)[number];
@@ -13,6 +13,8 @@ export interface WizardForm {
   districtId: string;
   radiusM: number;
   note: string;
+  /** "What matters most": each tick raises one scoring factor. Empty means the business type's usual weights. */
+  wishes: WishKey[];
 }
 
 export type FieldCode = 'name_required' | 'customers_required' | 'budget_number' | 'budget_range';
@@ -29,6 +31,7 @@ export function formFromRun(run: RunView): WizardForm {
     districtId: area?.districtId ?? '',
     radiusM: preferences?.radiusM ?? DEFAULT_RADIUS_M,
     note: preferences?.note ?? '',
+    wishes: preferences?.wishes ?? [],
   };
 }
 
@@ -62,6 +65,7 @@ export function toInputs(form: WizardForm): DraftInputs {
     preferences: {
       ...(isSupportedRadius(form.radiusM) ? { radiusM: form.radiusM } : {}),
       ...(form.note.trim() ? { note: form.note.trim() } : {}),
+      ...(form.wishes.length > 0 ? { wishes: form.wishes } : {}),
     },
   };
   const min = parseMoney(form.minText);
