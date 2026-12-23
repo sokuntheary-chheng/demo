@@ -42,10 +42,18 @@ class Outcome:
     results: list[tuple[bool, str, str]] | None = None
 
 
+def is_degenerate(coords: list[list[float]]) -> bool:
+    """A way with fewer than two different points has no length. PostGIS versions disagree about whether the boundary test keeps it."""
+    return len({(c[0], c[1]) for c in coords}) < 2
+
+
 def street_rows(bundle: dict[str, Any]) -> list[dict[str, Any]]:
+    """The ways that can be stored. Ways with no length are left out here, so every database gets the same rows."""
     classes: list[str] = bundle["manifest"]["classes"]
     rows = []
     for class_index, osm_id, name, coords, service in bundle["ways"]:
+        if is_degenerate(coords):
+            continue
         rows.append(
             {
                 "osm_id": int(osm_id),
@@ -84,11 +92,11 @@ def _stage(cur: psycopg.Cursor, rows: list[dict[str, Any]]) -> None:
     cur.execute("CREATE INDEX ON stage_streets USING gist (geom)")
     cur.execute(
         """UPDATE stage_streets s
-              SET share = COALESCE((SELECT CASE WHEN ST_Covers(u.g, s.geom) THEN 1.0
+              SET share = CASE WHEN NOT ST_IsValid(s.geom) OR ST_Length(s.geom::geography) <= 0 THEN 0 ELSE COALESCE((SELECT CASE WHEN ST_Covers(u.g, s.geom) THEN 1.0
                                                 ELSE LEAST(1.0, ST_Length(ST_Intersection(s.geom, u.g)) / NULLIF(ST_Length(s.geom), 0)) END
                                       FROM (SELECT ST_Union(k.boundary) AS g FROM sangkats k
                                              WHERE k.boundary && s.geom AND ST_Intersects(k.boundary, s.geom)) u
-                                     WHERE u.g IS NOT NULL), 0)"""
+                                     WHERE u.g IS NOT NULL), 0) END"""
     )
 
 
@@ -132,7 +140,7 @@ def _version_fields(path: Path, root: Path, manifest: dict[str, Any], kept: int,
 
 def dry_run(conn: psycopg.Connection, path: Path, bundle: dict[str, Any], kind: str, force: bool) -> list[str]:
     rows = street_rows(bundle)
-    lines = [f"bundle: {len(rows)} ways, checksum {bundles.sha256_of(path)[:12]}"]
+    lines = [f"bundle: {len(bundle['ways'])} ways, {len(bundle['ways']) - len(rows)} with no length left out, checksum {bundles.sha256_of(path)[:12]}"]
     problems = source_problems(rows)
     lines += [f"PROBLEM: {p}" for p in problems]
     with conn.transaction(force_rollback=True), conn.cursor() as cur:
@@ -163,7 +171,8 @@ def load(conn: psycopg.Connection, path: Path, root: Path, bundle: dict[str, Any
     with conn.transaction(), conn.cursor() as cur:
         _stage(cur, rows)
         cur.execute("SELECT count(*) FILTER (WHERE share >= %s), count(*) FILTER (WHERE share < %s) FROM stage_streets", (MIN_INSIDE_SHARE, MIN_INSIDE_SHARE))
-        kept, dropped = cur.fetchone()
+        kept, outside = cur.fetchone()
+        dropped = outside + (len(bundle["ways"]) - len(rows))
         source_id = _upsert_source(cur, OSM)
         version_id = _upsert_version(cur, source_id, **_version_fields(path, root, manifest, kept, dropped))
         if _already_loaded(cur, version_id) and not force:

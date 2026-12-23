@@ -69,7 +69,7 @@ def main() -> int:
     if outcome.status == "skipped":
         print("Already loaded: nothing to do.")
         return 0
-    print(f"loaded {outcome.inserted} streets, {outcome.dropped} dropped as outside the boundary")
+    print(f"loaded {outcome.inserted} streets, {outcome.dropped} left out (outside the boundary, or no length)")
     return 0 if print_results(outcome.results or []) else 1
 
 
