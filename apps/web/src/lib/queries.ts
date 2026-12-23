@@ -5,6 +5,7 @@ import {
   advisorApi,
   api,
   authApi,
+  areasApi,
   billingApi,
   compareApi,
   coverageApi,
@@ -291,6 +292,32 @@ export function useCatchments(analysisId: string | undefined) {
   return useQuery({
     queryKey: ['catchments', analysisId],
     queryFn: () => resultsApi.catchments(analysisId as string),
+    enabled: !!analysisId,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useSangkats(businessType: string | undefined) {
+  return useQuery({ queryKey: ['sangkats', businessType ?? null], queryFn: () => areasApi.sangkats(businessType), staleTime: 10 * 60_000 });
+}
+
+export function useKhanSummaries(businessType: string | undefined) {
+  return useQuery({ queryKey: ['khan-summaries', businessType ?? null], queryFn: () => areasApi.khans(businessType), staleTime: 10 * 60_000 });
+}
+
+export function useSangkatDetail(pcode: string | undefined, businessType: string | undefined) {
+  return useQuery({
+    queryKey: ['sangkat', pcode, businessType ?? null],
+    queryFn: () => areasApi.sangkat(pcode as string, businessType),
+    enabled: !!pcode,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useInsight(analysisId: string | undefined) {
+  return useQuery({
+    queryKey: ['insight', analysisId],
+    queryFn: () => resultsApi.insight(analysisId as string),
     enabled: !!analysisId,
     staleTime: 10 * 60_000,
   });

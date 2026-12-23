@@ -14,6 +14,8 @@ import PairBars from '../charts/PairBars';
 import { Badge, ErrorBox, Section, Spinner } from '../ui';
 import { useCompare } from '../shell/CompareTray';
 import AdvisorPanel from './AdvisorPanel';
+import FactorBreakdown from './FactorBreakdown';
+import SiteArea from './SiteArea';
 
 function SavePanel({ analysisId }: { analysisId: string }) {
   const t = useTranslations('Details.save');
@@ -272,6 +274,8 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
         </ul>
       </Section>
 
+      <FactorBreakdown result={r} />
+
       <Section title={t('Details.swotTitle')}>
         <div className="grid gap-4 md:grid-cols-3">
           <div>
@@ -424,6 +428,8 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
           </table>
         )}
       </Section>
+
+      <SiteArea analysisId={analysisId} result={r} />
 
       <Section title={t('Analysis.openDataUsed')} aside={<Badge tone="teal">{t('Analysis.openData')}</Badge>}>
         <ul className="space-y-2 text-xs text-ink-soft">

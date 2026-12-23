@@ -8,7 +8,7 @@ import { RoadRepository } from '../spatial/road.repository.js';
 import { CityReferenceService } from './city-reference.service.js';
 
 const COMMERCIAL_CATEGORIES = ['food', 'retail', 'personal_care', 'professional', 'health', 'hospitality'];
-const ROAD_SEARCH_M = 500;
+export const ROAD_SEARCH_M = 500;
 const CONTEXT_LIMIT = 8;
 
 /** Sub-categories of the shops, services and places to eat that make a street commercially busy. */

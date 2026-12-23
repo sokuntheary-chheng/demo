@@ -800,6 +800,142 @@ export interface CatchmentView {
   roadKm: number | null;
 }
 
+/** Nearest mapped major road: distance in metres and its class (motorway, trunk, primary, secondary, tertiary). Null when none is within the search radius. */
+export interface RoadFact {
+  distanceM: number | null;
+  roadClass: string | null;
+  name: string | null;
+}
+
+export interface SiteInsightCompetitor {
+  name: string | null;
+  subcategory: string;
+  distanceM: number;
+  road: RoadFact;
+}
+
+export type AreaSignalLevel =
+  | 'under_represented'
+  | 'in_line'
+  | 'over_represented'
+  | 'insufficient_coverage'
+  | 'insufficient_population'
+  | 'no_reference';
+
+export interface AreaSignalView {
+  level: AreaSignalLevel;
+  places: number;
+  per10k: number | null;
+  cityPer10k: number;
+  expectedPlaces: number | null;
+  gap: number | null;
+  ratio: number | null;
+  note: string;
+}
+
+export interface AreaProvenanceView {
+  dataset: string;
+  source: string;
+  version: string | null;
+  licence: string | null;
+  retrievedAt: string;
+  limitations: string | null;
+}
+
+/** The sangkat a site lies in, as context only. It never changes the score. */
+export interface SiteAreaView {
+  pcode: string;
+  name: string;
+  nameKm: string | null;
+  population: number;
+  densityPerKm2: number | null;
+  places: number;
+  placesPer10k: number | null;
+  roadKm: number;
+  dataCoverage: 'High' | 'Medium' | 'Low';
+  khan: { code: string; name: string | null; source: string; note: string };
+  signal: AreaSignalView | null;
+  signalFor: string | null;
+  notes: string[];
+  attribution: string;
+  provenance: AreaProvenanceView[];
+}
+
+/** Facts about one analysed site that are worked out when asked, not stored with the analysis. */
+export interface SiteInsightView {
+  road: RoadFact & { searchRadiusM: number };
+  competitors: SiteInsightCompetitor[];
+  area: SiteAreaView | null;
+}
+
+export type AreaCoverage = 'High' | 'Medium' | 'Low';
+
+export interface AreaListMeta {
+  count: number;
+  classes: { boundaries: 'open'; population: 'calculated'; placeCounts: 'calculated'; roadKm: 'calculated' };
+  reference: {
+    population: number;
+    places: number;
+    placesPer10k: number;
+    category?: { subcategories: string[]; places: number; per10k: number };
+  };
+  notes: string[];
+  attribution: string;
+  provenance: AreaProvenanceView[];
+  sort?: string;
+  order?: string;
+}
+
+export interface SangkatListItem {
+  pcode: string;
+  name: string;
+  nameKm: string | null;
+  khanCode: string;
+  khanName: string | null;
+  population: number;
+  areaKm2: number | null;
+  densityPerKm2: number | null;
+  places: number;
+  placesPer10k: number | null;
+  roadKm: number;
+  dataCoverage: AreaCoverage;
+  signal?: AreaSignalView;
+}
+
+export interface SangkatListView {
+  items: SangkatListItem[];
+  meta: AreaListMeta;
+}
+
+export interface KhanSummaryItem {
+  khanCode: string;
+  name: string;
+  sangkatCount: number;
+  population: number;
+  areaKm2: number | null;
+  densityPerKm2: number | null;
+  places: number;
+  placesPer10k: number | null;
+  roadKm: number | null;
+  coverage: Record<AreaCoverage, number>;
+  dataCoverage: AreaCoverage;
+  signal?: AreaSignalView;
+}
+
+export interface KhanSummaryView {
+  items: KhanSummaryItem[];
+  meta: AreaListMeta;
+}
+
+export interface SangkatDetailView {
+  sangkat: SangkatListItem & { khan: { code: string; name: string | null; source: string; note: string } };
+  categories: Array<{ category: string | null; subcategory: string; count: number; per10k: number | null }>;
+  roads: { km: number | null; byType: Array<{ type: string; km: number | null }> };
+  signal?: AreaSignalView;
+  limitations: string[];
+  meta: AreaListMeta;
+}
+
 const uniqueIdList = (ids: string[]) => new Set(ids).size === ids.length;
 
 /** Sites in one comparison: the default for every plan, and the ceiling an admin can set. */

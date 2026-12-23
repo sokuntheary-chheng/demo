@@ -7,6 +7,7 @@ import { AnalysisModule } from './analysis/analysis.module.js';
 import { BillingModule } from './billing/billing.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { ComparisonModule } from './comparison/comparison.module.js';
+import { AreasModule } from './areas/areas.module.js';
 import { CoverageModule } from './coverage/coverage.module.js';
 import { FeedbackModule } from './feedback/feedback.module.js';
 import { HealthModule } from './health/health.module.js';
@@ -30,6 +31,7 @@ import { SupportModule } from './support/support.module.js';
     BillingModule,
     RunsModule,
     CoverageModule,
+    AreasModule,
     NotificationsModule,
     ReportsModule,
     AdminModule,

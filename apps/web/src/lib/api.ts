@@ -20,6 +20,10 @@ import type {
   AuditEventView,
   BusinessView,
   CatchmentView,
+  SiteInsightView,
+  SangkatListView,
+  SangkatDetailView,
+  KhanSummaryView,
   CandidateSummary,
   CoverageView,
   CreateFeedback,
@@ -360,10 +364,22 @@ export const resultsApi = {
     request<{ analysisId: string }>(`/analysis-runs/${id}/details`, { method: 'POST', body: { cellIndex } }),
   catchments: (analysisId: string) =>
     request<{ items: CatchmentView[] }>(`/analyses/${analysisId}/catchments`).then((r) => r.items),
+  insight: (analysisId: string) => request<SiteInsightView>(`/analyses/${analysisId}/insight`),
   saved: (analysisId: string) => request<SavedSiteView>(`/analyses/${analysisId}/saved`),
   save: (analysisId: string, note: string) =>
     request<SavedSiteView>(`/analyses/${analysisId}/save`, { method: 'PUT', body: note.trim() ? { note } : {} }),
   unsave: (analysisId: string) => request<null>(`/analyses/${analysisId}/save`, { method: 'DELETE' }),
+};
+
+function areaQuery(businessType?: string): string {
+  return businessType ? `?${new URLSearchParams({ businessType }).toString()}` : '';
+}
+
+export const areasApi = {
+  sangkats: (businessType?: string) => request<SangkatListView>(`/sangkats${areaQuery(businessType)}`),
+  khans: (businessType?: string) => request<KhanSummaryView>(`/khan-summaries${areaQuery(businessType)}`),
+  sangkat: (pcode: string, businessType?: string) =>
+    request<SangkatDetailView>(`/sangkats/${encodeURIComponent(pcode)}${areaQuery(businessType)}`),
 };
 
 export const compareApi = {

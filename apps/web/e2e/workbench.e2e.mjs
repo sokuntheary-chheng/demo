@@ -382,6 +382,11 @@ await step('results: ranked map with circles, live weights, details and a saved 
   for (const name of ['Competition', 'Population', 'Roads and access', 'Catchments at 500 m and 1 km', 'Strengths, weak points and risks', 'Save this site'])
     await page.getByRole('heading', { name }).waitFor({ timeout: 30000 });
   await page.getByRole('rowheader', { name: 'Similar places per 10,000 residents' }).waitFor({ timeout: 30000 });
+  for (const name of ['How the score adds up', 'Roads and area']) await page.getByRole('heading', { name }).waitFor({ timeout: 30000 });
+  await page.getByRole('row', { name: /^Total/ }).waitFor();
+  await page.getByText('The sangkat around this site').waitFor({ timeout: 30000 });
+  await page.getByText(/OCHA COD-AB Cambodia \(CC BY-IGO\)/).waitFor();
+  await page.getByText('Context only, not scored').waitFor();
 
   await page.getByLabel('Your note (private)').fill('E2E note: near the school');
   await page.getByRole('button', { name: 'Save site' }).click();
@@ -583,6 +588,36 @@ await step('settings: change the email by the dev inbox, sign in with it, and do
   if (!data.runs.some((r) => r.name === 'E2E Run')) throw new Error('the export is missing the analysis');
   if (data.supportMessages.length !== 2) throw new Error('the export is missing the messages');
   if (/passwordHash|password_hash|tokenHash|scrypt/i.test(text)) throw new Error('the export has secrets in it');
+});
+
+await step('area explorer: 105 sangkats, filters, ranking by what matters, the area card, the type gap and the khan view', async () => {
+  await page.goto(`${WEB_URL}/areas`);
+  await page.getByRole('heading', { name: 'Area explorer', level: 1 }).waitFor({ timeout: 30000 });
+  await page.getByText('Showing 105 of 105').waitFor({ timeout: 30000 });
+  await page.getByRole('checkbox', { name: 'High', exact: true }).check();
+  await page.getByText('Showing 18 of 105').waitFor();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await page.getByText('Showing 105 of 105').waitFor();
+
+  await page.getByRole('checkbox', { name: 'Many people live here' }).check();
+  await page.getByRole('columnheader', { name: /Match/ }).waitFor();
+  const first = await page.getByRole('table').locator('tbody tr').first().locator('th button').innerText();
+  if (first !== 'Stueng Mean Chey Ti Pir') throw new Error(`the most populated sangkat should come first, got ${first}`);
+
+  await page.getByRole('button', { name: first }).click();
+  await page.getByRole('heading', { name: 'About this area' }).waitFor({ timeout: 30000 });
+  await page.getByText(/OCHA COD-AB Cambodia \(CC BY-IGO\)/).first().waitFor({ timeout: 30000 });
+  await page.getByText('Mapped places by category').waitFor();
+
+  await page.getByRole('combobox', { name: /Compare with a business type/ }).selectOption({ label: 'Specialty Café' });
+  await page.getByRole('columnheader', { name: /Gap to the city rate/ }).waitFor({ timeout: 30000 });
+  await page.getByText(/not proof of unmet demand/).first().waitFor({ timeout: 30000 });
+
+  await page.getByRole('radio', { name: 'Khans' }).check();
+  await page.getByText('Showing 14 of 14').waitFor({ timeout: 30000 });
+  await page.getByRole('button', { name: 'Boeng Keng Kang' }).click();
+  await page.getByRole('button', { name: 'Show its sangkats' }).click();
+  await page.getByRole('radio', { name: 'Sangkats' }).waitFor();
 });
 
 await step('logging out returns to sign-in and protects the app', async () => {

@@ -67,6 +67,21 @@ export class LayersRepository {
     return rows.map((r) => r.feature);
   }
 
+  async sangkats(versionId: string): Promise<unknown[]> {
+    const rows = await this.prisma.$queryRaw<FeatureRow[]>`
+      SELECT jsonb_build_object(
+               'type', 'Feature',
+               'geometry', ST_AsGeoJSON(boundary, 5)::jsonb,
+               'properties', jsonb_build_object(
+                 'pcode', pcode, 'name', name, 'nameKm', name_km, 'khanCode', khan_code,
+                 'population', population, 'dataCoverage', data_coverage)
+             ) AS feature
+        FROM sangkats
+       WHERE dataset_version_id = ${versionId}::uuid
+       ORDER BY pcode`;
+    return rows.map((r) => r.feature);
+  }
+
   async popgrid(versionId: string, bbox: BBox, limit: number): Promise<unknown[]> {
     const rows = await this.prisma.$queryRaw<FeatureRow[]>`
       SELECT jsonb_build_object(

@@ -17,18 +17,73 @@ Each dataset gets a `data_sources` row, a `dataset_versions` row (licence, retri
 
 ## Run it
 
+Run everything in WSL (AGENTS.md rule 12), never with Windows Python.
+
 ```
 cd data/pipeline
 python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements-dev.txt     # Linux/macOS: .venv/bin/python
+.venv/bin/python -m pip install -r requirements-dev.txt
 docker compose up -d db                                          # from the repo root
 cd ../../apps/api && pnpm db:migrate && pnpm db:seed && cd ../../data/pipeline
-.venv/Scripts/python load_bundles.py            # loads what is missing, skips what is already loaded
-.venv/Scripts/python load_bundles.py --force    # deletes and reloads each dataset
-.venv/Scripts/python -m pytest                  # transform tests (no database needed)
+.venv/bin/python load_bundles.py            # loads what is missing, skips what is already loaded
+.venv/bin/python load_bundles.py --force    # deletes and reloads each dataset
+.venv/bin/python -m pytest                  # transform tests (no database needed)
 ```
 
 `DATABASE_URL` comes from the environment or the root `.env`. The script exits non-zero when a loaded row count differs from the bundle's manifest by more than 1%.
+
+## Run order for a full database
+
+Run from `data/pipeline/` in WSL with `.venv/bin/python`. Every loader is idempotent: a second run says "nothing to do". Runs against Neon belong to the owner (AGENTS.md rules 14 and 15): use the direct URL (`DATABASE_URL="$HOSTED"`) and never print it.
+
+| # | Step | Command | Needs |
+|---|---|---|---|
+| 1 | Schema | `cd apps/api && pnpm exec prisma migrate deploy` | Prisma creates every table, including `sangkats` (`20261222120000_sangkats`) and the places columns `khan_code` and `sangkat_pcode` (`20261222140000_poi_sangkat_codes`). Python never creates schema. |
+| 2 | Base datasets | `.venv/bin/python load_bundles.py` | step 1 and `pnpm db:seed` |
+| 3 | Water layer (optional) | `.venv/bin/python load_water.py` | step 1; uses `cache/water.json` or fetches from Overpass |
+| 4 | Sangkat boundaries | `.venv/bin/python load_sangkats.py` | step 1; also step 2 if the WorldPop version should be recorded in the metadata |
+| 5 | Tag places with their sangkat | `.venv/bin/python load_poi_sangkats.py` | steps 2 and 4 |
+
+## Sangkat layer (D-60 to D-68, ADR-0010)
+
+**Inputs** live in `data2/` (not tracked in git; ask the owner for the folder):
+
+- `sangkat_boundaries_for_database.geojson`: 105 sangkats with population. If it is missing, check the folder with `python3 -I scripts/validate_data2.py data2` (32 checks), then build it with `python3 -I scripts/build_sangkat_geojson.py data2`. The builder refuses to overwrite an existing file unless you add `--force`. Run both from the repo root.
+- `cleaned_locations.json`: used only by `load_poi_sangkats.py`, for the inferred segment tags.
+
+**`load_sangkats.py`** fills the `sangkats` table (105 rows, population 2,585,775, 1,803 mapped places) and writes its own `data_sources`, `dataset_versions` (`sangkat_boundaries`) and `import_jobs` rows.
+
+| Command | What it does |
+|---|---|
+| `load_sangkats.py --dry-run` | Read only. Tests the geometries and says what a real run would do. |
+| `load_sangkats.py` | Loads into a **local** database; does nothing if the same file is already loaded. |
+| `load_sangkats.py --licence "<licence>"` | Required for any database that is not local. The licence is stored on the source and on the version. Use the text from the source page (the owner gave CC BY-IGO, D-64). |
+| `load_sangkats.py --check` | Read only. Runs the 9 post-load checks on the loaded rows. Allowed on any database. |
+| `load_sangkats.py --force` | Local only. Deletes this version's rows and reloads. Refused on any other database. |
+
+**`load_poi_sangkats.py`** sets `sangkat_pcode` and `khan_code` on the existing places by `ST_Covers` against `sangkats`: 9,336 of 9,351 places are tagged, and the 15 outside every sangkat stay NULL. For the 1,779 places that `data2` also lists, it stores the inferred segment in `source_tags` (and `data2_category` on the 140 where it differs). It never changes `category`, `subcategory`, the location or `is_active`; a hash of everything scoring reads is compared before and after.
+
+| Command | What it does |
+|---|---|
+| `load_poi_sangkats.py --dry-run` | Read only. Counts what would be tagged and reports places that lie in two sangkats (must be 0). |
+| `load_poi_sangkats.py` | Tags the places in a **local** database; does nothing if already tagged. |
+| `load_poi_sangkats.py --allow-remote` | Required for a real run on a database that is not local. |
+| `load_poi_sangkats.py --check` | Read only. Runs the 9 post-load checks. Allowed on any database. |
+
+**Safety rules in both loaders.** Only a loopback host counts as local; anything unclear counts as remote. Each real run is one transaction, so if a check fails nothing is kept. They refuse to run when the expected totals do not match (105 sangkats, 2,585,775 residents, 1,803 mapped places, 9,351 places). The provenance of the tagging is stored in the sangkat version metadata (`poiTagging`). No `import_jobs` row is added under `places`, because `/datasets` reads its row count from the latest job.
+
+**Example, local database**
+
+```
+cd data/pipeline
+.venv/bin/python load_sangkats.py --dry-run
+.venv/bin/python load_sangkats.py
+.venv/bin/python load_poi_sangkats.py --dry-run
+.venv/bin/python load_poi_sangkats.py
+.venv/bin/python load_sangkats.py --check && .venv/bin/python load_poi_sangkats.py --check
+```
+
+The loaders read `DATABASE_URL` from the environment or the root `.env`. For the local Docker database, set it explicitly in the command (see `.env.example`).
 
 ## Things to know
 

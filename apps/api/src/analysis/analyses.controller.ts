@@ -7,6 +7,7 @@ import { IdentityService, type AuthContext } from '../identity/identity.service.
 import { Auth, Authenticated, readCookie, SESSION_COOKIE } from '../identity/session.guard.js';
 import { SavedService } from './saved.service.js';
 import { AnalysisService } from './analysis.service.js';
+import { InsightService } from './insight.service.js';
 
 @Controller('analyses')
 export class AnalysesController {
@@ -14,6 +15,7 @@ export class AnalysesController {
     private readonly analyses: AnalysisService,
     private readonly identity: IdentityService,
     private readonly saved: SavedService,
+    private readonly insight: InsightService,
   ) {}
 
   @Post()
@@ -35,6 +37,13 @@ export class AnalysesController {
   @Authenticated()
   async catchments(@Auth() auth: AuthContext, @Param('id') id: string) {
     return { items: await this.analyses.catchments(id, auth.user.id) };
+  }
+
+  @Get(':id/insight')
+  @Authenticated()
+  @RateLimit('analyses')
+  siteInsight(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return this.insight.insight(id, auth.user.id);
   }
 
   @Get(':id/saved')

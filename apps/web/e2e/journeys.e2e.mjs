@@ -215,7 +215,7 @@ await step('an ordinary user cannot open the admin console', async () => {
 });
 
 await step('accessibility basics hold on every signed-in page: language, one h1, names on controls, landmarks', async () => {
-  const pages = ['/dashboard', '/analyze', '/favorites', '/reports', '/notifications', '/subscription', '/settings', '/help'];
+  const pages = ['/dashboard', '/analyze', '/areas', '/favorites', '/reports', '/notifications', '/subscription', '/settings', '/help'];
   const problems = [];
   for (const path of pages) {
     await user.goto(`${WEB_URL}${path}`);
@@ -394,7 +394,7 @@ await step('appearance: dark theme and number format save, persist across a relo
   if (bg === 'rgb(241, 245, 249)') throw new Error('the body is still light in dark mode');
 
   const problems = [];
-  for (const path of ['/settings', '/dashboard', '/subscription', '/favorites', '/notifications', '/help', '/reports']) {
+  for (const path of ['/settings', '/dashboard', '/subscription', '/areas', '/favorites', '/notifications', '/help', '/reports']) {
     await user.goto(`${WEB_URL}${path}`);
     await user.locator('main h1').first().waitFor({ timeout: 30000 });
     await user.waitForTimeout(500);
@@ -424,6 +424,13 @@ await step('axe: no serious or critical issues on landing, dashboard, wizard, re
   await user.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
   await user.getByText('Quota wall').first().waitFor();
   await check(user, 'dashboard');
+
+  await user.goto(`${WEB_URL}/areas`);
+  await user.getByRole('heading', { name: 'Area explorer', level: 1 }).waitFor();
+  await user.getByText('Showing 105 of 105').waitFor({ timeout: 30000 });
+  await user.getByRole('button', { name: 'Stueng Mean Chey Ti Pir' }).click();
+  await user.getByRole('heading', { name: 'About this area' }).waitFor({ timeout: 30000 });
+  await check(user, 'area explorer');
 
   const draft = await api(user, '/analysis-runs', { method: 'POST', body: { name: 'Axe draft', businessTypeId: 'specialty-cafe' } });
   await user.goto(`${WEB_URL}/analyses/${draft.body.id}`);

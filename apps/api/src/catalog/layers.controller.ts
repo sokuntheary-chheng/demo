@@ -7,7 +7,8 @@ import { DATASET } from '../spatial/datasets.js';
 import { BusinessTypesService } from './business-types.service.js';
 import { LayersRepository, type BBox } from './layers.repository.js';
 
-const LAYERS = ['pois', 'competitors', 'khans', 'popgrid', 'roads'] as const;
+const LAYERS = ['pois', 'competitors', 'khans', 'sangkats', 'popgrid', 'roads'] as const;
+const SANGKAT_POPULATION_NOTE = 'Population per sangkat is a model estimate (WorldPop 2020), not a census count.';
 const MAX_SPAN_DEGREES = 1;
 const MAX_LIMIT = 5000;
 
@@ -62,6 +63,10 @@ export class LayersController {
         dataset = DATASET.khans;
         features = await this.layers.khans(need(dataset).id);
         break;
+      case 'sangkats':
+        dataset = DATASET.sangkats;
+        features = await this.layers.sangkats(need(dataset).id);
+        break;
       case 'popgrid':
         dataset = DATASET.population;
         features = await this.layers.popgrid(need(dataset).id, parseBBox(query.bbox), query.limit);
@@ -97,6 +102,7 @@ export class LayersController {
         licence: info.licenseName,
         version: info.versionLabel,
         retrievedAt: info.retrievedAt.toISOString().slice(0, 10),
+        ...(name === 'sangkats' ? { populationNote: SANGKAT_POPULATION_NOTE } : {}),
       },
     };
   }

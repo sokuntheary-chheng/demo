@@ -501,6 +501,7 @@
     "nav": {
       "dashboard": "Dashboard",
       "analyze": "Site analysis",
+      "areas": "Area explorer",
       "favorites": "Favorites",
       "reports": "Reports",
       "notifications": "Notifications",
@@ -2879,5 +2880,175 @@
       "revokeConfirm": "Revoke",
       "keep": "Keep it"
     }
+  },
+  "Breakdown": {
+    "title": "How the score adds up",
+    "intro": "Each factor is scored 0 to 100. Its share is its weight, re-scaled over the factors that have data. Points are score times share, and the points add up to the total.",
+    "colFactor": "Factor",
+    "colScore": "Score",
+    "colShare": "Share",
+    "colPoints": "Points",
+    "total": "Total",
+    "totalNote": "The score above is this total, rounded to a whole number.",
+    "leftOut": "Left out because there was no usable data: {factors}. The other shares are re-scaled. A missing factor is never counted as 0.",
+    "about": "About {factor}",
+    "part": {
+      "measures": "What it measures",
+      "why": "Why it matters",
+      "data": "Data used",
+      "limits": "Limits"
+    },
+    "factor": {
+      "population": {
+        "measures": "Residents estimated within the radius (WorldPop 2020, area-weighted), on a log scale between a low and a high level for that radius.",
+        "why": "More people within reach means more potential customers.",
+        "data": "WorldPop population grid.",
+        "limits": "A 2020 model estimate, not a census. It says nothing about daytime population or foot traffic."
+      },
+      "target": {
+        "measures": "How many places that attract your target customers lie within the radius, compared with the same count across the city.",
+        "why": "Customers tend to come from, or pass by, the places that suit this kind of business.",
+        "data": "OpenStreetMap places, using the customer-magnet categories of this business type.",
+        "limits": "Counts mapped places only. OpenStreetMap coverage is uneven and a mapped place may have closed."
+      },
+      "competition": {
+        "measures": "How many similar businesses are within the radius, compared with the city. The score is highest when the count is close to a busy but not crowded level for the city.",
+        "why": "Some competitors show that customers exist; none mapped is not automatically good, and a crowd splits the same customers.",
+        "data": "OpenStreetMap places, using the competitor categories of this business type.",
+        "limits": "Only mapped competitors count. Their size, quality and prices are unknown."
+      },
+      "accessibility": {
+        "measures": "Distance to the nearest major road and its class, the length of major roads within the radius, and the bus stops within the radius.",
+        "why": "Easy access helps customers and deliveries reach the site.",
+        "data": "OpenStreetMap major roads (motorway to tertiary) and bus stops.",
+        "limits": "Major roads only. There are no traffic counts and no detail on footpaths or parking."
+      },
+      "facilities": {
+        "measures": "How many shops, services and places to eat lie within the radius, compared with the city.",
+        "why": "A busy commercial street brings passing trade.",
+        "data": "OpenStreetMap places in commercial categories.",
+        "limits": "Counts mapped places only. It says nothing about how many people actually pass by."
+      }
+    }
+  },
+  "SiteArea": {
+    "title": "Roads and area",
+    "contextOnly": "Context only, not scored",
+    "failed": "The road and area details could not be loaded.",
+    "roadTitle": "Nearest major road",
+    "roadNearest": "{name}, {distance} m away ({roadClass}).",
+    "roadNone": "No major road within {radius} m.",
+    "roadNote": "Major roads only (motorway to tertiary). The score already uses the nearest road in its Accessibility factor; this just shows it.",
+    "unnamed": "An unnamed road",
+    "roadClass": {
+      "motorway": "motorway",
+      "trunk": "trunk road",
+      "primary": "primary road",
+      "secondary": "secondary road",
+      "tertiary": "tertiary road"
+    },
+    "competitorsTitle": "Nearby competitors and their nearest major road",
+    "awayM": "{distance} m away",
+    "roadAway": "{distance} m from a {roadClass}",
+    "noRoadNear": "no major road within {radius} m",
+    "areaTitle": "The sangkat around this site",
+    "khan": "{khan} khan",
+    "khanDiffers": "The score places this site in {osm} khan (the OpenStreetMap outline). The sangkat file places it in {cod}. The two outlines differ slightly near borders.",
+    "population": "Population: {population} (a model estimate, not a census)",
+    "density": "{density} people per km²",
+    "places": "{places} mapped places, {per10k} per 10,000 residents",
+    "roadKm": "{km} km of major road",
+    "coverage": "OpenStreetMap coverage: {level}",
+    "coverageLow": "Counts here are probably incomplete.",
+    "level": {
+      "High": "High",
+      "Medium": "Medium",
+      "Low": "Low"
+    },
+    "signalTitle": "Places like {type}, compared with the city",
+    "signal": {
+      "under_represented": "Fewer mapped places than the city rate for this many residents",
+      "in_line": "Close to the city rate",
+      "over_represented": "More mapped places than the city rate for this many residents",
+      "insufficient_coverage": "No verdict: OpenStreetMap coverage is Low here",
+      "insufficient_population": "No verdict: too few residents for a stable comparison",
+      "no_reference": "No verdict: nothing of this kind is mapped anywhere to compare with"
+    },
+    "signalNumbers": "{places} mapped here, about {expected} expected at the city rate of {rate} per 10,000 residents.",
+    "signalDisclaimer": "A signal to look into, not proof of unmet demand. It counts mapped places only.",
+    "outside": "This site is outside every sangkat boundary."
+  },
+  "Areas": {
+    "title": "Area explorer",
+    "intro": "See where people live, how many places are mapped and how an area compares with the city, by sangkat or khan. Every number shows where it comes from.",
+    "controls": "Map and measures",
+    "level": {
+      "label": "Show",
+      "sangkat": "Sangkats",
+      "khan": "Khans"
+    },
+    "businessType": "Compare with a business type",
+    "businessTypeNone": "None",
+    "businessTypeHint": "Pick one to see how many places like it an area has, compared with the city.",
+    "preview": "preview",
+    "colourBy": "Colour the map by",
+    "measure": {
+      "population": "Population (estimate)",
+      "density": "People per km²",
+      "places": "Mapped places",
+      "placesPer10k": "Places per 10,000 residents",
+      "roadKm": "Major road (km)",
+      "gap": "Gap to the city rate (places)"
+    },
+    "popGrid": "Show the population grid",
+    "popGridZoom": "Zoom in to level {zoom} to see the population grid.",
+    "wishes": {
+      "title": "What matters to you (tick all that apply)",
+      "people": "Many people live here",
+      "dense": "Densely populated",
+      "busy": "Many businesses nearby (a busy area)",
+      "room": "Fewer places than the city rate for its residents",
+      "roads": "Good road access (more major road)",
+      "needsType": "Choose a business type to use this.",
+      "help": "Areas are ordered by their average rank on the ticked measures. This is a simple ordering of areas. It is not the site score."
+    },
+    "filters": {
+      "title": "Filters",
+      "coverage": "OpenStreetMap coverage",
+      "khans": "Khans",
+      "clear": "Clear filters"
+    },
+    "map": {
+      "label": "Map of Phnom Penh by area",
+      "note": "The map is a visual aid. The table below has the same numbers and can be sorted."
+    },
+    "legend": "Legend: {measure}",
+    "noValue": "No value",
+    "typeNote": "Gap and signals compare each area with the city for {type}. A signal is something to look into, not proof of unmet demand.",
+    "table": {
+      "title": "Areas",
+      "caption": "Areas with their population, density, mapped places, road length and data coverage. Column headers sort the table.",
+      "count": "Showing {shown} of {total}",
+      "name": "Area",
+      "khan": "Khan",
+      "match": "Match",
+      "coverage": "Coverage",
+      "partial": "Based on {used} of {total} ticked measures. An area is never scored 0 for a measure it has no value for.",
+      "matchNote": "Match is 0 to 100: the average rank on the ticked measures. * means some ticked measures had no value for that area.",
+      "empty": "No area matches these filters."
+    },
+    "card": {
+      "title": "About this area",
+      "close": "Close",
+      "failed": "The area details could not be loaded.",
+      "categories": "Mapped places by category",
+      "perTenK": "{per10k} per 10,000",
+      "roads": "Major roads inside",
+      "sangkatCount": "{count} sangkats",
+      "coverageMix": "Coverage of its sangkats: {high} High, {medium} Medium, {low} Low.",
+      "showSangkats": "Show its sangkats"
+    },
+    "sources": "Sources and notes",
+    "failed": "The area data could not be loaded."
   }
 }

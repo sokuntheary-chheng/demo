@@ -4,6 +4,7 @@ export const DATASET = {
   roads: 'major_roads',
   population: 'population_grid_2020',
   water: 'osm_water',
+  sangkats: 'sangkat_boundaries',
 } as const;
 
 export type DatasetName = (typeof DATASET)[keyof typeof DATASET];

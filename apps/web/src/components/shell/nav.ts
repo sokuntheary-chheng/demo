@@ -12,6 +12,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: '/dashboard', key: 'dashboard', icon: 'grid', group: 'main' },
   { href: '/analyze', key: 'analyze', icon: 'chart', group: 'main' },
+  { href: '/areas', key: 'areas', icon: 'pin', group: 'main', isNew: true },
   { href: '/favorites', key: 'favorites', icon: 'star', group: 'main' },
   { href: '/reports', key: 'reports', icon: 'doc', group: 'main' },
   { href: '/notifications', key: 'notifications', icon: 'bell', group: 'main' },
