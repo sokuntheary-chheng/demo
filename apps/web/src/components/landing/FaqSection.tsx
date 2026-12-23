@@ -25,7 +25,7 @@ export default function FaqSection() {
   const [open, setOpen] = useState<FaqKey | null>('q1');
 
   return (
-    <section id={SECTION_IDS.faq} aria-labelledby="faq-title" className={`${sectionClass} ${anchorClass} bg-canvas`}>
+    <section id={SECTION_IDS.faq} aria-labelledby="faq-title" className={`${sectionClass} ${anchorClass} bg-surface`}>
       <div className="mx-auto w-full max-w-3xl">
         <SectionHeader id="faq-title" eyebrow={t('eyebrow')} title={t('title')} />
         <ul data-float className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-lg shadow-brand/10">
