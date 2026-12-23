@@ -18,6 +18,7 @@ import { DatasetRepository } from '../spatial/dataset.repository.js';
 import { DATASET } from '../spatial/datasets.js';
 import { factorLists, perTenThousand } from './existing.js';
 import { RunScorer } from './run-scorer.js';
+import { typeForRun } from './run-type.js';
 import { USAGE } from './usage.js';
 
 /** A failure with a code the UI can translate. The message never carries internal details. */
@@ -200,7 +201,7 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
     const [from, to] = [PROGRESS.grid[0], PROGRESS.grid[1]];
 
     await this.progress(run.id, 'grid', from);
-    const type = await this.types.resolve(run.business.category.slug);
+    const type = typeForRun(await this.types.resolve(run.business.category.slug), inputs);
     const current = await this.datasets.current();
     const khans = current.get(DATASET.khans);
     if (!khans || !current.get(DATASET.places) || !current.get(DATASET.population) || !current.get(DATASET.roads)) {

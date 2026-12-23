@@ -6,9 +6,10 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { api, ApiRequestError } from '../lib/api';
 import { bboxParam, MIN_ZOOM, PHNOM_PENH_CENTER, popColor, POPGRID_MIN_ZOOM, type Viewport } from '../lib/geo';
+import { STREETS_LIMIT, STREETS_MIN_ZOOM, streetStyle } from '../lib/streets';
 import type { BusinessType } from '../lib/types';
 
-export type LayerName = 'competitors' | 'education' | 'khans' | 'popgrid';
+export type LayerName = 'competitors' | 'education' | 'khans' | 'popgrid' | 'streets';
 export interface LayerStatus {
   state: 'off' | 'loading' | 'ready' | 'error' | 'zoom';
   count: number;
@@ -71,7 +72,7 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
   const mapRef = useRef<L.Map | null>(null);
   const dataLayers = useRef<Partial<Record<LayerName, L.Layer>>>({});
   const aborts = useRef<Partial<Record<LayerName, AbortController>>>({});
-  const statuses = useRef<LayerStatuses>({ competitors: OFF, education: OFF, khans: OFF, popgrid: OFF });
+  const statuses = useRef<LayerStatuses>({ competitors: OFF, education: OFF, khans: OFF, popgrid: OFF, streets: OFF });
   const pinLayer = useRef<L.LayerGroup | null>(null);
   const radiusLayer = useRef<L.Circle | null>(null);
   const viewportTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -193,6 +194,19 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
       },
       v.zoom < POPGRID_MIN_ZOOM ? latest.current.t('zoomForPopgrid', { zoom: POPGRID_MIN_ZOOM }) : undefined,
     );
+    load(
+      'streets',
+      on.streets,
+      async (signal) => {
+        const r = await api.layer('streets', { bbox, limit: STREETS_LIMIT }, signal);
+        const layer = L.geoJSON(r, {
+          renderer: L.canvas(),
+          style: (f) => ({ ...streetStyle((f?.properties as { roadType?: string } | null)?.roadType), interactive: false }),
+        } as L.GeoJSONOptions);
+        return Object.assign(layer, { meta: r.meta });
+      },
+      v.zoom < STREETS_MIN_ZOOM ? latest.current.t('zoomForStreets', { zoom: STREETS_MIN_ZOOM }) : undefined,
+    );
   }
 
   useEffect(() => {
@@ -234,7 +248,7 @@ export default function MapView({ businessType, layersOn, pins, onMapClick, onPi
     map.attributionControl.removeAttribution(WORLDPOP_ATTRIBUTION);
     if (layersOn.popgrid) map.attributionControl.addAttribution(WORLDPOP_ATTRIBUTION);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layersOn.competitors, layersOn.education, layersOn.khans, layersOn.popgrid, businessType?.id]);
+  }, [layersOn.competitors, layersOn.education, layersOn.khans, layersOn.popgrid, layersOn.streets, businessType?.id]);
 
   useEffect(() => {
     const map = mapRef.current;

@@ -123,7 +123,7 @@ function Wizard({ run, initialStep }: { run: RunView; initialStep: number }) {
         {stepId === 'customers' && <CustomersStep {...stepProps} type={type} />}
         {stepId === 'budget' && <BudgetStep {...stepProps} />}
         {stepId === 'area' && <AreaStep {...stepProps} areas={areas.data} businessTypeId={run.businessTypeId} />}
-        {stepId === 'preferences' && <PreferencesStep {...stepProps} />}
+        {stepId === 'preferences' && <PreferencesStep {...stepProps} type={type} />}
         {stepId === 'review' && (
           <ReviewStep
             form={form}

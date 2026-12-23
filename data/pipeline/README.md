@@ -43,6 +43,14 @@ Run from `data/pipeline/` in WSL with `.venv/bin/python`. Every loader is idempo
 | 3 | Water layer (optional) | `.venv/bin/python load_water.py` | step 1; uses `cache/water.json` or fetches from Overpass |
 | 4 | Sangkat boundaries | `.venv/bin/python load_sangkats.py` | step 1; also step 2 if the WorldPop version should be recorded in the metadata |
 | 5 | Tag places with their sangkat | `.venv/bin/python load_poi_sangkats.py` | steps 2 and 4 |
+| 6 | Small streets for the map (D-71) | `.venv/bin/python load_streets.py` | steps 1 and 4 (the sangkats define the boundary rule) |
+| 7 | Clean CSV export and quality report | `.venv/bin/python export_clean_csv.py` | all of the above; read only |
+
+## Street network (D-71) and clean CSV export
+
+`bundles/streets.json` holds 39,496 OSM ways (residential, unclassified, living_street, pedestrian, service without driveway, parking_aisle and drive-through), retrieved 2026-12-23, ODbL 1.0. `load_streets.py` stores them as their own dataset `street_network` in `road_segments`, so the five scoring classes in `major_roads` are never touched: streets are for map display only. A way is kept when at least 50% of its length lies inside the 105 sangkats (39,021 kept, 475 dropped). Flags: `--dry-run` (read only), `--check` (read only, 7 checks), `--force` (local only), `--allow-remote` (required for Neon). Everything runs in one transaction and rolls back if a check fails. `refresh/fetch_streets.py` rebuilds the bundle from Overpass, or from an earlier raw file with `--scratch`.
+
+`export_clean_csv.py` (read only) writes `data/export/clean_csv/`: `places_clean.csv`, `sangkats_clean.csv`, `population_cells_clean.csv`, `roads_major_clean.csv`, `streets_small_clean.csv`, `datasets_provenance.csv`, `data_quality_checks.csv` and `data_quality_report.md`. Every row carries source, licence, retrieval date and data class. Rules (`w2o_pipeline/clean.py`): drop places with no location, outside the sanity box or outside every sangkat, and exact duplicates (same sub-category, same name, same 11 m cell); nothing is repaired or guessed, and every drop is counted in the report. Compare local and Neon by running it against each database into two folders and diffing `data_quality_checks.csv` and the row counts.
 
 ## Sangkat layer (D-60 to D-68, ADR-0010)
 

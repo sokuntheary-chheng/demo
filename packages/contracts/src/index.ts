@@ -1,4 +1,4 @@
-import { DEFAULT_RADIUS_M, isSupportedRadius, SUPPORTED_RADII_M } from '@where2open/scoring';
+import { DEFAULT_RADIUS_M, isSupportedRadius, SUPPORTED_RADII_M, WISH_KEYS } from '@where2open/scoring';
 import { z } from 'zod';
 
 /**
@@ -451,6 +451,12 @@ export const areaSchema = z.object({
 export const preferencesSchema = z.object({
   radiusM: z.number().refine(isSupportedRadius, { message: 'unsupported radius' }).optional(),
   note: z.string().trim().max(500).optional(),
+  /** "What matters most": each tick raises one scoring factor. The server turns them into weights that sum to 100. */
+  wishes: z
+    .array(z.enum(WISH_KEYS))
+    .max(WISH_KEYS.length)
+    .refine((list) => new Set(list).size === list.length, { message: 'wishes must not repeat' })
+    .optional(),
 });
 
 export const existingLocationSchema = z.object({
@@ -639,10 +645,23 @@ export interface RunSite {
   factors: Record<string, number | null>;
 }
 
+/** One dataset a run used, exactly as stored with its results (source, licence, version, retrieval date). */
+export interface RunProvenanceEntry {
+  dataset: string;
+  source: string;
+  version: string | null;
+  licence: string | null;
+  retrievedAt: string;
+  limitations: string | null;
+}
+
 export interface RunResultsView {
   run: RunView;
   sites: RunSite[];
   existing: (ExistingSummary & { lng: number; lat: number }) | null;
+  /** The open datasets this run used, from its own stored results. Empty when no site was stored. */
+  provenance: RunProvenanceEntry[];
+  modelVersion: string | null;
 }
 
 export interface RunsSummaryView {
@@ -842,6 +861,18 @@ export interface AreaProvenanceView {
   limitations: string | null;
 }
 
+/** A plain-language reading of one area for one business type: only stored fields, always with what to verify. */
+export interface AreaRecommendation {
+  kind: 'cafe' | 'restaurant' | 'mart' | 'general';
+  level: 'worth_a_look' | 'in_line' | 'crowded' | 'no_verdict';
+  /** True when the business type is not calibrated yet (D-57). */
+  preview: boolean;
+  headline: string;
+  evidence: Array<{ field: string; label: string; value: number | string }>;
+  verify: string[];
+  confidence: 'high' | 'medium' | 'low';
+}
+
 /** The sangkat a site lies in, as context only. It never changes the score. */
 export interface SiteAreaView {
   pcode: string;
@@ -856,6 +887,7 @@ export interface SiteAreaView {
   khan: { code: string; name: string | null; source: string; note: string };
   signal: AreaSignalView | null;
   signalFor: string | null;
+  recommendation?: AreaRecommendation | null;
   notes: string[];
   attribution: string;
   provenance: AreaProvenanceView[];
@@ -932,6 +964,7 @@ export interface SangkatDetailView {
   categories: Array<{ category: string | null; subcategory: string; count: number; per10k: number | null }>;
   roads: { km: number | null; byType: Array<{ type: string; km: number | null }> };
   signal?: AreaSignalView;
+  recommendation?: AreaRecommendation;
   limitations: string[];
   meta: AreaListMeta;
 }
@@ -1012,6 +1045,23 @@ export interface ReportPlace {
   distanceM: number;
 }
 
+/** The sangkat a site lies in, frozen into the report as context only. It never changes a score. */
+export interface ReportArea {
+  name: string;
+  nameKm: string | null;
+  khan: string | null;
+  khanNote: string;
+  /** A model estimate (WorldPop 2020 weighted by area), not a census count. */
+  population: number;
+  densityPerKm2: number | null;
+  places: number;
+  placesPer10k: number | null;
+  roadKm: number;
+  coverage: 'High' | 'Medium' | 'Low';
+  signal: string | null;
+  notes: string[];
+}
+
 export interface ReportSite {
   /** 0 is the owner's own location in an evaluation; 1 and up are the best sites found. */
   rank: number;
@@ -1029,6 +1079,8 @@ export interface ReportSite {
   magnets: ReportPlace[];
   catchments: CatchmentView[];
   warnings: Array<{ code: string; message: string }>;
+  /** Added after the first reports were made, so older reports do not have it. */
+  area?: ReportArea | null;
 }
 
 export interface ReportSource {
@@ -1064,6 +1116,9 @@ export interface ReportData {
   existing: Omit<ExistingSummary, 'analysisId' | 'strengths' | 'weaknesses'> | null;
   sites: ReportSite[];
   sources: ReportSource[];
+  /** Sources and attribution for the area block of each site; absent in reports made before the area section. */
+  areaSources?: ReportSource[];
+  areaAttribution?: string | null;
   limitations: string[];
 }
 

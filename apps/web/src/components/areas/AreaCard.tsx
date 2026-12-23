@@ -6,6 +6,7 @@ import type { Translate } from '../../lib/format';
 import { useSangkatDetail } from '../../lib/queries';
 import { useDisplay } from '../../lib/use-display';
 import { Badge, ErrorBox, Section, Spinner } from '../ui';
+import RecommendationBlock from './RecommendationBlock';
 
 const ROAD_CLASSES = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'];
 
@@ -27,7 +28,7 @@ function SangkatCard({ pcode, businessType }: { pcode: string; businessType: str
   if (detail.isPending) return <Spinner label={t('Common.loading')} />;
   if (detail.isError || !detail.data) return <ErrorBox message={t('Areas.card.failed')} onRetry={() => void detail.refetch()} />;
 
-  const { sangkat: s, categories, roads, signal, limitations, meta } = detail.data;
+  const { sangkat: s, categories, roads, signal, recommendation, limitations, meta } = detail.data;
   const tone = s.dataCoverage === 'High' ? 'teal' : s.dataCoverage === 'Medium' ? 'amber' : 'danger';
   return (
     <div className="space-y-3">
@@ -60,6 +61,7 @@ function SangkatCard({ pcode, businessType }: { pcode: string; businessType: str
           <p className="mt-1 text-xs text-muted">{t('SiteArea.signalDisclaimer')}</p>
         </div>
       )}
+      {recommendation && <RecommendationBlock recommendation={recommendation} />}
       <div>
         <h3 className="text-xs font-semibold text-ink-soft">{t('Areas.card.categories')}</h3>
         <ul className="mt-1 space-y-0.5 text-sm">

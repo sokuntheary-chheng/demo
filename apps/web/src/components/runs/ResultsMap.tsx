@@ -3,7 +3,9 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef } from 'react';
-import { MIN_ZOOM, PHNOM_PENH_CENTER } from '../../lib/geo';
+import { api } from '../../lib/api';
+import { MIN_ZOOM, PHNOM_PENH_CENTER, bboxParam } from '../../lib/geo';
+import { STREETS_LIMIT, streetStyle, streetsVisible, type StreetsStatus } from '../../lib/streets';
 
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
@@ -63,6 +65,9 @@ interface Props {
   /** A khan boundary drawn as a dashed outline. */
   outline?: GeoJSON.Feature | null;
   searchPoint?: MapSearchPoint | null;
+  /** Small streets from the open street layer, drawn from zoom 15. Display only: they never change a score. */
+  showStreets?: boolean;
+  onStreetsStatus?: (status: StreetsStatus) => void;
 }
 
 const GUIDE_COLOR = '#64748b';
@@ -95,6 +100,8 @@ export default function ResultsMap({
   focus = null,
   outline = null,
   searchPoint = null,
+  showStreets = false,
+  onStreetsStatus,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -102,9 +109,11 @@ export default function ResultsMap({
   const overlay = useRef<L.LayerGroup | null>(null);
   const extra = useRef<L.LayerGroup | null>(null);
   const latest = useRef(onPick);
+  const streetsStatus = useRef(onStreetsStatus);
   const fitNow = useRef<() => void>(() => {});
   const fitted = useRef(false);
   latest.current = onPick;
+  streetsStatus.current = onStreetsStatus;
 
   useEffect(() => {
     const el = host.current;
@@ -223,6 +232,61 @@ export default function ResultsMap({
         .addTo(layer);
     }
   }, [outline, searchPoint]);
+
+  useEffect(() => {
+    const m = map.current;
+    const report = (status: StreetsStatus) => streetsStatus.current?.(status);
+    if (!m || !showStreets) {
+      report({ state: 'off' });
+      return;
+    }
+    let layer: L.GeoJSON | null = null;
+    let controller: AbortController | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const dropLayer = () => {
+      if (layer) m.removeLayer(layer);
+      layer = null;
+    };
+    const load = () => {
+      controller?.abort();
+      if (!streetsVisible(m.getZoom())) {
+        dropLayer();
+        report({ state: 'zoom' });
+        return;
+      }
+      const own = new AbortController();
+      controller = own;
+      report({ state: 'loading' });
+      const b = m.getBounds();
+      const bbox = bboxParam({ west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth(), zoom: m.getZoom() });
+      api
+        .layer('streets', { bbox, limit: STREETS_LIMIT }, own.signal)
+        .then((data) => {
+          if (own.signal.aborted) return;
+          dropLayer();
+          layer = L.geoJSON(data, {
+            renderer: L.canvas(),
+            style: (f) => ({ ...streetStyle((f?.properties as { roadType?: string } | null)?.roadType), interactive: false }),
+          } as L.GeoJSONOptions).addTo(m);
+          report({ state: 'ready', count: data.meta.count, truncated: data.meta.truncated });
+        })
+        .catch(() => {
+          if (!own.signal.aborted) report({ state: 'error' });
+        });
+    };
+    const onMove = () => {
+      clearTimeout(timer);
+      timer = setTimeout(load, 300);
+    };
+    m.on('moveend resize', onMove);
+    load();
+    return () => {
+      clearTimeout(timer);
+      controller?.abort();
+      m.off('moveend resize', onMove);
+      dropLayer();
+    };
+  }, [showStreets]);
 
   useEffect(() => {
     const m = map.current;

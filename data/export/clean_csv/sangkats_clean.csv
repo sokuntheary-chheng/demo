@@ -1,0 +1,106 @@
+﻿pcode,name,name_km,khan_code,population,population_year,area_km2,density_per_km2,places,cafes,restaurants,marts,markets_malls,cafes_per_10k,major_road_km,small_street_km,data_coverage,source,licence,retrieved,data_class
+KHM.012.001.001,Tonle Basak,ទន្លេបាសាក់,chamkar_mon,37002,2020,4.652,7954,488,25,84,18,8,6.76,25.73,59.49,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.001.002,Tuol Tumpung Ti Pir,ទួលទំពូងទី២,chamkar_mon,16335,2020,0.470,34755,126,9,21,5,0,5.51,3.45,7.46,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.001.003,Tuol Tumpung Ti Muoy,ទួលទំពូងទី១,chamkar_mon,21733,2020,0.626,34717,268,34,75,13,1,15.64,2.68,12.83,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.001.004,Boeng Trabaek,បឹងត្របែក,chamkar_mon,11602,2020,0.459,25277,96,10,25,6,1,8.62,3.94,6.73,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.001.005,Phsar Daeum Thkov,ផ្សារដើមថ្កូវ,chamkar_mon,34820,2020,0.971,35860,68,5,7,5,0,1.44,6.54,13.32,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.002.001,Phsar Thmei Ti Muoy,ផ្សារថ្មីទី១,daun_penh,4266,2020,0.165,25855,123,10,22,3,2,23.44,2.68,1.67,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.002.002,Phsar Thmei Ti Pir,ផ្សារថ្មីទី២,daun_penh,3661,2020,0.107,34215,111,2,14,4,0,5.46,1.86,1.33,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.002.003,Phsar Thmei Ti Bei,ផ្សារថ្មីទី៣,daun_penh,13709,2020,0.314,43659,193,16,33,6,1,11.67,3.51,4.42,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.002.004,Boeng Reang,បឹងរាំង,daun_penh,23153,2020,0.416,55656,253,21,67,7,1,9.07,4.24,4.66,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.002.005,Phsar Kandal Ti Muoy,ផ្សារកណ្តាលទី១,daun_penh,11381,2020,0.409,27826,321,16,98,21,2,14.06,2.86,3.10,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.002.006,Phsar Kandal Ti Pir,ផ្សារកណ្តាលទី២,daun_penh,3768,2020,0.147,25633,124,8,38,4,0,21.23,1.18,2.47,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.002.007,Chakto Mukh,ចតុមុខ,daun_penh,16223,2020,1.497,10837,261,24,65,6,2,14.79,5.54,15.74,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.002.008,Chey Chummeah,ជ័យជំនះ,daun_penh,18253,2020,0.729,25038,140,21,23,3,0,11.5,2.80,8.47,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.002.009,Phsar Chas,ផ្សារចាស់,daun_penh,2561,2020,0.101,25356,84,5,19,3,0,19.52,0.97,0.76,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.002.010,Srah Chak,ស្រះចក,daun_penh,74121,2020,3.154,23501,337,29,65,9,8,3.91,21.29,37.37,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.002.011,Voat Phnum,វត្តភ្នំ,daun_penh,11817,2020,0.644,18349,271,20,45,8,6,16.92,6.50,7.64,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.003.001,Ou Ruessei Ti Muoy,អូរឫស្សីទី១,prampir_makara,3715,2020,0.085,43706,36,3,4,3,3,8.08,0.00,1.61,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.003.002,Ou Ruessei Ti Pir,អូរឫស្សីទី២,prampir_makara,3403,2020,0.087,39115,24,1,3,1,0,2.94,1.34,1.49,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.003.003,Ou Ruessei Ti Bei,អូរឫស្សីទី៣,prampir_makara,1613,2020,0.049,32918,21,0,2,1,0,0.0,0.67,1.05,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.003.004,Ou Ruessei Ti Buon,អូរឫស្សីទី៤,prampir_makara,4821,2020,0.083,58084,47,1,2,2,0,2.07,1.21,1.01,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.003.005,Monourom,មនោរម្យ,prampir_makara,2886,2020,0.139,20763,34,2,2,2,0,6.93,1.60,2.74,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.003.006,Mittapheap,មិត្តភាព,prampir_makara,8320,2020,0.387,21499,55,2,4,1,1,2.4,4.74,8.14,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.003.007,Veal Vong,វាលវង់,prampir_makara,27422,2020,0.969,28299,157,10,19,6,4,3.65,4.93,17.49,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.003.008,Boeng Proluet,បឹងព្រលឹត,prampir_makara,24079,2020,0.401,60047,251,11,45,10,1,4.57,3.71,6.96,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.004.001,Phsar Depou Ti Muoy,ផ្សារដេប៉ូទី១,toul_kork,7052,2020,0.324,21765,53,5,5,0,1,7.09,2.36,4.94,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.004.002,Phsar Depou Ti Pir,ផ្សារដេប៉ូទី២,toul_kork,5368,2020,0.205,26185,29,1,8,1,0,1.86,1.42,5.25,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.004.003,Phsar Depou Ti Bei,ផ្សារដេប៉ូទី៣,toul_kork,11013,2020,0.306,35990,20,0,0,0,1,0.0,1.98,5.37,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.004.004,Tuek L'ak Ti Muoy,ទឹកល្អក់ទី១,toul_kork,17429,2020,0.908,19195,94,16,20,1,1,9.18,8.87,16.90,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.004.005,Tuek L'ak Ti Pir,ទឹកល្អក់ទី២,toul_kork,7422,2020,0.425,17464,38,4,10,1,0,5.39,1.91,10.16,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.004.006,Tuek L'ak Ti Bei,ទឹកល្អក់ទី៣,toul_kork,35809,2020,1.171,30580,44,3,2,3,3,0.84,5.96,23.49,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.004.007,Boeng Kak Ti Muoy,បឹងកក់ទី១,toul_kork,19182,2020,1.592,12049,150,17,27,4,1,8.86,11.25,20.02,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.004.008,Boeng Kak Ti Pir,បឹងកក់ទី២,toul_kork,24897,2020,1.681,14811,171,13,39,6,5,5.22,8.63,24.90,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.004.009,Phsar Daeum Kor,ផ្សារដើមគរ,toul_kork,14354,2020,0.468,30671,51,1,11,2,3,0.7,1.77,7.95,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.004.010,Boeng Salang,បឹងសាឡាង,toul_kork,36927,2020,0.887,41631,91,4,7,5,0,1.08,3.95,17.89,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.001,Dangkao,ដង្កោ,dangkao,63335,2020,14.979,4228,159,9,12,1,1,1.42,30.24,184.55,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.002,Pong Tuek,ពងទឹក,dangkao,13495,2020,11.142,1211,25,0,3,0,3,0.0,17.69,82.17,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.003,Prey Veaeng,ព្រៃវែង,dangkao,11319,2020,9.004,1257,13,2,0,0,0,1.77,7.59,67.30,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.004,Prey Sa,ព្រៃស,dangkao,26688,2020,13.218,2019,38,5,4,0,8,1.87,20.20,139.56,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.005,Krang Pongro,ក្រាំងពង្រ,dangkao,6248,2020,6.878,908,1,0,0,0,0,0.0,9.76,46.88,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.006,Sak Sampov,សាក់សំពៅ,dangkao,4142,2020,5.772,718,0,0,0,0,0,0.0,10.30,25.25,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.007,Cheung Aek,ជើងឯក,dangkao,12853,2020,13.168,976,27,2,3,0,1,1.56,22.76,86.63,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.008,Kong Noy,គងនយ,dangkao,2471,2020,3.223,767,0,0,0,0,0,0.0,7.34,13.78,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.009,Preaek Kampues,ព្រែកកំពឹស,dangkao,12780,2020,11.311,1130,69,6,9,2,1,4.69,19.78,110.22,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.010,Roluos,រលួស,dangkao,4003,2020,4.480,894,1,0,0,0,0,0.0,5.68,39.53,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.011,Spean Thma,ស្ពានថ្ម,dangkao,4265,2020,7.849,543,4,1,0,0,0,2.34,11.59,59.23,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.005.012,Tien,ទៀន,dangkao,3136,2020,5.186,605,2,0,0,0,1,0.0,3.49,21.97,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.006.001,Chak Angrae Leu,ចាក់អង្រែលើ,mean_chey,34757,2020,3.177,10940,48,3,5,5,2,0.86,13.19,37.53,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.006.002,Chak Angrae Kraom,ចាក់អង្រែក្រោម,mean_chey,37549,2020,9.543,3935,58,5,4,4,4,1.33,21.26,85.87,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.006.003,Stueng Mean Chey Ti Muoy,ស្ទឹងមានជ័យទី១,mean_chey,116131,2020,4.884,23778,85,3,7,4,4,0.26,15.90,82.02,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.006.004,Stueng Mean Chey Ti Pir,ស្ទឹងមានជ័យទី២,mean_chey,124064,2020,4.721,26279,68,1,4,4,4,0.08,14.90,80.92,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.006.005,Stueng Mean Chey Ti Bei,ស្ទឹងមានជ័យទី៣,mean_chey,31762,2020,0.965,32914,27,0,2,1,1,0.0,3.36,20.91,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.006.006,Boeng Tumpun Ti Muoy,បឹងទំពុនទី១,mean_chey,84288,2020,2.421,34815,47,3,2,2,1,0.36,9.13,42.66,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.006.007,Boeng Tumpun Ti Pir,បឹងទំពុនទី២,mean_chey,60227,2020,2.193,27463,68,10,5,4,2,1.66,8.89,39.08,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.007.001,Svay Pak,ស្វាយប៉ាក,russey_keo,19059,2020,3.682,5176,26,2,1,0,0,1.05,12.20,34.94,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.007.002,Kiloumaet Lekh Prammuoy,គីឡូម៉ែត្រលេខ៦,russey_keo,23472,2020,5.641,4161,60,5,4,2,1,2.13,21.40,62.78,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.007.003,Ruessei Kaev,ឫស្សីកែវ,russey_keo,30517,2020,5.176,5896,123,9,8,5,5,2.95,23.89,65.52,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.007.004,Chrang Chamreh Ti Muoy,ច្រាំងចំរេះទី១,russey_keo,16989,2020,2.299,7390,27,2,0,3,0,1.18,7.83,40.52,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.007.005,Chrang Chamreh Ti Pir,ច្រាំងចំរេះទី២,russey_keo,18108,2020,4.141,4373,43,2,1,0,2,1.1,10.48,56.36,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.007.006,Tuol Sangkae Ti Muoy,ទួលសង្កែទី១,russey_keo,50155,2020,2.321,21609,143,10,18,1,3,1.99,11.20,32.01,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.007.007,Tuol Sangkae Ti Pir,ទួលសង្កែទី២,russey_keo,25273,2020,0.437,57833,36,4,2,1,0,1.58,4.20,5.76,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.008.001,Phnom Penh Thmei,ភ្នំពេញថ្មី,sen_sok,68676,2020,15.014,4574,273,18,49,12,4,2.62,41.86,223.52,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.008.002,Tuek Thla,ទឹកថ្លា,sen_sok,97887,2020,6.538,14972,246,14,16,5,7,1.43,24.39,125.76,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.008.003,Khmuonh,ឃ្មួញ,sen_sok,75773,2020,19.859,3816,34,4,4,1,1,0.53,35.51,204.90,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.008.004,Krang Thnong,ក្រាំងធ្នង់,sen_sok,7920,2020,6.539,1211,41,2,12,0,0,2.53,9.74,91.01,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.008.005,Ou Baek K'am,អូរបែកក្អម,sen_sok,4867,2020,0.167,29144,13,0,1,0,1,0.0,0.88,3.39,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.008.006,Kouk Khleang,គោកឃ្លាង,sen_sok,17878,2020,5.419,3299,96,8,12,2,3,4.47,14.00,94.98,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.009.001,Trapeang Krasang,ត្រពាំងក្រសាំង,pou_senchey,41125,2020,8.969,4585,11,0,0,1,0,0.0,15.57,82.78,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.009.002,Samraong Kraom,សំរោងក្រោម,pou_senchey,16171,2020,12.099,1337,24,1,3,1,0,0.62,20.21,121.74,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.009.003,Chaom Chau Ti Muoy,ចោមចៅទី១,pou_senchey,109772,2020,9.358,11730,80,4,4,3,5,0.36,21.85,139.02,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.009.004,Chaom Chau Ti Pir,ចោមចៅទី២,pou_senchey,75317,2020,9.822,7668,83,7,9,2,3,0.93,20.85,144.00,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.009.005,Chaom Chau Ti Bei,ចោមចៅទី៣,pou_senchey,78200,2020,7.888,9914,118,5,7,4,5,0.64,24.83,136.25,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.009.006,Kakab Ti Muoy,កាកាបទី១,pou_senchey,57864,2020,7.887,7337,215,15,28,8,3,2.59,16.86,106.65,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.009.007,Kakab Ti Pir,កាកាបទី២,pou_senchey,9961,2020,4.592,2169,29,0,1,0,1,0.0,11.84,56.42,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.010.001,Chrouy Changvar,ជ្រោយចង្វារ,chroy_changvar,33890,2020,9.623,3522,104,6,27,3,2,1.77,25.21,67.08,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.010.002,Preaek Lieb,ព្រែកលៀប,chroy_changvar,25136,2020,13.925,1805,81,1,24,3,1,0.4,31.00,110.46,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.010.003,Preaek Ta Sek,ព្រែកតាសេក,chroy_changvar,6785,2020,14.808,458,15,0,1,0,1,0.0,32.94,75.97,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.010.004,Kaoh Dach,កោះដាច់,chroy_changvar,11691,2020,22.169,527,20,0,5,1,0,0.0,18.49,48.36,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.010.005,Bak Kaeng,បាក់ខែង,chroy_changvar,10414,2020,24.852,419,26,0,2,0,0,0.0,24.55,91.93,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.011.001,Prek Pnov,ព្រែកព្នៅ,prek_pnov,12348,2020,7.044,1753,24,1,0,0,3,0.81,15.44,35.37,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.011.002,Ponhea Pon,ពញាពន់,prek_pnov,10740,2020,18.875,569,17,0,5,1,1,0.0,15.32,79.50,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.011.003,Samraong,សំរោង,prek_pnov,10962,2020,18.812,583,13,1,1,0,0,0.91,20.78,63.22,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.011.004,Kouk Roka,គោករកា,prek_pnov,23804,2020,32.600,730,25,2,0,0,0,0.84,29.86,176.40,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.011.005,Ponsang,ពន្សាំង,prek_pnov,13349,2020,37.961,352,21,1,12,0,0,0.75,13.34,162.81,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.012.001,Chbar Ampov Ti Muoy,ច្បារអំពៅទី១,chbar_ampov,9478,2020,0.444,21347,48,2,3,1,0,2.11,3.21,7.50,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.012.002,Chbar Ampov Ti Pir,ច្បារអំពៅទី២,chbar_ampov,14459,2020,1.163,12433,33,4,2,0,2,2.77,0.28,16.67,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.012.003,Nirouth,និរោធ,chbar_ampov,41702,2020,9.964,4185,236,20,46,16,5,4.8,31.55,130.12,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.012.004,Preaek Pra,ព្រែកប្រា,chbar_ampov,34725,2020,6.000,5788,25,0,0,0,1,0.0,8.50,50.67,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.012.005,Veal Sbov,វាលស្បូវ,chbar_ampov,12771,2020,7.798,1638,35,1,0,1,0,0.78,10.61,76.39,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.012.006,Preaek Aeng,ព្រែកឯង,chbar_ampov,19154,2020,8.556,2239,17,0,4,0,0,0.0,7.58,51.82,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.012.007,Kbal Kaoh,ក្បាលកោះ,chbar_ampov,28083,2020,32.990,851,21,2,2,0,0,0.71,21.59,128.47,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.012.008,Preaek Thmei,ព្រែកថ្មី,chbar_ampov,24046,2020,19.789,1215,38,4,8,2,0,1.66,14.29,79.19,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.013.001,Boeng Keng Kang Ti Muoy,បឹងកេងកងទី១,boeng_keng_kang,21385,2020,0.997,21449,500,43,148,19,3,20.11,8.36,12.33,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.013.002,Boeng Keng Kang Ti Pir,បឹងកេងកងទី២,boeng_keng_kang,8666,2020,0.292,29678,146,11,28,11,1,12.69,1.71,5.79,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.013.003,Boeng Keng Kang Ti Bei,បឹងកេងកងទី៣,boeng_keng_kang,21384,2020,0.658,32498,235,29,45,9,0,13.56,4.61,9.88,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.013.004,Olympic,អូឡាំពិក,boeng_keng_kang,9326,2020,0.303,30779,101,5,11,3,1,5.36,2.65,4.64,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.013.005,Tumnob Tuek,ទំនប់ទឹក,boeng_keng_kang,29847,2020,0.786,37973,159,16,21,7,1,5.36,5.64,14.06,High,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.013.006,Tuol Svay Prey Ti Muoy,ទួលស្វាយព្រៃទី១,boeng_keng_kang,13719,2020,0.589,23292,105,9,11,6,2,6.56,3.98,8.64,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.013.007,Tuol Svay Prey Ti Pir,ទួលស្វាយព្រៃទី២,boeng_keng_kang,13222,2020,0.350,37777,84,5,9,1,0,3.78,2.87,5.74,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.014.001,Kamboul,កំបូល,kamboul,12397,2020,18.357,675,19,1,0,0,1,0.81,19.77,163.11,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.014.002,Kantaok,កន្ទោក,kamboul,16870,2020,13.291,1269,28,1,1,0,1,0.59,22.91,149.40,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.014.003,Ovlaok,ឪឡោក,kamboul,5174,2020,15.489,334,2,0,1,0,0,0.0,13.09,37.97,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.014.004,Snaor,ស្នោរ,kamboul,8046,2020,14.414,558,4,0,0,0,1,0.0,10.52,105.45,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.014.005,Phleung Chheh Roteh,ភ្លើងឆេះរទេះ,kamboul,6958,2020,9.653,721,35,6,2,1,1,8.62,13.86,80.58,Medium,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.014.006,Boeng Thum,បឹងធំ,kamboul,11056,2020,16.203,682,8,0,2,0,0,0.0,15.28,97.10,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open
+KHM.012.014.007,Prateah Lang,ប្រទះឡាង,kamboul,5574,2020,8.602,648,3,1,0,0,0,1.79,11.26,37.98,Low,"OCHA Common Operational Dataset (COD-AB), Cambodia",CC BY-IGO,2026-12-18,open

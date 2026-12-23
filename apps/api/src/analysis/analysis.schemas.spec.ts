@@ -13,10 +13,10 @@ describe('createAnalysisSchema radius validation', () => {
     expect(createAnalysisSchema.parse(base).radiusM).toBe(1000);
   });
 
-  it.each([0, 50, 99, 750, 1500, 4000, 15000, -500])('rejects %i m', (radiusM) => {
+  it.each([0, 25, 99, 750, 2500, 4000, 15000, -500])('rejects %i m', (radiusM) => {
     const r = createAnalysisSchema.safeParse({ ...base, radiusM });
     expect(r.success).toBe(false);
-    if (!r.success) expect(r.error.issues[0].message).toBe('radiusM must be one of 100, 300, 500, 1000, 2000, 3000, 5000, 10000 (metres)');
+    if (!r.success) expect(r.error.issues[0].message).toBe('radiusM must be one of 50, 100, 300, 500, 1000, 1500, 2000, 3000, 5000, 10000 (metres)');
   });
 
   it('rejects radii that are not numbers', () => {

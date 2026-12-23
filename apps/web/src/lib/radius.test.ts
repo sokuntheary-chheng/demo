@@ -13,15 +13,17 @@ const RADIUS_OPTIONS = radiusOptions(t);
 describe('radius options', () => {
   it('come from the shared constant, in order, so the web and the API cannot disagree', () => {
     expect(RADIUS_OPTIONS.map((o) => o.value)).toEqual([...SUPPORTED_RADII_M]);
-    expect(RADIUS_OPTIONS).toHaveLength(8);
+    expect(RADIUS_OPTIONS).toHaveLength(10);
   });
 
   it('label metres and kilometres and mark 1 km as recommended', () => {
     expect(RADIUS_OPTIONS.map((o) => o.label)).toEqual([
+      '50 m (a few steps)',
       '100 m (very small)',
       '300 m (a few minutes on foot)',
       '500 m (a short walk)',
       '1 km (recommended for cafés)',
+      '1.5 km',
       '2 km',
       '3 km',
       '5 km (very wide)',
@@ -31,8 +33,8 @@ describe('radius options', () => {
     expect(recommendedText(t)).toMatch(/1 km/);
   });
 
-  it('show a warning for 100 m, 5 km and 10 km only', () => {
+  it('show a warning for 50 m, 100 m, 5 km and 10 km only', () => {
     const warned = RADIUS_OPTIONS.filter((o) => radiusNote(o.value)).map((o) => o.value);
-    expect(warned).toEqual([100, 5000, 10000]);
+    expect(warned).toEqual([50, 100, 5000, 10000]);
   });
 });

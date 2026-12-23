@@ -29,7 +29,7 @@ interface Props {
   demo: { status: 'idle' | 'loading' | 'error'; message?: string };
 }
 
-const LAYER_NAMES: LayerName[] = ['competitors', 'education', 'khans', 'popgrid'];
+const LAYER_NAMES: LayerName[] = ['competitors', 'education', 'khans', 'popgrid', 'streets'];
 
 const coordinatesSchema = createAnalysisSchema.pick({ lat: true, lng: true });
 

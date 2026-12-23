@@ -643,12 +643,14 @@ await step('loads with a map, the business type and the empty state', async () =
   if (chosen !== 'Specialty Café') throw new Error(`business type is ${chosen}`);
 });
 
-await step('offers the eight radii, defaults to 1 km and warns outside the reliable range', async () => {
+await step('offers the ten radii, defaults to 1 km and warns outside the reliable range', async () => {
   const options = await page.locator('#radius option').allTextContents();
-  const expected = ['100 m (very small)', '300 m (a few minutes on foot)', '500 m (a short walk)', '1 km (recommended for cafés)', '2 km', '3 km', '5 km (very wide)', '10 km (very wide)'];
+  const expected = ['50 m (a few steps)', '100 m (very small)', '300 m (a few minutes on foot)', '500 m (a short walk)', '1 km (recommended for cafés)', '1.5 km', '2 km', '3 km', '5 km (very wide)', '10 km (very wide)'];
   if (JSON.stringify(options) !== JSON.stringify(expected)) throw new Error(`radius options were ${JSON.stringify(options)}`);
   if ((await page.locator('#radius').inputValue()) !== '1000') throw new Error('the default radius is not 1 km');
   if (await page.getByRole('note').count()) throw new Error('a radius warning is shown at 1 km');
+  await page.locator('#radius').selectOption('50');
+  await page.getByRole('note').filter({ hasText: 'Below the population data resolution' }).waitFor();
   await page.locator('#radius').selectOption('100');
   await page.getByRole('note').filter({ hasText: 'Below the population data resolution' }).waitFor();
   await page.locator('#radius').selectOption('10000');
@@ -673,8 +675,8 @@ await step('opens the data and limitations panel with all datasets, licences and
   await dialog.waitFor();
   await dialog.getByRole('cell', { name: /OpenStreetMap contributors, ODbL 1\.0/ }).first().waitFor({ timeout: 15000 });
   const rows = await dialog.getByRole('table').locator('tbody tr').count();
-  if (rows !== 6) throw new Error(`expected 6 datasets, got ${rows}`);
-  for (const name of ['places', 'khan_boundaries', 'major_roads', 'population_grid_2020', 'osm_water']) await dialog.getByRole('rowheader', { name: new RegExp(name) }).waitFor();
+  if (rows !== 7) throw new Error(`expected 7 datasets, got ${rows}`);
+  for (const name of ['places', 'khan_boundaries', 'major_roads', 'street_network', 'population_grid_2020', 'osm_water']) await dialog.getByRole('rowheader', { name: new RegExp(name) }).waitFor();
   await dialog.getByText(/CC BY 4\.0/).first().waitFor();
   await dialog.getByText(/not a forecast of sales, profit or success/).waitFor();
   await dialog.getByText(/never counted as zero/).waitFor();
@@ -776,6 +778,14 @@ await step('population grid asks for zoom, then shows the WorldPop attribution',
   await page.getByText('Residents per cell').waitFor();
   await page.getByText(/\d[\d,]* shown/).nth(1).waitFor({ timeout: 20000 });
   await shot(page, '05-popgrid');
+});
+
+await step('streets layer is display only: it asks for zoom or shows a count, and can be switched off', async () => {
+  await page.getByLabel('Streets (display only)').check();
+  const row = page.locator('li', { has: page.getByLabel('Streets (display only)') });
+  await row.getByText(/Zoom in to level 15 to see the streets|\d[\d,]* shown/).waitFor({ timeout: 20000 });
+  await page.getByLabel('Streets (display only)').uncheck();
+  await row.getByText(/Zoom in to level 15 to see the streets|\d[\d,]* shown/).waitFor({ state: 'detached' });
 });
 
 await step('demo flow: loads the three labelled demo candidates, compares them, flips the what-if, asks why', async () => {

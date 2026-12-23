@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { useCallback, useMemo, useState } from 'react';
+import { Link } from '../../i18n/navigation';
 import { api } from '../../lib/api';
 import {
   classBreaks,
@@ -223,6 +224,15 @@ export default function AreaExplorer() {
               </ul>
             </fieldset>
             <p className="mt-2 text-xs text-muted">{t('Areas.wishes.help')}</p>
+            {wishes.size > 0 && (
+              <Link
+                href={`/analyses/new?${new URLSearchParams({ ...(typeId ? { type: typeId } : {}), wishes: [...wishes].join(',') }).toString()}`}
+                className="mt-2 inline-block rounded-lg border border-brand px-3 py-1.5 text-sm font-semibold text-brand hover:bg-brand-soft"
+              >
+                {t('Areas.wishes.startAnalysis')}
+              </Link>
+            )}
+            {wishes.size > 0 && <p className="mt-1 text-xs text-muted">{t('Areas.wishes.startNote')}</p>}
           </Section>
 
           <Section

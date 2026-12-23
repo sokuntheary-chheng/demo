@@ -89,6 +89,18 @@ describe('results: cells for live re-ranking, extra details, catchments and save
     }
   });
 
+  it('says which open datasets and model the run used, from its own stored results, and never lists the display-only streets', async () => {
+    const { provenance, modelVersion } = await results();
+    const names = provenance.map((p: { dataset: string }) => p.dataset).sort();
+    expect(names).toEqual(['khan_boundaries', 'major_roads', 'places', 'population_grid_2020']);
+    for (const p of provenance) {
+      expect(p.source).toBeTruthy();
+      expect(p.licence).toBeTruthy();
+      expect(p.retrievedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+    expect(modelVersion).toBeTruthy();
+  });
+
   it('exports every scored cell, only to the owner and only when done', async () => {
     const summary = (await api().get(`/analysis-runs/${runId}`).set('Cookie', cookies.a)).body.summary;
     expect(cells.radiusM).toBe(1000);

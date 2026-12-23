@@ -1,5 +1,5 @@
 /** The one list of search radii (metres) shared by the API, the web app and the tests. */
-export const SUPPORTED_RADII_M = [100, 300, 500, 1000, 2000, 3000, 5000, 10000] as const;
+export const SUPPORTED_RADII_M = [50, 100, 300, 500, 1000, 1500, 2000, 3000, 5000, 10000] as const;
 
 export type RadiusM = (typeof SUPPORTED_RADII_M)[number];
 
@@ -25,12 +25,15 @@ export interface RadiusNote {
   message: string;
 }
 
+const BELOW_RESOLUTION: RadiusNote = {
+  code: 'radius_below_resolution',
+  message:
+    'Below the population data resolution (WorldPop is about 100 m and this app’s grid cells are about 220 m): population and counts are very noisy.',
+};
+
 const NOTES: Readonly<Record<number, RadiusNote>> = {
-  100: {
-    code: 'radius_below_resolution',
-    message:
-      'Below the population data resolution (WorldPop is about 100 m and this app’s grid cells are about 220 m): population and counts are very noisy.',
-  },
+  50: BELOW_RESOLUTION,
+  100: BELOW_RESOLUTION,
   5000: {
     code: 'radius_wide_catchment',
     message: 'Larger than a typical walking or short-ride catchment; scores across the city become similar.',

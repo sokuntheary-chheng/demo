@@ -413,7 +413,14 @@ export function useCompareDetails(ids: string[]) {
       staleTime: 10 * 60_000,
     })),
   });
-  return { analyses, catchments };
+  const insights = useQueries({
+    queries: ids.map((id) => ({
+      queryKey: ['insight', id],
+      queryFn: () => resultsApi.insight(id),
+      staleTime: 10 * 60_000,
+    })),
+  });
+  return { analyses, catchments, insights };
 }
 
 export function useUnsaveSite() {

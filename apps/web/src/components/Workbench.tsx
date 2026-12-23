@@ -36,6 +36,7 @@ const IDLE: LayerStatuses = {
   education: { state: 'off', count: 0, truncated: false },
   khans: { state: 'off', count: 0, truncated: false },
   popgrid: { state: 'off', count: 0, truncated: false },
+  streets: { state: 'off', count: 0, truncated: false },
 };
 
 export default function Workbench() {
@@ -50,6 +51,7 @@ export default function Workbench() {
     education: false,
     khans: true,
     popgrid: false,
+    streets: false,
   });
   const [statuses, setStatuses] = useState<LayerStatuses>(IDLE);
   const [sites, setSites] = useState<Site[]>([]);

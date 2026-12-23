@@ -3,6 +3,7 @@ import {
   type CatchmentView,
   type CoverageLevel,
   type DraftInputs,
+  type ReportArea,
   type ReportData,
   type ReportFactor,
   type ReportPlace,
@@ -10,6 +11,7 @@ import {
   type ReportSource,
   type RunKind,
   type RunSummary,
+  type SiteAreaView,
 } from '@where2open/contracts';
 import { FACTOR_KEYS, type FactorKey } from '@where2open/scoring';
 import type { AnalysisResult } from '../analysis/analysis.types.js';
@@ -75,9 +77,29 @@ export interface SiteInput {
   label: string;
   result: AnalysisResult;
   catchments: CatchmentView[];
+  /** The sangkat the site lies in, or null when it is outside every sangkat or could not be worked out. */
+  area?: SiteAreaView | null;
 }
 
-export function toReportSite({ rank, label, result, catchments }: SiteInput): ReportSite {
+/** What the report keeps of the area: the numbers and the words that explain them, never anything that feeds a score. */
+export function toReportArea(view: SiteAreaView): ReportArea {
+  return {
+    name: view.name,
+    nameKm: view.nameKm,
+    khan: view.khan.name,
+    khanNote: view.khan.note,
+    population: view.population,
+    densityPerKm2: view.densityPerKm2,
+    places: view.places,
+    placesPer10k: view.placesPer10k,
+    roadKm: view.roadKm,
+    coverage: view.dataCoverage,
+    signal: view.signal ? view.signal.note : null,
+    notes: view.notes,
+  };
+}
+
+export function toReportSite({ rank, label, result, catchments, area }: SiteInput): ReportSite {
   const factors: ReportFactor[] = FACTOR_KEYS.map((key) => {
     const f = result.factors[key];
     return {
@@ -106,6 +128,7 @@ export function toReportSite({ rank, label, result, catchments }: SiteInput): Re
     magnets: places(result.context.customerMagnets),
     catchments,
     warnings: result.warnings.map((w) => ({ code: w.code, message: w.message })),
+    area: area ? toReportArea(area) : null,
   };
 }
 
@@ -141,6 +164,7 @@ export function buildReportData(input: BuildInput): ReportData {
     limitations: p.limitations,
   }));
   const existing = summary.existing;
+  const withArea = [input.yourLocation, ...input.sites].find((s) => s?.area)?.area ?? null;
   return {
     schema: REPORT_SCHEMA_VERSION,
     generatedAt: now.toISOString(),
@@ -175,6 +199,8 @@ export function buildReportData(input: BuildInput): ReportData {
       : null,
     sites: input.sites.map(toReportSite),
     sources,
+    areaSources: withArea ? withArea.provenance.map((p) => ({ ...p })) : [],
+    areaAttribution: withArea?.attribution ?? null,
     limitations: LIMITATIONS,
   };
 }

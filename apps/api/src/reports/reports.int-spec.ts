@@ -118,6 +118,15 @@ describe('versioned reports, downloads and share links', () => {
     }
     expect(report.sources.length).toBeGreaterThan(0);
     expect(report.limitations.length).toBeGreaterThan(3);
+    const withArea = report.sites.filter((s) => s.area);
+    expect(withArea.length).toBeGreaterThan(0);
+    for (const s of withArea) {
+      expect(s.area!.name).toBeTruthy();
+      expect(['High', 'Medium', 'Low']).toContain(s.area!.coverage);
+      expect(s.area!.khanNote).toBeTruthy();
+    }
+    expect(report.areaSources?.map((p) => p.dataset)).toContain('sangkat_boundaries');
+    expect(report.areaAttribution).toBeTruthy();
     expect(JSON.stringify(report)).not.toContain('secret note');
 
     await prisma.analysisRun.update({ where: { id: runId }, data: { name: 'Renamed later' } });
@@ -140,7 +149,8 @@ describe('versioned reports, downloads and share links', () => {
     expect(text.charCodeAt(0)).toBe(0xfeff);
     const lines = text.slice(1).trim().split('\r\n');
     expect(lines).toHaveLength(1 + report.sites.length);
-    expect(lines[0].split(',')).toHaveLength(30);
+    expect(lines[0].split(',')).toHaveLength(34);
+    expect(lines[0]).toContain('sangkat_population_model_estimate');
 
     const pdf = await api().get(`/reports/${first}/pdf`).set('Cookie', cookies.a).buffer(true).parse(binary).expect(200);
     expect(pdf.headers['content-type']).toBe('application/pdf');

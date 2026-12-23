@@ -11,6 +11,7 @@ const base: WizardForm = {
   districtId: '',
   radiusM: 1000,
   note: '',
+  wishes: [],
 };
 
 describe('parseMoney', () => {
@@ -46,6 +47,11 @@ describe('toInputs', () => {
     expect(inputs.area).toEqual({ city: 'phnom-penh', districtId: 'd1' });
     expect(inputs.preferences).toEqual({ radiusM: 1000, note: 'near a school' });
   });
+
+  it('saves the ticks only when there are some, so an untouched draft keeps the usual weights', () => {
+    expect(toInputs(base).preferences).toEqual({ radiusM: 1000 });
+    expect(toInputs({ ...base, wishes: ['roads', 'busy'] }).preferences).toEqual({ radiusM: 1000, wishes: ['roads', 'busy'] });
+  });
 });
 
 describe('formFromRun and incompleteSteps', () => {
@@ -55,7 +61,9 @@ describe('formFromRun and incompleteSteps', () => {
       inputs: { targetCustomers: ['students'], budget: { max: 5000, currency: 'KHR' }, preferences: { radiusM: 500 } },
     } as unknown as RunView;
     const form = formFromRun(run);
-    expect(form).toMatchObject({ name: 'Cafe', maxText: '5000', currency: 'KHR', radiusM: 500 });
+    expect(form).toMatchObject({ name: 'Cafe', maxText: '5000', currency: 'KHR', radiusM: 500, wishes: [] });
+    const ticked = { ...run, inputs: { ...run.inputs, preferences: { wishes: ['people'] } } } as unknown as RunView;
+    expect(formFromRun(ticked).wishes).toEqual(['people']);
     expect(incompleteSteps({ ...form, customers: [] })).toEqual(['customers']);
   });
 });

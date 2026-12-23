@@ -238,6 +238,26 @@ function sitePage(w: Writer, site: ReportSite): void {
     );
   }
 
+  if (site.area) {
+    const a = site.area;
+    const v = (x: number | null) => (x === null ? 'no data' : x.toLocaleString('en-US'));
+    w.h2(`The area: ${a.name}${a.khan ? `, ${a.khan} khan` : ''}`);
+    w.p(`Context only: the area never changes the score. Coverage of mapped places in this area: ${a.coverage}.`, { color: MUTED, size: 9 });
+    w.table(
+      [
+        { title: 'Measure', width: CONTENT_W - 120 },
+        { title: 'Value', width: 120 },
+      ],
+      [
+        ['Residents (model estimate, WorldPop 2020)', v(a.population)],
+        ['Mapped places in the area', v(a.places)],
+        ['Mapped places per 10,000 residents', v(a.placesPer10k)],
+        ['Major road (km)', v(a.roadKm)],
+      ],
+    );
+    w.bullets([...(a.signal ? [a.signal] : []), ...a.notes, a.khanNote]);
+  }
+
   if (site.competitors.length) {
     w.h2('Nearest similar places');
     w.bullets(site.competitors.map((c) => `${c.name ?? 'Unnamed place'}: ${c.distanceM} m`));
@@ -259,9 +279,12 @@ function sources(w: Writer, report: ReportData): void {
       { title: 'Retrieved', width: 62 },
       { title: 'Notes', width: CONTENT_W - 332 },
     ],
-    report.sources.map((s) => [s.dataset, s.source, s.licence ?? '-', s.retrievedAt, s.limitations ?? '']),
+    [...report.sources, ...(report.areaSources ?? [])]
+      .filter((s, i, all) => all.findIndex((o) => o.dataset === s.dataset) === i)
+      .map((s) => [s.dataset, s.source, s.licence ?? '-', s.retrievedAt, s.limitations ?? '']),
     { size: 8 },
   );
+  if (report.areaAttribution) w.p(report.areaAttribution, { color: MUTED, size: 9 });
   w.h2('Limitations');
   w.bullets(report.limitations);
   w.p('Place names in other scripts, such as Khmer, are shown as ? in this PDF. The CSV keeps them.', { color: MUTED, size: 9 });

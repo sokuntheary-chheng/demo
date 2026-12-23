@@ -7,8 +7,9 @@ import { DATASET } from '../spatial/datasets.js';
 import { BusinessTypesService } from './business-types.service.js';
 import { LayersRepository, type BBox } from './layers.repository.js';
 
-const LAYERS = ['pois', 'competitors', 'khans', 'sangkats', 'popgrid', 'roads'] as const;
+const LAYERS = ['pois', 'competitors', 'khans', 'sangkats', 'popgrid', 'roads', 'streets'] as const;
 const SANGKAT_POPULATION_NOTE = 'Population per sangkat is a model estimate (WorldPop 2020), not a census count.';
+const STREETS_NOTE = 'Small streets are shown on the map only. They are never used in a score.';
 const MAX_SPAN_DEGREES = 1;
 const MAX_LIMIT = 5000;
 
@@ -75,6 +76,10 @@ export class LayersController {
         dataset = DATASET.roads;
         features = await this.layers.roads(need(dataset).id, parseBBox(query.bbox), query.limit);
         break;
+      case 'streets':
+        dataset = DATASET.streets;
+        features = await this.layers.roads(need(dataset).id, parseBBox(query.bbox), query.limit);
+        break;
       case 'competitors': {
         if (!query.businessType) throw new ApiError(422, 'business_type_required', 'The competitors layer needs businessType=<id>.');
         const type = await this.types.resolve(query.businessType);
@@ -103,6 +108,7 @@ export class LayersController {
         version: info.versionLabel,
         retrievedAt: info.retrievedAt.toISOString().slice(0, 10),
         ...(name === 'sangkats' ? { populationNote: SANGKAT_POPULATION_NOTE } : {}),
+        ...(name === 'streets' ? { displayOnly: true, note: STREETS_NOTE } : {}),
       },
     };
   }

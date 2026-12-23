@@ -218,7 +218,8 @@
       "competitors": "Competitors (cafés)",
       "education": "Universities and schools",
       "khans": "Khan boundaries",
-      "popgrid": "Population grid (WorldPop)"
+      "popgrid": "Population grid (WorldPop)",
+      "streets": "Streets (display only)"
     },
     "layerLoading": "Loading",
     "layerShown": "{count} shown",
@@ -242,6 +243,7 @@
     "scoreCoords": "Score these coordinates"
   },
   "Radius": {
+    "hint50": "a few steps",
     "hint100": "very small",
     "hint300": "a few minutes on foot",
     "hint500": "a short walk",
@@ -372,6 +374,15 @@
     "none": "None",
     "risks": "Data warnings",
     "warningCount": "{count} to read",
+    "areaHeading": "Area context (not part of the score)",
+    "areaName": "Area (sangkat)",
+    "areaResidents": "Residents in the area (model estimate)",
+    "areaPer10k": "Mapped places per 10,000 residents in the area",
+    "areaRoadKm": "Major road in the area (km)",
+    "areaCoverage": "Map data coverage in the area",
+    "areaRoad": "Nearest major road",
+    "areaRoadValue": "{distance} m ({kind})",
+    "areaNote": "The area rows are context only. They never change a score or the ranking. Population is a model estimate, not a census count, and a Low coverage area is likely under-mapped.",
     "chartTitle": "Score by factor",
     "chartLabel": "Scores by factor for each site",
     "mapTitle": "Where they are",
@@ -480,6 +491,7 @@
   "Map": {
     "layerFailed": "Could not load this layer.",
     "zoomForPopgrid": "Zoom in to level {zoom} to see the population grid.",
+    "zoomForStreets": "Zoom in to level {zoom} to see the streets.",
     "pin": "Pin {letter}"
   },
   "Form": {
@@ -2267,6 +2279,17 @@
     },
     "prefs": {
       "intro": "Everything here is optional.",
+      "wishesTitle": "What matters most",
+      "wishesHelp": "Each tick raises the weight of one factor in the score. Leave all unticked to use the usual weights for this business type. The weights always add up to 100.",
+      "wishes": {
+        "people": "Many people living nearby",
+        "dense": "A densely populated area",
+        "busy": "Busy commercial surroundings",
+        "room": "Room to grow (competition is not crowded)",
+        "roads": "Easy to reach by road"
+      },
+      "weightsUsual": "Usual weights:",
+      "weightsRaised": "Weights with your ticks:",
       "radius": "Catchment radius",
       "note": "A note for yourself",
       "notePlaceholder": "For example: near a university, parking is important"
@@ -2380,6 +2403,36 @@
     "sitesTitle": "Top sites",
     "loadingSites": "Loading the top sites…",
     "sitesFailed": "Could not load the top sites.",
+    "dataUsed": {
+      "title": "How this analysis was made",
+      "intro": "Every score comes from the open data listed here, your own choices, and the calculation on our server. Nothing is invented.",
+      "yours": "Your choices",
+      "radius": "Scored within {radius} of each site",
+      "model": "Scoring model {model}",
+      "sites": "{count} candidate places scored",
+      "openHeading": "Open data used",
+      "usedFor": "Used for",
+      "source": "Source",
+      "licence": "Licence",
+      "version": "Version",
+      "retrieved": "Retrieved {date}",
+      "limits": "Limits of this data",
+      "none": "The data sources are not stored for this analysis.",
+      "classes": "Three kinds of information are kept apart: open data (listed above), your own input (business type, radius, weights, any cost you typed) and calculated results (scores, ranks, confidence).",
+      "streets": "Small streets shown on the map come from OpenStreetMap and are for display only. They never change a score.",
+      "names": {
+        "places": "Places (OpenStreetMap)",
+        "population_grid_2020": "Population grid (WorldPop 2020)",
+        "major_roads": "Major roads (OpenStreetMap)",
+        "khan_boundaries": "Khan boundaries (OpenStreetMap)"
+      },
+      "usage": {
+        "places": "Competitors, customer-magnet places, facilities and bus stops",
+        "population_grid_2020": "Residents within the radius, and the city reference sample",
+        "major_roads": "Nearest major road and road length within the radius",
+        "khan_boundaries": "Service-area bounds and khan lookup"
+      }
+    },
     "col": {
       "rank": "Rank",
       "area": "District",
@@ -2526,6 +2579,15 @@
     "radiusNote": "Scores were calculated within {radius} of each site. The map circles are only a visual guide and do not change the scores.",
     "scoringRadius": "scoring radius",
     "layers": "Map layers",
+    "streets": {
+      "label": "Streets",
+      "zoom": "Zoom in to level {zoom} to see the streets.",
+      "loading": "Loading streets…",
+      "error": "Could not load the streets.",
+      "shown": "{count} streets shown",
+      "truncated": " (more here: zoom in)",
+      "note": "Display only: streets never change a score."
+    },
     "layer500": "500 m circle",
     "layer1k": "1 km circle",
     "viewSwitch": "Show the list or the map",
@@ -2824,6 +2886,12 @@
     "residents": "Residents",
     "per10k": "Similar places per 10,000 residents",
     "nearest": "Nearest similar places",
+    "areaTitle": "The area: {name}",
+    "areaContext": "Context only: the area never changes the score. Coverage of mapped places in this area: {coverage}.",
+    "areaResidents": "Residents (model estimate, WorldPop 2020)",
+    "areaPlaces": "Mapped places in the area",
+    "areaPer10k": "Mapped places per 10,000 residents",
+    "areaRoadKm": "Major road (km)",
     "unnamed": "Unnamed place",
     "sourcesTitle": "Data sources, dates and limitations",
     "openData": "Open data",
@@ -2931,6 +2999,21 @@
       }
     }
   },
+  "Recommendation": {
+    "title": "What this area says for your business",
+    "level": {
+      "worth_a_look": "Worth a look",
+      "in_line": "Nothing stands out",
+      "crowded": "Likely crowded",
+      "no_verdict": "No verdict"
+    },
+    "confidence": "Confidence: {level}",
+    "confidenceLevel": { "high": "high", "medium": "medium", "low": "low" },
+    "preview": "Preview",
+    "evidence": "What this rests on",
+    "verify": "Check these yourself before you decide",
+    "note": "This is a reading of mapped places and a model population estimate. It is not a forecast of sales, profit or success."
+  },
   "SiteArea": {
     "title": "Roads and area",
     "contextOnly": "Context only, not scored",
@@ -3010,7 +3093,9 @@
       "room": "Fewer places than the city rate for its residents",
       "roads": "Good road access (more major road)",
       "needsType": "Choose a business type to use this.",
-      "help": "Areas are ordered by their average rank on the ticked measures. This is a simple ordering of areas. It is not the site score."
+      "help": "Areas are ordered by their average rank on the ticked measures. This is a simple ordering of areas. It is not the site score.",
+      "startAnalysis": "Use these priorities in a new analysis",
+      "startNote": "The ticks are saved with the analysis and raise the matching factor weights. The server does the scoring."
     },
     "filters": {
       "title": "Filters",

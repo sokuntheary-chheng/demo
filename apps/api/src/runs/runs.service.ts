@@ -253,9 +253,19 @@ export class RunsService {
       select: { id: true, rank: true, overallScore: true, confidenceLevel: true, inputSnapshot: true },
     });
     const existing = await this.existingView(userId, run);
+    const stored = (rows[0]?.inputSnapshot as { result?: AnalysisResult } | null)?.result;
     return {
       run,
       existing,
+      modelVersion: stored?.modelVersion ?? null,
+      provenance: (stored?.provenance ?? []).map((p) => ({
+        dataset: p.dataset,
+        source: p.source,
+        version: p.version,
+        licence: p.licence,
+        retrievedAt: p.retrievedAt,
+        limitations: p.limitations,
+      })),
       sites: rows.map((r) => {
         const result = (r.inputSnapshot as { result?: AnalysisResult } | null)?.result;
         const factors = Object.fromEntries(FACTOR_KEYS.map((k) => [k, result?.factors[k]?.score ?? null]));

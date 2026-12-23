@@ -133,7 +133,13 @@ describe('POST /analyses against PostGIS', () => {
     await request(app.getHttpServer()).get('/layers/popgrid?bbox=100,0,110,20').expect(422);
     await request(app.getHttpServer()).get('/layers/nope').expect(404);
     const datasets = await request(app.getHttpServer()).get('/datasets').expect(200);
-    expect(datasets.body.items.map((d: { dataset: string }) => d.dataset).sort()).toEqual(['khan_boundaries', 'major_roads', 'osm_water', 'places', 'population_grid_2020', 'sangkat_boundaries']);
+    expect(datasets.body.items.map((d: { dataset: string }) => d.dataset).sort()).toEqual(['khan_boundaries', 'major_roads', 'osm_water', 'places', 'population_grid_2020', 'sangkat_boundaries', 'street_network']);
+    const streets = await request(app.getHttpServer()).get('/layers/streets?bbox=104.92,11.55,104.93,11.56&limit=50').expect(200);
+    expect(streets.body.features.length).toBeGreaterThan(0);
+    expect(streets.body.meta).toMatchObject({ class: 'open', licence: 'ODbL 1.0', displayOnly: true });
+    const majorTypes = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'];
+    expect(streets.body.features.every((f: { properties: { roadType: string } }) => !majorTypes.includes(f.properties.roadType))).toBe(true);
+    await request(app.getHttpServer()).get('/layers/streets').expect(422);
     const types = await request(app.getHttpServer()).get('/business-types').expect(200);
     expect(types.body.items.map((t: { id: string; isTuned: boolean; parentCategory: string }) => [t.id, t.isTuned, t.parentCategory])).toEqual([
       ['specialty-cafe', true, 'food'],
