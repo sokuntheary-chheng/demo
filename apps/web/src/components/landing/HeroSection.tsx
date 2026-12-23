@@ -1,37 +1,85 @@
+import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import { AuthLink } from '../auth/AuthModalContext';
 import Icon from '../shell/Icon';
-import { HERO_IMAGE, SECTION_IDS } from './content';
-import { containerClass, Eyebrow, primaryButton, secondaryButton } from './parts';
+import { HERO_IMAGE } from './content';
+import { containerClass, ctaButton } from './parts';
 import ProductShot from './ProductShot';
+
+const fieldLabel = 'text-[11px] font-bold uppercase tracking-wider text-ink-soft';
+const fieldControl =
+  'mt-0.5 w-full min-w-0 truncate rounded-md bg-transparent text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
 export default function HeroSection() {
   const t = useTranslations('Landing.hero');
+  const businessId = useId();
+  const locationId = useId();
   return (
-    <section aria-labelledby="hero-title" className="bg-gradient-to-b from-brand-soft/60 to-surface">
+    <section aria-labelledby="hero-title" className="w2o-backdrop">
       <div className={`${containerClass} px-4 pb-14 pt-12 text-center sm:px-6 sm:pb-16 sm:pt-16 lg:pt-20`}>
-        <div className="mx-auto flex max-w-3xl flex-col items-center">
-          <div className="w2o-rise">
-            <Eyebrow>{t('eyebrow')}</Eyebrow>
-          </div>
+        <div className="mx-auto flex max-w-4xl flex-col items-center">
+          <p className="w2o-rise text-xs font-bold uppercase tracking-[0.18em] text-ink-soft">{t('tagline')}</p>
+          <span
+            className="w2o-rise mt-3 inline-flex items-center gap-2 rounded-full border border-line bg-surface/90 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-ink-soft shadow-sm"
+            style={{ animationDelay: '40ms' }}
+          >
+            <Icon name="pin" size={14} />
+            {t('eyebrow')}
+          </span>
           <h1
             id="hero-title"
-            className="w2o-gradient-text mt-4 text-balance text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]"
-            style={{ animationDelay: '70ms, 0ms' }}
+            className="mt-6 text-balance text-5xl font-extrabold tracking-tight text-ink sm:text-6xl lg:text-[4.25rem] lg:leading-[1.08]"
           >
-            {t('title')}
+            <span className="w2o-rise block" style={{ animationDelay: '70ms' }}>
+              {t('titleLead')}
+            </span>
+            <span className="w2o-gradient-text block" style={{ animationDelay: '110ms, 0ms' }}>
+              {t('titleAccent')}
+            </span>
           </h1>
-          <p className="w2o-rise mt-5 max-w-2xl text-balance text-base text-ink-soft sm:text-lg" style={{ animationDelay: '120ms' }}>
-            {t('body')}
+          <p className="w2o-rise mt-6 max-w-2xl text-balance text-base text-ink-soft sm:text-lg" style={{ animationDelay: '150ms' }}>
+            {t.rich('body', { accent: (chunks) => <span className="font-medium text-brand-dark dark:text-brand">{chunks}</span> })}
           </p>
-          <div className="w2o-rise mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row" style={{ animationDelay: '180ms' }}>
-            <AuthLink mode="register" className={`${primaryButton} w-full sm:w-auto`}>
+
+          <div
+            className="w2o-rise mt-9 grid w-full max-w-3xl gap-2 rounded-3xl border border-line bg-surface p-2 text-left shadow-xl shadow-brand/15 sm:grid-cols-[1fr_auto_1fr_auto] sm:items-center sm:rounded-full sm:pl-6"
+            style={{ animationDelay: '190ms' }}
+          >
+            <div className="flex items-center gap-3 px-3 py-2 sm:px-0">
+              <span className="text-brand-dark dark:text-brand">
+                <Icon name="search" size={20} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <label htmlFor={businessId} className={`${fieldLabel} block`}>
+                  {t('businessLabel')}
+                </label>
+                <input
+                  id={businessId}
+                  type="text"
+                  autoComplete="off"
+                  placeholder={t('businessPlaceholder')}
+                  className={`${fieldControl} placeholder:text-muted`}
+                />
+              </div>
+            </div>
+            <span aria-hidden className="hidden h-9 w-px bg-line sm:block" />
+            <div className="flex items-center gap-3 border-t border-line px-3 py-2 sm:border-t-0 sm:px-0 sm:pl-4">
+              <span className="text-brand-dark dark:text-brand">
+                <Icon name="pin" size={20} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <label htmlFor={locationId} className={`${fieldLabel} block`}>
+                  {t('locationLabel')}
+                </label>
+                <input id={locationId} readOnly defaultValue={t('locationValue')} className={fieldControl} />
+              </div>
+            </div>
+            <AuthLink mode="register" className={`${ctaButton} w-full sm:ml-2 sm:w-auto sm:py-3.5`}>
               {t('cta')}
+              <Icon name="arrowRight" size={16} />
             </AuthLink>
-            <a href={`#${SECTION_IDS.platform}`} className={`${secondaryButton} w-full sm:w-auto`}>
-              {t('secondary')}
-            </a>
           </div>
+
           <ul className="w2o-rise mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-ink-soft" style={{ animationDelay: '240ms' }}>
             {(['c1', 'c2', 'c3'] as const).map((k) => (
               <li key={k} className="inline-flex items-center gap-1.5">

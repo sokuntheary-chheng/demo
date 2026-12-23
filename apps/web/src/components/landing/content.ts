@@ -76,16 +76,10 @@ export const WATCHED_SECTIONS = [
 /** Added to every element the header can scroll to, so it stops below the fixed header and takes focus quietly. */
 export const anchorClass = 'scroll-mt-24 focus:outline-none';
 
-export const HOW_STEPS = [
-  { key: 's1', icon: 'search' },
-  { key: 's2', icon: 'pin' },
-  { key: 's3', icon: 'chart' },
-] as const satisfies ReadonlyArray<{ key: string; icon: IconName }>;
-
 /** Product screenshots live in apps/web/public/images/product/. Until a file exists a labelled placeholder is shown. */
 export const PRODUCT_IMAGE_DIR = '/images/product';
 
-/** Every feature listed here is built and working in the app. Ideas that are not built belong in ROADMAP_PREVIEW. */
+/** Every feature listed here is built and working in the app.. */
 export const FEATURES = [
   { key: 'analysis', icon: 'chart', image: 'site-analysis.webp', anchor: ANCHORS.analysis },
   { key: 'compare', icon: 'grid', image: 'compare.webp', anchor: ANCHORS.compare },
@@ -105,11 +99,6 @@ export const FACTORS = [
   { key: 'facilities', weight: 15 },
 ] as const;
 
-export const DATA_SOURCES = [
-  { key: 'osm', href: 'https://www.openstreetmap.org/copyright' },
-  { key: 'worldpop', href: 'https://www.worldpop.org' },
-] as const;
-
 /** The coffee shop is the first supported type. Restaurant and convenience store are previews (D-57, D-58). */
 export const AUDIENCE_TYPES = [
   { key: 'cafe', icon: 'pin', status: 'available' },
@@ -127,16 +116,5 @@ export const VALUES = [
   { key: 'practical', icon: 'pin' },
   { key: 'improvement', icon: 'chart' },
 ] as const satisfies ReadonlyArray<{ key: string; icon: IconName }>;
-
-/** Same entries and kinds as components/pages/Roadmap.tsx. "concept" and "planned" are the only statuses it uses. */
-export const ROADMAP_PREVIEW = [
-  { key: 'lender', kind: 'concept' },
-  { key: 'khmer', kind: 'concept' },
-  { key: 'gaps', kind: 'concept' },
-  { key: 'corrections', kind: 'concept' },
-  { key: 'cities', kind: 'planned' },
-  { key: 'payments', kind: 'planned' },
-  { key: 'khmerPdf', kind: 'planned' },
-] as const;
 
 export const FAQ_KEYS = ['q1', 'q2', 'q4', 'q6', 'q7', 'q8', 'q10', 'q11', 'q12'] as const;

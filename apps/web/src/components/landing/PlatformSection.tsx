@@ -4,7 +4,7 @@ import Icon from '../shell/Icon';
 import { publicAssetExists } from '../../lib/public-asset';
 import { anchorClass, FEATURES, PRODUCT_IMAGE_DIR, SECTION_IDS } from './content';
 import FeatureCarousel from './FeatureCarousel';
-import { containerClass, sectionClass, SectionHeader } from './parts';
+import { containerClass, iconChip, sectionClass, SectionHeader } from './parts';
 import ProductShot from './ProductShot';
 import ShotLightbox from './ShotLightbox';
 
@@ -14,7 +14,7 @@ export default function PlatformSection() {
     <article
       key={feature.key}
       id={feature.anchor}
-      className={`${anchorClass} group flex w-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg`}
+      className={`${anchorClass} w2o-card group flex w-full flex-col overflow-hidden`}
     >
       <div className="bg-gradient-to-b from-brand-soft/70 to-surface p-3 pb-0">
         <ShotLightbox
@@ -30,7 +30,7 @@ export default function PlatformSection() {
       </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-lg bg-brand-soft text-brand-dark dark:text-brand">
+          <span className={`${iconChip} h-10 w-10`}>
             <Icon name={feature.icon} size={20} />
           </span>
           <Badge tone="teal">{t('available')}</Badge>
@@ -51,7 +51,7 @@ export default function PlatformSection() {
     </article>
   ));
   return (
-    <section id={SECTION_IDS.platform} aria-labelledby="platform-title" className={`${sectionClass} ${anchorClass}`}>
+    <section id={SECTION_IDS.platform} aria-labelledby="platform-title" className={`${sectionClass} ${anchorClass} w2o-backdrop`}>
       <div className={containerClass}>
         <SectionHeader id="platform-title" eyebrow={t('eyebrow')} title={t('title')} body={t('body')} />
         <FeatureCarousel items={cards} />

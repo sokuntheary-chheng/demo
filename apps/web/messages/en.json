@@ -657,7 +657,6 @@
       "home": "Home",
       "groups": {
         "platform": "Platform",
-        "data": "Data",
         "about": "About",
         "resources": "Resources"
       },
@@ -667,13 +666,8 @@
         "favorites": "Favorites",
         "reports": "Reports",
         "advisor": "AI Advisor",
-        "methodology": "Scoring Methodology",
-        "sources": "Data Sources",
-        "limitations": "Data Limitations",
         "audience": "Who It's For",
-        "team": "Our Team",
         "mission": "Mission & Vision",
-        "roadmap": "Roadmap",
         "faq": "FAQ",
         "feedback": "Help & Feedback"
       }
@@ -684,58 +678,22 @@
       "frameLabel": "Where2Open"
     },
     "hero": {
+      "tagline": "Any business. Any city. Real data.",
       "eyebrow": "Currently available in Phnom Penh",
-      "title": "Find the right place. Make smarter decisions.",
-      "body": "Compare candidate sites for your café, mart or restaurant using open geographic and demographic data. See nearby competition, population and roads, and understand every score.",
-      "cta": "Explore the platform",
-      "secondary": "See how it works",
+      "titleLead": "Find the right place.",
+      "titleAccent": "Make smarter decisions.",
+      "body": "Compare candidate sites for your café, mart or restaurant using <accent>open geographic and demographic data</accent>. See nearby competition, population and roads, and understand every score.",
+      "businessLabel": "Business type",
+      "businessPlaceholder": "e.g. coffee shop, mart, restaurant",
+      "locationLabel": "Location",
+      "locationValue": "Phnom Penh, Cambodia",
+      "cta": "Find the best spot!",
       "chips": {
         "c1": "Built on open data",
         "c2": "Every score explained",
         "c3": "Missing data shown, never guessed"
       },
       "imageAlt": "The Where2Open site analysis screen: a map of Phnom Penh with candidate sites and a suitability score with its five factors."
-    },
-    "how": {
-      "eyebrow": "How it works",
-      "title": "From location ideas to informed decisions.",
-      "body": "Evaluate potential business locations through a simple, evidence-based process.",
-      "stepLabel": "Step {n}",
-      "s1": {
-        "title": "Describe your business",
-        "body": "Choose your business type and define the area you want to explore. Tell Where2Open what kind of location you are looking for.",
-        "typeLabel": "Business type",
-        "typeValue": "Coffee shop",
-        "areaLabel": "Area",
-        "areaValue": "Phnom Penh"
-      },
-      "s2": {
-        "title": "Compare locations",
-        "body": "Add candidate locations to the map and compare their suitability using available geographic and demographic information.",
-        "pinLabel": "Candidate site {letter}"
-      },
-      "s3": {
-        "title": "Decide with evidence",
-        "body": "Understand why a location receives its score, review the supporting factors, and use the findings to guide your next site visit."
-      },
-      "illustrationNote": "Illustrations show the idea only. They are not real results."
-    },
-    "why": {
-      "eyebrow": "Why Where2Open",
-      "title": "Choosing a location should not be guesswork.",
-      "problemTitle": "The challenge",
-      "problem": {
-        "p1": "Good locations are often judged by instinct and a quick walk around.",
-        "p2": "Competition, population and roads are hard to see side by side.",
-        "p3": "Comparing several sites the same way takes time."
-      },
-      "solutionTitle": "How Where2Open helps",
-      "solution": {
-        "s1": "Scores every candidate site on the same five factors.",
-        "s2": "Shows nearby competitors, people and roads on one map.",
-        "s3": "Explains each score and lists any data that is missing.",
-        "s4": "Keeps your shortlist, notes and reports in one place."
-      }
     },
     "platform": {
       "eyebrow": "The platform",
@@ -793,65 +751,6 @@
         "close": "Close the image preview"
       }
     },
-    "data": {
-      "eyebrow": "The data",
-      "title": "Decisions backed by data, not guesswork.",
-      "body": "Where2Open uses available open geographic and demographic information to help evaluate potential business locations. Each score is based on defined evaluation factors, with missing information identified rather than invented.",
-      "factorsTitle": "Five evaluation factors",
-      "factorsNote": "The current scoring methodology, with default weights.",
-      "weightTotal": "Total: {total}%",
-      "weightLabel": "{weight}% of the score",
-      "factors": {
-        "population": {
-          "title": "Population",
-          "body": "Understand population patterns around a potential location."
-        },
-        "target": {
-          "title": "Target customers",
-          "body": "Evaluate how the surrounding area relates to the selected business type."
-        },
-        "competition": {
-          "title": "Competition",
-          "body": "Understand nearby businesses that may serve similar customers."
-        },
-        "accessibility": {
-          "title": "Accessibility",
-          "body": "Examine accessibility-related geographic information, including nearby roads."
-        },
-        "facilities": {
-          "title": "Nearby facilities",
-          "body": "Review relevant facilities and places around the candidate location."
-        }
-      },
-      "sourcesTitle": "Where the data comes from",
-      "sources": {
-        "osm": {
-          "name": "OpenStreetMap",
-          "what": "Map tiles, places such as competitors and facilities, and roads.",
-          "licence": "© OpenStreetMap contributors, ODbL 1.0"
-        },
-        "worldpop": {
-          "name": "WorldPop",
-          "what": "Population estimates on a grid of about 220 m cells, from a 2020 model.",
-          "licence": "CC BY 4.0"
-        }
-      },
-      "visit": "Visit {name}",
-      "inApp": "Inside the app, the Data and limitations panel lists every dataset with its source, licence and retrieval date.",
-      "methodTitle": "How to read a score",
-      "method": {
-        "m1": "The five factors are combined with weights that add up to 100%. Weights are set per business type; the defaults are shown above.",
-        "m2": "If a factor has no usable data for a place, it is left out and the other weights are re-balanced. It is never counted as zero, and the result says which factors were left out.",
-        "m3": "Scores are relative to the inhabited parts of Phnom Penh, so a high score means high for this city."
-      },
-      "disclaimerTitle": "Important limitations",
-      "disclaimer": "Where2Open suitability scores are decision-support indicators based on available data. They are not predictions of revenue, profitability, customer demand, or guaranteed business success. Users should independently verify information and conduct physical site visits before making business decisions.",
-      "limits": {
-        "l1": "OpenStreetMap coverage in Cambodia is uneven, and a mapped place may no longer be open.",
-        "l2": "Population is a 2020 model estimate, not a live count.",
-        "l3": "Cafés are the first supported business type. Marts and restaurants are previews."
-      }
-    },
     "audience": {
       "eyebrow": "Who it is for",
       "title": "Built for cafés, marts and restaurants.",
@@ -886,31 +785,6 @@
       },
       "previewNote": "Previews are labelled in the app. Their mappings have not been checked against real openings."
     },
-    "team": {
-      "eyebrow": "The team",
-      "title": "Meet the team behind Where2Open.",
-      "body": "Four people working together to make location intelligence more accessible and useful for business decision-making.",
-      "listLabel": "Team members",
-      "viewProfile": "View profile",
-      "photoAlt": "Portrait of {name}",
-      "photoPending": "Photo coming soon",
-      "yearAt": "{year}, {institute}",
-      "modal": {
-        "label": "Profile of {name}",
-        "description": "Team member profile",
-        "about": "About",
-        "funFact": "Fun fact",
-        "links": "Links",
-        "linkedin": "LinkedIn",
-        "github": "GitHub",
-        "noLinks": "Profile links are not provided yet.",
-        "tbd": "Some details are still to be provided by the team.",
-        "previous": "Previous member",
-        "next": "Next member",
-        "close": "Close the profile",
-        "position": "{n} of {total}"
-      }
-    },
     "about": {
       "eyebrow": "About Where2Open",
       "title": "Why we're building Where2Open.",
@@ -941,13 +815,6 @@
           "body": "Improve the platform through feedback, research, and better data."
         }
       }
-    },
-    "roadmap": {
-      "eyebrow": "What is next",
-      "title": "Where2Open is continuing to evolve.",
-      "body": "These ideas are not available yet and dates are not promised. A concept is something we are exploring; it may change or never be built.",
-      "concept": "Concept",
-      "planned": "Planned"
     },
     "faq": {
       "eyebrow": "FAQ",
@@ -988,16 +855,10 @@
       "legal": "Legal",
       "explore": "Explore the platform",
       "features": "Features",
-      "how": "How it works",
       "pricing": "Pricing",
       "audience": "Who it's for",
-      "methodology": "Scoring methodology",
-      "team": "Our team",
-      "roadmap": "Roadmap",
       "faq": "FAQ",
       "feedback": "Help & Feedback",
-      "sources": "Data sources",
-      "limitations": "Data limitations",
       "osm": "OpenStreetMap licence (ODbL)",
       "worldpop": "WorldPop licence (CC BY 4.0)",
       "privacy": "Privacy Policy",
