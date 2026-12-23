@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '../../i18n/navigation';
 import { AuthLink } from '../auth/AuthModalContext';
 import { LogoMark } from '../brand/Logo';
-import { ANCHORS, SECTION_IDS } from './content';
+import { SECTION_IDS } from './content';
 import FeedbackButton from './FeedbackButton';
 import { containerClass } from './parts';
 
@@ -29,7 +29,6 @@ export default function LandingFooter() {
           <ul className="mt-3 grid gap-0.5">
             <li><AuthLink mode="register" className={linkClass}>{t('explore')}</AuthLink></li>
             <li><a href={`#${SECTION_IDS.platform}`} className={linkClass}>{t('features')}</a></li>
-            <li><a href={`#${SECTION_IDS.how}`} className={linkClass}>{t('how')}</a></li>
             <li><Link href="/pricing" className={linkClass}>{t('pricing')}</Link></li>
           </ul>
         </nav>
@@ -38,9 +37,6 @@ export default function LandingFooter() {
           <h2 className={headingClass}>{t('exploreGroup')}</h2>
           <ul className="mt-3 grid gap-0.5">
             <li><a href={`#${SECTION_IDS.audience}`} className={linkClass}>{t('audience')}</a></li>
-            <li><a href={`#${ANCHORS.methodology}`} className={linkClass}>{t('methodology')}</a></li>
-            <li><a href={`#${SECTION_IDS.team}`} className={linkClass}>{t('team')}</a></li>
-            <li><a href={`#${SECTION_IDS.roadmap}`} className={linkClass}>{t('roadmap')}</a></li>
           </ul>
         </nav>
 
@@ -49,8 +45,6 @@ export default function LandingFooter() {
           <ul className="mt-3 grid gap-0.5">
             <li><a href={`#${SECTION_IDS.faq}`} className={linkClass}>{t('faq')}</a></li>
             <li><FeedbackButton className={linkClass}>{t('feedback')}</FeedbackButton></li>
-            <li><a href={`#${ANCHORS.sources}`} className={linkClass}>{t('sources')}</a></li>
-            <li><a href={`#${ANCHORS.limitations}`} className={linkClass}>{t('limitations')}</a></li>
           </ul>
         </nav>
 

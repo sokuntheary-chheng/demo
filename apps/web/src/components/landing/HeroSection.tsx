@@ -28,7 +28,7 @@ export default function HeroSection() {
             <AuthLink mode="register" className={`${primaryButton} w-full sm:w-auto`}>
               {t('cta')}
             </AuthLink>
-            <a href={`#${SECTION_IDS.how}`} className={`${secondaryButton} w-full sm:w-auto`}>
+            <a href={`#${SECTION_IDS.platform}`} className={`${secondaryButton} w-full sm:w-auto`}>
               {t('secondary')}
             </a>
           </div>

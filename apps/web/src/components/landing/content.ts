@@ -48,22 +48,11 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
-    key: 'data',
-    sections: [SECTION_IDS.data],
-    items: [
-      { key: 'methodology', target: { id: ANCHORS.methodology } },
-      { key: 'sources', target: { id: ANCHORS.sources } },
-      { key: 'limitations', target: { id: ANCHORS.limitations } },
-    ],
-  },
-  {
     key: 'about',
     sections: [SECTION_IDS.audience, SECTION_IDS.about],
     items: [
       { key: 'audience', target: { id: SECTION_IDS.audience } },
-      { key: 'team', target: { id: SECTION_IDS.team } },
       { key: 'mission', target: { id: SECTION_IDS.mission } },
-      { key: 'roadmap', target: { id: SECTION_IDS.roadmap } },
     ],
   },
   {
@@ -78,11 +67,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 
 /** Sections the header watches to highlight the current group. */
 export const WATCHED_SECTIONS = [
-  SECTION_IDS.why,
-  SECTION_IDS.how,
   SECTION_IDS.platform,
   SECTION_IDS.audience,
-  SECTION_IDS.data,
   SECTION_IDS.about,
   SECTION_IDS.faq,
 ] as const;

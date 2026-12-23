@@ -2,8 +2,6 @@ import { useTranslations } from 'next-intl';
 import Icon from '../shell/Icon';
 import { anchorClass, SECTION_IDS, VALUES } from './content';
 import { containerClass, floatDelay, sectionClass, SectionHeader } from './parts';
-import RoadmapSection from './RoadmapSection';
-import TeamSection from './TeamSection';
 
 export default function AboutSection() {
   const t = useTranslations('Landing.about');
@@ -35,8 +33,6 @@ export default function AboutSection() {
           </ul>
         </div>
 
-        <TeamSection />
-        <RoadmapSection />
       </div>
     </section>
   );
