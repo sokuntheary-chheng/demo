@@ -5,6 +5,7 @@ import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 
 import { Link } from '../../i18n/navigation';
 import { AuthLink } from '../auth/AuthModalContext';
 import Icon from '../shell/Icon';
+import { MovingArrow } from './parts';
 import {
   CHAT_ACTIONS,
   CHAT_FOLLOW_UPS,
@@ -53,14 +54,14 @@ function ActionLink({ action }: { action: ChatAction }) {
     return (
       <AuthLink mode="register" className={className}>
         {t('register')}
-        <Icon name="arrowRight" size={14} />
+        <MovingArrow size={14} />
       </AuthLink>
     );
   }
   return (
     <Link href={action.href} className={className}>
       {t(action.label)}
-      <Icon name="arrowRight" size={14} />
+      <MovingArrow size={14} />
     </Link>
   );
 }

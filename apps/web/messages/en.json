@@ -680,8 +680,8 @@
     "hero": {
       "tagline": "Any business. Any city. Real data.",
       "eyebrow": "Currently available in Phnom Penh",
-      "titleLead": "Find the right place.",
-      "titleAccent": "Make smarter decisions.",
+      "titleLead": "Find the <hl>right place</hl>.",
+      "titleAccent": "Make <hl>smarter decisions</hl>.",
       "body": "Compare candidate sites for your café, mart or restaurant using <accent>open geographic and demographic data</accent>. See nearby competition, population and roads, and understand every score.",
       "businessLabel": "Business type",
       "businessPlaceholder": "e.g. coffee shop, mart, restaurant",
@@ -699,7 +699,6 @@
       "eyebrow": "The platform",
       "title": "Everything you need to evaluate a site.",
       "body": "Five tools that work together, from the first map to a saved report.",
-      "available": "Available",
       "items": {
         "analysis": {
           "title": "Site analysis",
@@ -842,6 +841,7 @@
       "toFeedback": "Send feedback"
     },
     "cta": {
+      "badge": "Ready to grow?",
       "title": "Ready to find your next business location?",
       "body": "Sign in to compare candidate sites for your café, mart or restaurant in Phnom Penh.",
       "primary": "Explore the platform",

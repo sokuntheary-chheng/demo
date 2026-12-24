@@ -7,12 +7,17 @@ import HeroSection from '../landing/HeroSection';
 import LandingFooter from '../landing/LandingFooter';
 import PlatformSection from '../landing/PlatformSection';
 import ScrollFloat from '../landing/ScrollFloat';
+import PageAtmosphere from '../landing/PageAtmosphere';
+import WaveBand from '../landing/WaveBand';
+import PointerTrail from '../landing/PointerTrail';
 
 export default function LandingView() {
   return (
     <>
       <ScrollFloat />
-      <main id="top" className="overflow-x-clip">
+      <main id="top" className="relative isolate overflow-x-clip">
+        <PageAtmosphere />
+        <WaveBand />
         <HeroSection />
         <PlatformSection />
         <AudienceSection />
@@ -21,6 +26,7 @@ export default function LandingView() {
         <FinalCta />
       </main>
       <LandingFooter />
+      <PointerTrail />
       <ChatWidget />
     </>
   );

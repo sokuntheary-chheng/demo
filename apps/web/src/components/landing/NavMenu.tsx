@@ -16,6 +16,7 @@ export function toTop(event: MouseEvent<HTMLAnchorElement>) {
 function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
+  window.dispatchEvent(new CustomEvent('w2o:reveal', { detail: id }));
   el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   el.setAttribute('tabindex', '-1');
   el.focus({ preventScroll: true });

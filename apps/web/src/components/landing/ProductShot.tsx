@@ -5,31 +5,42 @@ import { LogoMark } from '../brand/Logo';
 import { PRODUCT_IMAGE_DIR } from './content';
 
 /**
- * A real product screenshot in a browser-style frame. Drop the file into apps/web/public/images/product/ with the name
- * from content.ts and it is used on the next page load. Until then a labelled placeholder is shown, never a broken image.
+ * A real product screenshot. Drop the file into apps/web/public/images/product/ with the name from content.ts and it
+ * is used on the next page load. Until then a labelled placeholder is shown, never a broken image.
+ * `framed` adds a browser-style title bar; without it the image runs the full width of whatever holds it.
  */
 export default function ProductShot({
   file,
   alt,
   priority = false,
   sizes = '(min-width: 1024px) 560px, 92vw',
+  framed = true,
 }: {
   file: string;
   alt: string;
   priority?: boolean;
   sizes?: string;
+  framed?: boolean;
 }) {
   const t = useTranslations('Landing.shot');
   const src = `${PRODUCT_IMAGE_DIR}/${file}`;
   const available = publicAssetExists(src);
   return (
-    <figure className="overflow-hidden rounded-xl border border-line bg-surface shadow-xl shadow-brand/10">
-      <div className="flex items-center gap-1.5 border-b border-line bg-canvas px-3 py-2" aria-hidden>
-        <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        <span className="ml-2 text-xs font-semibold text-muted">{t('frameLabel')}</span>
-      </div>
+    <figure
+      className={
+        framed
+          ? 'overflow-hidden rounded-xl border border-line bg-surface shadow-xl shadow-brand/10'
+          : 'overflow-hidden border-b border-line bg-surface'
+      }
+    >
+      {framed && (
+        <div className="flex items-center gap-1.5 border-b border-line bg-canvas px-3 py-2" aria-hidden>
+          <span className="h-2.5 w-2.5 rounded-full bg-line" />
+          <span className="h-2.5 w-2.5 rounded-full bg-line" />
+          <span className="h-2.5 w-2.5 rounded-full bg-line" />
+          <span className="ml-2 text-xs font-semibold text-muted">{t('frameLabel')}</span>
+        </div>
+      )}
       {available ? (
         <Image
           src={src}
