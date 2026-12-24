@@ -2069,8 +2069,7 @@
       "startBody": "Describe your idea and find the most suitable places in an area.",
       "exploreTitle": "Explore locations without a business",
       "exploreBody": "Discover promising areas without a specific business idea.",
-      "preview": "Preview",
-      "exploreNote": "Scores population, places that draw customers, access and commercial activity. It leaves out competition because no business type is chosen."
+      "preview": "Preview"
     },
     "exploreFormTitle": "Find the best areas for any business",
     "exploreModeNote": "This scores how populated, busy and well connected each place is. It does not compare competitors, because no business type is chosen, and it is not a forecast for any business. It is a preview, so its confidence is never high.",
