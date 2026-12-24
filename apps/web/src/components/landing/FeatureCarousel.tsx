@@ -1,14 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import Icon from '../shell/Icon';
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode, type TouchEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { MovingArrow } from './parts';
 
-const AUTO_MS = 3500;
-const QUIET_MS = 5000;
+const AUTO_MS = 3200;
+const GAP = '1.75rem';
+const SWIPE_PX = 50;
 
 const arrowClass =
-  'absolute top-[38%] z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink shadow-md transition hover:bg-brand-soft hover:text-brand disabled:pointer-events-none disabled:opacity-0';
+  'absolute top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink shadow-md transition hover:bg-brand-soft hover:text-brand';
 
 function PlayPause({ playing }: { playing: boolean }) {
   return (
@@ -19,51 +21,25 @@ function PlayPause({ playing }: { playing: boolean }) {
 }
 
 /**
- * A single row of cards that scrolls sideways. The row is a native scroller (touch, trackpad, wheel and keyboard
- * all work); the arrows and dots only move it one card at a time. It also advances by itself, one card every few
- * seconds, and starts again from the first card after the last. It stands still while the pointer or keyboard focus
- * is on it, for a few seconds after any manual move, when it is off screen, when the visitor has paused it, and for
- * visitors who ask for reduced motion.
+ * Cards in a loop with the current one in the middle, larger and taller than its two neighbours. It moves on by one
+ * card every few seconds, as if the right arrow were pressed, and goes round again after the last card. It stands still
+ * while the mouse is over the cards, while keyboard focus is inside, when it is off screen or the tab is hidden, when
+ * the visitor has paused it, and for visitors who ask for reduced motion. When the mouse leaves it carries on.
+ * `anchors` are the element ids of the cards: a menu link to one of them brings that card to the middle.
  */
-export default function FeatureCarousel({ items }: { items: ReactNode[] }) {
+export default function FeatureCarousel({ items, anchors }: { items: ReactNode[]; anchors: readonly string[] }) {
   const t = useTranslations('Landing.platform.carousel');
+  const count = items.length;
   const root = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLUListElement>(null);
-  const lastTouched = useRef(0);
-  const [active, setActive] = useState(0);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(true);
+  const touchStart = useRef<number | null>(null);
+  const [index, setIndex] = useState(0);
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(true);
 
-  const step = useCallback(() => {
-    const first = track.current?.firstElementChild as HTMLElement | null;
-    if (!first || !track.current) return 0;
-    const gap = parseFloat(getComputedStyle(track.current).columnGap) || 0;
-    return first.offsetWidth + gap;
-  }, []);
-
-  const update = useCallback(() => {
-    const el = track.current;
-    const size = step();
-    if (!el || !size) return;
-    const max = el.scrollWidth - el.clientWidth;
-    setCanPrev(el.scrollLeft > 4);
-    setCanNext(el.scrollLeft < max - 4);
-    setActive(el.scrollLeft >= max - 4 ? items.length - 1 : Math.round(el.scrollLeft / size));
-  }, [items.length, step]);
-
-  useEffect(() => {
-    update();
-    const el = track.current;
-    if (!el) return;
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [update]);
+  const go = useCallback((by: number) => setIndex((i) => (i + by + count) % count), [count]);
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -76,94 +52,108 @@ export default function FeatureCarousel({ items }: { items: ReactNode[] }) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? false), { threshold: 0.4 });
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? false), { threshold: 0.3 });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  const scrollTo = useCallback(
-    (left: number) => {
-      track.current?.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
-    },
-    [reduced],
-  );
+  useEffect(() => {
+    const onReveal = (event: Event) => {
+      const at = anchors.indexOf((event as CustomEvent<string>).detail);
+      if (at >= 0) flushSync(() => setIndex(at));
+    };
+    window.addEventListener('w2o:reveal', onReveal);
+    return () => window.removeEventListener('w2o:reveal', onReveal);
+  }, [anchors]);
 
   const playing = !reduced && !paused && !hovering && !focused && visible;
 
   useEffect(() => {
     if (!playing) return;
     const timer = setInterval(() => {
-      const el = track.current;
-      if (!el || document.hidden || Date.now() - lastTouched.current < QUIET_MS) return;
-      const max = el.scrollWidth - el.clientWidth;
-      scrollTo(el.scrollLeft >= max - 4 ? 0 : el.scrollLeft + step());
+      if (!document.hidden) go(1);
     }, AUTO_MS);
     return () => clearInterval(timer);
-  }, [playing, scrollTo, step]);
+  }, [playing, index, go]);
 
-  const manual = (left: number) => {
-    lastTouched.current = Date.now();
-    scrollTo(left);
+  const onFocus = (event: FocusEvent) => setFocused(event.target.matches(':focus-visible'));
+
+  const onTouchEnd = (event: TouchEvent) => {
+    const from = touchStart.current;
+    touchStart.current = null;
+    if (from === null) return;
+    const dx = event.changedTouches[0].clientX - from;
+    if (Math.abs(dx) > SWIPE_PX) go(dx < 0 ? 1 : -1);
   };
 
   return (
     <div
       ref={root}
-      className="relative mt-12"
-      onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
-      onFocus={(e) => setFocused(e.target.matches(':focus-visible'))}
+      className="mt-12"
+      role="group"
+      aria-roledescription="carousel"
+      aria-label={t('label')}
+      onFocus={onFocus}
       onBlur={() => setFocused(false)}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') go(-1);
+        if (e.key === 'ArrowRight') go(1);
+      }}
     >
-      <button
-        type="button"
-        aria-label={t('prev')}
-        disabled={!canPrev}
-        onClick={() => manual((track.current?.scrollLeft ?? 0) - step())}
-        className={`${arrowClass} -left-3 lg:-left-5`}
-      >
-        <span className="rotate-180">
-          <Icon name="arrowRight" size={18} strokeWidth={2.2} />
-        </span>
-      </button>
-      <button
-        type="button"
-        aria-label={t('next')}
-        disabled={!canNext}
-        onClick={() => manual((track.current?.scrollLeft ?? 0) + step())}
-        className={`${arrowClass} -right-3 lg:-right-5`}
-      >
-        <Icon name="arrowRight" size={18} strokeWidth={2.2} />
-      </button>
+      <div className="relative">
+        <button type="button" aria-label={t('prev')} onClick={() => go(-1)} className={`${arrowClass} -left-3 lg:-left-5`}>
+          <span className="rotate-180">
+            <MovingArrow size={18} strokeWidth={2.2} />
+          </span>
+        </button>
+        <button type="button" aria-label={t('next')} onClick={() => go(1)} className={`${arrowClass} -right-3 lg:-right-5`}>
+          <MovingArrow size={18} strokeWidth={2.2} />
+        </button>
 
-      <ul
-        ref={track}
-        tabIndex={0}
-        aria-label={t('label')}
-        onScroll={update}
-        onPointerDown={() => (lastTouched.current = Date.now())}
-        onWheel={() => (lastTouched.current = Date.now())}
-        className="-my-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 py-4 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&::-webkit-scrollbar]:hidden"
-      >
-        {items.map((item, i) => (
-          <li key={i} className="flex w-[86%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]">
-            {item}
-          </li>
-        ))}
-      </ul>
+        <ul
+          className="grid overflow-x-clip py-10"
+          onPointerEnter={(e) => e.pointerType === 'mouse' && setHovering(true)}
+          onPointerLeave={() => setHovering(false)}
+          onTouchStart={(e) => (touchStart.current = e.touches[0].clientX)}
+          onTouchEnd={onTouchEnd}
+        >
+          {items.map((item, i) => {
+            let offset = (((i - index) % count) + count) % count;
+            if (offset > count / 2) offset -= count;
+            const center = offset === 0;
+            const hidden = Math.abs(offset) > 1;
+            return (
+              <li
+                key={i}
+                aria-hidden={hidden || undefined}
+                inert={hidden}
+                className="col-start-1 row-start-1 flex w-[min(84vw,23rem)] justify-self-center transition-[transform,opacity] duration-700 ease-out motion-reduce:transition-none"
+                style={{
+                  transform: `translateX(calc(${offset} * (100% + ${GAP}))) scale(${center ? 1.08 : 0.92})`,
+                  opacity: hidden ? 0 : center ? 1 : 0.9,
+                  zIndex: center ? 10 : hidden ? 0 : 5,
+                  pointerEvents: hidden ? 'none' : undefined,
+                }}
+              >
+                {item}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
 
-      <div className="mt-4 flex items-center justify-center gap-3">
+      <div className="mt-2 flex items-center justify-center gap-3">
         <div role="group" aria-label={t('dots')} className="flex">
           {items.map((_, i) => (
             <button
               key={i}
               type="button"
               aria-label={t('goTo', { n: i + 1 })}
-              aria-current={i === active ? 'true' : undefined}
-              onClick={() => manual(i * step())}
+              aria-current={i === index ? 'true' : undefined}
+              onClick={() => setIndex(i)}
               className="grid h-6 w-6 place-items-center"
             >
-              <span className={`h-2 rounded-full transition-all duration-200 ${i === active ? 'w-5 bg-brand' : 'w-2 bg-line'}`} />
+              <span className={`h-2 rounded-full transition-all duration-200 ${i === index ? 'w-5 bg-brand' : 'w-2 bg-line'}`} />
             </button>
           ))}
         </div>

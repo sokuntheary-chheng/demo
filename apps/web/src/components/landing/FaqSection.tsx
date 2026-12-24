@@ -4,10 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { Link } from '../../i18n/navigation';
 import { AuthLink } from '../auth/AuthModalContext';
-import Icon from '../shell/Icon';
 import { anchorClass, FAQ_KEYS, SECTION_IDS } from './content';
 import FeedbackButton from './FeedbackButton';
-import { sectionClass, SectionHeader } from './parts';
+import { MovingArrow, sectionClass, SectionHeader } from './parts';
 
 type FaqKey = (typeof FAQ_KEYS)[number];
 
@@ -25,7 +24,7 @@ export default function FaqSection() {
   const [open, setOpen] = useState<FaqKey | null>('q1');
 
   return (
-    <section id={SECTION_IDS.faq} aria-labelledby="faq-title" className={`${sectionClass} ${anchorClass} bg-surface`}>
+    <section id={SECTION_IDS.faq} aria-labelledby="faq-title" className={`${sectionClass} ${anchorClass}`}>
       <div className="mx-auto w-full max-w-3xl">
         <SectionHeader id="faq-title" eyebrow={t('eyebrow')} title={t('title')} />
         <ul data-float className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-lg shadow-brand/10">
@@ -38,7 +37,7 @@ export default function FaqSection() {
             const label = action && (
               <>
                 {t(action.label)}
-                <Icon name="arrowRight" size={14} />
+                <MovingArrow size={14} />
               </>
             );
             return (

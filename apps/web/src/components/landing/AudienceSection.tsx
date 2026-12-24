@@ -7,7 +7,7 @@ import { containerClass, floatDelay, iconChip, sectionClass, SectionHeader } fro
 export default function AudienceSection() {
   const t = useTranslations('Landing.audience');
   return (
-    <section id={SECTION_IDS.audience} aria-labelledby="audience-title" className={`${sectionClass} ${anchorClass} bg-surface`}>
+    <section id={SECTION_IDS.audience} aria-labelledby="audience-title" className={`${sectionClass} ${anchorClass}`}>
       <div className={containerClass}>
         <SectionHeader id="audience-title" eyebrow={t('eyebrow')} title={t('title')} body={t('body')} />
         <ul className="mt-14 grid gap-6 md:grid-cols-3">

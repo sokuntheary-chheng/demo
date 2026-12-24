@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import Icon from '../shell/Icon';
 
 /** Delay for the float-in of the n-th card in a row of three, so a row appears one card after another. */
 export const floatDelay = (i: number, columns = 3): CSSProperties => ({ '--d': `${(i % columns) * 100}ms` }) as CSSProperties;
@@ -76,5 +77,14 @@ export function SectionHeader({
       </h2>
       {body && <p className={`mt-4 text-base sm:text-lg ${inverse ? 'text-white/80' : 'text-muted'}`}>{body}</p>}
     </header>
+  );
+}
+
+/** The arrow used for every forward link and button on the landing page: it floats gently and leaves a faint trail. */
+export function MovingArrow({ size = 16, strokeWidth }: { size?: number; strokeWidth?: number }) {
+  return (
+    <span className="w2o-arrow">
+      <Icon name="arrowRight" size={size} strokeWidth={strokeWidth} />
+    </span>
   );
 }
