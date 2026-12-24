@@ -15,6 +15,14 @@ interface AuthValue {
   setUser: (user: SessionUser) => void;
 }
 
+/** Local development only: both variables are read from .env, and the check on NODE_ENV removes this from a production build. */
+function devLogin(): { email: string; password: string } | null {
+  if (process.env.NODE_ENV !== 'development') return null;
+  const email = process.env.NEXT_PUBLIC_DEV_LOGIN_EMAIL;
+  const password = process.env.NEXT_PUBLIC_DEV_LOGIN_PASSWORD;
+  return email && password ? { email, password } : null;
+}
+
 const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -25,9 +33,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authApi
       .me()
       .then((user) => live && setState({ status: 'signedIn', user }))
-      .catch(() => {
-        if (!live) return;
-        setState({ status: 'anonymous' });
+      .catch(async () => {
+        const dev = devLogin();
+        if (dev) {
+          try {
+            const user = await authApi.login(dev);
+            if (live) setState({ status: 'signedIn', user });
+            return;
+          } catch {
+            if (live) setState({ status: 'anonymous' });
+            return;
+          }
+        }
+        if (live) setState({ status: 'anonymous' });
       });
     return () => {
       live = false;

@@ -48,68 +48,67 @@ const glyphs = [
   </svg>,
 ];
 
-const shapePath = 'M16 56Q0 56 6 42L30 10Q35 2 46 2H194Q205 2 210 10L234 42Q240 56 224 56Z';
+const shapePath = 'M14 100Q0 100 6 88L56 14Q62 2 78 2H162Q178 2 184 14L234 88Q240 100 226 100Z';
 
 function ObjectiveCard({
   index,
   title,
   body,
-  note,
   preview,
   children,
 }: {
   index: number;
   title: string;
   body: string;
-  note?: string;
   preview?: string;
   children: (content: ReactNode, className: string) => ReactNode;
 }) {
   const tone = tones[index];
   const content = (
     <>
-      <span
-        aria-hidden="true"
-        className={`absolute left-1/2 top-0 grid h-[4.5rem] w-[4.5rem] -translate-x-1/2 -translate-y-[3.25rem] place-items-center rounded-full bg-surface shadow-lg ring-1 ring-line`}
-      >
-        <span className={`grid h-14 w-14 place-items-center rounded-full text-xl font-extrabold text-white ${tone.badge}`}>
-          {String(index + 1).padStart(2, '0')}
-        </span>
-      </span>
       <svg
         aria-hidden="true"
-        viewBox="0 0 240 58"
+        viewBox="0 0 240 100"
         preserveAspectRatio="none"
-        className={`absolute -top-5 left-1/2 h-16 w-[calc(100%+1.5rem)] -translate-x-1/2 ${tone.shape}`}
+        className={`absolute -top-11 left-1/2 h-24 w-[calc(100%-1.5rem)] -translate-x-1/2 drop-shadow-md ${tone.shape}`}
       >
         <path d={shapePath} fill="currentColor" />
       </svg>
+      <span
+        aria-hidden="true"
+        className="absolute -top-[6.25rem] left-1/2 z-10 grid h-24 w-24 -translate-x-1/2 place-items-center rounded-full bg-surface shadow-lg ring-1 ring-line"
+      >
+        <span className={`grid h-[4.75rem] w-[4.75rem] place-items-center rounded-full text-2xl font-extrabold text-white ${tone.badge}`}>
+          {String(index + 1).padStart(2, '0')}
+        </span>
+      </span>
       {preview && (
-        <span className="relative z-10 mt-3 rounded-full bg-white/90 px-4 py-1 text-sm font-semibold text-[#0b5f58]">{preview}</span>
+        <span className="absolute left-1/2 top-4 z-10 -translate-x-1/2 rounded-full bg-white/90 px-4 py-1 text-sm font-semibold text-[#0b5f58]">
+          {preview}
+        </span>
       )}
-      <span className={`relative text-center text-xl font-extrabold leading-snug text-ink ${preview ? 'mt-12' : 'mt-[3.75rem]'}`}>{title}</span>
-      <span className="relative mt-3 text-center text-muted">{body}</span>
-      {note && <span className="relative mt-3 text-center text-xs text-muted">{note}</span>}
+      <span className="relative text-center text-2xl font-extrabold leading-snug text-ink">{title}</span>
+      <span className="relative mt-4 text-center text-lg leading-relaxed text-muted">{body}</span>
     </>
   );
   return (
-    <li className="relative pb-12 pt-14">
+    <li className="relative flex flex-col pb-16 pt-28">
       {children(
         content,
-        'group relative flex min-h-[19rem] w-full flex-col items-center rounded-2xl bg-surface px-7 pb-24 text-left shadow-[0_12px_30px_rgba(23,37,84,0.12)] ring-1 ring-line transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+        'relative flex min-h-[22rem] w-full flex-1 flex-col items-center rounded-2xl bg-surface px-7 pt-32 text-left shadow-[0_12px_30px_rgba(23,37,84,0.12)] ring-1 ring-line transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
       )}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -right-3 bottom-[5.25rem] grid h-[4.25rem] w-[4.25rem] place-items-center rounded-full bg-surface text-brand shadow-lg ring-1 ring-line"
+        className="pointer-events-none absolute grid h-[4.75rem] w-[4.75rem] place-items-center rounded-full bg-surface shadow-lg ring-1 ring-line max-md:bottom-24 max-md:right-4 md:-right-[5.6rem] md:bottom-[7.5rem]"
       >
-        <span className={`grid h-12 w-12 place-items-center rounded-full text-white ${tone.badge}`}>{glyphs[index]}</span>
+        <span className={`grid h-14 w-14 place-items-center rounded-full text-white ${tone.badge}`}>{glyphs[index]}</span>
       </span>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-4 bottom-0 h-12">
-        <svg viewBox="0 0 100 20" preserveAspectRatio="none" className="h-full w-full text-line" fill="none">
-          <path d="M1 16H68L94 2" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-5 right-[-3.2rem] hidden h-14 md:block">
+        <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-full w-full text-line" fill="none">
+          <path d="M0 26H72L100 4" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         </svg>
-        <span className="absolute bottom-[0.4rem] left-0 h-2 w-2 rounded-full bg-muted/50" />
-        <span className="absolute right-[5%] top-0 h-2 w-2 -translate-y-0 rounded-full bg-muted/50" />
+        <span className="absolute left-0 top-[86%] h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted/50" />
+        <span className="absolute left-full top-[13%] h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted/50" />
       </span>
     </li>
   );
@@ -118,7 +117,7 @@ function ObjectiveCard({
 function ObjectiveCards({ onStart }: { onStart: (mode: Mode) => void }) {
   const t = useTranslations('Wizard.objective');
   return (
-    <ul className="grid gap-x-8 gap-y-6 pt-6 md:grid-cols-3">
+    <ul className="grid gap-x-24 gap-y-6 pt-6 md:grid-cols-3 md:pr-[5.6rem]">
       <ObjectiveCard index={0} title={t('haveTitle')} body={t('haveBody')}>
         {(content, className) => (
           <Link href="/evaluate" className={className}>
@@ -133,7 +132,7 @@ function ObjectiveCards({ onStart }: { onStart: (mode: Mode) => void }) {
           </button>
         )}
       </ObjectiveCard>
-      <ObjectiveCard index={2} title={t('exploreTitle')} body={t('exploreBody')} note={t('exploreNote')} preview={t('preview')}>
+      <ObjectiveCard index={2} title={t('exploreTitle')} body={t('exploreBody')} preview={t('preview')}>
         {(content, className) => (
           <button type="button" onClick={() => onStart('explore')} className={className}>
             {content}
@@ -199,7 +198,7 @@ export default function NewAnalysis({ initial }: { initial?: NewAnalysisStart })
 
   if (!started) {
     return (
-      <div className="mx-auto max-w-5xl space-y-5 p-6">
+      <div className="mx-auto max-w-6xl space-y-5 p-6">
         <div>
           <h1 className="text-2xl font-bold">{t('Wizard.objective.title')}</h1>
           <p className="text-muted">{t('Wizard.objective.intro')}</p>
