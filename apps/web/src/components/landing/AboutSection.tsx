@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
-import Icon from '../shell/Icon';
-import { anchorClass, SECTION_IDS, VALUES } from './content';
-import { containerClass, floatDelay, iconChip, sectionClass, SectionHeader } from './parts';
+import { anchorClass, SECTION_IDS } from './content';
+import { containerClass, sectionClass, SectionHeader } from './parts';
+import ValuesWave from './ValuesWave';
 
 export default function AboutSection() {
   const t = useTranslations('Landing.about');
@@ -25,17 +25,7 @@ export default function AboutSection() {
             </article>
           </div>
           <h3 className="mt-14 text-center text-2xl font-extrabold tracking-tight text-ink">{t('valuesTitle')}</h3>
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {VALUES.map((v, i) => (
-              <li key={v.key} data-float style={floatDelay(i, 5)} className="w2o-card p-5">
-                <span className={`${iconChip} h-11 w-11`}>
-                  <Icon name={v.icon} size={20} />
-                </span>
-                <h4 className="mt-4 font-bold text-ink">{t(`values.${v.key}.title`)}</h4>
-                <p className="mt-1 text-sm text-muted">{t(`values.${v.key}.body`)}</p>
-              </li>
-            ))}
-          </ul>
+          <ValuesWave />
         </div>
       </div>
     </section>
