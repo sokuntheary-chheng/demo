@@ -87,7 +87,7 @@ async function main() {
         SELECT i, j, geom, ST_Centroid(geom) AS c FROM sq WHERE ST_Covers(ug, ST_Centroid(geom))
       ), cafes AS MATERIALIZED (
         SELECT ST_Transform(location::geometry, 32648) AS g FROM points_of_interest
-         WHERE dataset_version_id = ${places.id}::uuid AND subcategory = 'cafe'
+         WHERE dataset_version_id = ${places.id}::uuid AND is_active AND subcategory = 'cafe'
       )
       SELECT c.i::int AS i, c.j::int AS j,
              ST_X(ST_Transform(c.c, 4326))::float8 AS lng, ST_Y(ST_Transform(c.c, 4326))::float8 AS lat,
@@ -97,7 +97,7 @@ async function main() {
              (SELECT count(*)::int FROM cafes f WHERE ST_Covers(c.geom, f.g)) AS cafes
         FROM cells c ORDER BY i, j`;
     const totals = await prisma.$queryRaw<Array<{ total: number }>>`
-      SELECT count(*)::int AS total FROM points_of_interest WHERE dataset_version_id = ${places.id}::uuid AND subcategory = 'cafe'`;
+      SELECT count(*)::int AS total FROM points_of_interest WHERE dataset_version_id = ${places.id}::uuid AND is_active AND subcategory = 'cafe'`;
     const cafesTotal = totals[0].total;
     const cafesInGrid = grid.reduce((a, g) => a + g.cafes, 0);
     log(`grid: ${grid.length} cells, ${cafesInGrid} of ${cafesTotal} cafés fall in them`);

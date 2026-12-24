@@ -7,7 +7,7 @@ Reads (by the repaired names, all in the folder given):
 Writes:
   sangkat_boundaries_for_database.geojson   (refuses to overwrite unless --force)
 
-Run: python3 -I scripts/build_sangkat_geojson.py data2 [--force]
+Run: python3 -I scripts/build_sangkat_geojson.py data/pipeline/sangkats [--force]
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ def number(value: str, kind: type) -> int | float | None:
 def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     force = "--force" in sys.argv
-    folder = Path(args[0] if args else "data2")
+    folder = Path(args[0] if args else "data/pipeline/sangkats")
     target = folder / OUTPUT
     if target.exists() and not force:
         print(f"STOP: {target} already exists. Re-run with --force to replace it.")

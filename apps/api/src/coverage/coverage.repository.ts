@@ -45,13 +45,13 @@ export class CoverageRepository {
     const places = versions.places
       ? await one<number>(Prisma.sql`WITH area AS (${area})
           SELECT count(*)::int AS v FROM points_of_interest p, area
-           WHERE p.dataset_version_id = ${versions.places}::uuid AND ST_Covers(area.g, p.location::geometry)`)
+           WHERE p.dataset_version_id = ${versions.places}::uuid AND p.is_active AND ST_Covers(area.g, p.location::geometry)`)
       : 0;
     const competitors =
       competitorCategories && versions.places
         ? await one<number>(Prisma.sql`WITH area AS (${area})
             SELECT count(*)::int AS v FROM points_of_interest p, area
-             WHERE p.dataset_version_id = ${versions.places}::uuid AND p.subcategory = ANY(${competitorCategories}::text[])
+             WHERE p.dataset_version_id = ${versions.places}::uuid AND p.is_active AND p.subcategory = ANY(${competitorCategories}::text[])
                AND ST_Covers(area.g, p.location::geometry)`)
         : competitorCategories
           ? 0

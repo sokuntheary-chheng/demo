@@ -47,7 +47,7 @@ export class LayersRepository {
                'properties', jsonb_build_object('name', name, 'category', category, 'subcategory', subcategory)
              ) AS feature
         FROM points_of_interest
-       WHERE dataset_version_id = ${versionId}::uuid
+       WHERE dataset_version_id = ${versionId}::uuid AND is_active
          AND location::geometry && ST_MakeEnvelope(${bbox.west}::float8, ${bbox.south}::float8, ${bbox.east}::float8, ${bbox.north}::float8, 4326)
          AND (${subcategories}::text[] IS NULL OR subcategory = ANY(${subcategories}::text[]))
        LIMIT ${limit}::int`;

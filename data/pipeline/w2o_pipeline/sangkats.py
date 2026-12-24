@@ -1,4 +1,4 @@
-"""Sangkat boundaries with population (D-60): reads the merged GeoJSON from data2/ and inserts it into `sangkats`.
+"""Sangkat boundaries with population (D-60): reads the merged GeoJSON from sangkats/ and inserts it into `sangkats`.
 
 Prisma owns the schema, so this module only inserts rows. A load is one transaction: the rows, the post-load checks
 and the import record commit together, and any failed check rolls everything back so the table stays empty.

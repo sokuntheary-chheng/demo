@@ -18,7 +18,7 @@ import psycopg
 
 from w2o_pipeline import config, poi_sangkats, sangkats
 
-DEFAULT_SOURCE = config.REPO_ROOT / "data2" / "cleaned_locations.json"
+DEFAULT_SOURCE = config.REPO_ROOT / "data" / "pipeline" / "sangkats" / "cleaned_locations.json"
 
 
 def print_results(results: list[tuple[bool, str, str]]) -> bool:
@@ -29,7 +29,7 @@ def print_results(results: list[tuple[bool, str, str]]) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE, help="data2 cleaned_locations.json (inferred segments)")
+    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE, help="sangkats/cleaned_locations.json (inferred segments)")
     parser.add_argument("--dry-run", action="store_true", help="read only; writes nothing")
     parser.add_argument("--check", action="store_true", help="read only; run the post-load checks")
     parser.add_argument("--allow-remote", action="store_true", help="allow a real run on a database that is not local")
@@ -71,7 +71,7 @@ def main() -> int:
     if outcome.status == "unchanged":
         print("Already tagged and nothing differs: nothing to do.")
     else:
-        print(f"places tagged or retagged: {outcome.tagged_changed:,}; stale tags cleared: {outcome.cleared:,}; places with new segment tags: {outcome.tags_changed:,}")
+        print(f"places tagged or retagged: {outcome.tagged_changed:,}; stale tags cleared: {outcome.cleared:,}; places with new segment tags: {outcome.tags_changed:,}; places switched on or off by cleaning: {outcome.cleaned:,}")
     return 0 if print_results(outcome.results or []) else 1
 
 
