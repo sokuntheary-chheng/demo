@@ -306,7 +306,7 @@ export const runsApi = {
   get: (id: string) => request<RunView>(`/analysis-runs/${id}`),
   create: (body: { name?: string; businessTypeId: string; businessId?: string; description?: string }) =>
     request<RunView>('/analysis-runs', { method: 'POST', body }),
-  update: (id: string, body: { name?: string; step?: number; inputs?: DraftInputs }) =>
+  update: (id: string, body: { name?: string; businessTypeId?: string; step?: number; inputs?: DraftInputs }) =>
     request<RunView>(`/analysis-runs/${id}`, { method: 'PATCH', body }),
   remove: (id: string) => request<null>(`/analysis-runs/${id}`, { method: 'DELETE' }),
   businesses: () => request<{ items: BusinessView[] }>('/businesses').then((r) => r.items),
@@ -314,11 +314,11 @@ export const runsApi = {
 };
 
 export const coverageApi = {
-  coverage: (params: { districtId?: string; businessTypeId?: string }) => {
+  coverage: (params: { districtIds?: string; sangkatPcodes?: string; businessTypeId?: string }) => {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
     return request<CoverageView>(`/coverage${qs ? `?${qs}` : ''}`);
   },
-  candidates: (params: { districtId?: string }) => {
+  candidates: (params: { districtIds?: string; sangkatPcodes?: string }) => {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
     return request<CandidateSummary>(`/candidates/preview${qs ? `?${qs}` : ''}`);
   },

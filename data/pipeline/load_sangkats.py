@@ -19,7 +19,7 @@ import psycopg
 
 from w2o_pipeline import config, sangkats
 
-DEFAULT_SOURCE = config.REPO_ROOT / "data2" / "sangkat_boundaries_for_database.geojson"
+DEFAULT_SOURCE = config.REPO_ROOT / "data" / "pipeline" / "sangkats" / "sangkat_boundaries_for_database.geojson"
 
 
 def print_results(results: list[tuple[bool, str, str]]) -> bool:

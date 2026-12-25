@@ -7,7 +7,8 @@ const weights = { population: 25, target: 25, competition: 20, accessibility: 15
 function data(
   rows: Array<[number, number, number, number | null, number | null, number | null, number | null, number | null]>,
 ): RunCellsView {
-  return { radiusM: 1000, weights, cells: rows };
+  const cells = rows.map((r): RunCellsView['cells'][number] => [...r, null, null, null, null, null, null, null, null, null, null]);
+  return { radiusM: 1000, weights, cells, hasCounts: false, sangkats: {}, sangkatSource: null };
 }
 
 describe('rankCells', () => {

@@ -1,3 +1,5 @@
+import { areaSelection } from '@where2open/contracts';
+import { checkSelection } from '../coverage/area-selection.js';
 import { Injectable } from '@nestjs/common';
 import {
   MAX_REPORTS_PER_RUN,
@@ -100,8 +102,10 @@ export class ReportsService {
     const siteAreas = await this.areasFor(stored);
 
     const inputs = run.inputs as DraftInputs;
-    const district = inputs.area?.districtId
-      ? await this.prisma.geographicArea.findFirst({ where: { id: inputs.area.districtId }, select: { name: true } })
+    const selection = areaSelection(inputs.area);
+    const districtNames = await checkSelection(this.prisma, selection);
+    const district = districtNames.length
+      ? { name: districtNames.join(', ') + (selection.sangkatPcodes.length ? ` (narrowed to ${selection.sangkatPcodes.length} sangkats)` : '') }
       : null;
     const toInput = (s: (typeof stored)[number]): SiteInput => ({
       rank: s.rank,

@@ -1,0 +1,106 @@
+pcode,sangkat,sangkat_km,khan_code,nis_code,area_km2,population,population_density,population_year,population_source,mapped_places,places_per_km2,data_coverage
+KHM.012.001.001,Tonle Basak,ទន្លេបាសាក់,chamkar_mon,120101,4.652,37002,7954.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",97,20.85,High
+KHM.012.001.002,Tuol Tumpung Ti Pir,ទួលទំពូងទី២,chamkar_mon,120109,0.47,16335,34758.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",16,34.05,Medium
+KHM.012.001.003,Tuol Tumpung Ti Muoy,ទួលទំពូងទី១,chamkar_mon,120110,0.626,21733,34736.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",46,73.52,High
+KHM.012.001.004,Boeng Trabaek,បឹងត្របែក,chamkar_mon,120111,0.459,11602,25293.4,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",20,43.6,Medium
+KHM.012.001.005,Phsar Daeum Thkov,ផ្សារដើមថ្កូវ,chamkar_mon,120112,0.971,34820,35853.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",12,12.36,Medium
+KHM.012.002.001,Phsar Thmei Ti Muoy,ផ្សារថ្មីទី១,daun_penh,120201,0.165,4266,25828.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",18,108.98,Medium
+KHM.012.002.002,Phsar Thmei Ti Pir,ផ្សារថ្មីទី២,daun_penh,120202,0.107,3661,34312.7,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",9,84.36,Medium
+KHM.012.002.003,Phsar Thmei Ti Bei,ផ្សារថ្មីទី៣,daun_penh,120203,0.314,13709,43644.5,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",35,111.43,High
+KHM.012.002.004,Boeng Reang,បឹងរាំង,daun_penh,120204,0.416,23153,55700.5,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",52,125.1,High
+KHM.012.002.005,Phsar Kandal Ti Muoy,ផ្សារកណ្តាលទី១,daun_penh,120205,0.409,11381,27849.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",46,112.56,High
+KHM.012.002.006,Phsar Kandal Ti Pir,ផ្សារកណ្តាលទី២,daun_penh,120206,0.147,3768,25562.9,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",16,108.54,Medium
+KHM.012.002.007,Chakto Mukh,ចតុមុខ,daun_penh,120207,1.497,16223,10834.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",53,35.39,High
+KHM.012.002.008,Chey Chummeah,ជ័យជំនះ,daun_penh,120208,0.729,18253,25048.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",36,49.4,High
+KHM.012.002.009,Phsar Chas,ផ្សារចាស់,daun_penh,120209,0.101,2561,25468.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",10,99.45,Medium
+KHM.012.002.010,Srah Chak,ស្រះចក,daun_penh,120210,3.154,74121,23502.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",71,22.51,High
+KHM.012.002.011,Voat Phnum,វត្តភ្នំ,daun_penh,120211,0.644,11817,18342.7,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",40,62.09,High
+KHM.012.003.001,Ou Ruessei Ti Muoy,អូរឫស្សីទី១,prampir_makara,120301,0.085,3715,43664.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",9,105.77,Medium
+KHM.012.003.002,Ou Ruessei Ti Pir,អូរឫស្សីទី២,prampir_makara,120302,0.087,3403,39038.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",6,68.84,Medium
+KHM.012.003.003,Ou Ruessei Ti Bei,អូរឫស្សីទី៣,prampir_makara,120303,0.049,1613,33039.7,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",2,40.96,Medium
+KHM.012.003.004,Ou Ruessei Ti Buon,អូរឫស្សីទី៤,prampir_makara,120304,0.083,4821,58211.8,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",2,24.15,Medium
+KHM.012.003.005,Monourom,មនោរម្យ,prampir_makara,120305,0.139,2886,20815.7,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",10,72.12,Medium
+KHM.012.003.006,Mittapheap,មិត្តភាព,prampir_makara,120306,0.387,8320,21525.4,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",14,36.22,Medium
+KHM.012.003.007,Veal Vong,វាលវង់,prampir_makara,120307,0.969,27422,28285.4,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",30,30.94,High
+KHM.012.003.008,Boeng Proluet,បឹងព្រលឹត,prampir_makara,120308,0.401,24079,60062.3,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",38,94.79,High
+KHM.012.004.001,Phsar Depou Ti Muoy,ផ្សារដេប៉ូទី១,toul_kork,120401,0.324,7052,21743.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",11,33.92,Medium
+KHM.012.004.002,Phsar Depou Ti Pir,ផ្សារដេប៉ូទី២,toul_kork,120402,0.205,5368,26187.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",6,29.27,Medium
+KHM.012.004.003,Phsar Depou Ti Bei,ផ្សារដេប៉ូទី៣,toul_kork,120403,0.306,11013,35966.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",4,13.06,Medium
+KHM.012.004.004,Tuek L'ak Ti Muoy,ទឹកល្អក់ទី១,toul_kork,120404,0.908,17429,19191.9,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",36,39.64,High
+KHM.012.004.005,Tuek L'ak Ti Pir,ទឹកល្អក់ទី២,toul_kork,120405,0.425,7422,17469.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",8,18.83,Medium
+KHM.012.004.006,Tuek L'ak Ti Bei,ទឹកល្អក់ទី៣,toul_kork,120406,1.171,35809,30582.9,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",15,12.81,Medium
+KHM.012.004.007,Boeng Kak Ti Muoy,បឹងកក់ទី១,toul_kork,120407,1.592,19182,12052.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",42,26.39,High
+KHM.012.004.008,Boeng Kak Ti Pir,បឹងកក់ទី២,toul_kork,120408,1.681,24897,14812.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",60,35.7,High
+KHM.012.004.009,Phsar Daeum Kor,ផ្សារដើមគរ,toul_kork,120409,0.468,14354,30664.4,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",12,25.63,Medium
+KHM.012.004.010,Boeng Salang,បឹងសាឡាង,toul_kork,120410,0.887,36927,41619.9,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",16,18.03,Medium
+KHM.012.005.001,Dangkao,ដង្កោ,dangkao,120501,14.979,63335,4228.4,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",27,1.8,Medium
+KHM.012.005.002,Pong Tuek,ពងទឹក,dangkao,120507,11.142,13495,1211.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",6,0.54,Low
+KHM.012.005.003,Prey Veaeng,ព្រៃវែង,dangkao,120508,9.004,11319,1257.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",6,0.67,Low
+KHM.012.005.004,Prey Sa,ព្រៃស,dangkao,120510,13.218,26688,2019.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",20,1.51,Medium
+KHM.012.005.005,Krang Pongro,ក្រាំងពង្រ,dangkao,120512,6.878,6248,908.5,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",0,0.0,Low
+KHM.012.005.006,Sak Sampov,សាក់សំពៅ,dangkao,120514,5.772,4142,717.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",0,0.0,Low
+KHM.012.005.007,Cheung Aek,ជើងឯក,dangkao,120515,13.168,12853,976.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",5,0.38,Low
+KHM.012.005.008,Kong Noy,គងនយ,dangkao,120516,3.223,2471,766.8,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",0,0.0,Low
+KHM.012.005.009,Preaek Kampues,ព្រែកកំពឹស,dangkao,120517,11.311,12780,1129.9,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",19,1.68,Medium
+KHM.012.005.010,Roluos,រលួស,dangkao,120518,4.48,4003,893.5,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",2,0.45,Low
+KHM.012.005.011,Spean Thma,ស្ពានថ្ម,dangkao,120519,7.849,4265,543.3,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",4,0.51,Low
+KHM.012.005.012,Tien,ទៀន,dangkao,120520,5.186,3136,604.7,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",2,0.39,Low
+KHM.012.006.001,Chak Angrae Leu,ចាក់អង្រែលើ,mean_chey,120606,3.177,34757,10938.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",6,1.89,Low
+KHM.012.006.002,Chak Angrae Kraom,ចាក់អង្រែក្រោម,mean_chey,120607,9.543,37549,3934.8,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",10,1.05,Medium
+KHM.012.006.003,Stueng Mean Chey Ti Muoy,ស្ទឹងមានជ័យទី១,mean_chey,120608,4.884,116131,23777.8,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",17,3.48,Medium
+KHM.012.006.004,Stueng Mean Chey Ti Pir,ស្ទឹងមានជ័យទី២,mean_chey,120609,4.721,124064,26279.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",14,2.97,Medium
+KHM.012.006.005,Stueng Mean Chey Ti Bei,ស្ទឹងមានជ័យទី៣,mean_chey,120610,0.965,31762,32900.9,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",0,0.0,Low
+KHM.012.006.006,Boeng Tumpun Ti Muoy,បឹងទំពុនទី១,mean_chey,120611,2.421,84288,34821.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",8,3.3,Medium
+KHM.012.006.007,Boeng Tumpun Ti Pir,បឹងទំពុនទី២,mean_chey,120612,2.193,60227,27464.4,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",16,7.3,Medium
+KHM.012.007.001,Svay Pak,ស្វាយប៉ាក,russey_keo,120703,3.682,19059,5175.8,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",3,0.81,Low
+KHM.012.007.002,Kiloumaet Lekh Prammuoy,គីឡូម៉ែត្រលេខ៦,russey_keo,120704,5.641,23472,4161.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",11,1.95,Medium
+KHM.012.007.003,Ruessei Kaev,ឫស្សីកែវ,russey_keo,120706,5.176,30517,5896.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",21,4.06,Medium
+KHM.012.007.004,Chrang Chamreh Ti Muoy,ច្រាំងចំរេះទី១,russey_keo,120711,2.299,16989,7389.5,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",5,2.17,Low
+KHM.012.007.005,Chrang Chamreh Ti Pir,ច្រាំងចំរេះទី២,russey_keo,120712,4.141,18108,4373.3,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",5,1.21,Low
+KHM.012.007.006,Tuol Sangkae Ti Muoy,ទួលសង្កែទី១,russey_keo,120713,2.321,50155,21607.5,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",20,8.62,Medium
+KHM.012.007.007,Tuol Sangkae Ti Pir,ទួលសង្កែទី២,russey_keo,120714,0.437,25273,57857.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",7,16.03,Medium
+KHM.012.008.001,Phnom Penh Thmei,ភ្នំពេញថ្មី,sen_sok,120801,15.014,68676,4574.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",41,2.73,Medium
+KHM.012.008.002,Tuek Thla,ទឹកថ្លា,sen_sok,120802,6.538,97887,14971.4,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",43,6.58,Medium
+KHM.012.008.003,Khmuonh,ឃ្មួញ,sen_sok,120803,19.859,75773,3815.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",11,0.55,Medium
+KHM.012.008.004,Krang Thnong,ក្រាំងធ្នង់,sen_sok,120807,6.539,7920,1211.3,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",5,0.76,Low
+KHM.012.008.005,Ou Baek K'am,អូរបែកក្អម,sen_sok,120808,0.167,4867,29153.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",4,23.96,Medium
+KHM.012.008.006,Kouk Khleang,គោកឃ្លាង,sen_sok,120809,5.419,17878,3298.9,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",19,3.51,Medium
+KHM.012.009.001,Trapeang Krasang,ត្រពាំងក្រសាំង,pou_senchey,120901,8.969,41125,4585.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",2,0.22,Low
+KHM.012.009.002,Samraong Kraom,សំរោងក្រោម,pou_senchey,120906,12.099,16171,1336.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",5,0.41,Low
+KHM.012.009.003,Chaom Chau Ti Muoy,ចោមចៅទី១,pou_senchey,120914,9.358,109772,11730.3,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",16,1.71,Medium
+KHM.012.009.004,Chaom Chau Ti Pir,ចោមចៅទី២,pou_senchey,120915,9.822,75317,7668.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",12,1.22,Medium
+KHM.012.009.005,Chaom Chau Ti Bei,ចោមចៅទី៣,pou_senchey,120916,7.888,78200,9914.3,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",13,1.65,Medium
+KHM.012.009.006,Kakab Ti Muoy,កាកាបទី១,pou_senchey,120917,7.887,57864,7337.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",31,3.93,Medium
+KHM.012.009.007,Kakab Ti Pir,កាកាបទី២,pou_senchey,120918,4.592,9961,2169.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",4,0.87,Low
+KHM.012.010.001,Chrouy Changvar,ជ្រោយចង្វារ,chroy_changvar,121001,9.623,33890,3521.7,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",20,2.08,Medium
+KHM.012.010.002,Preaek Lieb,ព្រែកលៀប,chroy_changvar,121002,13.925,25136,1805.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",9,0.65,Low
+KHM.012.010.003,Preaek Ta Sek,ព្រែកតាសេក,chroy_changvar,121003,14.808,6785,458.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",4,0.27,Low
+KHM.012.010.004,Kaoh Dach,កោះដាច់,chroy_changvar,121004,22.169,11691,527.4,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",3,0.14,Low
+KHM.012.010.005,Bak Kaeng,បាក់ខែង,chroy_changvar,121005,24.852,10414,419.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",0,0.0,Low
+KHM.012.011.001,Prek Pnov,ព្រែកព្នៅ,prek_pnov,121101,7.044,12348,1753.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",8,1.14,Low
+KHM.012.011.002,Ponhea Pon,ពញាពន់,prek_pnov,121102,18.875,10740,569.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",6,0.32,Low
+KHM.012.011.003,Samraong,សំរោង,prek_pnov,121103,18.812,10962,582.7,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",1,0.05,Low
+KHM.012.011.004,Kouk Roka,គោករកា,prek_pnov,121104,32.6,23804,730.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",10,0.31,Medium
+KHM.012.011.005,Ponsang,ពន្សាំង,prek_pnov,121105,37.961,13349,351.6,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",0,0.0,Low
+KHM.012.012.001,Chbar Ampov Ti Muoy,ច្បារអំពៅទី១,chbar_ampov,121201,0.444,9478,21328.1,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",5,11.25,Medium
+KHM.012.012.002,Chbar Ampov Ti Pir,ច្បារអំពៅទី២,chbar_ampov,121202,1.163,14459,12431.5,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",11,9.46,Medium
+KHM.012.012.003,Nirouth,និរោធ,chbar_ampov,121203,9.964,41702,4185.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",35,3.51,Medium
+KHM.012.012.004,Preaek Pra,ព្រែកប្រា,chbar_ampov,121204,6.0,34725,5787.8,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",6,1.0,Low
+KHM.012.012.005,Veal Sbov,វាលស្បូវ,chbar_ampov,121205,7.798,12771,1637.8,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",5,0.64,Low
+KHM.012.012.006,Preaek Aeng,ព្រែកឯង,chbar_ampov,121206,8.556,19154,2238.7,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",3,0.35,Low
+KHM.012.012.007,Kbal Kaoh,ក្បាលកោះ,chbar_ampov,121207,32.99,28083,851.3,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",8,0.24,Low
+KHM.012.012.008,Preaek Thmei,ព្រែកថ្មី,chbar_ampov,121208,19.789,24046,1215.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",15,0.76,Medium
+KHM.012.013.001,Boeng Keng Kang Ti Muoy,បឹងកេងកងទី១,boeng_keng_kang,121301,0.997,21385,21440.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",117,117.3,High
+KHM.012.013.002,Boeng Keng Kang Ti Pir,បឹងកេងកងទី២,boeng_keng_kang,121302,0.292,8666,29638.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",31,106.02,High
+KHM.012.013.003,Boeng Keng Kang Ti Bei,បឹងកេងកងទី៣,boeng_keng_kang,121303,0.658,21384,32501.9,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",48,72.96,High
+KHM.012.013.004,Olympic,អូឡាំពិក,boeng_keng_kang,121304,0.303,9326,30746.3,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",19,62.64,Medium
+KHM.012.013.005,Tumnob Tuek,ទំនប់ទឹក,boeng_keng_kang,121305,0.786,29847,37985.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",44,56.0,High
+KHM.012.013.006,Tuol Svay Prey Ti Muoy,ទួលស្វាយព្រៃទី១,boeng_keng_kang,121306,0.589,13719,23303.5,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",22,37.37,Medium
+KHM.012.013.007,Tuol Svay Prey Ti Pir,ទួលស្វាយព្រៃទី២,boeng_keng_kang,121307,0.35,13222,37743.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",13,37.11,Medium
+KHM.012.014.001,Kamboul,កំបូល,kamboul,121401,18.357,12397,675.3,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",4,0.22,Low
+KHM.012.014.002,Kantaok,កន្ទោក,kamboul,121402,13.291,16870,1269.3,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",2,0.15,Low
+KHM.012.014.003,Ovlaok,ឪឡោក,kamboul,121403,15.489,5174,334.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",0,0.0,Low
+KHM.012.014.004,Snaor,ស្នោរ,kamboul,121404,14.414,8046,558.2,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",0,0.0,Low
+KHM.012.014.005,Phleung Chheh Roteh,ភ្លើងឆេះរទេះ,kamboul,121405,9.653,6958,720.9,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",14,1.45,Medium
+KHM.012.014.006,Boeng Thum,បឹងធំ,kamboul,,16.203,11056,682.3,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",0,0.0,Low
+KHM.012.014.007,Prateah Lang,ប្រទះឡាង,kamboul,,8.602,5574,648.0,2020,"WorldPop 2020 constrained estimate, 0.002 degree grid used by the website (area-weighted)",2,0.23,Low

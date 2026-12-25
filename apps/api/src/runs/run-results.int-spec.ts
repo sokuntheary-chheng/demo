@@ -107,14 +107,45 @@ describe('results: cells for live re-ranking, extra details, catchments and save
     expect(Object.keys(cells.weights).sort()).toEqual(['accessibility', 'competition', 'facilities', 'population', 'target']);
     expect(Object.values(cells.weights).reduce((a, b) => a + b, 0)).toBe(100);
     expect(cells.cells).toHaveLength(summary.cells.kept);
-    expect(cells.cells.every((c) => c.length === 8)).toBe(true);
+    expect(cells.cells.every((c) => c.length === 18)).toBe(true);
     await api().get(`/analysis-runs/${runId}/cells`).expect(401);
     await api().get(`/analysis-runs/${runId}/cells`).set('Cookie', cookies.b).expect(404);
     const draft = await api().post('/analysis-runs').set('Cookie', cookies.a).send({ name: 'Not run', businessTypeId: 'specialty-cafe' }).expect(201);
     expect((await api().get(`/analysis-runs/${draft.body.id}/cells`).set('Cookie', cookies.a).expect(409)).body.error.code).toBe('run_not_ready');
   });
 
-  it('re-ranks in the browser exactly as the server ranked, so the sliders start from the truth', async () => {
+  it('stores the figures behind every scored cell, and leaves them empty for earlier runs', async () => {
+    expect(cells.hasCounts).toBe(true);
+    for (const c of cells.cells) {
+      expect(typeof c[8]).toBe('number');
+      expect(c[9]).toBeGreaterThanOrEqual(0);
+      expect(c[12]).toBeGreaterThanOrEqual(0);
+    }
+    expect(cells.cells.some((c) => c[16] === 'chamkar_mon')).toBe(true);
+    const tagged = cells.cells.find((c) => c[17] !== null)!;
+    expect(cells.sangkats[tagged[17]!]).toBeTruthy();
+
+    const { sites } = await results();
+    const top = cells.cells.find((c) => Math.abs(c[1] - sites[0].lng) < 1e-6 && Math.abs(c[2] - sites[0].lat) < 1e-6)!;
+    const catchments = await api().get(`/analyses/${sites[0].analysisId}/catchments`).set('Cookie', cookies.a).expect(200);
+    const atRadius = catchments.body.items.find((i: { radiusM: number }) => i.radiusM === 1000);
+    expect(top[9]).toBe(atRadius.residents);
+    expect(top[10]).toBe(atRadius.competitors);
+    expect(top[11]).toBe(atRadius.magnets);
+    expect(top[12]).toBe(atRadius.facilities);
+    expect(top[13]).toBe(atRadius.busStops);
+
+    await prisma.runCell.updateMany({
+      where: { runId },
+      data: { residents: null, competitors: null, magnets: null, commercialPlaces: null, busStops: null, roadLengthM: null, roadDistanceM: null, khanCode: null, sangkatPcode: null },
+    });
+    const earlier: RunCellsView = (await api().get(`/analysis-runs/${runId}/cells`).set('Cookie', cookies.a).expect(200)).body;
+    expect(earlier.hasCounts).toBe(false);
+    expect(earlier.cells[0][9]).toBeNull();
+    expect(earlier.cells[0][8]).toBe(cells.cells[0][8]);
+  });
+
+  it('re-ranks in the browser exactly as the server ranked, so the listed areas match the stored top sites', async () => {
     const keys: FactorKey[] = ['population', 'target', 'competition', 'accessibility', 'facilities'];
     const scored = cells.cells
       .map((c) => ({ index: c[0], lng: c[1], lat: c[2], score: combineExact(Object.fromEntries(keys.map((k, i) => [k, c[3 + i]])) as Record<FactorKey, number | null>, cells.weights as Weights) }))

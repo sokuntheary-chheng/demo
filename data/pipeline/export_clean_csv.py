@@ -70,13 +70,14 @@ def export_places(cur: psycopg.Cursor, v: dict[str, Any], out: Path) -> tuple[li
     cur.execute(
         """SELECT p.source_element_type AS osm_type, p.source_element_id AS osm_id, p.name, p.category, p.subcategory,
                   ST_Y(p.location::geometry) AS lat, ST_X(p.location::geometry) AS lng,
-                  p.sangkat_pcode, s.name AS sangkat, p.khan_code
+                  p.sangkat_pcode, s.name AS sangkat, p.khan_code, p.is_active
              FROM points_of_interest p LEFT JOIN sangkats s ON s.pcode = p.sangkat_pcode
-            WHERE p.dataset_version_id = %s::uuid AND p.is_active
+            WHERE p.dataset_version_id = %s::uuid
             ORDER BY p.source_element_type, p.source_element_id""",
         (v["id"],),
     )
     raw = cur.fetchall()
+    v["active"] = sum(1 for r in raw if r["is_active"])
     kept, dropped = clean.clean_places(raw)
     rows = [
         {
@@ -196,6 +197,8 @@ def checks_for(out: Path, versions_: dict[str, dict[str, Any]], places_kept: lis
     add(len(places_kept) + sum(dropped.values()) == raw_places, "places: every row kept or counted", f"{len(places_kept)} kept + {sum(dropped.values())} dropped = {raw_places}")
     add(all(r["sangkat_pcode"] for r in places_kept), "places: every kept place is inside a sangkat", "")
     add(all(r["subcategory"] and r["category"] for r in places_kept), "places: every row has a category", "")
+    active = versions_["places"]["active"]
+    add(active == len(places_kept), "places: the system's active places equal the exported rows", f"{active} active, {len(places_kept)} exported")
     groups = {g: sum(1 for r in places_kept if r["group"] == g) for g in ("cafe", "restaurant", "mart")}
     add(all(n > 0 for n in groups.values()), "places: cafe, restaurant and mart all present", str(groups))
     add(len(sangkat_rows) == 105, "sangkats: 105 rows", str(len(sangkat_rows)))
@@ -223,7 +226,7 @@ def write_report(out: Path, versions_: dict[str, dict[str, Any]], places_kept: l
     for name in DATASETS:
         v = versions_[name]
         lines.append(f"| {name} | {v['source']} | {v['licence']} | {v['version']} | {v['retrieved']} | {v['rows']} | {USED_FOR[name]} |")
-    lines += ["", "## Places", "", f"- Loaded active places: {raw_places}. Exported: {len(places_kept)}.",
+    lines += ["", "## Places", "", f"- Loaded places: {raw_places}. Active in the system: {versions_['places']['active']}. Exported: {len(places_kept)}.",
               "- Dropped (reason: count): " + (", ".join(f"{k}: {n}" for k, n in sorted(dropped.items())) or "none"),
               f"- Exported places without a name: {names} (kept, flagged `has_name = no`)."]
     lines.append("- mart = convenience stores and supermarkets, the places the Convenience Store type treats as competitors (checked 2026-12-23). Traditional markets and malls are counted apart as `markets_malls`.")

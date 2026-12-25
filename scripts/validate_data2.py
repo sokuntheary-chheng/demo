@@ -1,6 +1,6 @@
-"""Read-only check of the data2/ folder. It opens files, never writes, and identifies each file by its content.
+"""Read-only check of the data/pipeline/sangkats/ folder. It opens files, never writes, and identifies each file by its content.
 
-Run: python3 -I scripts/validate_data2.py data2
+Run: python3 -I scripts/validate_data2.py data/pipeline/sangkats
 Exit code 0 when every check passes, 1 otherwise.
 """
 
@@ -74,7 +74,7 @@ def in_bbox(lng: float, lat: float) -> bool:
 
 
 def main() -> int:
-    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "data2")
+    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "data/pipeline/sangkats")
     if not folder.is_dir():
         print(f"Folder not found: {folder}")
         return 1

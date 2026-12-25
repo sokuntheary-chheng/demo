@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { AreaSelection } from '@where2open/contracts';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -18,40 +19,49 @@ export interface AreaCounts {
   competitors: number | null;
 }
 
-/** The area polygon: one district, or the union of all districts for the whole city. Shared by the SQL below. */
-export function areaGeometry(districtId?: string): Prisma.Sql {
-  return districtId
-    ? Prisma.sql`SELECT boundary AS g FROM geographic_areas WHERE id = ${districtId}::uuid AND area_type = 'district' AND boundary IS NOT NULL`
-    : Prisma.sql`SELECT ST_Union(boundary) AS g FROM geographic_areas WHERE area_type = 'district' AND boundary IS NOT NULL`;
+/**
+ * The search polygon, shared by the SQL below: every district for the whole city, otherwise the chosen districts. A chosen
+ * district with chosen sangkats is narrowed to those sangkats, trimmed to the district's own outline (the two boundary
+ * sources differ slightly at the edges).
+ */
+export function areaGeometry(selection?: AreaSelection): Prisma.Sql {
+  if (!selection?.districtIds.length) {
+    return Prisma.sql`SELECT ST_Union(boundary) AS g FROM geographic_areas WHERE area_type = 'district' AND boundary IS NOT NULL`;
+  }
+  const chosen = Prisma.sql`d.area_type = 'district' AND d.boundary IS NOT NULL AND d.id = ANY(${selection.districtIds}::uuid[])`;
+  if (!selection.sangkatPcodes.length) {
+    return Prisma.sql`SELECT ST_Union(d.boundary) AS g FROM geographic_areas d WHERE ${chosen}`;
+  }
+  return Prisma.sql`
+    SELECT ST_Union(COALESCE(part.g, d.boundary)) AS g
+      FROM geographic_areas d
+      LEFT JOIN LATERAL (
+        SELECT ST_CollectionExtract(ST_Intersection(ST_Union(s.boundary), d.boundary), 3) AS g
+          FROM sangkats s
+         WHERE s.khan_code = d.code AND s.pcode = ANY(${selection.sangkatPcodes}::text[])
+      ) part ON true
+     WHERE ${chosen}`;
 }
 
 @Injectable()
 export class CoverageRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async districtName(districtId: string): Promise<string | null> {
-    const row = await this.prisma.geographicArea.findFirst({
-      where: { id: districtId, areaType: 'district' },
-      select: { name: true },
-    });
-    return row?.name ?? null;
-  }
-
-  async counts(versions: DatasetVersions, competitorCategories: string[] | null, districtId?: string): Promise<AreaCounts> {
-    const area = areaGeometry(districtId);
+  async counts(versions: DatasetVersions, competitorCategories: string[] | null, selection?: AreaSelection): Promise<AreaCounts> {
+    const area = areaGeometry(selection);
     const one = async <T>(sql: Prisma.Sql): Promise<T> => (await this.prisma.$queryRaw<{ v: T }[]>(sql))[0].v;
 
     const areaKm2 = await one<number>(Prisma.sql`WITH area AS (${area}) SELECT COALESCE(ST_Area(g::geography) / 1e6, 0)::float8 AS v FROM area`);
     const places = versions.places
       ? await one<number>(Prisma.sql`WITH area AS (${area})
           SELECT count(*)::int AS v FROM points_of_interest p, area
-           WHERE p.dataset_version_id = ${versions.places}::uuid AND ST_Covers(area.g, p.location::geometry)`)
+           WHERE p.dataset_version_id = ${versions.places}::uuid AND p.is_active AND ST_Covers(area.g, p.location::geometry)`)
       : 0;
     const competitors =
       competitorCategories && versions.places
         ? await one<number>(Prisma.sql`WITH area AS (${area})
             SELECT count(*)::int AS v FROM points_of_interest p, area
-             WHERE p.dataset_version_id = ${versions.places}::uuid AND p.subcategory = ANY(${competitorCategories}::text[])
+             WHERE p.dataset_version_id = ${versions.places}::uuid AND p.is_active AND p.subcategory = ANY(${competitorCategories}::text[])
                AND ST_Covers(area.g, p.location::geometry)`)
         : competitorCategories
           ? 0

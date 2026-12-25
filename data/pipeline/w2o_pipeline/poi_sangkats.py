@@ -1,9 +1,12 @@
 """Tags the existing places with their sangkat (D-60, option A): sets `sangkat_pcode` and `khan_code` on every place of the
 current `places` dataset by a spatial join against `sangkats`, and stores the inferred customer segments from data2 in `source_tags`.
 
-Prisma owns the schema, so this module only updates rows. It never changes category, subcategory, location, is_active or any
-dataset version of the places, and it adds no import job under the places version (the API reads the row count from the latest
-job). A run is one transaction: the updates and the post-load checks commit together, and a failed check rolls everything back.
+After tagging it applies the cleaning rules of `clean.py`: a place the rules drop is kept but set `is_active = false`, and the
+cached city references computed from the places are deleted so the API recomputes them.
+
+Prisma owns the schema, so this module only changes rows. It never changes category, subcategory, location or any dataset
+version of the places, and it adds no import job under the places version (the API reads the row count from the latest job).
+A run is one transaction: the updates and the post-load checks commit together, and a failed check rolls everything back.
 """
 
 from __future__ import annotations
@@ -15,12 +18,12 @@ from typing import Any
 
 import psycopg
 
-from . import bundles
+from . import bundles, clean
 from .sangkats import ChecksFailed, Refused
 
 PLACES = "places"
 SANGKATS = "sangkat_boundaries"
-SEGMENT_SOURCE = "data2/cleaned_locations.json"
+SEGMENT_SOURCE = "data/pipeline/sangkats/cleaned_locations.json"
 EXPECTED_PLACES = 9_351
 EXPECTED_TAGGED = 9_336
 EXPECTED_UNTAGGED = 15
@@ -44,6 +47,7 @@ class Outcome:
     tagged_changed: int = 0
     cleared: int = 0
     tags_changed: int = 0
+    cleaned: int = 0
     results: list[Check] | None = None
 
 
@@ -87,6 +91,41 @@ def _current_version(cur: psycopg.Cursor, name: str) -> str:
     if row is None:
         raise Refused(f"the {name} dataset is not loaded")
     return str(row[0])
+
+
+def inactive_ids(rows: list[dict[str, Any]]) -> set[str]:
+    """Ids of the places the cleaning rules drop. `rows` must be sorted by OSM id so the first duplicate is kept."""
+    kept, _ = clean.clean_places(rows)
+    return {r["id"] for r in rows} - {r["id"] for r in kept}
+
+
+def _cleaning_plan(cur: psycopg.Cursor, places: str) -> tuple[set[str], set[str]]:
+    """(ids the rules drop, ids currently inactive)."""
+    cur.execute(
+        """SELECT id::text, name, category, subcategory, ST_Y(location::geometry), ST_X(location::geometry), sangkat_pcode, is_active
+             FROM points_of_interest WHERE dataset_version_id = %s::uuid
+            ORDER BY source_element_type, source_element_id""",
+        (places,),
+    )
+    keys = ("id", "name", "category", "subcategory", "lat", "lng", "sangkat_pcode", "is_active")
+    rows = [dict(zip(keys, r)) for r in cur.fetchall()]
+    return inactive_ids(rows), {r["id"] for r in rows if not r["is_active"]}
+
+
+def clean_loaded(cur: psycopg.Cursor, places: str) -> int:
+    """Sets `is_active` from the cleaning rules. Returns how many places changed."""
+    drop, inactive = _cleaning_plan(cur, places)
+    changed = drop ^ inactive
+    if not changed:
+        return 0
+    cur.execute("UPDATE points_of_interest SET is_active = NOT (id = ANY(%s::uuid[])) WHERE id = ANY(%s::uuid[])", (list(drop), list(changed)))
+    cur.execute("DELETE FROM city_references WHERE dataset_versions ->> 'places' = %s", (places,))
+    return len(changed)
+
+
+def cleaning_check(cur: psycopg.Cursor, places: str) -> Check:
+    drop, inactive = _cleaning_plan(cur, places)
+    return (drop == inactive, "inactive places are exactly the ones the cleaning rules drop", f"{len(inactive):,} inactive, {len(drop):,} expected")
 
 
 def versions(cur: psycopg.Cursor) -> tuple[str, str]:
@@ -198,7 +237,7 @@ def check_loaded(conn: psycopg.Connection, data2: list[Data2Place]) -> list[Chec
     conn.read_only = True
     with conn.transaction(), conn.cursor() as cur:
         places, sangkats = versions(cur)
-        return run_checks(cur, places, sangkats, data2, None)
+        return run_checks(cur, places, sangkats, data2, None) + [cleaning_check(cur, places)]
 
 
 def dry_run(conn: psycopg.Connection, data2: list[Data2Place]) -> list[str]:
@@ -221,7 +260,19 @@ def dry_run(conn: psycopg.Connection, data2: list[Data2Place]) -> list[str]:
             f"a real run would tag {p['to_tag']:,} places and clear {p['to_clear']:,} stale tags",
             f"data2 places found in the dataset: {matched:,} of {len(data2):,}; their data2 sangkat_pcode equals the spatial join on {agree:,}",
             f"a real run would add inferred-segment tags to {matched:,} places",
+            "cleaning: " + _cleaning_line(cur, places),
         ]
+
+
+def _cleaning_line(cur: psycopg.Cursor, places: str) -> str:
+    drop, inactive = _cleaning_plan(cur, places)
+    note = "" if p_tagged(cur, places) else " (places are not tagged yet, so this count is not meaningful before a real run)"
+    return f"{len(drop):,} places fail the rules; {len(inactive):,} are inactive now{note}"
+
+
+def p_tagged(cur: psycopg.Cursor, places: str) -> bool:
+    cur.execute("SELECT EXISTS (SELECT 1 FROM points_of_interest WHERE dataset_version_id = %s::uuid AND sangkat_pcode IS NOT NULL)", (places,))
+    return cur.fetchone()[0]
 
 
 def apply(conn: psycopg.Connection, data2: list[Data2Place]) -> Outcome:
@@ -262,16 +313,20 @@ def apply(conn: psycopg.Connection, data2: list[Data2Place]) -> Outcome:
         tags_changed = cur.rowcount
 
         results = run_checks(cur, places, sangkats, data2, before)
+        cleaned = clean_loaded(cur, places)
+        results.append(cleaning_check(cur, places))
         if not all(ok for ok, _, _ in results):
             raise ChecksFailed(results)
-        if tagged_changed or cleared or tags_changed:
+        changed = bool(tagged_changed or cleared or tags_changed or cleaned)
+        if changed:
             cur.execute(
                 "UPDATE dataset_versions SET metadata = jsonb_set(metadata, '{poiTagging}', %s::jsonb) WHERE id = %s::uuid",
                 (
                     json.dumps({"placesDatasetVersionId": places, "tagged": p["inside"], "untagged": p["outside"],
+                                "inactiveByCleaning": len(_cleaning_plan(cur, places)[0]),
                                 "segmentSource": SEGMENT_SOURCE, "segmentSourceSha256": sha, "loader": "data/pipeline/load_poi_sangkats.py"}),
                     sangkats,
                 ),
             )
-        status = "updated" if (tagged_changed or cleared or tags_changed) else "unchanged"
-        return Outcome(status, tagged_changed, cleared, tags_changed, results)
+        status = "updated" if changed else "unchanged"
+        return Outcome(status, tagged_changed, cleared, tags_changed, cleaned, results)

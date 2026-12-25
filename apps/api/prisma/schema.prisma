@@ -1113,6 +1113,15 @@ model RunCell {
   accessibility Float?
   facilities    Float?
   score         Float?
+  residents        Float?
+  competitors      Int?
+  magnets          Int?
+  commercialPlaces Int?    @map("commercial_places")
+  busStops         Int?    @map("bus_stops")
+  roadLengthM      Float?  @map("road_length_m")
+  roadDistanceM    Float?  @map("road_distance_m")
+  khanCode         String? @map("khan_code") @db.VarChar(50)
+  sangkatPcode     String? @map("sangkat_pcode") @db.VarChar(20)
 
   run AnalysisRun @relation(fields: [runId], references: [id], onDelete: Cascade)
 

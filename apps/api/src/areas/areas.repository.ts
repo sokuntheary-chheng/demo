@@ -111,7 +111,7 @@ export class AreasRepository {
   async knownSubcategories(placesVersionId: string): Promise<string[]> {
     const rows = await this.prisma.$queryRaw<Array<{ subcategory: string }>>`
       SELECT DISTINCT subcategory FROM points_of_interest
-       WHERE dataset_version_id = ${placesVersionId}::uuid AND subcategory IS NOT NULL
+       WHERE dataset_version_id = ${placesVersionId}::uuid AND is_active AND subcategory IS NOT NULL
        ORDER BY subcategory`;
     return rows.map((r) => r.subcategory);
   }

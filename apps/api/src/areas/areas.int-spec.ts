@@ -70,7 +70,7 @@ describe('area analytics against PostGIS (sangkats and khans)', () => {
     const items: Item[] = res.body.items;
     expect(items).toHaveLength(105);
     expect(items.reduce((a, i) => a + i.population, 0)).toBe(2_585_775);
-    expect(items.reduce((a, i) => a + i.places, 0)).toBe(9_336);
+    expect(items.reduce((a, i) => a + i.places, 0)).toBe(9_319);
     expect(new Set(items.map((i) => i.khanCode)).size).toBe(14);
     for (const i of items) {
       expect(['High', 'Medium', 'Low']).toContain(i.dataCoverage);
@@ -214,7 +214,7 @@ describe('area analytics against PostGIS (sangkats and khans)', () => {
     expect(items).toHaveLength(14);
     expect(items.reduce((a, i) => a + i.population, 0)).toBe(2_585_775);
     expect(items.reduce((a, i) => a + i.sangkatCount, 0)).toBe(105);
-    expect(items.reduce((a, i) => a + i.places, 0)).toBe(9_336);
+    expect(items.reduce((a, i) => a + i.places, 0)).toBe(9_319);
     for (const i of items) {
       expect(i.name).toBeTruthy();
       expect(i.coverage.High + i.coverage.Medium + i.coverage.Low).toBe(i.sangkatCount);
