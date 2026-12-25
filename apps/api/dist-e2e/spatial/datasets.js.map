@@ -1,1 +1,0 @@
-{"version":3,"file":"datasets.js","sourceRoot":"","sources":["../../src/spatial/datasets.ts"],"names":[],"mappings":"AAAA,MAAM,CAAC,MAAM,OAAO,GAAG;IACrB,MAAM,EAAE,QAAQ;IAChB,KAAK,EAAE,iBAAiB;IACxB,KAAK,EAAE,aAAa;IACpB,OAAO,EAAE,gBAAgB;IACzB,UAAU,EAAE,sBAAsB;IAClC,KAAK,EAAE,WAAW;IAClB,QAAQ,EAAE,oBAAoB;CACtB,CAAC"}

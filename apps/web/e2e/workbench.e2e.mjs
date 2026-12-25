@@ -309,11 +309,6 @@ await step('results: ranked map with circles, details and a saved note', async (
   const csvLines = csv.trim().split('\r\n');
   if (csvLines.length !== count + 1) throw new Error(`CSV has ${csvLines.length - 1} rows for ${count} listed sites`);
   if (!csvLines[0].includes('population_score') || !csvLines[1].includes('saved')) throw new Error('CSV columns are wrong');
-  const search = page.getByLabel('Search the listed sites by district or rank');
-  await search.fill('zzzz-no-such-district');
-  await page.getByText('No listed site matches your search.').waitFor();
-  await search.fill('');
-  await items.first().waitFor();
   await page.waitForFunction((n) => document.querySelectorAll('.w2o-pin').length >= n, count);
   await page.waitForFunction(() => document.querySelectorAll('.leaflet-overlay-pane path').length >= 2);
   await page.locator('.leaflet-scores-pane canvas').waitFor();

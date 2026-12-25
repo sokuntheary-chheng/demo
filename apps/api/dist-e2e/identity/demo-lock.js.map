@@ -1,1 +1,0 @@
-{"version":3,"file":"demo-lock.js","sourceRoot":"","sources":["../../src/identity/demo-lock.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,QAAQ,EAAE,MAAM,wBAAwB,CAAC;AAGlD,MAAM,UAAU,aAAa,CAAC,IAAyB;IACrD,IAAI,IAAI,CAAC,MAAM,EAAE,CAAC;QAChB,MAAM,IAAI,QAAQ,CAAC,GAAG,EAAE,aAAa,EAAE,iDAAiD,CAAC,CAAC;IAC5F,CAAC;AACH,CAAC"}
