@@ -1,25 +1,51 @@
 'use client';
 
-import { type RunResultsView, type RunView } from '@where2open/contracts';
+import { MIN_SITE_SPACING_M, type RunResultsView, type RunSite, type RunView } from '@where2open/contracts';
 import { radiusLabel } from '@where2open/scoring';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link } from '../../i18n/navigation';
+import { Link, useRouter } from '../../i18n/navigation';
+import { ApiRequestError } from '../../lib/api';
+import { NO_FILTERS, filterAreas, rankAreas, tierOf, toAreas, type Area, type AreaFilters, type SortKey } from '../../lib/areaCells';
+import { factorLists } from '../../lib/clientFactors';
+import { useDisplay } from '../../lib/use-display';
 import { STREETS_MIN_ZOOM, type StreetsStatus } from '../../lib/streets';
-import { FACTOR_ORDER } from '../../lib/rerank';
-import { useAnalysis, useKhans } from '../../lib/queries';
+import { FACTOR_ORDER, samePlace } from '../../lib/rerank';
+import { useAnalysis, useKhans, useOpenDetails, useRunCells } from '../../lib/queries';
 import DataPanel from '../DataPanel';
 import { useCompare } from '../shell/CompareTray';
 import AdvisorPanel from './AdvisorPanel';
-import { Badge } from '../ui';
+import { Badge, ErrorBox, Spinner } from '../ui';
+import AreaCharts from './AreaCharts';
+import AreaControls from './AreaControls';
+import AreaPanel from './AreaPanel';
 import MapFinder, { type FoundPlace } from './MapFinder';
-import type { MapFocus, MapNearby, MapSite } from './ResultsMap';
+import type { MapFocus, MapNearby, MapSite, MapSquare } from './ResultsMap';
 
 const ResultsMap = dynamic(() => import('./ResultsMap'), {
   ssr: false,
   loading: () => <div className="h-full min-h-72 rounded-xl bg-canvas" />,
 });
+
+const PAGE = 10;
+const MAX_LISTED = 50;
+
+interface Item {
+  key: string;
+  rank: number;
+  lng: number;
+  lat: number;
+  score: number | null;
+  khan: string | null;
+  confidence: Confidence | null;
+  factors: Record<string, number | null>;
+  strengths: string[];
+  weaknesses: string[];
+  /** The full analysis, when one has been stored for this place. */
+  stored: RunSite | null;
+  area: Area | null;
+}
 
 type Confidence = 'high' | 'medium' | 'low';
 
@@ -156,6 +182,16 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
   const factors = useTranslations('Factors');
   const conf = useTranslations('Run.confidence');
   const compare = useCompare();
+  const router = useRouter();
+  const display = useDisplay();
+  const areasText = useTranslations('Results.areas');
+  const cells = useRunCells(run.id, true);
+  const open = useOpenDetails(run.id);
+  const [sort, setSort] = useState<SortKey>('score');
+  const [filters, setFilters] = useState<AreaFilters>(NO_FILTERS);
+  const [shown, setShown] = useState(PAGE);
+  const [showSquares, setShowSquares] = useState(true);
+  const [openFailed, setOpenFailed] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView] = useState<'list' | 'map'>('list');
   const [show500, setShow500] = useState(true);
@@ -175,17 +211,59 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
   const khans = useKhans();
   const khanFeature = khans.data?.features.find((f) => f.properties?.code === khanCode) ?? null;
 
-  const items = results.sites;
   const weights = run.summary.weights;
   const existingScore = results.existing?.score ?? null;
   const scoringRadiusM = run.summary.radiusM ?? null;
+  const hasCounts = cells.data?.hasCounts ?? false;
+  const existingAt = results.existing ? { lng: results.existing.lng, lat: results.existing.lat } : null;
 
-  const active = items.find((i) => i.analysisId === selected) ?? items[0] ?? null;
-  useEffect(() => {
-    if (active && active.analysisId !== selected) setSelected(active.analysisId);
-  }, [active, selected]);
+  const areas = useMemo(() => (cells.data ? toAreas(cells.data) : []), [cells.data]);
+  const matching = useMemo(() => filterAreas(areas, filters), [areas, filters]);
+  const khanNames = useMemo(
+    () => new Map((khans.data?.features ?? []).map((f) => [String(f.properties?.code), String(f.properties?.name)])),
+    [khans.data],
+  );
+  const khanName = (code: string | null) => (code && khanNames.get(code)) || t('unknownArea');
+  const khanOptions = useMemo(
+    () =>
+      [...new Set(areas.map((a) => a.khanCode).filter((c): c is string => c !== null))]
+        .map((code) => ({ code, name: khanNames.get(code) ?? code }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [areas, khanNames],
+  );
 
-  const analysis = useAnalysis(active?.analysisId);
+  function toItem(area: Area, rank: number): Item {
+    const stored = results.sites.find((s) => samePlace(s, area)) ?? null;
+    const lists = factorLists(area.factors);
+    return {
+      key: `cell-${area.index}`,
+      rank,
+      lng: area.lng,
+      lat: area.lat,
+      score: stored?.score ?? Math.round(area.score),
+      confidence: stored?.confidence ?? null,
+      khan: stored?.khan ?? (area.khanCode ? (khanNames.get(area.khanCode) ?? null) : null),
+      factors: stored?.factors ?? area.factors,
+      strengths: stored?.strengths ?? lists.strengths,
+      weaknesses: stored?.weaknesses ?? lists.weaknesses,
+      stored,
+      area,
+    };
+  }
+
+  const ranked = useMemo(
+    () => rankAreas(matching, sort, MAX_LISTED, MIN_SITE_SPACING_M, existingAt),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [matching, sort, existingAt?.lng, existingAt?.lat],
+  );
+  const items: Item[] = cells.data
+    ? ranked.slice(0, shown).map((a, i) => toItem(a, i + 1))
+    : results.sites.map((s) => ({ ...s, key: s.analysisId, stored: s, area: null }));
+
+  const picked = selected?.startsWith('cell-') ? areas.find((a) => `cell-${a.index}` === selected) : undefined;
+  const active = items.find((i) => i.key === selected) ?? (picked ? toItem(picked, 0) : (items[0] ?? null));
+
+  const analysis = useAnalysis(active?.stored?.analysisId);
   const nearby: MapNearby[] = useMemo(
     () => [
       ...(analysis.data?.context.competitors ?? []).map((p) => ({
@@ -204,13 +282,17 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
     [analysis.data],
   );
   const mapSites: MapSite[] = items.map((i) => ({
-    key: i.analysisId,
+    key: i.key,
     rank: i.rank,
     lng: i.lng,
     lat: i.lat,
-    active: i.analysisId === active?.analysisId,
+    active: i.key === active?.key,
     tone: scoreTier(i.score),
   }));
+  const squares: MapSquare[] = useMemo(
+    () => (showSquares ? matching.map((a) => ({ key: a.index, lng: a.lng, lat: a.lat, tone: tierOf(a.score) })) : []),
+    [matching, showSquares],
+  );
 
   useEffect(() => {
     if (!full) return;
@@ -241,6 +323,62 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
     setFocus({ key: focusKey.current, point: { lng: place.lng, lat: place.lat }, zoom: 17 });
   }
 
+  function changeView(next: () => void) {
+    next();
+    setShown(PAGE);
+    setSelected(null);
+  }
+
+  async function openDetails(area: Area) {
+    setOpenFailed(null);
+    try {
+      const { analysisId } = await open.mutateAsync(area.index);
+      router.push(`/analyses/${run.id}/sites/${analysisId}`);
+    } catch (e) {
+      setOpenFailed(e instanceof ApiRequestError && e.code === 'details_limit' ? areasText('detailsLimit') : t('openFailed'));
+    }
+  }
+
+  function detailsAction(item: Item) {
+    if (item.stored) {
+      return (
+        <Link href={`/analyses/${run.id}/sites/${item.stored.analysisId}`} className="text-sm font-semibold text-brand">
+          {t('details')}
+        </Link>
+      );
+    }
+    return (
+      <button
+        type="button"
+        disabled={open.isPending}
+        onClick={() => item.area && void openDetails(item.area)}
+        className="text-sm font-semibold text-brand disabled:opacity-60"
+      >
+        {open.isPending ? t('opening') : t('details')}
+      </button>
+    );
+  }
+
+  function figures(area: Area | null) {
+    if (!area || !hasCounts) return null;
+    const value = (n: number | null) => (n === null ? areasText('noData') : display.number(n));
+    return (
+      <span className="mt-2 block text-xs tabular-nums text-ink-soft">
+        {areasText('cardFigures', {
+          residents: value(area.residents),
+          competitors: value(area.competitors),
+          magnets: value(area.magnets),
+          busStops: value(area.busStops),
+        })}
+      </span>
+    );
+  }
+
+  function sangkatText(area: Area) {
+    const sangkat = area.sangkatPcode ? cells.data?.sangkats[area.sangkatPcode] : undefined;
+    return sangkat ? areasText('sangkat', { name: sangkat.name, khan: khanName(sangkat.khanCode) }) : null;
+  }
+
   function pickFromMap(key: string) {
     setSelected(key);
     window.requestAnimationFrame(() => document.getElementById(`site-${key}`)?.scrollIntoView({ block: 'nearest' }));
@@ -259,7 +397,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
     />
   );
 
-  function sideNote(item: (typeof items)[number]) {
+  function sideNote(item: Item) {
     if (existingScore !== null && item.score !== null) {
       const delta = item.score - existingScore;
       return (
@@ -295,6 +433,14 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
       'analysis',
       'datasets',
       'exported_on',
+      'residents',
+      'similar_places',
+      'customer_places',
+      'commercial_places',
+      'bus_stops',
+      'major_road_m',
+      'nearest_major_road_m',
+      'sangkat',
     ];
     const weightsText = FACTOR_ORDER.map((k) => `${k}=${weights?.[k] ?? ''}`).join(' ');
     const rows = items.map((i) => [
@@ -311,6 +457,14 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
       run.name,
       (run.summary.datasets ?? []).join('; '),
       new Date().toISOString().slice(0, 10),
+      i.area?.residents,
+      i.area?.competitors,
+      i.area?.magnets,
+      i.area?.commercialPlaces,
+      i.area?.busStops,
+      i.area?.roadLengthM,
+      i.area?.roadDistanceM,
+      (i.area?.sangkatPcode && cells.data?.sangkats[i.area.sangkatPcode]?.name) || '',
     ]);
     const text = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([`\uFEFF${text}\r\n`], { type: 'text/csv;charset=utf-8' }));
@@ -349,7 +503,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
         <section aria-labelledby="top-sites-title" className={view === 'map' ? 'hidden lg:block' : ''}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <h2 id="top-sites-title" className="text-base font-semibold">
-              {results.existing ? t('alternatives') : t('topSites', { count: items.length })}
+              {results.existing ? t('alternatives') : areasText('listTitle', { count: items.length })}
             </h2>
             <div className="flex items-center gap-2">
               <button
@@ -363,6 +517,25 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
               <DataPanel />
             </div>
           </div>
+          {cells.isPending && <Spinner label={t('loadingCells')} />}
+          {cells.isError && <ErrorBox message={areasText('cellsFailed')} onRetry={() => void cells.refetch()} />}
+          {cells.data && (
+            <>
+              <AreaControls
+                sort={sort}
+                filters={filters}
+                khans={khanOptions}
+                hasCounts={hasCounts}
+                onSort={(v) => changeView(() => setSort(v))}
+                onFilters={(v) => changeView(() => setFilters(v))}
+              />
+              {!hasCounts && <p className="mb-2 rounded-lg bg-amber-soft px-3 py-2 text-sm">{areasText('olderRun')}</p>}
+              <p role="status" className="mb-2 text-xs text-muted">
+                {areasText('matching', { matching: matching.length, total: areas.length })}
+              </p>
+            </>
+          )}
+          {openFailed && <ErrorBox message={openFailed} />}
           <label className="mb-2 block">
             <span className="sr-only">{t('searchLabel')}</span>
             <input
@@ -375,18 +548,18 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
           </label>
           <ol aria-label={t('listLabel')} className="grid gap-2">
             {visible.map((item) => {
-              const isActive = item.analysisId === active?.analysisId;
+              const isActive = item.key === active?.key;
               return (
                 <li
-                  key={item.analysisId}
-                  id={`site-${item.analysisId}`}
+                  key={item.key}
+                  id={`site-${item.key}`}
                   className={`scroll-mt-4 rounded-xl border bg-surface transition-colors ${
                     isActive ? 'border-brand shadow-sm ring-1 ring-brand/30' : 'border-line hover:border-brand/40'
                   }`}
                 >
                   <button
                     type="button"
-                    onClick={() => setSelected(item.analysisId)}
+                    onClick={() => setSelected(item.key)}
                     aria-pressed={isActive}
                     className="block w-full rounded-t-xl p-3 text-left"
                   >
@@ -414,6 +587,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                       </span>
                     </span>
                     <FactorBars factors={item.factors} />
+                    {figures(item.area)}
                     {isActive && (
                       <span className="mt-2 block text-sm text-ink-soft">
                         {item.strengths.length > 0 && (
@@ -431,9 +605,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                     )}
                   </button>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-3 py-2">
-                    <Link href={`/analyses/${run.id}/sites/${item.analysisId}`} className="text-sm font-semibold text-brand">
-                      {t('details')}
-                    </Link>
+                    {detailsAction(item)}
                     {item.confidence ? (
                       <Badge tone={CONFIDENCE_TONE[item.confidence as Confidence]}>
                         {conf(item.confidence)}
@@ -441,21 +613,33 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                     ) : (
                       <Badge tone="neutral">{t('noConfidence')}</Badge>
                     )}
-                    <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={compare.has(item.analysisId)}
-                        disabled={!compare.has(item.analysisId) && compare.full}
-                        onChange={() => compare.toggle(item.analysisId)}
-                        className="h-4 w-4 accent-teal"
-                      />
-                      {t('addToCompare', { rank: item.rank })}
-                    </label>
+                    {item.stored && (
+                      <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={compare.has(item.stored.analysisId)}
+                          disabled={!compare.has(item.stored.analysisId) && compare.full}
+                          onChange={() => compare.toggle(item.stored!.analysisId)}
+                          className="h-4 w-4 accent-teal"
+                        />
+                        {t('addToCompare', { rank: item.rank })}
+                      </label>
+                    )}
                   </div>
                 </li>
               );
             })}
           </ol>
+          {cells.data && items.length < ranked.length && (
+            <button
+              type="button"
+              onClick={() => setShown((n) => Math.min(MAX_LISTED, n + PAGE))}
+              className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-soft"
+            >
+              {areasText('loadMore')}
+            </button>
+          )}
+          {cells.data && <p className="mt-2 text-xs text-muted">{areasText('spacing')}</p>}
           {items.length === 0 && <p className="text-muted">{t('noSites')}</p>}
           {items.length > 0 && visible.length === 0 && <p className="text-muted">{t('noMatch')}</p>}
         </section>
@@ -497,13 +681,16 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
               } ${full ? '' : 'mt-2'}`}
             >
               <ResultsMap
+                squares={squares}
+                selectedSquare={active?.area?.index ?? null}
+                onPickSquare={(index) => setSelected(`cell-${index}`)}
                 sites={mapSites}
                 existing={results.existing ? { lng: results.existing.lng, lat: results.existing.lat } : null}
                 circleAt={active ? { lng: active.lng, lat: active.lat } : null}
                 nearby={nearby}
                 onPick={pickFromMap}
                 label={t('mapLabel')}
-                fitKey={items.map((i) => i.analysisId).join('|')}
+                fitKey={items.map((i) => i.key).join('|')}
                 scoringRadiusM={scoringRadiusM}
                 show500={show500}
                 show1k={show1k}
@@ -562,6 +749,13 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                 {t('magnets')}
               </LayerToggle>
               <LayerToggle
+                checked={showSquares}
+                onChange={setShowSquares}
+                swatch={<span aria-hidden className="inline-block h-2.5 w-2.5 rounded-sm bg-teal/50" />}
+              >
+                {areasText('squaresLayer')}
+              </LayerToggle>
+              <LayerToggle
                 checked={showStreets}
                 onChange={setShowStreets}
                 swatch={<span aria-hidden className="inline-block h-0.5 w-3 rounded bg-ink-soft" />}
@@ -598,26 +792,38 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                 {t('radiusNote', { radius: radiusText })}
               </p>
             )}
-            {active && (
-              <p className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-canvas px-3 py-2 text-sm lg:hidden">
-                <span className="min-w-0 truncate">
-                  <span className="sr-only">{t('selectedSite')}: </span>
-                  <strong className="tabular-nums">#{active.rank}</strong> {active.khan ?? t('unknownArea')}
-                </span>
-                <span className="shrink-0 font-bold tabular-nums">{active.score ?? '–'}/100</span>
-              </p>
+            {active?.area && (
+              <AreaPanel
+                area={active.area}
+                title={active.rank ? `#${active.rank} ${active.khan ?? t('unknownArea')}` : areasText('selected')}
+                khan={active.khan ?? t('unknownArea')}
+                sangkat={sangkatText(active.area)}
+                hasCounts={hasCounts}
+                radius={radiusText}
+                action={detailsAction(active)}
+              />
             )}
           </div>
 
-          {active && (
+          {active?.stored && (
             <AdvisorPanel
               runId={run.id}
-              analysisIds={[active.analysisId]}
-              names={[active.khan ? `#${active.rank} ${active.khan}` : `#${active.rank}`]}
+              analysisIds={[active.stored.analysisId]}
+              names={[`${active.rank ? `#${active.rank} ` : ''}${active.khan ?? t('unknownArea')}`]}
             />
           )}
         </div>
       </div>
+      {cells.data && areas.length > 0 && <AreaCharts areas={matching} khanName={khanName} />}
+      {cells.data?.sangkatSource && (
+        <p className="text-xs text-muted">
+          {areasText('sangkatSource', {
+            source: cells.data.sangkatSource.source,
+            licence: cells.data.sangkatSource.licence ?? '',
+            date: cells.data.sangkatSource.retrievedAt,
+          })}
+        </p>
+      )}
     </div>
   );
 }

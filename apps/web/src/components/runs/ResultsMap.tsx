@@ -45,7 +45,18 @@ export interface MapNearby {
   name: string | null;
 }
 
+export interface MapSquare {
+  key: number;
+  lng: number;
+  lat: number;
+  tone: 'strong' | 'good' | 'fair' | 'weak';
+}
+
 interface Props {
+  /** Every scored area, drawn as a coloured 250 m square. */
+  squares?: MapSquare[];
+  selectedSquare?: number | null;
+  onPickSquare?: (key: number) => void;
   sites: MapSite[];
   existing: { lng: number; lat: number } | null;
   /** Where the circles are drawn. */
@@ -72,6 +83,15 @@ interface Props {
 
 const GUIDE_COLOR = '#64748b';
 const SCORING_COLOR = '#2563eb';
+const SQUARE_COLOR = { strong: '#0f766e', good: '#2563eb', fair: '#92610f', weak: '#b04535' };
+const HALF_CELL_M = 126.5;
+const M_PER_DEGREE = 111_320;
+
+function squareBounds(at: { lng: number; lat: number }): L.LatLngBoundsExpression {
+  const lat = HALF_CELL_M / M_PER_DEGREE;
+  const lng = HALF_CELL_M / (M_PER_DEGREE * Math.cos((at.lat * Math.PI) / 180));
+  return [[at.lat - lat, at.lng - lng], [at.lat + lat, at.lng + lng]];
+}
 
 function pinIcon(rank: number | string, active: boolean, tone: MapSite['tone']): L.DivIcon {
   const toned = tone ? `w2o-pin-${tone}` : '';
@@ -85,6 +105,9 @@ function pinIcon(rank: number | string, active: boolean, tone: MapSite['tone']):
 
 /** Ranked pins, the owner's own location, the distance circles and the places around the selected site. */
 export default function ResultsMap({
+  squares,
+  selectedSquare = null,
+  onPickSquare,
   sites,
   existing,
   circleAt,
@@ -109,10 +132,14 @@ export default function ResultsMap({
   const overlay = useRef<L.LayerGroup | null>(null);
   const extra = useRef<L.LayerGroup | null>(null);
   const latest = useRef(onPick);
+  const latestSquare = useRef(onPickSquare);
+  const grid = useRef<L.LayerGroup | null>(null);
+  const picked = useRef<L.LayerGroup | null>(null);
   const streetsStatus = useRef(onStreetsStatus);
   const fitNow = useRef<() => void>(() => {});
   const fitted = useRef(false);
   latest.current = onPick;
+  latestSquare.current = onPickSquare;
   streetsStatus.current = onStreetsStatus;
 
   useEffect(() => {
@@ -122,6 +149,12 @@ export default function ResultsMap({
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM_ATTRIBUTION }).addTo(
       m,
     );
+    m.createPane('scores').style.zIndex = '350';
+    const streets = m.createPane('streets');
+    streets.style.zIndex = '360';
+    streets.style.pointerEvents = 'none';
+    grid.current = L.layerGroup().addTo(m);
+    picked.current = L.layerGroup().addTo(m);
     pins.current = L.layerGroup().addTo(m);
     overlay.current = L.layerGroup().addTo(m);
     extra.current = L.layerGroup().addTo(m);
@@ -140,10 +173,36 @@ export default function ResultsMap({
       m.remove();
       map.current = null;
       pins.current = null;
+      grid.current = null;
+      picked.current = null;
       overlay.current = null;
       extra.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const layer = grid.current;
+    if (!layer) return;
+    layer.clearLayers();
+    if (!squares?.length) return;
+    const renderer = L.canvas({ pane: 'scores' });
+    for (const s of squares) {
+      L.rectangle(squareBounds(s), { renderer, pane: 'scores', stroke: false, fillColor: SQUARE_COLOR[s.tone], fillOpacity: 0.45 })
+        .on('click', () => latestSquare.current?.(s.key))
+        .addTo(layer);
+    }
+    return () => {
+      renderer.remove();
+    };
+  }, [squares]);
+
+  useEffect(() => {
+    const layer = picked.current;
+    if (!layer) return;
+    layer.clearLayers();
+    const s = squares?.find((q) => q.key === selectedSquare);
+    if (s) L.rectangle(squareBounds(s), { color: '#111827', weight: 2.5, fill: false, interactive: false }).addTo(layer);
+  }, [squares, selectedSquare]);
 
   useEffect(() => {
     const layer = pins.current;
@@ -265,7 +324,7 @@ export default function ResultsMap({
           if (own.signal.aborted) return;
           dropLayer();
           layer = L.geoJSON(data, {
-            renderer: L.canvas(),
+            renderer: L.canvas({ pane: 'streets' }),
             style: (f) => ({ ...streetStyle((f?.properties as { roadType?: string } | null)?.roadType), interactive: false }),
           } as L.GeoJSONOptions).addTo(m);
           report({ state: 'ready', count: data.meta.count, truncated: data.meta.truncated });

@@ -829,13 +829,30 @@ export interface SecurityEventView {
   createdAt: string;
 }
 
-/** Every scored cell of a run in one compact array: [index, lng, lat, population, target, competition, accessibility, facilities]. */
-export type RunCellRow = [number, number, number, number | null, number | null, number | null, number | null, number | null];
+/**
+ * Every scored cell of a run in one compact array:
+ * [index, lng, lat, five factor scores (population, target, competition, accessibility, facilities), total score,
+ * residents, competitors, customer places, commercial places, bus stops, major road metres, metres to the nearest
+ * major road, khan code, sangkat pcode]. The figures are at the run radius. They are null for runs made before they
+ * were stored; competitors and customer places are also null when the business type does not count them.
+ */
+export type RunCellRow = [
+  number, number, number,
+  number | null, number | null, number | null, number | null, number | null,
+  number | null,
+  number | null, number | null, number | null, number | null, number | null, number | null, number | null,
+  string | null, string | null,
+];
 
 export interface RunCellsView {
   radiusM: number;
   weights: Record<string, number>;
   cells: RunCellRow[];
+  /** False for runs made before the figures were stored. */
+  hasCounts: boolean;
+  /** Names of the sangkats that appear in the cells. The khan is the sangkat's own, from the same boundary source. */
+  sangkats: Record<string, { name: string; nameKm: string | null; khanCode: string }>;
+  sangkatSource: { source: string; licence: string | null; retrievedAt: string } | null;
 }
 
 export const MAX_EXTRA_DETAILS = 25;

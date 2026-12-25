@@ -318,17 +318,29 @@ export class RunsService {
     };
   }
 
-  /** Every scored cell, so the browser can re-rank with other weights without asking again. The server stays the record. */
+  /** Every scored cell with its stored figures, for the map, the list and the charts. */
   async cells(userId: string, id: string): Promise<RunCellsView> {
     const run = await this.prisma.analysisRun.findFirst({ where: { id, userId, deletedAt: null } });
     if (!run) throw notFound();
     if (run.status !== 'done') throw new ApiError(409, 'run_not_ready', 'This analysis has no results yet.');
     const rows = await this.prisma.runCell.findMany({ where: { runId: id }, orderBy: { cellIndex: 'asc' } });
     const summary = run.summary as RunSummary;
+    const pcodes = [...new Set(rows.map((c) => c.sangkatPcode).filter((p): p is string => p !== null))];
+    const names = pcodes.length
+      ? await this.prisma.sangkat.findMany({ where: { pcode: { in: pcodes } }, select: { pcode: true, name: true, nameKm: true, khanCode: true } })
+      : [];
+    const source = pcodes.length ? (await this.datasets.current()).get(DATASET.sangkats) : undefined;
     return {
       radiusM: summary.radiusM ?? 1000,
       weights: summary.weights ?? {},
-      cells: rows.map((c) => [c.cellIndex, c.lng, c.lat, c.population, c.target, c.competition, c.accessibility, c.facilities]),
+      cells: rows.map((c) => [
+        c.cellIndex, c.lng, c.lat, c.population, c.target, c.competition, c.accessibility, c.facilities, c.score,
+        c.residents, c.competitors, c.magnets, c.commercialPlaces, c.busStops, c.roadLengthM, c.roadDistanceM,
+        c.khanCode, c.sangkatPcode,
+      ]),
+      hasCounts: rows.some((c) => c.commercialPlaces !== null),
+      sangkats: Object.fromEntries(names.map((s) => [s.pcode, { name: s.name, nameKm: s.nameKm, khanCode: s.khanCode }])),
+      sangkatSource: source ? { source: source.sourceName, licence: source.licenseName, retrievedAt: source.retrievedAt.toISOString().slice(0, 10) } : null,
     };
   }
 

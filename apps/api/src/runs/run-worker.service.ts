@@ -18,6 +18,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { DatasetRepository } from '../spatial/dataset.repository.js';
 import { DATASET } from '../spatial/datasets.js';
 import { factorLists, perTenThousand } from './existing.js';
+import { RunCellsRepository } from './run-cells.repository.js';
 import { RunScorer } from './run-scorer.js';
 import { typeForRun } from './run-type.js';
 import { USAGE } from './usage.js';
@@ -68,6 +69,7 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly candidates: CandidatesService,
     private readonly coverage: CoverageService,
     private readonly scorer: RunScorer,
+    private readonly cellAreas: RunCellsRepository,
     private readonly analysis: AnalysisService,
     private readonly workspace: GuestWorkspaceService,
     private readonly entitlements: EntitlementService,
@@ -237,9 +239,11 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
           lat: c.lat,
           ...c.values,
           score: c.score,
+          ...c.counts,
         })),
       });
     }
+    await this.cellAreas.tag(run.id, khans.id, current.get(DATASET.sangkats)?.id ?? null);
     const pool = existingAt ? ranked.filter((c) => distanceM(c, existingAt) >= MIN_SITE_SPACING_M) : ranked;
     const top = selectSpaced(
       pool.map((c) => ({ lng: c.lng, lat: c.lat, score: c.score as number, index: c.index })),

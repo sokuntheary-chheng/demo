@@ -25,6 +25,19 @@ export interface ScoredCell {
   values: Record<FactorKey, number | null>;
   /** Unrounded 0 to 100, so thousands of cells rank without ties. The engine shows it rounded. */
   score: number | null;
+  /** The figures the factors were computed from, at the run radius. */
+  counts: CellCounts;
+}
+
+export interface CellCounts {
+  residents: number;
+  competitors: number | null;
+  magnets: number | null;
+  commercialPlaces: number;
+  busStops: number;
+  roadLengthM: number;
+  /** Null when no major road lies within the search distance. */
+  roadDistanceM: number | null;
 }
 
 export interface ScoreHooks {
@@ -107,7 +120,16 @@ export class RunScorer {
         };
         const factors = scoreFactors(input);
         const values = Object.fromEntries(FACTOR_KEYS.map((key) => [key, factors[key].value])) as Record<FactorKey, number | null>;
-        out.push({ index: start + k, lng: point.lng, lat: point.lat, values, score: combineExact(values, type.weights) });
+        const counts: CellCounts = {
+          residents: Math.round(residents[k]),
+          competitors: competitors ? competitors[k] : null,
+          magnets: targets ? targets[k] : null,
+          commercialPlaces: facilities[k],
+          busStops: buses[k],
+          roadLengthM: Math.round(lengths[k]),
+          roadDistanceM: nearest[k] ? Math.round(nearest[k]!.distanceM) : null,
+        };
+        out.push({ index: start + k, lng: point.lng, lat: point.lat, values, score: combineExact(values, type.weights), counts });
       });
       await hooks.onChunk(Math.min(start + CHUNK, points.length), points.length);
     }

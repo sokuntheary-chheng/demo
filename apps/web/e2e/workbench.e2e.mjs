@@ -316,6 +316,25 @@ await step('results: ranked map with circles, details and a saved note', async (
   await items.first().waitFor();
   await page.waitForFunction((n) => document.querySelectorAll('.w2o-pin').length >= n, count);
   await page.waitForFunction(() => document.querySelectorAll('.leaflet-overlay-pane path').length >= 2);
+  await page.locator('.leaflet-scores-pane canvas').waitFor();
+  await page.getByRole('list', { name: 'How the scores spread' }).waitFor();
+  await page.getByRole('heading', { name: 'Areas by khan' }).waitFor();
+  await page.getByRole('region', { name: 'Selected area' }).getByText('Residents', { exact: true }).waitFor();
+
+  await page.getByRole('button', { name: 'Load more' }).click();
+  await page.waitForFunction((n) => document.querySelectorAll('ol[aria-label="Ranked sites"] > li').length > n, count);
+  const opener = page.getByRole('list', { name: 'Ranked sites' }).getByRole('button', { name: 'Open details' });
+  await opener.first().click();
+  await page.waitForURL(/\/sites\/[0-9a-f-]+$/, { timeout: 30000 });
+  await page.getByRole('heading', { name: 'Competition' }).waitFor();
+  await page.goBack();
+  await page.getByRole('heading', { name: 'Analysis finished' }).waitFor();
+
+  await page.getByLabel('Sort by').selectOption('residents');
+  await page.getByLabel('Lowest score').fill('101');
+  await page.getByText('No sites to show.').waitFor();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await items.first().waitFor();
 
   const fullRegion = page.getByRole('region', { name: 'Map, full screen' });
   await page.getByRole('button', { name: 'View the map full screen' }).click();
