@@ -458,7 +458,7 @@
       },
       "yours": {
         "name": "Yours",
-        "text": "Anything you type, such as notes or corrections. It never overwrites open data. Guest mode saves nothing per user yet."
+        "text": "Anything you type, such as notes or corrections. It never overwrites open data."
       }
     },
     "datasetsInUse": "Datasets in use",
@@ -517,6 +517,7 @@
       "favorites": "Favorites",
       "reports": "Reports",
       "notifications": "Notifications",
+      "references": "References",
       "subscription": "Subscription",
       "settings": "Settings",
       "help": "Help",
@@ -2418,6 +2419,15 @@
       "holdsUp": "Your location scores as well as the best alternatives we found nearby.",
       "alternatives": "Better places nearby"
     }
+  },
+  "References": {
+    "title": "References",
+    "subtitle": "The open data behind your scores, with its source, licence and date.",
+    "pick": "Show the sources for",
+    "openAnalysis": "Open this analysis",
+    "loading": "Loading the sources…",
+    "failed": "Could not load the sources.",
+    "noRuns": "You have no finished analysis yet. These are the datasets in use now."
   },
   "Notifications": {
     "title": "Notifications",

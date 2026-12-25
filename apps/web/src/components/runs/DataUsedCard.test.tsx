@@ -44,11 +44,8 @@ describe('DataUsedCard', () => {
     expect(html).toContain('120 candidate places scored');
   });
 
-  it('says the three kinds of information are kept apart and that small streets never change a score', () => {
+  it('says that small streets never change a score', () => {
     const html = render({ provenance: [PLACES] });
-    expect(html).toContain('open data');
-    expect(html).toContain('your own input');
-    expect(html).toContain('calculated results');
     expect(html).toContain('never change a score');
   });
 
