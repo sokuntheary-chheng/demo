@@ -129,7 +129,7 @@ function FactorBars({ factors }: { factors: Record<string, number | null> }) {
     <span
       role="img"
       aria-label={t('barsLabel', { list: FACTOR_ORDER.map(text).join(', ') })}
-      className="mt-2 grid grid-cols-5 gap-1.5"
+      className="mt-1.5 grid grid-cols-5 gap-1.5"
     >
       {FACTOR_ORDER.map((k) => {
         const v = factors[k];
@@ -185,6 +185,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
   const router = useRouter();
   const display = useDisplay();
   const areasText = useTranslations('Results.areas');
+  const advisor = useTranslations('Advisor');
   const cells = useRunCells(run.id, true);
   const open = useOpenDetails(run.id);
   const [sort, setSort] = useState<SortKey>('score');
@@ -200,7 +201,6 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
   const [showMagnets, setShowMagnets] = useState(true);
   const [showStreets, setShowStreets] = useState(false);
   const [streets, setStreets] = useState<StreetsStatus>({ state: 'off' });
-  const [query, setQuery] = useState('');
   const [full, setFull] = useState(false);
   const [khanCode, setKhanCode] = useState<string | null>(null);
   const [foundPlace, setFoundPlace] = useState<FoundPlace | null>(null);
@@ -363,7 +363,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
     if (!area || !hasCounts) return null;
     const value = (n: number | null) => (n === null ? areasText('noData') : display.number(n));
     return (
-      <span className="mt-2 block text-xs tabular-nums text-ink-soft">
+      <span className="mt-1 block text-xs tabular-nums text-ink-soft">
         {areasText('cardFigures', {
           residents: value(area.residents),
           competitors: value(area.competitors),
@@ -409,21 +409,10 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
     return null;
   }
 
-  const needle = query.trim().toLowerCase();
-  const visible = needle
-    ? items.filter(
-        (i) =>
-          (i.khan ?? t('unknownArea')).toLowerCase().includes(needle) ||
-          String(i.rank) === needle.replace(/^#/, ''),
-      )
-    : items;
-
   function exportCsv() {
     const header = [
       'rank',
       'district',
-      'latitude',
-      'longitude',
       'score',
       'confidence',
       ...FACTOR_ORDER.map((k) => `${k}_score`),
@@ -446,8 +435,6 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
     const rows = items.map((i) => [
       i.rank,
       i.khan ?? '',
-      i.lat.toFixed(6),
-      i.lng.toFixed(6),
       i.score,
       i.confidence ?? '',
       ...FACTOR_ORDER.map((k) => (typeof i.factors[k] === 'number' ? Math.round(i.factors[k]!) : '')),
@@ -506,6 +493,11 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
               {results.existing ? t('alternatives') : areasText('listTitle', { count: items.length })}
             </h2>
             <div className="flex items-center gap-2">
+              {areas.length > 0 && (
+                <a href="#area-charts" className="px-1 text-sm font-semibold text-brand hover:underline">
+                  {areasText('seeCharts')}
+                </a>
+              )}
               <button
                 type="button"
                 onClick={exportCsv}
@@ -536,18 +528,8 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
             </>
           )}
           {openFailed && <ErrorBox message={openFailed} />}
-          <label className="mb-2 block">
-            <span className="sr-only">{t('searchLabel')}</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('search')}
-              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
-            />
-          </label>
           <ol aria-label={t('listLabel')} className="grid gap-2">
-            {visible.map((item) => {
+            {items.map((item) => {
               const isActive = item.key === active?.key;
               return (
                 <li
@@ -561,7 +543,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                     type="button"
                     onClick={() => setSelected(item.key)}
                     aria-pressed={isActive}
-                    className="block w-full rounded-t-xl p-3 text-left"
+                    className="block w-full rounded-t-xl px-3 pb-2 pt-2.5 text-left"
                   >
                     <span className="flex items-start gap-2.5">
                       <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums text-white ${TIER_DOT[scoreTier(item.score)]}`}>
@@ -570,9 +552,6 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-x-2">
                           <span className="truncate font-semibold">{item.khan ?? t('unknownArea')}</span>
-                        </span>
-                        <span className="block text-xs tabular-nums text-muted">
-                          {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
                         </span>
                       </span>
                       <span className="shrink-0 text-right">
@@ -589,7 +568,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                     <FactorBars factors={item.factors} />
                     {figures(item.area)}
                     {isActive && (
-                      <span className="mt-2 block text-sm text-ink-soft">
+                      <span className="mt-1 block text-xs text-ink-soft">
                         {item.strengths.length > 0 && (
                           <span>{t('strongAt', { list: item.strengths.map((k) => factors(k)).join(', ') })} </span>
                         )}
@@ -604,15 +583,9 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                       </span>
                     )}
                   </button>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-3 py-2">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-3 py-1.5">
                     {detailsAction(item)}
-                    {item.confidence ? (
-                      <Badge tone={CONFIDENCE_TONE[item.confidence as Confidence]}>
-                        {conf(item.confidence)}
-                      </Badge>
-                    ) : (
-                      <Badge tone="neutral">{t('noConfidence')}</Badge>
-                    )}
+                    {item.confidence && <Badge tone={CONFIDENCE_TONE[item.confidence]}>{conf(item.confidence)}</Badge>}
                     {item.stored && (
                       <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-sm">
                         <input
@@ -641,7 +614,6 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
           )}
           {cells.data && <p className="mt-2 text-xs text-muted">{areasText('spacing')}</p>}
           {items.length === 0 && <p className="text-muted">{t('noSites')}</p>}
-          {items.length > 0 && visible.length === 0 && <p className="text-muted">{t('noMatch')}</p>}
         </section>
 
         <div
@@ -805,16 +777,29 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
             )}
           </div>
 
-          {active?.stored && (
-            <AdvisorPanel
-              runId={run.id}
-              analysisIds={[active.stored.analysisId]}
-              names={[`${active.rank ? `#${active.rank} ` : ''}${active.khan ?? t('unknownArea')}`]}
-            />
-          )}
+          <AdvisorPanel
+            runId={run.id}
+            analysisIds={active?.stored ? [active.stored.analysisId] : []}
+            names={active ? [`${active.rank ? `#${active.rank} ` : ''}${active.khan ?? t('unknownArea')}`] : []}
+            unavailable={
+              <>
+                <p>{advisor(active ? 'noDetails' : 'noPlace')}</p>
+                {active && <div className="mt-2">{detailsAction(active)}</div>}
+                {openFailed && (
+                  <p role="alert" className="mt-2 text-xs font-medium text-danger">
+                    {openFailed}
+                  </p>
+                )}
+              </>
+            }
+          />
         </div>
       </div>
-      {cells.data && areas.length > 0 && <AreaCharts areas={matching} khanName={khanName} />}
+      {cells.data && areas.length > 0 && (
+        <div id="area-charts" className="scroll-mt-4">
+          <AreaCharts areas={matching} khanName={khanName} />
+        </div>
+      )}
       {cells.data?.sangkatSource && (
         <p className="text-xs text-muted">
           {areasText('sangkatSource', {

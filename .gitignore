@@ -10,6 +10,7 @@ venv/
 
 # Build output
 dist/
+dist-e2e/
 .next/
 *.tsbuildinfo
 build/

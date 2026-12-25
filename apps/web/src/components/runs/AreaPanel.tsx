@@ -42,7 +42,7 @@ export default function AreaPanel({ area, title, khan, sangkat, hasCounts, radiu
         <span className="shrink-0 font-bold tabular-nums">{Math.round(area.score)}/100</span>
       </div>
       <p className="text-xs text-muted">
-        {khan} · {area.lat.toFixed(4)}, {area.lng.toFixed(4)}
+        {khan}
       </p>
       {sangkat && <p className="text-xs text-muted">{sangkat}</p>}
 

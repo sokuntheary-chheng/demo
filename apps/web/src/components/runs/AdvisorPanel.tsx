@@ -2,7 +2,7 @@
 
 import { ANALYST_QUESTION_MAX, analystQuestionSchema } from '@where2open/contracts';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ApiRequestError } from '../../lib/api';
 import { useAskAdvisor } from '../../lib/queries';
@@ -21,6 +21,8 @@ interface Props {
   /** Names shown to the user for each chosen site, in the same order as analysisIds. */
   names: string[];
   runId: string;
+  /** Shown instead of the chat when there is no stored analysis to ask about. */
+  unavailable?: ReactNode;
 }
 
 interface Turn {
@@ -84,7 +86,7 @@ function Answer({ data }: { data: ExplainResult }) {
  * fields it used and says so when the data cannot answer. It never sees a price, rent or sales figure, because none is
  * stored.
  */
-export default function AdvisorPanel({ analysisIds, names, runId }: Props) {
+export default function AdvisorPanel({ analysisIds, names, runId, unavailable }: Props) {
   const t = useTranslations('Advisor');
   const ask = useAskAdvisor();
   const compare = useCompare();
@@ -173,7 +175,8 @@ export default function AdvisorPanel({ analysisIds, names, runId }: Props) {
     void submit(draft);
   }
 
-  if (!mounted || analysisIds.length === 0) return null;
+  const ready = analysisIds.length > 0;
+  if (!mounted || (!ready && !unavailable)) return null;
 
   const scope = t('scope', { names: names.map((n, i) => (names.length > 1 ? `${'ABC'[i]} = ${n}` : n)).join(', ') });
   const raised = compare.ids.length > 0;
@@ -214,10 +217,13 @@ export default function AdvisorPanel({ analysisIds, names, runId }: Props) {
             </button>
           </header>
 
-          <p className="truncate border-b border-line bg-brand-soft px-4 py-1.5 text-xs font-semibold text-brand-dark">{scope}</p>
+          {names.length > 0 && (
+            <p className="truncate border-b border-line bg-brand-soft px-4 py-1.5 text-xs font-semibold text-brand-dark">{scope}</p>
+          )}
 
           <div role="log" aria-live="polite" tabIndex={0} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-canvas p-4">
             <p className={BOT_BUBBLE}>{t('intro')}</p>
+            {!ready && <div className={BOT_BUBBLE}>{unavailable}</div>}
             {thread.map((turn, i) => (
               <div key={i} className="space-y-3">
                 <p className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-brand px-3.5 py-2.5 text-sm font-medium text-white">
@@ -242,46 +248,50 @@ export default function AdvisorPanel({ analysisIds, names, runId }: Props) {
             <div ref={bottomRef} />
           </div>
 
-          <ul aria-label={t('suggestionsLabel')} className="flex max-h-[30%] flex-wrap gap-2 overflow-y-auto border-t border-line p-3">
-            {SUGGESTIONS.map((s) => {
-              const text = t(`suggestions.${s}`);
-              return (
-                <li key={s}>
-                  <button
-                    type="button"
-                    disabled={waiting}
-                    onClick={() => void submit(text)}
-                    className="rounded-full border border-brand px-3 py-1.5 text-left text-xs font-medium text-brand-dark hover:bg-brand-soft disabled:opacity-50 dark:text-brand"
-                  >
-                    {text}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          {ready && (
+            <>
+              <ul aria-label={t('suggestionsLabel')} className="flex max-h-[30%] flex-wrap gap-2 overflow-y-auto border-t border-line p-3">
+                {SUGGESTIONS.map((s) => {
+                  const text = t(`suggestions.${s}`);
+                  return (
+                    <li key={s}>
+                      <button
+                        type="button"
+                        disabled={waiting}
+                        onClick={() => void submit(text)}
+                        className="rounded-full border border-brand px-3 py-1.5 text-left text-xs font-medium text-brand-dark hover:bg-brand-soft disabled:opacity-50 dark:text-brand"
+                      >
+                        {text}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
 
-          <form onSubmit={send} noValidate className="flex items-center gap-2 border-t border-line p-3">
-            <label htmlFor={inputId} className="sr-only">
-              {t('yourQuestion')}
-            </label>
-            <input
-              id={inputId}
-              type="text"
-              value={draft}
-              maxLength={ANALYST_QUESTION_MAX}
-              autoComplete="off"
-              placeholder={t('placeholder')}
-              onChange={(e) => setDraft(e.target.value)}
-              className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-canvas px-3 text-sm text-ink placeholder:text-muted"
-            />
-            <button
-              type="submit"
-              disabled={waiting}
-              className="min-h-11 shrink-0 rounded-lg bg-brand-dark px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-            >
-              {t('submit')}
-            </button>
-          </form>
+              <form onSubmit={send} noValidate className="flex items-center gap-2 border-t border-line p-3">
+                <label htmlFor={inputId} className="sr-only">
+                  {t('yourQuestion')}
+                </label>
+                <input
+                  id={inputId}
+                  type="text"
+                  value={draft}
+                  maxLength={ANALYST_QUESTION_MAX}
+                  autoComplete="off"
+                  placeholder={t('placeholder')}
+                  onChange={(e) => setDraft(e.target.value)}
+                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-canvas px-3 text-sm text-ink placeholder:text-muted"
+                />
+                <button
+                  type="submit"
+                  disabled={waiting}
+                  className="min-h-11 shrink-0 rounded-lg bg-brand-dark px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                >
+                  {t('submit')}
+                </button>
+              </form>
+            </>
+          )}
         </div>
       )}
 

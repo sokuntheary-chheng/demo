@@ -180,15 +180,13 @@ function overview(w: Writer, report: ReportData): void {
     [
       { title: 'Rank', width: 40 },
       { title: 'District', width: 100 },
-      { title: 'Location (lat, lng)', width: 105 },
       { title: 'Score', width: 40 },
       { title: 'Confidence', width: 60 },
-      { title: 'Strong / weak', width: CONTENT_W - 345 },
+      { title: 'Strong / weak', width: CONTENT_W - 240 },
     ],
     all.map((s) => [
       s.rank === 0 ? 'You' : `#${s.rank}`,
       s.khan ?? 'Phnom Penh',
-      `${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}`,
       s.score === null ? '-' : String(s.score),
       s.confidence,
       [s.strengths.length ? `Strong: ${s.strengths.map((k) => FACTOR_LABEL[k] ?? k).join(', ')}` : '', s.weaknesses.length ? `Weak: ${s.weaknesses.map((k) => FACTOR_LABEL[k] ?? k).join(', ')}` : ''].filter(Boolean).join('. ') || 'Balanced',
@@ -200,7 +198,6 @@ function sitePage(w: Writer, site: ReportSite): void {
   const { doc } = w;
   doc.addPage();
   w.h1(siteTitle(site));
-  w.p(`Location ${site.lat.toFixed(5)}, ${site.lng.toFixed(5)}`, { color: MUTED });
   doc.font('Helvetica-Bold').fontSize(30).fillColor(INK).text(site.score === null ? 'No score' : `${site.score} / 100`, MARGIN, doc.y, { width: CONTENT_W });
   w.p(`Data confidence: ${site.confidence}. ${site.confidenceReason}`, { color: MUTED, size: 9 });
 

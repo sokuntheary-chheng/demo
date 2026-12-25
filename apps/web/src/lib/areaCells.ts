@@ -1,5 +1,5 @@
 import type { RunCellsView } from '@where2open/contracts';
-import { distanceM, selectSpaced, type FactorKey } from '@where2open/scoring';
+import { combineExact, distanceM, selectSpaced, type FactorKey, type Weights } from '@where2open/scoring';
 import { cellFactors } from './rerank';
 
 /** One scored area (a 250 m grid cell). It is a place on the map, never a property that is on offer. */
@@ -50,14 +50,17 @@ export function tierOf(score: number): Tier {
 export function toAreas(view: RunCellsView): Area[] {
   return view.cells.flatMap((row) => {
     const [index, lng, lat] = row;
-    const [score, residents, competitors, magnets, commercialPlaces, busStops, roadLengthM, roadDistanceM] = [
-      row[8], row[9], row[10], row[11], row[12], row[13], row[14], row[15],
+    const factors = cellFactors(row);
+    // An API older than this page sends no score column, so the factors are combined the way the server does it.
+    const score = row[8] === undefined ? combineExact(factors, view.weights as unknown as Weights) : row[8];
+    const [residents, competitors, magnets, commercialPlaces, busStops, roadLengthM, roadDistanceM] = [
+      row[9], row[10], row[11], row[12], row[13], row[14], row[15],
     ];
     if (score === null) return [];
     return [
       {
-        index, lng, lat, score, factors: cellFactors(row), residents, competitors, magnets, commercialPlaces, busStops,
-        roadLengthM, roadDistanceM, khanCode: row[16], sangkatPcode: row[17],
+        index, lng, lat, score, factors, residents, competitors, magnets, commercialPlaces, busStops,
+        roadLengthM, roadDistanceM, khanCode: row[16] ?? null, sangkatPcode: row[17] ?? null,
       },
     ];
   });

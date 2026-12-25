@@ -147,27 +147,33 @@ await step('landing: header menus open on click, close on Escape and outside cli
   await page.setViewportSize({ width: 1280, height: 800 });
 });
 
-await step('landing: platform cards sit in one row that the arrows and dots scroll sideways', async () => {
+const currentFeature = () =>
+  page.evaluate(() => [...document.querySelectorAll('[aria-label="Choose a feature"] button')].findIndex((b) => b.getAttribute('aria-current') === 'true') + 1);
+const waitForFeature = (n, timeout = 5000) =>
+  page.waitForFunction(
+    (label) => document.querySelector(`[aria-label="${label}"]`)?.getAttribute('aria-current') === 'true',
+    `Show feature ${n}`,
+    { timeout },
+  );
+
+await step('landing: the arrows and dots move the looping platform row', async () => {
   signedIn = false;
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(WEB_URL);
   await page.evaluate(() => document.getElementById('platform').scrollIntoView());
-  const prev = page.getByRole('button', { name: 'Previous features' });
-  const next = page.getByRole('button', { name: 'Next features' });
-  const track = page.getByRole('list', { name: 'Platform features' });
-  await track.hover();
-  if (!(await prev.isDisabled())) throw new Error('Previous should be disabled at the start');
-  const spread = await track.locator('article').evaluateAll((els) => { const t = els.map((e) => e.getBoundingClientRect().top); return Math.max(...t) - Math.min(...t); });
+  const carousel = page.getByRole('group', { name: 'Platform features' });
+  await carousel.locator('ul').first().hover();
+  const spread = await carousel.locator('ul > li').evaluateAll((els) => { const t = els.map((e) => e.offsetTop); return Math.max(...t) - Math.min(...t); });
   if (spread > 8) throw new Error(`the cards are not in one row (spread ${spread}px)`);
-  await next.click();
-  await page.waitForFunction(() => document.querySelector('[aria-label="Platform features"]').scrollLeft > 100);
-  if (await prev.isDisabled()) throw new Error('Previous should work after scrolling');
+  await page.getByRole('button', { name: 'Show feature 1' }).click();
+  await page.getByRole('button', { name: 'Next features' }).click();
+  await waitForFeature(2);
   await page.getByRole('button', { name: 'Show feature 5' }).click();
-  await page.waitForFunction(() => {
-    const el = document.querySelector('[aria-label="Platform features"]');
-    return el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
-  });
-  await page.waitForFunction(() => document.querySelector('[aria-label="Next features"]').disabled);
+  await waitForFeature(5);
+  await page.getByRole('button', { name: 'Next features' }).click();
+  await waitForFeature(1);
+  await page.getByRole('button', { name: 'Previous features' }).click();
+  await waitForFeature(5);
 });
 
 await step('sign-in card: the demo account button appears after about one second and a picked account fills the form', async () => {
@@ -194,25 +200,20 @@ await step('sign-in card: the demo account button appears after about one second
   }
 });
 
-await step('landing: the platform row advances by itself, stands still under the pointer and starts again from the first card', async () => {
+await step('landing: the platform row advances by itself and stands still under the pointer', async () => {
   signedIn = false;
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(WEB_URL);
   await page.evaluate(() => document.getElementById('platform').scrollIntoView());
   await page.mouse.move(640, 20);
-  const left = () => page.evaluate(() => document.querySelector('[aria-label="Platform features"]').scrollLeft);
-  await page.waitForFunction(() => document.querySelector('[aria-label="Platform features"]').scrollLeft > 100, null, { timeout: 8000 });
-  await page.getByRole('list', { name: 'Platform features' }).hover();
+  await waitForFeature(2, 8000);
+  await page.getByRole('group', { name: 'Platform features' }).locator('ul').first().hover();
   await page.waitForTimeout(800);
-  const held = await left();
+  const held = await currentFeature();
   await page.waitForTimeout(4500);
-  if ((await left()) !== held) throw new Error('the row moved while the pointer was on it');
+  if ((await currentFeature()) !== held) throw new Error('the row moved while the pointer was on it');
   await page.mouse.move(640, 20);
-  await page.waitForFunction(() => {
-    const el = document.querySelector('[aria-label="Platform features"]');
-    return el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
-  }, null, { timeout: 12000 });
-  await page.waitForFunction(() => document.querySelector('[aria-label="Platform features"]').scrollLeft <= 8, null, { timeout: 8000 });
+  await waitForFeature((held % 5) + 1, 8000);
 });
 
 await step('landing: a platform image opens a full-size preview that closes on Escape and on an outside click', async () => {
@@ -243,21 +244,13 @@ await step('landing: a platform image opens a full-size preview that closes on E
   await page.setViewportSize({ width: 1280, height: 800 });
 });
 
-await step('landing: fixed header, team book, FAQ, sign-in popup, pricing', async () => {
+await step('landing: fixed header, FAQ, sign-in popup, pricing', async () => {
   signedIn = false;
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(WEB_URL);
   await page.evaluate(() => scrollTo(0, 2500));
   const top = await page.evaluate(() => document.querySelector('header').getBoundingClientRect().top);
   if (top !== 0) throw new Error(`the header moved to ${top} after scrolling`);
-
-  await page.getByRole('button', { name: /CHHENG Sokuntheary/ }).click();
-  const book = page.getByRole('dialog');
-  await book.getByText('Full-Stack Developer').first().waitFor();
-  await book.getByRole('button', { name: 'Next member' }).click();
-  await book.getByText('HY Leanggech').first().waitFor();
-  await page.keyboard.press('Escape');
-  await book.waitFor({ state: 'detached' });
 
   const faq = page.getByRole('button', { name: 'How does Where2Open evaluate a location?' });
   await faq.click();

@@ -130,7 +130,7 @@ export default function FeatureCarousel({ items, anchors }: { items: ReactNode[]
                 className="col-start-1 row-start-1 flex w-[min(84vw,23rem)] justify-self-center transition-[transform,opacity] duration-700 ease-out motion-reduce:transition-none"
                 style={{
                   transform: `translateX(calc(${offset} * (100% + ${GAP}))) scale(${center ? 1.08 : 0.92})`,
-                  opacity: hidden ? 0 : center ? 1 : 0.9,
+                  opacity: hidden ? 0 : 1,
                   zIndex: center ? 10 : hidden ? 0 : 5,
                   pointerEvents: hidden ? 'none' : undefined,
                 }}
