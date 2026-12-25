@@ -1059,6 +1059,7 @@ model AnalysisRun {
   updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   completedAt       DateTime? @map("completed_at") @db.Timestamptz(6)
   deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
+  purgedAt          DateTime? @map("purged_at") @db.Timestamptz(6)
 
   user     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   business BusinessProfile    @relation(fields: [businessProfileId], references: [id])

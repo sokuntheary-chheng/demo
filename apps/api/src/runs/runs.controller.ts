@@ -52,6 +52,12 @@ export class RunsController {
     return this.runs.summary(auth.user.id);
   }
 
+  @Get('analysis-runs/trash')
+  @Authenticated()
+  async trash(@Auth() auth: AuthContext) {
+    return { items: await this.runs.trash(auth.user.id) };
+  }
+
   @Post('analysis-runs/evaluate')
   @Authenticated()
   @RateLimit('analyses')
@@ -134,6 +140,20 @@ export class RunsController {
   @Authenticated()
   results(@Auth() auth: AuthContext, @Param('id') id: string) {
     return this.runs.results(auth.user.id, parseOrThrow(analysisIdSchema, id));
+  }
+
+  @Post('analysis-runs/:id/untrash')
+  @Authenticated()
+  @HttpCode(200)
+  untrash(@Auth() auth: AuthContext, @Param('id') id: string) {
+    return this.runs.untrash(auth.user.id, parseOrThrow(analysisIdSchema, id));
+  }
+
+  @Delete('analysis-runs/:id/permanent')
+  @Authenticated()
+  @HttpCode(204)
+  async purge(@Auth() auth: AuthContext, @Param('id') id: string) {
+    await this.runs.purge(auth.user.id, parseOrThrow(analysisIdSchema, id));
   }
 
   @Delete('analysis-runs/:id')

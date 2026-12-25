@@ -43,6 +43,7 @@ import type {
   RunResultsView,
   RunsSummaryView,
   RunView,
+  TrashedRunView,
   SavedItemView,
   SavedSiteView,
   SessionUser,
@@ -309,6 +310,9 @@ export const runsApi = {
   update: (id: string, body: { name?: string; businessTypeId?: string; step?: number; inputs?: DraftInputs }) =>
     request<RunView>(`/analysis-runs/${id}`, { method: 'PATCH', body }),
   remove: (id: string) => request<null>(`/analysis-runs/${id}`, { method: 'DELETE' }),
+  trash: () => request<{ items: TrashedRunView[] }>('/analysis-runs/trash').then((r) => r.items),
+  untrash: (id: string) => request<RunView>(`/analysis-runs/${id}/untrash`, { method: 'POST' }),
+  purge: (id: string) => request<null>(`/analysis-runs/${id}/permanent`, { method: 'DELETE' }),
   businesses: () => request<{ items: BusinessView[] }>('/businesses').then((r) => r.items),
   areas: () => request<AreasView>('/areas'),
 };

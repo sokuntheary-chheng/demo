@@ -428,25 +428,12 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
 
       <SiteArea analysisId={analysisId} result={r} />
 
-      <Section title={t('Analysis.openDataUsed')} aside={<Badge tone="teal">{t('Analysis.openData')}</Badge>}>
-        <ul className="space-y-2 text-xs text-ink-soft">
-          {r.provenance.map((p) => (
-            <li key={p.dataset}>
-              <p>
-                <span className="font-semibold">{p.dataset}</span>
-                {t('Analysis.provenanceRest', { source: p.source, licence: p.licence ?? '', date: p.retrievedAt })}
-              </p>
-              {p.limitations && <p className="text-muted">{p.limitations}</p>}
-            </li>
-          ))}
-        </ul>
-        <Link
-          href={`/help?kind=data_error&analysis=${analysisId}&run=${runId}`}
-          className="mt-3 inline-block text-xs font-semibold text-brand"
-        >
-          {t('Help.reportLink')}
-        </Link>
-      </Section>
+      <Link
+        href={`/references?run=${runId}&site=${analysisId}`}
+        className="inline-block text-sm font-semibold text-brand hover:underline"
+      >
+        {t('Analysis.sourcesLink')}
+      </Link>
 
       <SavePanel analysisId={analysisId} />
 

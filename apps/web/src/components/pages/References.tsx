@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { Link } from '../../i18n/navigation';
@@ -22,13 +23,20 @@ const CLASS_STYLE = {
 export default function References() {
   const t = useTranslations('References');
   const data = useTranslations('Data');
+  const help = useTranslations('Help');
+  const params = useSearchParams();
+  const linkedRun = params.get('run');
+  const site = params.get('site');
   const display = useDisplay();
   const selectId = useId();
   const runs = useRuns({ status: 'done' });
-  const [picked, setPicked] = useState('');
-  const run = runs.data?.find((r) => r.id === picked) ?? runs.data?.[0];
+  const archived = useRuns({ status: 'archived' });
+  const [picked, setPicked] = useState(linkedRun ?? '');
+  const linkedArchived = archived.data?.filter((r) => r.id === linkedRun) ?? [];
+  const choices = [...(runs.data ?? []), ...linkedArchived];
+  const run = choices.find((r) => r.id === picked) ?? choices[0];
   const results = useRunResults(run?.id ?? '', Boolean(run));
-  const noRuns = runs.data?.length === 0;
+  const noRuns = runs.data?.length === 0 && choices.length === 0;
   const current = useQuery({ queryKey: ['datasets'], queryFn: api.datasets, enabled: noRuns });
 
   return (
@@ -53,7 +61,7 @@ export default function References() {
         })}
       </ul>
 
-      {run && runs.data && (
+      {run && (
         <label htmlFor={selectId} className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-4">
           <span className="font-semibold">{t('pick')}</span>
           <select
@@ -62,7 +70,7 @@ export default function References() {
             onChange={(e) => setPicked(e.target.value)}
             className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm"
           >
-            {runs.data.map((r) => (
+            {choices.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name} · {display.dateTime(r.completedAt ?? r.createdAt)}
               </option>
@@ -82,7 +90,19 @@ export default function References() {
         />
       )}
 
-      {run && results.data && <DataUsedCard run={run} results={results.data} />}
+      {run && results.data && (
+        <>
+          <DataUsedCard run={run} results={results.data} />
+          <Link
+            href={`/help?kind=data_error&run=${run.id}${site && run.id === linkedRun ? `&analysis=${site}` : ''}`}
+            className="inline-block text-sm font-semibold text-brand hover:underline"
+          >
+            {help('reportLink')}
+          </Link>
+        </>
+      )}
+      <p className="text-xs text-muted">{t('sangkatCredit')}</p>
+
       {noRuns && current.data && (
         <>
           <p className="text-sm text-muted">{t('noRuns')}</p>

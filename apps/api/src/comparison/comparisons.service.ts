@@ -137,7 +137,10 @@ export class ComparisonsService {
 
   async listForUser(userId: string): Promise<MyComparisonSummary[]> {
     const rows = await this.prisma.locationComparison.findMany({
-      where: { userId, items: { some: { analysis: { analysisRunId: { not: null } } } } },
+      where: {
+        userId,
+        items: { some: { analysis: { analysisRunId: { not: null } } }, none: { analysis: { run: { deletedAt: { not: null } } } } },
+      },
       orderBy: { createdAt: 'desc' },
       take: 50,
       select: { id: true, name: true, createdAt: true, comparisonContext: true },
@@ -157,7 +160,10 @@ export class ComparisonsService {
 
   async getForUser(userId: string, id: string): Promise<ComparisonResult> {
     const parsed = parseOrThrow(analysisIdSchema, id);
-    const row = await this.prisma.locationComparison.findFirst({ where: { id: parsed, userId }, select: { comparisonContext: true, name: true } });
+    const row = await this.prisma.locationComparison.findFirst({
+      where: { id: parsed, userId, items: { none: { analysis: { run: { deletedAt: { not: null } } } } } },
+      select: { comparisonContext: true, name: true },
+    });
     if (!row) throw new ApiError(404, 'comparison_not_found', 'No comparison with that id.');
     return { ...(row.comparisonContext as unknown as ComparisonResult), name: row.name };
   }

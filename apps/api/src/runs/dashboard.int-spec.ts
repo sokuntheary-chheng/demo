@@ -218,4 +218,27 @@ describe('dashboard actions and evaluating an existing location', () => {
     const results = (await api().get(`/analysis-runs/${again.body.id}/results`).set('Cookie', cookies.c).expect(200)).body;
     expect(Math.abs(results.existing.lat - BKK1.lat)).toBeLessThan(0.0001);
   }, 120_000);
+
+  it('moves an analysis to the Trash, restores it, and deletes it permanently without removing the row', async () => {
+    const id = await makeRun('a', 'Trash me', { status: 'done' });
+    const trash = async (user: string) =>
+      (await api().get('/analysis-runs/trash').set('Cookie', cookies[user]).expect(200)).body.items as Array<{ id: string }>;
+
+    await api().delete(`/analysis-runs/${id}`).set('Cookie', cookies.a).expect(204);
+    expect((await list('a')).map((r) => r.id)).not.toContain(id);
+    expect((await trash('a')).map((r) => r.id)).toContain(id);
+    expect((await trash('b')).map((r) => r.id)).not.toContain(id);
+    await api().post(`/analysis-runs/${id}/untrash`).set('Cookie', cookies.b).expect(404);
+    await api().delete(`/analysis-runs/${id}/permanent`).set('Cookie', cookies.b).expect(404);
+
+    await api().post(`/analysis-runs/${id}/untrash`).set('Cookie', cookies.a).expect(200);
+    expect((await list('a')).map((r) => r.id)).toContain(id);
+
+    await api().delete(`/analysis-runs/${id}/permanent`).set('Cookie', cookies.a).expect(204);
+    expect((await trash('a')).map((r) => r.id)).not.toContain(id);
+    await api().post(`/analysis-runs/${id}/untrash`).set('Cookie', cookies.a).expect(404);
+    const row = await prisma.analysisRun.findUnique({ where: { id } });
+    expect(row?.deletedAt).not.toBeNull();
+    expect(row?.purgedAt).not.toBeNull();
+  });
 });

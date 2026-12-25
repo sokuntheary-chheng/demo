@@ -261,7 +261,6 @@ function DoneView({ run }: { run: RunView }) {
             </button>
             <RunActionsMenu
               run={run}
-              vertical
               onError={setActionError}
               onArchived={() => router.push('/dashboard')}
               onDeleted={() => router.push('/dashboard')}

@@ -15,6 +15,7 @@ import {
   type RunStatus,
   type RunSummary,
   type RunView,
+  type TrashedRunView,
 } from '@where2open/contracts';
 import type { AnalysisResult } from '../analysis/analysis.types.js';
 import { FACTOR_KEYS } from '@where2open/scoring';
@@ -86,10 +87,7 @@ export class RunsService {
 
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
-      const drafts = await tx.analysisRun.count({ where: { userId, status: 'draft', deletedAt: null } });
-      if (drafts >= MAX_DRAFTS) {
-        throw new ApiError(403, 'draft_limit', `You can keep up to ${MAX_DRAFTS} drafts. Finish or delete one first.`);
-      }
+      await this.assertDraftRoom(tx, userId);
       let businessId = input.businessId;
       if (businessId) {
         const business = await tx.businessProfile.findFirst({ where: { id: businessId, userId, deletedAt: null } });
@@ -221,6 +219,45 @@ export class RunsService {
       throw new ApiError(409, 'run_active', 'Wait for the analysis to finish before deleting it.');
     }
     await this.prisma.analysisRun.update({ where: { id }, data: { deletedAt: new Date() } });
+  }
+
+  async trash(userId: string): Promise<TrashedRunView[]> {
+    const rows = await this.prisma.analysisRun.findMany({
+      where: { userId, deletedAt: { not: null }, purgedAt: null },
+      include: runInclude,
+      orderBy: { deletedAt: 'desc' },
+      take: 100,
+    });
+    return rows.map((row) => ({ ...toView(row), deletedAt: row.deletedAt!.toISOString() }));
+  }
+
+  async untrash(userId: string, id: string): Promise<RunView> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+      const row = await tx.analysisRun.findFirst({ where: { id, userId, deletedAt: { not: null }, purgedAt: null }, select: { status: true } });
+      if (!row) throw notFound();
+      if (row.status === 'draft') await this.assertDraftRoom(tx, userId);
+      await tx.analysisRun.update({ where: { id }, data: { deletedAt: null } });
+    });
+    return this.get(userId, id);
+  }
+
+  /** Gone for the owner for good. The row stays in the database. */
+  async purge(userId: string, id: string): Promise<void> {
+    const row = await this.prisma.analysisRun.findFirst({ where: { id, userId, purgedAt: null }, select: { status: true, deletedAt: true } });
+    if (!row) throw notFound();
+    if (row.status === 'running' || row.status === 'queued') {
+      throw new ApiError(409, 'run_active', 'Wait for the analysis to finish before deleting it.');
+    }
+    const now = new Date();
+    await this.prisma.analysisRun.update({ where: { id }, data: { deletedAt: row.deletedAt ?? now, purgedAt: now } });
+  }
+
+  private async assertDraftRoom(tx: Prisma.TransactionClient, userId: string): Promise<void> {
+    const drafts = await tx.analysisRun.count({ where: { userId, status: 'draft', deletedAt: null } });
+    if (drafts >= MAX_DRAFTS) {
+      throw new ApiError(403, 'draft_limit', `You can keep up to ${MAX_DRAFTS} drafts. Finish or delete one first.`);
+    }
   }
 
   /** Queues a finished draft. The monthly quota is reserved first, so a run never starts without a unit to pay for it. */
@@ -401,9 +438,15 @@ export class RunsService {
     try {
       return await this.generate(userId, draft.id);
     } catch (error) {
-      await this.prisma.analysisRun.updateMany({ where: { id: draft.id }, data: { deletedAt: new Date() } });
+      await this.discard(draft.id);
       throw error;
     }
+  }
+
+  /** A draft the system made and could not run. It never shows in the owner's Trash. */
+  private async discard(id: string): Promise<void> {
+    const now = new Date();
+    await this.prisma.analysisRun.updateMany({ where: { id }, data: { deletedAt: now, purgedAt: now } });
   }
 
   /** Scores the owner's existing location and searches for better places nearby. One analysis from the plan. */
@@ -431,7 +474,7 @@ export class RunsService {
     try {
       return await this.generate(userId, draft.id);
     } catch (error) {
-      await this.prisma.analysisRun.updateMany({ where: { id: draft.id }, data: { deletedAt: new Date() } });
+      await this.discard(draft.id);
       throw error;
     }
   }
