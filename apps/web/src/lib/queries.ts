@@ -69,15 +69,26 @@ export function useUpdateRun(id: string) {
   });
 }
 
-export function useDeleteRun() {
+/** Moving an analysis in or out of the Trash also changes what favorites, reports and comparisons show. */
+function useTrashAction(fn: (id: string) => Promise<unknown>) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: runsApi.remove,
+    mutationFn: fn,
     onSuccess: (_data, id) => {
       client.removeQueries({ queryKey: keys.run(id) });
-      void client.invalidateQueries({ queryKey: keys.runs });
+      for (const queryKey of [keys.runs, ['saved-sites'], ['reports'], ['my-comparisons']]) {
+        void client.invalidateQueries({ queryKey });
+      }
     },
   });
+}
+
+export const useDeleteRun = () => useTrashAction(runsApi.remove);
+export const usePurgeRun = () => useTrashAction(runsApi.purge);
+export const useUntrashRun = () => useTrashAction(runsApi.untrash);
+
+export function useTrash() {
+  return useQuery({ queryKey: [...keys.runs, 'trash'], queryFn: runsApi.trash });
 }
 
 export function useCoverage(params: { districtIds?: string; sangkatPcodes?: string; businessTypeId?: string }) {

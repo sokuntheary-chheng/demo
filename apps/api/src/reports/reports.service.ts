@@ -148,7 +148,7 @@ export class ReportsService {
 
   async list(userId: string, runId?: string): Promise<ReportSummary[]> {
     const rows = await this.prisma.report.findMany({
-      where: { userId, ...(runId ? { runId } : {}) },
+      where: { userId, run: { deletedAt: null }, ...(runId ? { runId } : {}) },
       orderBy: { createdAt: 'desc' },
       take: 100,
       select: {
@@ -175,7 +175,7 @@ export class ReportsService {
   }
 
   private async owned(userId: string, id: string) {
-    const row = await this.prisma.report.findFirst({ where: { id, userId } });
+    const row = await this.prisma.report.findFirst({ where: { id, userId, run: { deletedAt: null } } });
     if (!row) throw new ApiError(404, 'report_not_found', 'Report not found.');
     return row;
   }
@@ -240,9 +240,9 @@ export class ReportsService {
   private async sharedRow(token: string) {
     const share = await this.prisma.reportShare.findUnique({
       where: { tokenHash: hashToken(token) },
-      include: { report: { include: { user: { select: { fullName: true, isActive: true } } } } },
+      include: { report: { include: { user: { select: { fullName: true, isActive: true } }, run: { select: { deletedAt: true } } } } },
     });
-    if (!share || share.revokedAt || !share.report.user.isActive) throw new ApiError(404, 'share_not_found', 'This link is not valid any more.');
+    if (!share || share.revokedAt || !share.report.user.isActive || share.report.run.deletedAt) throw new ApiError(404, 'share_not_found', 'This link is not valid any more.');
     return share;
   }
 

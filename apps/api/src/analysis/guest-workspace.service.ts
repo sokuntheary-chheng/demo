@@ -148,7 +148,7 @@ export class GuestWorkspaceService {
 
   /** An analysis that belongs to one of the user's runs. Anyone else gets null, as if it did not exist. */
   async findForUser(id: string, userId: string): Promise<AnalysisResult | null> {
-    const row = await this.prisma.locationAnalysis.findFirst({ where: { id, run: { userId } }, select: { inputSnapshot: true } });
+    const row = await this.prisma.locationAnalysis.findFirst({ where: { id, run: { userId, deletedAt: null } }, select: { inputSnapshot: true } });
     const snapshot = row?.inputSnapshot as { result?: AnalysisResult } | null | undefined;
     return snapshot?.result ?? null;
   }
@@ -202,7 +202,7 @@ export class GuestWorkspaceService {
   /** The same as findMany, but for analyses that belong to the user's own runs. Anyone else's are simply not found. */
   async findManyForUser(ids: string[], userId: string): Promise<StoredAnalysis[]> {
     const rows = await this.prisma.locationAnalysis.findMany({
-      where: { id: { in: ids }, run: { userId } },
+      where: { id: { in: ids }, run: { userId, deletedAt: null } },
       select: {
         id: true,
         candidateLocationId: true,

@@ -273,6 +273,7 @@
     "nearestMagnets": "Nearest customer-magnet places",
     "noPlaces": "No mapped places in range.",
     "unnamed": "Unnamed {kind}",
+    "sourcesLink": "Data sources, licences and reporting a mistake",
     "openDataUsed": "Open data used",
     "openData": "Open data",
     "weight": "weight {weight}%",
@@ -516,7 +517,8 @@
       "areas": "Area explorer",
       "favorites": "Favorites",
       "reports": "Reports",
-      "notifications": "Notifications",
+      "notifications": "Notifications",
+      "trash": "Trash",
       "references": "References",
       "subscription": "Subscription",
       "settings": "Settings",
@@ -901,7 +903,34 @@
       }
     }
   },
+  "Trash": {
+    "title": "Trash",
+    "intro": "Deleted analyses stay here until you restore them or delete them permanently.",
+    "loading": "Loading the Trash…",
+    "loadFailed": "Could not load the Trash.",
+    "emptyTitle": "The Trash is empty",
+    "toDashboard": "Back to dashboard",
+    "deletedOn": "deleted {date}",
+    "restore": "Restore",
+    "restoreNamed": "Restore {name}",
+    "purge": "Delete permanently",
+    "purgeTitle": "Delete {name} permanently?",
+    "purgeBody": "It is removed from your account and you cannot restore it.",
+    "keep": "Keep it",
+    "draftLimit": "You have too many drafts to restore this one. Finish or delete a draft first.",
+    "failed": "That did not work. Try again.",
+    "dialog": {
+      "title": "Delete {name}?",
+      "body": "Move it to Trash to restore it later, or delete it permanently. A permanent delete cannot be undone.",
+      "cancel": "Cancel",
+      "trash": "Move to Trash",
+      "purge": "Delete permanently"
+    }
+  },
   "Dashboard": {
+    "generateReport": "Generate report",
+    "editCopy": "Edit a copy",
+    "reportLimit": "You have reached the report limit for this analysis.",
     "title": "Dashboard",
     "welcome": "Welcome back, {name}",
     "create": "New analysis",
@@ -2220,7 +2249,7 @@
     "delete": {
       "trigger": "Delete draft",
       "title": "Delete this draft?",
-      "body": "The draft and the answers you saved will be removed.",
+      "body": "The draft and the answers you saved move to Trash, where you can restore them.",
       "keep": "Keep it",
       "confirm": "Delete"
     },
@@ -2421,6 +2450,7 @@
     }
   },
   "References": {
+    "sangkatCredit": "Sangkat boundaries: OCHA COD-AB Cambodia (CC BY-IGO), via the Humanitarian Data Exchange; boundary vintage is not stated in the file. Adapted: population added from WorldPop 2020 (CC BY 4.0, a model estimate) and merged with OpenStreetMap place counts.",
     "title": "References",
     "subtitle": "The open data behind your scores, with its source, licence and date.",
     "pick": "Show the sources for",

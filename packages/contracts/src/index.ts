@@ -548,6 +548,11 @@ export interface RunView {
   completedAt: string | null;
 }
 
+/** An analysis in the owner's Trash. */
+export interface TrashedRunView extends RunView {
+  deletedAt: string;
+}
+
 export interface BusinessView {
   id: string;
   name: string;

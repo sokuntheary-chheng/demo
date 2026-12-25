@@ -11,7 +11,7 @@ export class SavedService {
 
   private async locate(userId: string, analysisId: string) {
     const row = await this.prisma.locationAnalysis.findFirst({
-      where: { id: analysisId, run: { userId } },
+      where: { id: analysisId, run: { userId, deletedAt: null } },
       select: { id: true, candidateLocationId: true, search: { select: { projectId: true } } },
     });
     if (!row) throw new ApiError(404, 'analysis_not_found', 'No analysis with that id.');

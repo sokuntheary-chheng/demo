@@ -36,22 +36,22 @@ export default function AreaPanel({ area, title, khan, sangkat, hasCounts, radiu
   ];
 
   return (
-    <section aria-label={t('panelLabel')} className="mt-2 rounded-xl border border-line bg-surface p-3 text-sm">
+    <section aria-label={t('panelLabel')} className="@container mt-2 rounded-xl border border-line bg-surface p-3 text-sm">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="min-w-0 truncate font-bold">{title}</h3>
+        <h3 className="min-w-0 truncate font-bold leading-7">{title}</h3>
         <span className="shrink-0 font-bold tabular-nums">{Math.round(area.score)}/100</span>
       </div>
-      <p className="text-xs text-muted">
+      <p className="text-xs leading-6 text-muted">
         {khan}
       </p>
-      {sangkat && <p className="text-xs text-muted">{sangkat}</p>}
+      {sangkat && <p className="text-xs leading-6 text-muted">{sangkat}</p>}
 
-      {hasCounts && <p className="mt-2 text-xs font-semibold text-ink-soft">{t('within', { radius: radius ?? '' })}</p>}
-      <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5">
+      {hasCounts && <p className="mt-2 text-xs font-semibold leading-6 text-ink-soft">{t('within', { radius: radius ?? '' })}</p>}
+      <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-2 leading-7 @md:grid-cols-2">
         {FACTOR_ORDER.map((k) => (
-          <div key={k} className="contents">
-            <dt className="text-ink-soft">{hasCounts ? figureWord(k) : t('factorScore', { factor: factors(k) })}</dt>
-            <dd className="text-right tabular-nums">
+          <div key={k} className="flex items-start justify-between gap-3">
+            <dt className="min-w-0 text-ink-soft">{hasCounts ? figureWord(k) : t('factorScore', { factor: factors(k) })}</dt>
+            <dd className="shrink-0 text-right tabular-nums">
               {hasCounts && <span className="mr-2 font-bold">{measured(k)}</span>}
               <span className="text-muted">
                 {typeof area.factors[k] === 'number' ? `${Math.round(area.factors[k]!)}/100` : t('noData')}
@@ -59,21 +59,16 @@ export default function AreaPanel({ area, title, khan, sangkat, hasCounts, radiu
             </dd>
           </div>
         ))}
+        {hasCounts &&
+          counts.map(([label, text]) => (
+            <div key={label} className="flex items-start justify-between gap-3">
+              <dt className="min-w-0 text-ink-soft">{label}</dt>
+              <dd className="shrink-0 text-right tabular-nums">{text}</dd>
+            </div>
+          ))}
       </dl>
 
-      {hasCounts && (
-        <>
-          <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5">
-            {counts.map(([label, text]) => (
-              <div key={label} className="contents">
-                <dt className="text-ink-soft">{label}</dt>
-                <dd className="text-right tabular-nums">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </>
-      )}
-      <p className="mt-2 text-xs text-muted">{t('notProperty')}</p>
+      <p className="mt-2 text-xs leading-6 text-muted">{t('notProperty')}</p>
       <div className="mt-2">{action}</div>
     </section>
   );

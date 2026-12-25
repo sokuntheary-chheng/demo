@@ -215,7 +215,7 @@ await step('an ordinary user cannot open the admin console', async () => {
 });
 
 await step('accessibility basics hold on every signed-in page: language, one h1, names on controls, landmarks', async () => {
-  const pages = ['/dashboard', '/analyze', '/areas', '/favorites', '/reports', '/notifications', '/subscription', '/settings', '/help'];
+  const pages = ['/dashboard', '/analyze', '/areas', '/favorites', '/reports', '/notifications', '/trash', '/subscription', '/settings', '/help'];
   const problems = [];
   for (const path of pages) {
     await user.goto(`${WEB_URL}${path}`);
@@ -447,6 +447,7 @@ await step('axe: no serious or critical issues on landing, dashboard, wizard, re
   const results = (await api(user, `/analysis-runs/${runId}/results`)).body;
   await user.goto(`${WEB_URL}/analyses/${runId}/sites/${results.sites[0].analysisId}`);
   await user.getByRole('heading', { name: 'Save this site' }).waitFor({ timeout: 30000 });
+  await user.getByRole('link', { name: 'Data sources, licences and reporting a mistake' }).waitFor();
   await user.waitForTimeout(1000);
   await check(user, 'details');
 
