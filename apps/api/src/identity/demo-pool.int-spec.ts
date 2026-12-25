@@ -5,8 +5,10 @@ import request from 'supertest';
 import { AppModule } from '../app.module.js';
 import { ApiExceptionFilter } from '../common/api-exception.filter.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RunWorker } from '../runs/run-worker.service.js';
 import { DemoPoolService } from './demo-pool.service.js';
 import { demoEmail, provisionDemoPool } from './demo-pool-provision.js';
+import { DEMO_SAMPLES } from './demo-samples.js';
 
 const run = Date.now();
 const DOMAIN = `it-pool-${run}.where2open.test`;
@@ -19,6 +21,7 @@ process.env.DEMO_MODE = 'true';
 process.env.DEMO_EMAIL_DOMAIN = DOMAIN;
 process.env.DEMO_IDLE_MINUTES = '30';
 process.env.DEMO_SESSION_HOURS = '4';
+process.env.DEMO_SAMPLES = 'false';
 
 const cookieOf = (res: request.Response) => (res.headers['set-cookie'] as unknown as string[])[0].split(';')[0];
 
@@ -240,6 +243,40 @@ describe('demo pool: server-side sign-in, locks, limits and erasing', () => {
     await api().get('/me').set('Cookie', cookie).expect(401);
     expect(await freeSlots()).toContain('demo02');
   });
+
+  it('queues two sample analyses for a new visitor, outside the quota', async () => {
+    const userId = (await prisma.user.findUniqueOrThrow({ where: { email: demoEmail(1, DOMAIN) } })).id;
+    await prisma.$transaction((tx) => pool.erase(tx, userId));
+    process.env.DEMO_SAMPLES = 'true';
+    try {
+      await api().post('/auth/demo').send({ account: 'demo01' }).expect(200);
+    } finally {
+      process.env.DEMO_SAMPLES = 'false';
+    }
+    const names = DEMO_SAMPLES.map((s) => s.district as string);
+    if ((await prisma.geographicArea.count({ where: { name: { in: names }, areaType: 'district' } })) === 0) {
+      expect(await prisma.analysisRun.count({ where: { userId } })).toBe(0);
+      return;
+    }
+    const runs = await prisma.analysisRun.findMany({ where: { userId }, orderBy: { name: 'asc' } });
+    expect(runs.map((r) => [r.name, r.status, r.usageRecordId])).toEqual(DEMO_SAMPLES.map((s) => [s.name, 'queued', null]));
+    expect(await prisma.usageRecord.count({ where: { userId } })).toBe(0);
+
+    const worker = app.get(RunWorker);
+    const unfinished = () => prisma.analysisRun.count({ where: { userId, status: { in: ['queued', 'running'] } } });
+    await Promise.all(DEMO_SAMPLES.map(() => worker.runNext()));
+    while ((await unfinished()) > 0) {
+      if (!(await worker.runNext())) await new Promise((r) => setTimeout(r, 1000));
+    }
+    const done = await prisma.analysisRun.findMany({ where: { userId }, include: { cells: { take: 1, where: { score: { not: null } } } } });
+    for (const run of done) {
+      expect([run.status, run.errorMessage]).toEqual(['done', null]);
+      expect(run.cells[0].residents).toEqual(expect.any(Number));
+      expect(run.cells[0].commercialPlaces).toEqual(expect.any(Number));
+    }
+    await prisma.$transaction((tx) => pool.erase(tx, userId));
+    expect(await prisma.analysisRun.count({ where: { userId } })).toBe(0);
+  }, 180_000);
 
   it('takes the session length in minutes when DEMO_SESSION_MINUTES is set', async () => {
     process.env.DEMO_SESSION_MINUTES = '30';

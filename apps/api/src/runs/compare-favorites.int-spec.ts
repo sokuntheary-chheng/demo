@@ -86,7 +86,7 @@ describe('comparing sites, saved sites and the advisor for a signed-in user', ()
 
     await api().post('/me/comparisons/preview').set('Cookie', cookies.a).send({ analysisIds: sites.slice(0, 1) }).expect(422);
     await api().post('/me/comparisons/preview').set('Cookie', cookies.a).send({ analysisIds: [sites[0], sites[0]] }).expect(422);
-    await api().post('/me/comparisons/preview').set('Cookie', cookies.a).send({ analysisIds: [...sites.slice(0, 3), '5f2b8c1e-5d4a-4e7b-9a6c-1b2c3d4e5f62'] }).expect(403);
+    await api().post('/me/comparisons/preview').set('Cookie', cookies.a).send({ analysisIds: [...sites.slice(0, 3), ...[2, 3, 4].map((n) => `5f2b8c1e-5d4a-4e7b-9a6c-1b2c3d4e5f6${n}`)] }).expect(403);
     await api().post('/me/comparisons/preview').set('Cookie', cookies.b).send({ analysisIds: sites.slice(0, 2) }).expect(404);
     await api().post('/me/comparisons/preview').send({ analysisIds: sites.slice(0, 2) }).expect(401);
   });

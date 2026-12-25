@@ -199,7 +199,7 @@ await step('run: generates an analysis, shows progress and the top sites, lists 
   await page.waitForURL(/\/analyses\/[0-9a-f-]+$/);
   await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 90000 });
   await page.getByText(/Best site scores \d+ out of 100/).waitFor();
-  const ranked = page.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem');
+  const ranked = page.locator('ol[aria-label="Ranked sites"] > li');
   await ranked.first().waitFor({ timeout: 30000 });
   const rows = await ranked.count();
   if (rows < 1 || rows > 10) throw new Error(`expected 1 to 10 top sites, got ${rows}`);
@@ -296,7 +296,7 @@ await step('results: ranked map with circles, details and a saved note', async (
   await page.getByRole('listitem').filter({ hasText: 'E2E Run' }).getByRole('link', { name: 'Open' }).first().click();
   await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
   await page.locator('.leaflet-container').waitFor();
-  const items = page.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem');
+  const items = page.locator('ol[aria-label="Ranked sites"] > li');
   await items.first().waitFor();
   const count = await items.count();
   if (count < 1 || count > 10) throw new Error(`expected 1 to 10 ranked sites, got ${count}`);
@@ -318,8 +318,12 @@ await step('results: ranked map with circles, details and a saved note', async (
 
   await page.getByRole('button', { name: 'Load more' }).click();
   await page.waitForFunction((n) => document.querySelectorAll('ol[aria-label="Ranked sites"] > li').length > n, count);
-  const opener = page.getByRole('list', { name: 'Ranked sites' }).getByRole('button', { name: 'Open details' });
-  await opener.first().click();
+  const list = page.getByRole('list', { name: 'Ranked sites' });
+  const opener = list.getByRole('button', { name: /^View details/ });
+  for (let i = 0; i < (await items.count()) && (await opener.count()) === 0; i++) {
+    await list.getByRole('button', { name: /^Show #/ }).nth(i).click();
+  }
+  await opener.click();
   await page.waitForURL(/\/sites\/[0-9a-f-]+$/, { timeout: 30000 });
   await page.getByRole('heading', { name: 'Competition' }).waitFor();
   await page.goBack();
@@ -369,7 +373,8 @@ await step('results: ranked map with circles, details and a saved note', async (
   await page.getByRole('heading', { name: 'Analysis finished' }).waitFor();
   await page.locator('.leaflet-container').waitFor();
 
-  await page.getByRole('link', { name: 'Open details' }).first().click();
+  await page.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem').filter({ has: page.getByRole('checkbox') }).first().getByRole('button', { name: /^Show #/ }).click();
+  await page.getByRole('link', { name: /^View details/ }).first().click();
   await page.waitForURL(/\/sites\/[0-9a-f-]+$/);
   for (const name of ['Competition', 'Population', 'Roads and access', 'Catchments at 500 m and 1 km', 'Strengths, weak points and risks', 'Save this site'])
     await page.getByRole('heading', { name }).waitFor({ timeout: 30000 });
@@ -402,7 +407,7 @@ await step('compare, advisor and favorites: compare picked sites, save a choice,
   await boxes.nth(0).check();
   await boxes.nth(1).check();
   const tray = page.getByRole('complementary', { name: 'Sites picked for comparison' });
-  await tray.getByText('2 of 3 sites picked to compare').waitFor();
+  await tray.getByText('2 of 5 sites picked to compare').waitFor();
 
   await page.getByRole('button', { name: 'Open the advisor' }).click();
   await page.getByRole('heading', { name: 'Ask the advisor' }).waitFor();
@@ -436,7 +441,8 @@ await step('compare, advisor and favorites: compare picked sites, save a choice,
   await nav.getByRole('link', { name: /Dashboard/ }).click();
   await page.getByRole('listitem').filter({ hasText: 'E2E Run' }).getByRole('link', { name: 'Open' }).first().click();
   await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
-  await page.getByRole('link', { name: 'Open details' }).first().click();
+  await page.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem').filter({ has: page.getByRole('checkbox') }).first().getByRole('button', { name: /^Show #/ }).click();
+  await page.getByRole('link', { name: /^View details/ }).first().click();
   await page.waitForURL(/\/sites\/[0-9a-f-]+$/);
   await page.getByRole('heading', { name: 'Save this site' }).waitFor({ timeout: 30000 });
   await page.getByLabel('Your note (private)').fill('E2E favorite note');

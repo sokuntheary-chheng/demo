@@ -16,7 +16,7 @@ import { useAnalysis, useKhans, useOpenDetails, useRunCells } from '../../lib/qu
 import DataPanel from '../DataPanel';
 import { useCompare } from '../shell/CompareTray';
 import AdvisorPanel from './AdvisorPanel';
-import { Badge, ErrorBox, Spinner } from '../ui';
+import { ErrorBox, Spinner } from '../ui';
 import AreaCharts from './AreaCharts';
 import AreaControls from './AreaControls';
 import AreaPanel from './AreaPanel';
@@ -49,12 +49,6 @@ interface Item {
 
 type Confidence = 'high' | 'medium' | 'low';
 
-const CONFIDENCE_TONE: Record<Confidence, 'teal' | 'amber' | 'danger'> = {
-  high: 'teal',
-  medium: 'amber',
-  low: 'danger',
-};
-
 type Tier = 'strong' | 'good' | 'fair' | 'weak' | 'none';
 
 const TIERS: Exclude<Tier, 'none'>[] = ['strong', 'good', 'fair', 'weak'];
@@ -67,12 +61,12 @@ const TIER_DOT: Record<Tier, string> = {
   none: 'bg-muted',
 };
 
-const TIER_PILL: Record<Tier, string> = {
-  strong: 'bg-teal-soft text-teal',
-  good: 'bg-brand-soft text-brand-dark',
-  fair: 'bg-amber-soft text-amber',
-  weak: 'bg-danger-soft text-danger',
-  none: 'bg-canvas text-ink-soft',
+const TIER_TEXT: Record<Tier, string> = {
+  strong: 'text-teal',
+  good: 'text-brand-dark dark:text-brand',
+  fair: 'text-amber',
+  weak: 'text-danger',
+  none: 'text-ink-soft',
 };
 
 /** Colour bands for reading a 0 to 100 score at a glance. They are a visual aid and change no score. */
@@ -115,43 +109,6 @@ function fileSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'analysis';
 }
 
-function FactorBars({ factors }: { factors: Record<string, number | null> }) {
-  const t = useTranslations('Results');
-  const full = useTranslations('Factors');
-  const short = useTranslations('FactorsShort');
-  const text = (k: string) => {
-    const v = factors[k];
-    return typeof v === 'number'
-      ? t('factorBar', { factor: full(k), value: Math.round(v) })
-      : t('factorMissing', { factor: full(k) });
-  };
-  return (
-    <span
-      role="img"
-      aria-label={t('barsLabel', { list: FACTOR_ORDER.map(text).join(', ') })}
-      className="mt-1.5 grid grid-cols-5 gap-1.5"
-    >
-      {FACTOR_ORDER.map((k) => {
-        const v = factors[k];
-        const known = typeof v === 'number';
-        const tone = !known ? '' : v >= 65 ? 'bg-teal' : v < 45 ? 'bg-danger' : 'bg-brand';
-        return (
-          <span key={k} title={text(k)} className="grid gap-0.5">
-            <span
-              className={`h-1.5 overflow-hidden rounded-full ${known ? 'bg-canvas' : 'border border-dashed border-line'}`}
-            >
-              {known && <span className={`block h-full rounded-full ${tone}`} style={{ width: `${v}%` }} />}
-            </span>
-            <span aria-hidden className="truncate text-[10px] leading-none text-muted">
-              {short(k)}
-            </span>
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
 function LayerToggle({
   checked,
   onChange,
@@ -179,12 +136,11 @@ function LayerToggle({
 
 export default function ResultsExplorer({ run, results }: { run: RunView; results: RunResultsView }) {
   const t = useTranslations('Results');
-  const factors = useTranslations('Factors');
   const conf = useTranslations('Run.confidence');
   const compare = useCompare();
   const router = useRouter();
-  const display = useDisplay();
   const areasText = useTranslations('Results.areas');
+  const display = useDisplay();
   const advisor = useTranslations('Advisor');
   const cells = useRunCells(run.id, true);
   const open = useOpenDetails(run.id);
@@ -359,19 +315,15 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
     );
   }
 
-  function figures(area: Area | null) {
-    if (!area || !hasCounts) return null;
-    const value = (n: number | null) => (n === null ? areasText('noData') : display.number(n));
-    return (
-      <span className="mt-1 block text-xs tabular-nums text-ink-soft">
-        {areasText('cardFigures', {
-          residents: value(area.residents),
-          competitors: value(area.competitors),
-          magnets: value(area.magnets),
-          busStops: value(area.busStops),
-        })}
-      </span>
-    );
+  function cardFigures(area: Area): Array<[string, string]> {
+    const short = (n: number) => (n >= 10000 ? `${display.number(Math.round(n / 1000))}k` : display.number(n));
+    const figures = [
+      ['residents', area.residents],
+      ['competitors', area.competitors],
+      ['attractions', area.magnets],
+      ['busStops', area.busStops],
+    ] as const;
+    return figures.map(([key, n]) => [key, t(`card.${key}`, { count: n === null ? areasText('noData') : short(n) })]);
   }
 
   function sangkatText(area: Area) {
@@ -524,81 +476,78 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
               {!hasCounts && <p className="mb-2 rounded-lg bg-amber-soft px-3 py-2 text-sm">{areasText('olderRun')}</p>}
               <p role="status" className="mb-2 text-xs text-muted">
                 {areasText('matching', { matching: matching.length, total: areas.length })}
+                {hasCounts && radiusText && ` · ${areasText('within', { radius: radiusText })}`}
               </p>
             </>
           )}
           {openFailed && <ErrorBox message={openFailed} />}
-          <ol aria-label={t('listLabel')} className="grid gap-2">
+          <ol aria-label={t('listLabel')} className="grid gap-2.5">
             {items.map((item) => {
               const isActive = item.key === active?.key;
+              const name = item.khan ?? t('unknownArea');
+              const sangkat = item.area?.sangkatPcode ? cells.data?.sangkats[item.area.sangkatPcode]?.name : undefined;
+              const counted = hasCounts ? item.area : null;
               return (
                 <li
                   key={item.key}
                   id={`site-${item.key}`}
-                  className={`scroll-mt-4 rounded-xl border bg-surface transition-colors ${
-                    isActive ? 'border-brand shadow-sm ring-1 ring-brand/30' : 'border-line hover:border-brand/40'
+                  className={`relative scroll-mt-4 rounded-xl border p-3 transition-colors ${
+                    isActive ? 'border-brand bg-brand-soft shadow-sm' : 'border-line bg-surface hover:border-brand/40'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => setSelected(item.key)}
                     aria-pressed={isActive}
-                    className="block w-full rounded-t-xl px-3 pb-2 pt-2.5 text-left"
-                  >
-                    <span className="flex items-start gap-2.5">
-                      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums text-white ${TIER_DOT[scoreTier(item.score)]}`}>
-                        {item.rank}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-x-2">
-                          <span className="truncate font-semibold">{item.khan ?? t('unknownArea')}</span>
-                        </span>
-                      </span>
-                      <span className="shrink-0 text-right">
-                        <span
-                          className={`inline-block rounded-md px-1.5 py-0.5 text-xl font-extrabold leading-none tabular-nums ${TIER_PILL[scoreTier(item.score)]}`}
-                        >
-                          {item.score ?? '–'}
-                          <span className="text-xs font-normal opacity-80">/100</span>
-                          {item.score !== null && <span className="sr-only"> {t(`tierWord.${scoreTier(item.score)}`)}</span>}
-                        </span>
-                        {sideNote(item)}
-                      </span>
+                    aria-label={t('card.select', { rank: item.rank, name: sangkat ? `${name}, ${sangkat}` : name })}
+                    className="absolute inset-0 rounded-xl"
+                  />
+                  <div className="pointer-events-none relative flex items-start gap-2.5">
+                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums text-white ${TIER_DOT[scoreTier(item.score)]}`}>
+                      {item.rank}
                     </span>
-                    <FactorBars factors={item.factors} />
-                    {figures(item.area)}
-                    {isActive && (
-                      <span className="mt-1 block text-xs text-ink-soft">
-                        {item.strengths.length > 0 && (
-                          <span>{t('strongAt', { list: item.strengths.map((k) => factors(k)).join(', ') })} </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="font-semibold">{name}</span>
+                        {sangkat && (
+                          <span className="rounded-md border border-line bg-surface px-2 py-0.5 text-xs text-ink-soft">{sangkat}</span>
                         )}
-                        {item.weaknesses.length > 0 && (
-                          <span className="text-danger">
-                            {t('weakAt', { list: item.weaknesses.map((k) => factors(k)).join(', ') })}
-                          </span>
-                        )}
-                        {item.strengths.length === 0 && item.weaknesses.length === 0 && (
-                          <span className="text-muted">{t('balanced')}</span>
-                        )}
-                      </span>
-                    )}
-                  </button>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-3 py-1.5">
-                    {detailsAction(item)}
-                    {item.confidence && <Badge tone={CONFIDENCE_TONE[item.confidence]}>{conf(item.confidence)}</Badge>}
-                    {item.stored && (
-                      <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={compare.has(item.stored.analysisId)}
-                          disabled={!compare.has(item.stored.analysisId) && compare.full}
-                          onChange={() => compare.toggle(item.stored!.analysisId)}
-                          className="h-4 w-4 accent-teal"
-                        />
-                        {t('addToCompare', { rank: item.rank })}
-                      </label>
-                    )}
+                      </p>
+                      {item.confidence && <p className="mt-0.5 text-xs text-muted">{conf(item.confidence)}</p>}
+                      {sideNote(item)}
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
+                      <p className={`text-2xl font-extrabold leading-none tabular-nums ${TIER_TEXT[scoreTier(item.score)]}`}>
+                        {item.score ?? '–'}
+                        <span className="text-xs font-normal text-muted">/100</span>
+                        {item.score !== null && <span className="sr-only"> {t(`tierWord.${scoreTier(item.score)}`)}</span>}
+                      </p>
+                      {item.stored && (
+                        <label className="pointer-events-auto inline-flex min-h-8 cursor-pointer items-center gap-1.5 text-sm">
+                          <input
+                            type="checkbox"
+                            checked={compare.has(item.stored.analysisId)}
+                            disabled={!compare.has(item.stored.analysisId) && compare.full}
+                            onChange={() => compare.toggle(item.stored!.analysisId)}
+                            className="h-4 w-4 accent-teal"
+                          />
+                          {t('addToCompare', { rank: item.rank })}
+                        </label>
+                      )}
+                    </div>
                   </div>
+                  {(counted || isActive) && (
+                    <div className="pointer-events-none relative mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                      {counted && (
+                        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm tabular-nums text-ink-soft">
+                          {cardFigures(counted).map(([key, text]) => (
+                            <li key={key}>{text}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {isActive && <span className="pointer-events-auto ml-auto">{detailsAction(item)}</span>}
+                    </div>
+                  )}
                 </li>
               );
             })}

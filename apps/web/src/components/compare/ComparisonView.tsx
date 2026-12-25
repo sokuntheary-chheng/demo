@@ -7,7 +7,8 @@ import dynamic from 'next/dynamic';
 import { useMemo, useState } from 'react';
 import { Link, useRouter } from '../../i18n/navigation';
 import { useCompareDetails, useDeleteComparison, useSaveComparison, useUpdateComparison } from '../../lib/queries';
-import { FACTOR_KEYS, type ComparisonResult } from '../../lib/types';
+import { FACTOR_KEYS, type ComparisonResult, type FactorKey } from '../../lib/types';
+import { rawFigure } from '../../lib/figures';
 import { useDisplay } from '../../lib/use-display';
 import ConfirmDialog from '../ConfirmDialog';
 import GroupedBars from '../charts/GroupedBars';
@@ -31,6 +32,7 @@ interface Props {
 export default function ComparisonView({ comparison, mode }: Props) {
   const t = useTranslations('Compare');
   const factors = useTranslations('Factors');
+  const results = useTranslations('Results');
   const conf = useTranslations('Run.confidence');
   const display = useDisplay();
   const n = (v: number | null | undefined) => (v === null || v === undefined ? t('noData') : display.number(v));
@@ -50,6 +52,17 @@ export default function ComparisonView({ comparison, mode }: Props) {
 
   const nameOf = (i: number) => analyses[i]?.data?.label ?? t('siteTag', { tag: tagOf(items[i].label) });
   const wide = (i: number) => catchments[i]?.data?.find((c) => c.radiusM === 1000);
+  const measured = (i: number, k: FactorKey) => {
+    const raw = analyses[i]?.data?.factors[k].raw;
+    const value = raw === undefined ? null : rawFigure(k, raw);
+    if (value === null) return null;
+    const text = display.number(Math.round(value));
+    return (
+      <span className="block text-xs font-normal text-muted">
+        {k === 'accessibility' ? results('areas.metres', { value: text }) : text} {results(`figureWord.${k}`)}
+      </span>
+    );
+  };
   const loadingDetails = analyses.some((a) => a.isPending) || catchments.some((c) => c.isPending);
 
   const mapSites: MapSite[] = items.flatMap((it, i) =>
@@ -137,7 +150,7 @@ export default function ComparisonView({ comparison, mode }: Props) {
   return (
     <div className="space-y-4">
       <Section title={t('sites')}>
-        <ul className="grid gap-3 md:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           {items.map((it, i) => {
             const isSelected = it.analysisId === selected;
             return (
@@ -228,6 +241,7 @@ export default function ComparisonView({ comparison, mode }: Props) {
                       >
                         {it.factors[k].score ?? t('noData')}
                         {best && <span className="ml-1 text-xs">{t('best')}</span>}
+                        {measured(items.indexOf(it), k)}
                       </td>
                     );
                   })}

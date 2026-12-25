@@ -6,6 +6,7 @@ import { positiveInt } from '../common/env.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { eraseDemoData } from './demo-erase.js';
+import { seedDemoSamples } from './demo-samples.js';
 import { issueToken } from './tokens.js';
 
 const MINUTE_MS = 60 * 1000;
@@ -105,6 +106,7 @@ export class DemoPoolService implements OnApplicationBootstrap, OnModuleDestroy 
       const userId = rows[0]?.id;
       if (!userId) return null;
       await this.erase(tx, userId);
+      if (this.config.get<string>('DEMO_SAMPLES') !== 'false') await seedDemoSamples(tx, userId);
       const { token, hash } = issueToken();
       await tx.session.create({
         data: {
