@@ -95,7 +95,8 @@ await shot('compare.webp');
 
 await page.goto(resultsUrl);
 await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
-await page.getByRole('link', { name: 'Open details' }).first().click();
+await page.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem').filter({ has: page.getByRole('checkbox') }).first().getByRole('button', { name: /^Show #/ }).click();
+await page.getByRole('link', { name: /^View details/ }).first().click();
 await page.waitForURL(/\/sites\/[0-9a-f-]+$/);
 await page.getByRole('heading', { name: 'Save this site' }).waitFor({ timeout: 30000 });
 await page.getByLabel('Your note (private)').fill('Demo note: visit on a weekday morning.');

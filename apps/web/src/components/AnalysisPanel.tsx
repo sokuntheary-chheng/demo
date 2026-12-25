@@ -36,7 +36,7 @@ export function FactorBar({ result, k }: { result: AnalysisResult; k: FactorKey 
           {missing ? t('Common.noData') : t('Common.outOf100', { score: f.score ?? 0 })}
         </span>
       </div>
-      <p className="mt-1 text-xs text-ink-soft">{evidenceText(t, result, k, display.prefs.numberFormat)}</p>
+      <p className="mt-1 text-sm font-medium">{evidenceText(t, result, k, display.prefs.numberFormat)}</p>
       {flags.map((text) => (
         <p key={text} className="mt-0.5 text-xs text-amber">
           {text}

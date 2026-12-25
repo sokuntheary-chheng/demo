@@ -106,7 +106,7 @@
       "accuracy": "Not always. OpenStreetMap coverage in Cambodia is uneven, so some places may be missing. Population is a 2020 model estimate, not a live count. A mapped place does not prove it is open. Please check the area yourself.",
       "guarantee": "No. The score shows how well a site fits your business type using public data. It does not predict revenue, profit or demand. Treat it as early research that helps you decide where to look first.",
       "cities": "Phnom Penh for now, and you can already ask for another city from the area step of an analysis. The coffee shop is the first business type; others are added over time.",
-      "compare": "Yes. Put candidate sites side by side and see where they differ on each factor. The Free plan compares up to 3 sites. The Subscription page shows the limit for each plan.",
+      "compare": "Yes. Put candidate sites side by side and see where they differ on each factor. The Free plan compares up to 5 sites. The Subscription page shows the limit for each plan.",
       "favorites": "Yes. Signed-in users can save sites to Favorites and add private notes that only they can see. Check your plan on the Subscription page for what it includes.",
       "reports": "Yes. You can turn an analysis into a report. The pricing page lists PDF and CSV download with the Business plan. A share link only works for people who are signed in, and you can turn it off at any time.",
       "advisor": "The advisor explains a stored analysis in plain language, for example why a site got its score. It only uses fields from your analysis and never invents numbers. It is rule-based by default and does not promise business results.",
@@ -264,7 +264,7 @@
     "calculated": "Calculated",
     "calculatedNote": "suitability from open data, model {model}. It is not a prediction of sales, profit or success.",
     "includeInComparison": "Include in comparison",
-    "maxCompare": "(4 is the maximum)",
+    "maxCompare": "(5 is the maximum)",
     "noFactorData": "No factor had usable data, so there is no score.",
     "whyTitle": "Why this score",
     "readBefore": "Read before relying on this",
@@ -711,7 +711,7 @@
           "title": "Location comparison",
           "body": "Put candidate locations side by side and see where they differ.",
           "b1": "Compare candidate sites factor by factor.",
-          "b2": "The Free plan compares up to 3 sites.",
+          "b2": "The Free plan compares up to 5 sites.",
           "alt": "The comparison screen showing candidate sites side by side with their factor scores."
         },
         "favorites": {
@@ -829,7 +829,7 @@
       "q7": "Does a high suitability score guarantee business success?",
       "a7": "No. A score shows how well a site fits your business type using public data. It is not a prediction of revenue, profit or demand.",
       "q8": "Can I compare multiple locations?",
-      "a8": "Yes. You can compare candidate sites side by side. The Free plan compares up to 3 sites; the Subscription page shows the limit for each plan.",
+      "a8": "Yes. You can compare candidate sites side by side. The Free plan compares up to 5 sites; the Subscription page shows the limit for each plan.",
       "q10": "How do I get started?",
       "a10": "Open the sign-in card. It shows whether you can create an account and may offer a demo account. Then start a new analysis: describe your business, choose an area and add candidate sites on the map.",
       "q11": "Is Where2Open free to use?",
@@ -877,7 +877,7 @@
       "tagline": "To try Where2Open on your first sites.",
       "f1": "A limited number of analyses",
       "f2": "Map, scores and the data panel",
-      "f3": "Compare up to 3 sites",
+      "f3": "Compare up to 5 sites",
       "cta": "Start free"
     },
     "business": {
@@ -1307,7 +1307,7 @@
     "features": {
       "analyses_limited": "A limited number of analyses each month",
       "map_and_scores": "Map, scores and the data panel",
-      "compare_three": "Compare up to 3 sites",
+      "compare_three": "Compare up to 5 sites",
       "analyses_larger": "A larger monthly analysis quota",
       "favorites_notes": "Saved favorites and notes",
       "reports_pdf_csv": "Reports in PDF and CSV",
@@ -2476,6 +2476,27 @@
     "submit": "Evaluate this location"
   },
   "Results": {
+    "card": {
+      "select": "Show #{rank} {name} on the map",
+      "residents": "{count} Residents",
+      "competitors": "{count} Competitors",
+      "attractions": "{count} Attractions",
+      "busStops": "{count} Bus stops"
+    },
+    "figureWord": {
+      "population": "residents",
+      "target": "customer places",
+      "competition": "similar places",
+      "accessibility": "to main road",
+      "facilities": "commercial places"
+    },
+    "figureName": {
+      "population": "Residents",
+      "target": "Places that bring customers",
+      "competition": "Similar places",
+      "accessibility": "Nearest major road",
+      "facilities": "Commercial places"
+    },
     "areas": {
       "listTitle": "Best areas ({count})",
       "controls": "Sort and filter areas",
@@ -2509,7 +2530,6 @@
         "roadLengthM": "Major road length",
         "roadDistanceM": "Nearest major road"
       },
-      "cardFigures": "Residents {residents} · Similar {competitors} · Customer places {magnets} · Bus stops {busStops}",
       "matching": "{matching} of {total} scored areas match.",
       "spacing": "Listed areas are at least 500 m apart, up to 50. Each is a 250 m area, not a property for rent or sale.",
       "loadMore": "Load more",
@@ -2544,7 +2564,7 @@
     "strongAt": "Strong: {list}.",
     "weakAt": "Weak: {list}.",
     "balanced": "No factor stands out as strong or weak.",
-    "details": "Open details",
+    "details": "View details →",
     "loadDetails": "Load details",
     "opening": "Opening…",
     "openFailed": "Could not open the details for that site.",
@@ -2932,6 +2952,7 @@
     "title": "How the score adds up",
     "intro": "Each factor is scored 0 to 100. Its share is its weight, re-scaled over the factors that have data. Points are score times share, and the points add up to the total.",
     "colFactor": "Factor",
+    "colMeasured": "Measured",
     "colScore": "Score",
     "colShare": "Share",
     "colPoints": "Points",

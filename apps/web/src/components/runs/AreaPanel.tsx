@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 import type { Area } from '../../lib/areaCells';
 import { FACTOR_ORDER } from '../../lib/rerank';
 import { useDisplay } from '../../lib/use-display';
+import { areaFigure } from '../../lib/figures';
+import type { FactorKey } from '../../lib/types';
 
 interface Props {
   area: Area;
@@ -22,17 +24,15 @@ export default function AreaPanel({ area, title, khan, sangkat, hasCounts, radiu
   const factors = useTranslations('Factors');
   const display = useDisplay();
   const value = (n: number | null) => (n === null ? t('noData') : display.number(n));
+  const figureWord = useTranslations('Results.figureName');
+  const measured = (k: FactorKey) => {
+    const n = areaFigure(k, area);
+    if (n === null) return t(k === 'accessibility' ? 'noRoadNear' : 'noData');
+    return k === 'accessibility' ? t('metres', { value: display.number(n) }) : display.number(n);
+  };
   const counts: Array<[string, string]> = [
-    [t('figures.residents'), value(area.residents)],
-    [t('figures.competitors'), value(area.competitors)],
-    [t('figures.magnets'), value(area.magnets)],
-    [t('figures.commercialPlaces'), value(area.commercialPlaces)],
     [t('figures.busStops'), value(area.busStops)],
     [t('figures.roadLengthM'), area.roadLengthM === null ? t('noData') : t('metres', { value: display.number(area.roadLengthM) })],
-    [
-      t('figures.roadDistanceM'),
-      area.roadDistanceM === null ? t('noRoadNear') : t('metres', { value: display.number(area.roadDistanceM) }),
-    ],
   ];
 
   return (
@@ -46,12 +46,16 @@ export default function AreaPanel({ area, title, khan, sangkat, hasCounts, radiu
       </p>
       {sangkat && <p className="text-xs text-muted">{sangkat}</p>}
 
+      {hasCounts && <p className="mt-2 text-xs font-semibold text-ink-soft">{t('within', { radius: radius ?? '' })}</p>}
       <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5">
         {FACTOR_ORDER.map((k) => (
           <div key={k} className="contents">
-            <dt className="text-ink-soft">{t('factorScore', { factor: factors(k) })}</dt>
+            <dt className="text-ink-soft">{hasCounts ? figureWord(k) : t('factorScore', { factor: factors(k) })}</dt>
             <dd className="text-right tabular-nums">
-              {typeof area.factors[k] === 'number' ? Math.round(area.factors[k]!) : t('noData')}
+              {hasCounts && <span className="mr-2 font-bold">{measured(k)}</span>}
+              <span className="text-muted">
+                {typeof area.factors[k] === 'number' ? `${Math.round(area.factors[k]!)}/100` : t('noData')}
+              </span>
             </dd>
           </div>
         ))}
@@ -59,7 +63,6 @@ export default function AreaPanel({ area, title, khan, sangkat, hasCounts, radiu
 
       {hasCounts && (
         <>
-          <p className="mt-2 text-xs font-semibold text-ink-soft">{t('within', { radius: radius ?? '' })}</p>
           <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5">
             {counts.map(([label, text]) => (
               <div key={label} className="contents">

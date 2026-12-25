@@ -60,7 +60,7 @@ await page.route('**/api/me', (r) =>
     ? r.fulfill(json({ user }))
     : r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: { code: 'unauthenticated', message: 'Sign in to continue.' } }) }),
 );
-const freePlan = { code: 'free', name: 'Free', description: null, monthlyAnalysisQuota: 5, maxCompareSites: null, compareLimit: 3, monthlyPrice: null, yearlyPrice: null, currency: null, customPricing: false, yearly: null, graceDays: 0, features: ['analyses_limited', 'map_and_scores'], requestable: false };
+const freePlan = { code: 'free', name: 'Free', description: null, monthlyAnalysisQuota: 5, maxCompareSites: null, compareLimit: 5, monthlyPrice: null, yearlyPrice: null, currency: null, customPricing: false, yearly: null, graceDays: 0, features: ['analyses_limited', 'map_and_scores'], requestable: false };
 const paidPlan = (code, name, quota, features, monthly, yearly) => ({ ...freePlan, code, name, monthlyAnalysisQuota: quota, features, requestable: true, monthlyPrice: monthly, yearlyPrice: yearly, currency: monthly === null ? null : 'USD', yearly: monthly !== null && yearly < monthly * 12 ? { effectiveMonthly: yearly / 12, annualSavings: monthly * 12 - yearly, discountPercent: Math.round(((monthly * 12 - yearly) / (monthly * 12)) * 1000) / 10 } : null });
 await page.route('**/api/plans', (r) => r.fulfill(json({ items: [freePlan, paidPlan('business', 'Business', 100, ['analyses_larger'], 10, 96), paidPlan('enterprise', 'Enterprise', null, ['custom_quota'], null, null)] })));
 await page.route('**/api/me/subscription/history', (r) => r.fulfill(json({ items: [] })));
@@ -163,7 +163,7 @@ await step('landing: the arrows and dots move the looping platform row', async (
   await page.evaluate(() => document.getElementById('platform').scrollIntoView());
   const carousel = page.getByRole('group', { name: 'Platform features' });
   await carousel.locator('ul').first().hover();
-  const spread = await carousel.locator('ul > li').evaluateAll((els) => { const t = els.map((e) => e.offsetTop); return Math.max(...t) - Math.min(...t); });
+  const spread = await carousel.locator('ul').first().locator(':scope > li').evaluateAll((els) => { const t = els.map((e) => e.offsetTop); return Math.max(...t) - Math.min(...t); });
   if (spread > 8) throw new Error(`the cards are not in one row (spread ${spread}px)`);
   await page.getByRole('button', { name: 'Show feature 1' }).click();
   await page.getByRole('button', { name: 'Next features' }).click();

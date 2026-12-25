@@ -311,19 +311,19 @@ describe('subscription management', () => {
   });
 
   it('limits a comparison to the plan size and lets an admin raise it', async () => {
-    const analysisIds = [1, 2, 3, 4].map((n) => `00000000-0000-4000-8000-00000000000${n}`);
+    const analysisIds = [1, 2, 3, 4, 5, 6].map((n) => `00000000-0000-4000-8000-00000000000${n}`);
     const ask = (name: string) => api().post('/me/comparisons/preview').set(as(name)).send({ analysisIds });
     await ask('v').expect(403);
     expect((await ask('v')).body.error.code).toBe('compare_limit');
-    await prisma.plan.update({ where: { code: 'business' }, data: { maxCompareSites: 5 } });
+    await prisma.plan.update({ where: { code: 'business' }, data: { maxCompareSites: 6 } });
     try {
       const view = (await api().get('/me/subscription').set(as('v')).expect(200)).body;
-      expect(view.plan.compareLimit).toBe(5);
+      expect(view.plan.compareLimit).toBe(6);
       expect((await ask('v')).status).toBe(404);
     } finally {
       await prisma.plan.update({ where: { code: 'business' }, data: { maxCompareSites: null } });
     }
-    expect((await api().get('/me/subscription').set(as('u')).expect(200)).body.plan.compareLimit).toBe(3);
+    expect((await api().get('/me/subscription').set(as('u')).expect(200)).body.plan.compareLimit).toBe(5);
   });
 
   it('removes paid entitlements at the end date even when the scheduled job has not run', async () => {

@@ -29,14 +29,14 @@ export const analystQuestionSchema = z.string().trim().min(1).max(ANALYST_QUESTI
 const uniqueIds = (ids: string[]) => new Set(ids).size === ids.length;
 
 export const analystRequestSchema = z.object({
-  analysisIds: z.array(analysisIdSchema).min(1).max(4).refine(uniqueIds, 'analysisIds must be unique'),
+  analysisIds: z.array(analysisIdSchema).min(1).max(5).refine(uniqueIds, 'analysisIds must be unique'),
   question: analystQuestionSchema,
 });
 
 export type AnalystRequest = z.infer<typeof analystRequestSchema>;
 
 export const createComparisonSchema = z.object({
-  analysisIds: z.array(analysisIdSchema).min(2).max(4).refine(uniqueIds, 'analysisIds must be unique'),
+  analysisIds: z.array(analysisIdSchema).min(2).max(5).refine(uniqueIds, 'analysisIds must be unique'),
   name: z.string().trim().min(1).max(200).optional(),
 });
 
@@ -1030,7 +1030,7 @@ export interface SangkatDetailView {
 const uniqueIdList = (ids: string[]) => new Set(ids).size === ids.length;
 
 /** Sites in one comparison: the default for every plan, and the ceiling an admin can set. */
-export const DEFAULT_MAX_COMPARE = 3;
+export const DEFAULT_MAX_COMPARE = 5;
 export const HARD_MAX_COMPARE = 20;
 export const MAX_COMPARE = DEFAULT_MAX_COMPARE;
 

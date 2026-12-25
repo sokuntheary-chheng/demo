@@ -14,7 +14,7 @@ export interface Site {
 }
 
 export const MAX_PINS = PIN_LETTERS.length;
-export const MAX_COMPARE = 4;
+export const MAX_COMPARE = 5;
 
 export function freeLetter(sites: Site[]): string | null {
   const used = new Set(sites.map((s) => s.letter));
