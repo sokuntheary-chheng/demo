@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { AreaSelection } from '@where2open/contracts';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { areaGeometry } from '../coverage/coverage.repository.js';
@@ -12,7 +13,7 @@ export interface GridOptions {
   accessM: number;
   roadsVersion: string;
   waterVersion: string | null;
-  districtId?: string;
+  selection?: AreaSelection;
 }
 
 export interface GridCounts {
@@ -32,7 +33,7 @@ function flagged(o: GridOptions): Prisma.Sql {
     : Prisma.sql`false`;
   const expand = o.accessM * DEGREES_PER_METRE * 1.2;
   return Prisma.sql`
-    WITH area AS (${areaGeometry(o.districtId)}),
+    WITH area AS (${areaGeometry(o.selection)}),
     proj AS (SELECT ST_Transform(g, ${METRIC_SRID}::int) AS g FROM area),
     grid AS (SELECT (ST_SquareGrid(${o.cellM}::float8, proj.g)).geom AS cell FROM proj),
     cells AS (SELECT g.cell, ST_Centroid(g.cell) AS c FROM grid g, proj WHERE ST_Covers(proj.g, ST_Centroid(g.cell))),

@@ -80,7 +80,7 @@ export function useDeleteRun() {
   });
 }
 
-export function useCoverage(params: { districtId?: string; businessTypeId?: string }) {
+export function useCoverage(params: { districtIds?: string; sangkatPcodes?: string; businessTypeId?: string }) {
   return useQuery({
     queryKey: ['coverage', params],
     queryFn: () => coverageApi.coverage(params),
@@ -88,7 +88,7 @@ export function useCoverage(params: { districtId?: string; businessTypeId?: stri
   });
 }
 
-export function useCandidatePreview(params: { districtId?: string }) {
+export function useCandidatePreview(params: { districtIds?: string; sangkatPcodes?: string }) {
   return useQuery({
     queryKey: ['candidates', params],
     queryFn: () => coverageApi.candidates(params),

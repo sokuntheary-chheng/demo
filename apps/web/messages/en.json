@@ -2078,21 +2078,20 @@
     "stepOf": "Step {n} of {total}",
     "steps": {
       "business": "Business",
-      "customers": "Customers",
+      "customers": "Target customers",
       "budget": "Budget",
-      "area": "Area",
-      "preferences": "Preferences",
-      "review": "Review"
+      "area": "Location",
+      "preferences": "Analysis preferences",
+      "review": "Review and generate"
     },
     "heading": {
-      "business": "Your business",
-      "customers": "Who are your customers?",
-      "budget": "What is your budget?",
-      "area": "Where do you want to look?",
-      "preferences": "Optional preferences",
-      "review": "Review your draft"
+      "business": "Tell us about your business",
+      "customers": "Who are your target customers?",
+      "budget": "What's your investment budget?",
+      "area": "Where do you want to open your business?",
+      "preferences": "What matters most to your business?",
+      "review": "Review your analysis"
     },
-    "back": "Back",
     "next": "Next",
     "toReview": "Review",
     "cancel": "Save and close",
@@ -2108,40 +2107,68 @@
       "name_required": "Enter a name.",
       "customers_required": "Choose or add at least one customer group.",
       "budget_number": "Enter a number, for example 20000.",
-      "budget_range": "The highest amount must not be below the lowest."
+      "budget_range": "The highest amount must not be below the lowest.",
+      "khans_required": "Choose at least one district, or select All Phnom Penh."
     },
     "customers": {
       "legend": "Pick the groups you want to serve, or add your own (up to 8).",
       "placeholder": "Another group, for example tourists",
       "customLabel": "Add a customer group",
       "add": "Add",
-      "remove": "Remove {name}"
+      "remove": "Remove {name}",
+      "count": "{count} of {max} groups selected",
+      "primary": "Primary customer group (optional)",
+      "noPrimary": "No primary group",
+      "scoringNote": "Your groups are saved with your business for your reference. They do not change the score: the Target customers factor counts the places that draw customers for your business type."
     },
     "segments": {
       "students": "Students",
-      "office_workers": "Office workers"
+      "office_workers": "Office workers",
+      "families": "Families",
+      "residents": "Local residents",
+      "tourists": "Tourists and visitors",
+      "young_professionals": "Young professionals",
+      "shoppers": "Shoppers",
+      "general_public": "General public"
     },
     "budget": {
       "intro": "A rough range for what you can invest. Leave it blank if you are not sure yet.",
       "min": "Lowest",
       "max": "Highest",
       "currency": "Currency",
-      "hint": "The budget is saved with your business and is not used for scoring yet."
+      "hint": "Your budget is saved with your business profile but does not currently affect location scores."
     },
     "area": {
       "city": "City",
       "cityName": "Phnom Penh",
-      "district": "District",
-      "whole": "The whole city",
+      "district": "Districts",
+      "whole": "All Phnom Penh",
       "comingTitle": "More cities are coming",
       "comingBody": "Only Phnom Penh has enough open data today. Tell us which city you need and we will let you know.",
       "notify": "Notify me",
-      "onWaitlist": "On the list ✓"
+      "onWaitlist": "On the list ✓",
+      "wholeBody": "Explore potential locations across all available districts in Phnom Penh.",
+      "specific": "Specific Khans",
+      "specificBody": "Search only in the districts you choose.",
+      "modeLegend": "Area to search",
+      "khanLegend": "Districts",
+      "selectedCount": "Selected areas: {count} of {total} Khans",
+      "selectAll": "Select all",
+      "clear": "Clear selection",
+      "search": "Search districts",
+      "noMatch": "No district matches that search.",
+      "mapLabel": "Map of Phnom Penh districts. Click a district to select it.",
+      "mapHint": "Click a district on the map to select or remove it. The list does the same.",
+      "mapFailed": "The district map could not be loaded. Use the list instead.",
+      "sangkatTitle": "Narrow to specific Sangkats (optional)",
+      "sangkatBody": "Leave a district with nothing ticked to search all of it. District and Sangkat outlines come from different sources and differ slightly at the edges.",
+      "allSangkats": "(all Sangkats)",
+      "someSangkats": "({count} of {total} Sangkats)"
     },
     "prefs": {
       "intro": "Everything here is optional.",
       "wishesTitle": "What matters most",
-      "wishesHelp": "Each tick raises the weight of one factor in the score. Leave all unticked to use the usual weights for this business type. The weights always add up to 100.",
+      "wishesHelp": "Each tick raises the weight of one factor. It changes how much the factor counts, not the data. The weights always add up to 100.",
       "wishes": {
         "people": "Many people living nearby",
         "dense": "A densely populated area",
@@ -2149,11 +2176,22 @@
         "room": "Room to grow (competition is not crowded)",
         "roads": "Easy to reach by road"
       },
-      "weightsUsual": "Usual weights:",
+      "weightsUsual": "Usual",
       "weightsRaised": "Weights with your ticks:",
       "radius": "Catchment radius",
-      "note": "A note for yourself",
-      "notePlaceholder": "For example: near a university, parking is important"
+      "note": "Notes (optional)",
+      "notePlaceholder": "For example: near a university, parking is important",
+      "weightsTitle": "How much each factor counts",
+      "weightsYours": "Yours",
+      "factorHint": {
+        "population": "More people living nearby.",
+        "target": "More of the places that draw your kind of customer.",
+        "competition": "A busy but not crowded level of similar businesses.",
+        "accessibility": "Better access to major roads and bus stops.",
+        "facilities": "More shops, services and places to eat nearby."
+      },
+      "radiusHelp": "How far around a potential location we count population, customers, competitors and facilities.",
+      "noteHelp": "Record assumptions, ideas or requirements. These notes are for your reference and do not affect the score."
     },
     "review": {
       "notSet": "Not set",
@@ -2165,7 +2203,18 @@
       "quotaTitle": "You have used this month's analyses",
       "quotaBody": "Your plan has no analyses left until next month. You can ask for more on the Subscription page.",
       "upgrade": "Go to Subscription",
-      "generateFailed": "Could not start the analysis. Your draft is safe. Try again."
+      "generateFailed": "Could not start the analysis. Your draft is safe. Try again.",
+      "groups": "Groups",
+      "range": "Investment range",
+      "sangkats": "Sangkats",
+      "usualWeights": "Usual weights for this business type",
+      "edit": "Edit",
+      "editStep": "Edit {step}",
+      "need": {
+        "required": "Required",
+        "optional": "Optional",
+        "default": "Default applied"
+      }
     },
     "delete": {
       "trigger": "Delete draft",
@@ -2173,6 +2222,32 @@
       "body": "The draft and the answers you saved will be removed.",
       "keep": "Keep it",
       "confirm": "Delete"
+    },
+    "namePlaceholder": "e.g. Lmut Café",
+    "retry": "Retry",
+    "status": {
+      "current": "In progress",
+      "done": "Completed",
+      "attention": "Needs an answer",
+      "todo": "Not started"
+    },
+    "describe": {
+      "business": "Start with the basics. This information helps us understand what kind of business you want to establish.",
+      "customers": "Choose the people most likely to visit your business. Select several groups or add your own.",
+      "budget": "Set an estimated investment range. Leave it blank if you are not sure yet.",
+      "area": "Choose the city and the districts where you want to explore potential business locations.",
+      "preferences": "Choose what should count for more when we compare locations.",
+      "review": "Check your business information and analysis settings before generating location recommendations."
+    },
+    "segmentHints": {
+      "students": "School and university students.",
+      "office_workers": "People working in nearby offices.",
+      "families": "Households with children.",
+      "residents": "People who live close by.",
+      "tourists": "Travellers and short-stay visitors.",
+      "young_professionals": "People early in their careers.",
+      "shoppers": "People already out shopping.",
+      "general_public": "Anyone passing by."
     }
   },
   "Coverage": {
@@ -2218,9 +2293,14 @@
       "title": "Candidate sites",
       "building": "Building the candidate grid…",
       "failed": "Could not build the candidate grid.",
-      "body": "About {kept} of {total} {cell} m cells are usable. {water} were removed for water and {noRoad} for having no major road within {access} m.",
-      "noWater": "The water layer is not loaded, so cells on water were not removed."
-    }
+      "body": "Where2Open divides the chosen area into {cell} m cells to evaluate. {kept} of {total} cells are usable. Excluded: {water} on water and {noRoad} with no major road within {access} m.",
+      "noWater": "The water layer is not loaded, so cells on water were not removed.",
+      "notProperty": "These cells are places to analyse, not verified vacant premises."
+    },
+    "sourcesTitle": "Data sources and methodology",
+    "retrieved": "retrieved {date}",
+    "populationYear": "Population is a WorldPop estimate for the year 2020. The date shown is when it was retrieved, not the year it describes.",
+    "method": "Figures are counted inside the chosen area. A missing or thin dataset makes the factor that needs it drop out, and the other weights are re-balanced."
   },
   "Run": {
     "loading": "Loading the analysis…",
@@ -2555,6 +2635,9 @@
   },
   "Advisor": {
     "title": "Ask the advisor",
+    "open": "Open the advisor",
+    "close": "Close the advisor",
+    "restart": "New chat",
     "badge": "Numbers only",
     "intro": "Answers come only from the numbers stored for your analysis, and each answer shows the fields it used. If the data cannot answer, it says so.",
     "scope": "Asking about: {names}",

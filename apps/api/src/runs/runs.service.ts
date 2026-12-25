@@ -1,3 +1,5 @@
+import { areaSelection } from '@where2open/contracts';
+import { checkSelection } from '../coverage/area-selection.js';
 import { Injectable } from '@nestjs/common';
 import {
   COMING_SOON_CITIES,
@@ -149,7 +151,7 @@ export class RunsService {
   async update(
     userId: string,
     id: string,
-    patch: { name?: string; step?: number; inputs?: DraftInputs },
+    patch: { name?: string; businessTypeId?: string; step?: number; inputs?: DraftInputs },
   ): Promise<RunView> {
     return this.prisma.$transaction(async (tx) => {
       const row = await tx.analysisRun.findFirst({ where: { id, userId, deletedAt: null }, include: runInclude });
@@ -157,6 +159,11 @@ export class RunsService {
       if (row.status !== 'draft') throw new ApiError(409, 'run_not_editable', 'Only a draft can be edited.');
 
       const merged = patch.inputs ? { ...(row.inputs as DraftInputs), ...patch.inputs } : undefined;
+      if (patch.inputs?.area) await checkSelection(tx, areaSelection(patch.inputs.area));
+      if (merged?.primaryCustomer && !merged.targetCustomers?.includes(merged.primaryCustomer)) {
+        throw new ApiError(422, 'primary_customer_not_selected', 'The primary customer group must be one of the selected groups.');
+      }
+      if (patch.businessTypeId !== undefined) await this.changeType(tx, userId, row, patch.businessTypeId);
       await tx.analysisRun.update({
         where: { id },
         data: {
@@ -170,16 +177,41 @@ export class RunsService {
       if (patch.name !== undefined && (await tx.analysisRun.count({ where: { businessProfileId: row.businessProfileId, deletedAt: null } })) === 1) {
         profile.name = patch.name;
       }
+      const profileId = (await tx.analysisRun.findUniqueOrThrow({ where: { id }, select: { businessProfileId: true } })).businessProfileId;
       if (patch.inputs?.targetCustomers) profile.targetCustomers = patch.inputs.targetCustomers;
       if (patch.inputs?.budget) {
         profile.budgetMin = patch.inputs.budget.min ?? null;
         profile.budgetMax = patch.inputs.budget.max ?? null;
         profile.currency = patch.inputs.budget.currency;
       }
-      if (Object.keys(profile).length) await tx.businessProfile.update({ where: { id: row.businessProfileId }, data: profile });
+      if (Object.keys(profile).length) await tx.businessProfile.update({ where: { id: profileId }, data: profile });
 
       return toView(await tx.analysisRun.findUniqueOrThrow({ where: { id }, include: runInclude }));
     });
+  }
+
+  /** Changes a draft's business type. A business shared with other analyses is left alone: the draft gets its own copy. */
+  private async changeType(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    row: { id: string; businessProfileId: string },
+    slug: string,
+  ): Promise<void> {
+    const category = await tx.businessCategory.findUnique({ where: { slug } });
+    if (!category) throw new ApiError(404, 'business_type_not_found', `Unknown business type "${slug}".`);
+    if (!category.isActive) throw new ApiError(422, 'business_type_inactive', `"${category.name}" is not available yet.`);
+    const business = await tx.businessProfile.findUniqueOrThrow({ where: { id: row.businessProfileId } });
+    if (business.categoryId === category.id) return;
+    const others = await tx.analysisRun.count({ where: { businessProfileId: business.id, id: { not: row.id }, deletedAt: null } });
+    if (others === 0) {
+      await tx.businessProfile.update({ where: { id: business.id }, data: { categoryId: category.id } });
+      return;
+    }
+    const copy = await tx.businessProfile.create({
+      data: { userId, categoryId: category.id, name: business.name, description: business.description },
+      select: { id: true },
+    });
+    await tx.analysisRun.update({ where: { id: row.id }, data: { businessProfileId: copy.id } });
   }
 
   async remove(userId: string, id: string): Promise<void> {
@@ -405,14 +437,24 @@ export class RunsService {
   async areas(): Promise<AreasView> {
     const rows = await this.prisma.geographicArea.findMany({
       where: { areaType: { in: ['city', 'district'] } },
-      select: { id: true, name: true, areaType: true },
+      select: { id: true, name: true, areaType: true, code: true },
       orderBy: { name: 'asc' },
     });
+    const current = await this.datasets.current();
+    const sangkatVersion = current.get(DATASET.sangkats)?.id;
+    const sangkats = sangkatVersion
+      ? await this.prisma.sangkat.findMany({
+          where: { datasetVersionId: sangkatVersion },
+          select: { pcode: true, name: true, khanCode: true },
+          orderBy: { name: 'asc' },
+        })
+      : [];
     const city = rows.find((r) => r.areaType === 'city');
     if (!city) throw new ApiError(503, 'areas_missing', 'The city areas are not loaded.');
     return {
       city: { id: city.id, name: city.name },
-      districts: rows.filter((r) => r.areaType === 'district').map((r) => ({ id: r.id, name: r.name })),
+      districts: rows.filter((r) => r.areaType === 'district').map((r) => ({ id: r.id, name: r.name, code: r.code ?? '' })),
+      sangkats,
       comingSoon: COMING_SOON_CITIES.map((c) => ({ code: c.code, name: c.name })),
     };
   }

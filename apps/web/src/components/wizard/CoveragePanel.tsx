@@ -17,27 +17,34 @@ function Row({ d }: { d: CoverageDataset }) {
       <th scope="row" className="py-1.5 pr-3 text-left font-medium">
         {t(`datasets.${d.key}`)}
       </th>
-      <td className="py-1.5 pr-3">
-        {d.status === 'missing' ? '–' : t(`units.${d.unit}`, { count: display.number(d.count) })}
-      </td>
-      <td className="py-1.5 pr-3">
+      <td className="py-1.5 pr-3">{d.status === 'missing' ? '–' : t(`units.${d.unit}`, { count: display.number(d.count) })}</td>
+      <td className="py-1.5 text-right">
         <Badge tone={STATUS_TONE[d.status]}>{t(`status.${d.status}`)}</Badge>
-      </td>
-      <td className="py-1.5 text-xs text-muted">
-        {[d.licence, d.retrievedAt ? d.retrievedAt.slice(0, 10) : null].filter(Boolean).join(' · ')}
       </td>
     </tr>
   );
 }
 
-export default function CoveragePanel({ districtId, businessTypeId }: { districtId?: string; businessTypeId: string }) {
+export default function CoveragePanel({
+  districtIds,
+  sangkatPcodes,
+  businessTypeId,
+}: {
+  districtIds: string[];
+  sangkatPcodes: string[];
+  businessTypeId: string;
+}) {
   const t = useTranslations('Coverage');
   const display = useDisplay();
-  const coverage = useCoverage({ districtId, businessTypeId });
-  const grid = useCandidatePreview({ districtId });
+  const area = {
+    districtIds: [...districtIds].sort().join(',') || undefined,
+    sangkatPcodes: [...sangkatPcodes].sort().join(',') || undefined,
+  };
+  const coverage = useCoverage({ ...area, businessTypeId });
+  const grid = useCandidatePreview(area);
 
   return (
-    <section aria-labelledby="coverage-title" className="rounded-lg border border-line bg-surface p-3">
+    <section aria-labelledby="coverage-title" className="rounded-xl border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="coverage-title" className="font-semibold">
           {t('title')}
@@ -66,7 +73,6 @@ export default function CoveragePanel({ districtId, businessTypeId }: { district
                 <th>{t('col.dataset')}</th>
                 <th>{t('col.amount')}</th>
                 <th>{t('col.status')}</th>
-                <th>{t('col.source')}</th>
               </tr>
             </thead>
             <tbody>
@@ -80,11 +86,24 @@ export default function CoveragePanel({ districtId, businessTypeId }: { district
               {t('missing', { list: coverage.data.missing.map((k) => t(`datasets.${k}`)).join(', ') })}
             </p>
           )}
-          <ul className="mt-2 list-disc pl-5 text-xs text-muted">
-            {coverage.data.notes.map((n) => (
-              <li key={n}>{t(`notes.${n}`)}</li>
-            ))}
-          </ul>
+          <details className="mt-3 text-xs text-muted">
+            <summary className="cursor-pointer font-semibold text-brand">{t('sourcesTitle')}</summary>
+            <ul className="mt-2 space-y-1">
+              {coverage.data.datasets.map((d) => (
+                <li key={d.key}>
+                  <span className="font-semibold">{t(`datasets.${d.key}`)}:</span>{' '}
+                  {[d.licence, d.retrievedAt ? t('retrieved', { date: d.retrievedAt.slice(0, 10) }) : null].filter(Boolean).join(' · ') || '–'}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2">{t('populationYear')}</p>
+            <p className="mt-1">{t('method')}</p>
+            <ul className="mt-1 list-disc pl-5">
+              {coverage.data.notes.map((n) => (
+                <li key={n}>{t(`notes.${n}`)}</li>
+              ))}
+            </ul>
+          </details>
         </>
       )}
 
@@ -105,6 +124,7 @@ export default function CoveragePanel({ districtId, businessTypeId }: { district
             {!grid.data.waterChecked && ` ${t('grid.noWater')}`}
           </p>
         )}
+        <p className="mt-1 text-xs text-muted">{t('grid.notProperty')}</p>
       </div>
     </section>
   );

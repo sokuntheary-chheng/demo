@@ -1,3 +1,4 @@
+import { areaSelection } from '@where2open/contracts';
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DEFAULT_CELL_M, MIN_SITE_SPACING_M, TOP_SITES, type DraftInputs, type RunStage, type RunSummary } from '@where2open/contracts';
@@ -194,7 +195,8 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
   private async process(run: RunRow): Promise<void> {
     const inputs = run.inputs as DraftInputs;
     const radiusM = inputs.preferences?.radiusM ?? DEFAULT_RADIUS_M;
-    const districtId = inputs.area?.districtId;
+    const selection = areaSelection(inputs.area);
+    const area = { districtIds: selection.districtIds, sangkatPcodes: selection.sangkatPcodes };
     const evaluate = run.kind === 'evaluate';
     const existingAt = inputs.existingLocation;
     if (evaluate && !existingAt) throw new RunFailure('no_location');
@@ -208,9 +210,9 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
       throw new RunFailure('datasets_missing');
     }
     const [grid, cells, coverage] = await Promise.all([
-      this.candidates.preview({ districtId, cellM: DEFAULT_CELL_M }),
-      this.candidates.cells({ districtId, cellM: DEFAULT_CELL_M }),
-      this.coverage.coverage({ districtId, businessTypeId: run.business.category.slug }),
+      this.candidates.preview({ ...area, cellM: DEFAULT_CELL_M }),
+      this.candidates.cells({ ...area, cellM: DEFAULT_CELL_M }),
+      this.coverage.coverage({ ...area, businessTypeId: run.business.category.slug }),
     ]);
     if (cells.length === 0) throw new RunFailure('no_candidates');
     await this.progress(run.id, 'grid', to);
@@ -246,7 +248,7 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
     );
     await this.progress(run.id, 'rank', PROGRESS.rank[1]);
 
-    const searchId = await this.ensureSearch(run, districtId, radiusM);
+    const searchId = await this.ensureSearch(run, selection.districtIds.length === 1 ? selection.districtIds[0] : undefined, radiusM);
     await this.workspace.deleteRunOutputs(run.id, run.discoverySearchId);
     const [dFrom, dTo] = PROGRESS.details;
     let best: number | null = null;

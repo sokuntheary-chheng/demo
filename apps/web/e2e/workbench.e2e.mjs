@@ -118,16 +118,16 @@ await step('wizard: creates a draft, validates each step, keeps answers across a
   await page.getByLabel('Business name').fill('E2E Cafe');
   await page.getByRole('button', { name: 'Create draft and continue' }).click();
   await page.waitForURL(/\/analyses\/[0-9a-f-]+\/edit\?step=2$/);
-  await page.getByRole('heading', { name: 'Who are your customers?' }).waitFor();
+  await page.getByRole('heading', { name: 'Who are your target customers?' }).waitFor();
 
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('alert').filter({ hasText: 'Choose or add at least one customer group.' }).waitFor();
   await page.getByText('Students', { exact: true }).click();
   await page.getByLabel('Add a customer group').fill('Tourists');
-  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
-  await page.getByRole('heading', { name: 'What is your budget?' }).waitFor();
+  await page.getByRole('heading', { name: "What's your investment budget?" }).waitFor();
   await page.getByLabel('Lowest').fill('9000');
   await page.getByLabel('Highest').fill('1000');
   await page.getByRole('button', { name: 'Next' }).click();
@@ -135,8 +135,9 @@ await step('wizard: creates a draft, validates each step, keeps answers across a
   await page.getByLabel('Highest').fill('20000');
   await page.getByRole('button', { name: 'Next' }).click();
 
-  await page.getByRole('heading', { name: 'Where do you want to look?' }).waitFor();
-  await page.getByLabel('District').selectOption({ label: 'Daun Penh' });
+  await page.getByRole('heading', { name: 'Where do you want to open your business?' }).waitFor();
+  await page.getByRole('radio', { name: /Specific Khans/ }).check();
+  await page.getByRole('checkbox', { name: 'Daun Penh', exact: true }).check();
   await page.getByRole('heading', { name: 'Data coverage for this area' }).waitFor();
   await page.getByText(/(High|Medium|Low) coverage/).first().waitFor();
   await page.getByRole('rowheader', { name: 'Mapped places' }).waitFor();
@@ -148,29 +149,29 @@ await step('wizard: creates a draft, validates each step, keeps answers across a
   await page.getByRole('button', { name: 'On the list ✓' }).click();
   await page.getByRole('button', { name: 'Notify me' }).first().waitFor();
   await page.getByRole('button', { name: 'Back' }).click();
-  await page.getByRole('heading', { name: 'What is your budget?' }).waitFor();
+  await page.getByRole('heading', { name: "What's your investment budget?" }).waitFor();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('heading', { name: 'Where do you want to look?' }).waitFor();
+  await page.getByRole('heading', { name: 'Where do you want to open your business?' }).waitFor();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('heading', { name: 'Optional preferences' }).waitFor();
-  await page.getByLabel('A note for yourself').fill('Near a school');
+  await page.getByRole('heading', { name: 'What matters most to your business?' }).waitFor();
+  await page.getByLabel('Notes (optional)').fill('Near a school');
   await page.getByText('All changes saved').waitFor();
   await page.getByRole('button', { name: 'Review' }).last().click();
-  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+  await page.getByRole('heading', { name: 'Review your analysis' }).waitFor();
 
   await page.reload();
-  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+  await page.getByRole('heading', { name: 'Review your analysis' }).waitFor();
   for (const text of ['E2E Cafe', 'Students, Tourists', '9000 – 20000 USD', 'Daun Penh, Phnom Penh', 'Near a school'])
     await page.getByText(text).first().waitFor();
   if (await page.getByRole('button', { name: 'Generate analysis' }).isDisabled()) throw new Error('generate should be enabled for a complete draft');
 
-  await page.getByRole('button', { name: 'Save as draft' }).click();
+  await page.getByRole('button', { name: 'Save and close' }).click();
   await page.waitForURL(/\/dashboard$/);
   await page.getByText('E2E Cafe').waitFor();
   await page.getByText('Step 6 of 6').waitFor();
 
   await page.getByRole('link', { name: 'Continue' }).click();
-  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+  await page.getByRole('heading', { name: 'Review your analysis' }).waitFor();
   await page.getByRole('button', { name: 'Delete draft' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await page.waitForURL(/\/dashboard$/);
@@ -182,22 +183,25 @@ await step('run: generates an analysis, shows progress and the top sites, lists 
   await page.getByRole('button', { name: /I am starting a business/ }).click();
   await page.getByLabel('Business name').fill('E2E Run');
   await page.getByRole('button', { name: 'Create draft and continue' }).click();
-  await page.getByRole('heading', { name: 'Who are your customers?' }).waitFor();
+  await page.getByRole('heading', { name: 'Who are your target customers?' }).waitFor();
   await page.getByText('Students', { exact: true }).click();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('heading', { name: 'What is your budget?' }).waitFor();
+  await page.getByRole('heading', { name: "What's your investment budget?" }).waitFor();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('heading', { name: 'Where do you want to look?' }).waitFor();
-  await page.getByLabel('District').selectOption({ label: 'Daun Penh' });
+  await page.getByRole('heading', { name: 'Where do you want to open your business?' }).waitFor();
+  await page.getByRole('radio', { name: /Specific Khans/ }).check();
+  await page.getByRole('checkbox', { name: 'Daun Penh', exact: true }).check();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('heading', { name: 'Optional preferences' }).waitFor();
+  await page.getByRole('heading', { name: 'What matters most to your business?' }).waitFor();
   await page.getByRole('button', { name: 'Review' }).last().click();
-  await page.getByRole('heading', { name: 'Review your draft' }).waitFor();
+  await page.getByRole('heading', { name: 'Review your analysis' }).waitFor();
   await page.getByRole('button', { name: 'Generate analysis' }).click();
   await page.waitForURL(/\/analyses\/[0-9a-f-]+$/);
   await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 90000 });
   await page.getByText(/Best site scores \d+ out of 100/).waitFor();
-  const rows = await page.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem').count();
+  const ranked = page.getByRole('list', { name: 'Ranked sites' }).getByRole('listitem');
+  await ranked.first().waitFor({ timeout: 30000 });
+  const rows = await ranked.count();
   if (rows < 1 || rows > 10) throw new Error(`expected 1 to 10 top sites, got ${rows}`);
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /Dashboard/ }).click();
@@ -287,7 +291,7 @@ await step('evaluate my location: scores the spot, explains it and lists better 
   await page.getByText('Existing location', { exact: true }).first().waitFor();
 });
 
-await step('results: ranked map with circles, live weights, details and a saved note', async () => {
+await step('results: ranked map with circles, details and a saved note', async () => {
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /Dashboard/ }).click();
   await page.getByRole('listitem').filter({ hasText: 'E2E Run' }).getByRole('link', { name: 'Open' }).first().click();
   await page.getByRole('heading', { name: 'Analysis finished' }).waitFor({ timeout: 30000 });
@@ -350,33 +354,6 @@ await step('results: ranked map with circles, live weights, details and a saved 
   await page.getByRole('heading', { name: 'Analysis finished' }).waitFor();
   await page.locator('.leaflet-container').waitFor();
 
-  const sliders = page.getByRole('slider');
-  await sliders.first().waitFor({ timeout: 30000 });
-  if ((await sliders.count()) !== 5) throw new Error('expected five weight sliders');
-  await page.getByRole('slider', { name: /Population/ }).fill('100');
-  await page.getByRole('slider', { name: /Target customers/ }).fill('0');
-  await page.getByRole('slider', { name: /Competition/ }).fill('0');
-  await page.getByRole('slider', { name: /Accessibility/ }).fill('0');
-  await page.getByRole('slider', { name: /Commercial facilities/ }).fill('0');
-  await page.getByText('Preview only', { exact: true }).waitFor();
-  await page.getByText(/These sites are re-ranked in your browser/).waitFor();
-  await page.getByRole('button', { name: 'Reset to the saved weights' }).click();
-  await page.getByText('Preview only', { exact: true }).waitFor({ state: 'detached' });
-  await page.getByRole('slider', { name: /Population/ }).fill('100');
-  await page.getByRole('slider', { name: /Target customers/ }).fill('0');
-  await page.getByRole('slider', { name: /Competition/ }).fill('0');
-  await page.getByRole('slider', { name: /Accessibility/ }).fill('0');
-  await page.getByRole('slider', { name: /Commercial facilities/ }).fill('0');
-  await page.getByText('Preview only', { exact: true }).waitFor();
-  const load = page.getByRole('button', { name: 'Load details' });
-  if (await load.count()) {
-    await load.first().click();
-    await page.waitForURL(/\/sites\/[0-9a-f-]+$/, { timeout: 30000 });
-    await page.getByRole('heading', { name: 'Competition' }).waitFor();
-    await page.goBack();
-    await page.getByRole('heading', { name: 'Analysis finished' }).waitFor();
-  }
-
   await page.getByRole('link', { name: 'Open details' }).first().click();
   await page.waitForURL(/\/sites\/[0-9a-f-]+$/);
   for (const name of ['Competition', 'Population', 'Roads and access', 'Catchments at 500 m and 1 km', 'Strengths, weak points and risks', 'Save this site'])
@@ -412,6 +389,7 @@ await step('compare, advisor and favorites: compare picked sites, save a choice,
   const tray = page.getByRole('complementary', { name: 'Sites picked for comparison' });
   await tray.getByText('2 of 3 sites picked to compare').waitFor();
 
+  await page.getByRole('button', { name: 'Open the advisor' }).click();
   await page.getByRole('heading', { name: 'Ask the advisor' }).waitFor();
   await page.getByRole('button', { name: 'How many sites were checked?' }).click();
   await page.getByText(/usable sites/).waitFor({ timeout: 30000 });
@@ -419,6 +397,7 @@ await step('compare, advisor and favorites: compare picked sites, save a choice,
   await page.getByLabel('Your question').fill('What rent should I expect?');
   await page.getByRole('button', { name: 'Ask', exact: true }).click();
   await page.getByText(/This information is not available in the current dataset\./).waitFor({ timeout: 30000 });
+  await page.keyboard.press('Escape');
 
   await tray.getByRole('link', { name: 'Compare sites' }).click();
   await page.waitForURL(/\/compare$/);

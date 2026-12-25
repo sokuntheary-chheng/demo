@@ -443,10 +443,37 @@ export const budgetSchema = z
     path: ['max'],
   });
 
+export const MAX_DISTRICTS = 20;
+export const MAX_SANGKATS = 150;
+
+const districtIdList = z
+  .array(z.string().uuid())
+  .max(MAX_DISTRICTS)
+  .refine((list) => new Set(list).size === list.length, { message: 'districts must not repeat' });
+const sangkatList = z
+  .array(z.string().trim().min(1).max(20))
+  .max(MAX_SANGKATS)
+  .refine((list) => new Set(list).size === list.length, { message: 'sangkats must not repeat' });
+
 export const areaSchema = z.object({
   city: z.enum(SUPPORTED_CITIES),
+  /** The one-district form saved by older drafts and used by "evaluate my location". */
   districtId: z.string().uuid().optional(),
+  /** Districts (khans) to search. None means the whole city. */
+  districtIds: districtIdList.optional(),
+  /** Narrows a chosen district to these sangkats. A chosen district with none listed is searched whole. */
+  sangkatPcodes: sangkatList.optional(),
 });
+
+export interface AreaSelection {
+  districtIds: string[];
+  sangkatPcodes: string[];
+}
+
+export function areaSelection(area: { districtId?: string; districtIds?: string[]; sangkatPcodes?: string[] } | null | undefined): AreaSelection {
+  const districtIds = area?.districtIds?.length ? area.districtIds : area?.districtId ? [area.districtId] : [];
+  return { districtIds: [...districtIds], sangkatPcodes: districtIds.length ? [...(area?.sangkatPcodes ?? [])] : [] };
+}
 
 export const preferencesSchema = z.object({
   radiusM: z.number().refine(isSupportedRadius, { message: 'unsupported radius' }).optional(),
@@ -467,6 +494,8 @@ export const existingLocationSchema = z.object({
 export const draftInputsSchema = z
   .object({
     targetCustomers: targetCustomersSchema,
+    /** One of the target customers, or null. Saved for the owner; it does not change a score. */
+    primaryCustomer: z.string().trim().min(1).max(60).nullable(),
     budget: budgetSchema,
     area: areaSchema,
     preferences: preferencesSchema,
@@ -486,10 +515,11 @@ export const createRunSchema = z.object({
 export const updateRunSchema = z
   .object({
     name: z.string().trim().min(1).max(150).optional(),
+    businessTypeId: z.string().trim().min(1).max(100).optional(),
     step: z.number().int().min(1).max(WIZARD_STEPS).optional(),
     inputs: draftInputsSchema.optional(),
   })
-  .refine((v) => v.name !== undefined || v.step !== undefined || v.inputs !== undefined, { message: 'nothing to update' });
+  .refine((v) => v.name !== undefined || v.businessTypeId !== undefined || v.step !== undefined || v.inputs !== undefined, { message: 'nothing to update' });
 
 export const RUN_STATUSES = ['draft', 'queued', 'running', 'done', 'failed', 'archived', 'cancelled'] as const;
 export type RunStatus = (typeof RUN_STATUSES)[number];
@@ -537,7 +567,8 @@ export interface ComingSoonCity {
 
 export interface AreasView {
   city: AreaOption;
-  districts: AreaOption[];
+  districts: Array<AreaOption & { code: string }>;
+  sangkats: Array<{ pcode: string; name: string; khanCode: string }>;
   comingSoon: ComingSoonCity[];
 }
 
@@ -551,8 +582,16 @@ export const waitlistSchema = z.object({
   cityCode: z.enum(COMING_SOON_CITIES.map((c) => c.code) as [string, ...string[]]),
 });
 
+/** Comma-separated lists in a query string. */
+const commaList = z
+  .string()
+  .max(4000)
+  .transform((s) => s.split(',').map((x) => x.trim()).filter(Boolean));
+
 export const coverageQuerySchema = z.object({
   districtId: z.string().uuid().optional(),
+  districtIds: commaList.pipe(districtIdList).optional(),
+  sangkatPcodes: commaList.pipe(sangkatList).optional(),
   businessTypeId: z.string().trim().min(1).max(100).optional(),
 });
 
@@ -562,6 +601,8 @@ export const DEFAULT_CELL_M = 250;
 
 export const candidateQuerySchema = z.object({
   districtId: z.string().uuid().optional(),
+  districtIds: commaList.pipe(districtIdList).optional(),
+  sangkatPcodes: commaList.pipe(sangkatList).optional(),
   cellM: z.coerce.number().int().min(MIN_CELL_M).max(MAX_CELL_M).default(DEFAULT_CELL_M),
 });
 

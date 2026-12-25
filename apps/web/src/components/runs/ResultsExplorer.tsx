@@ -1,40 +1,25 @@
 'use client';
 
-import { MIN_SITE_SPACING_M, TOP_SITES, type RunResultsView, type RunSite, type RunView } from '@where2open/contracts';
-import { combineExact, radiusLabel, type Weights } from '@where2open/scoring';
+import { type RunResultsView, type RunView } from '@where2open/contracts';
+import { radiusLabel } from '@where2open/scoring';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useRouter } from '../../i18n/navigation';
-import { factorLists } from '../../lib/clientFactors';
+import { Link } from '../../i18n/navigation';
 import { STREETS_MIN_ZOOM, type StreetsStatus } from '../../lib/streets';
-import { FACTOR_ORDER, cellFactors, rankCells, samePlace, sameWeights } from '../../lib/rerank';
-import { useAnalysis, useKhans, useOpenDetails, useRunCells } from '../../lib/queries';
+import { FACTOR_ORDER } from '../../lib/rerank';
+import { useAnalysis, useKhans } from '../../lib/queries';
 import DataPanel from '../DataPanel';
 import { useCompare } from '../shell/CompareTray';
 import AdvisorPanel from './AdvisorPanel';
-import { Badge, ErrorBox, Spinner } from '../ui';
+import { Badge } from '../ui';
 import MapFinder, { type FoundPlace } from './MapFinder';
 import type { MapFocus, MapNearby, MapSite } from './ResultsMap';
-import WeightSliders, { type WeightStats } from './WeightSliders';
 
 const ResultsMap = dynamic(() => import('./ResultsMap'), {
   ssr: false,
   loading: () => <div className="h-full min-h-72 rounded-xl bg-canvas" />,
 });
-
-interface Item {
-  key: string;
-  rank: number;
-  lng: number;
-  lat: number;
-  score: number | null;
-  stored: RunSite | null;
-  cellIndex: number | null;
-  factors: Record<string, number | null>;
-  strengths: string[];
-  weaknesses: string[];
-}
 
 type Confidence = 'high' | 'medium' | 'low';
 
@@ -104,10 +89,6 @@ function fileSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'analysis';
 }
 
-function onDesktop(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches;
-}
-
 function FactorBars({ factors }: { factors: Record<string, number | null> }) {
   const t = useTranslations('Results');
   const full = useTranslations('Factors');
@@ -174,13 +155,8 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
   const t = useTranslations('Results');
   const factors = useTranslations('Factors');
   const conf = useTranslations('Run.confidence');
-  const router = useRouter();
-  const cells = useRunCells(run.id, true);
-  const open = useOpenDetails(run.id);
   const compare = useCompare();
-  const [weights, setWeights] = useState<Record<string, number> | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [openFailed, setOpenFailed] = useState(false);
   const [view, setView] = useState<'list' | 'map'>('list');
   const [show500, setShow500] = useState(true);
   const [show1k, setShow1k] = useState(true);
@@ -188,7 +164,6 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
   const [showMagnets, setShowMagnets] = useState(true);
   const [showStreets, setShowStreets] = useState(false);
   const [streets, setStreets] = useState<StreetsStatus>({ state: 'off' });
-  const [advisorOpen] = useState(onDesktop);
   const [query, setQuery] = useState('');
   const [full, setFull] = useState(false);
   const [khanCode, setKhanCode] = useState<string | null>(null);
@@ -200,71 +175,17 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
   const khans = useKhans();
   const khanFeature = khans.data?.features.find((f) => f.properties?.code === khanCode) ?? null;
 
-  const original = cells.data?.weights;
-  const current = weights ?? original ?? null;
-  const preview = Boolean(original && current && !sameWeights(current, original));
+  const items = results.sites;
+  const weights = run.summary.weights;
   const existingScore = results.existing?.score ?? null;
-  const scoringRadiusM = cells.data?.radiusM ?? run.summary.radiusM ?? null;
+  const scoringRadiusM = run.summary.radiusM ?? null;
 
-  const items: Item[] = useMemo(() => {
-    if (!preview || !cells.data || !current) {
-      return results.sites.map((s) => ({
-        key: s.analysisId,
-        rank: s.rank,
-        lng: s.lng,
-        lat: s.lat,
-        score: s.score,
-        stored: s,
-        cellIndex: null,
-        factors: s.factors,
-        strengths: s.strengths,
-        weaknesses: s.weaknesses,
-      }));
-    }
-    return rankCells(cells.data, current, TOP_SITES, MIN_SITE_SPACING_M).map((c, i) => {
-      const stored = results.sites.find((s) => samePlace(s, c)) ?? null;
-      const lists = factorLists(c.factors);
-      return {
-        key: stored?.analysisId ?? `cell-${c.index}`,
-        rank: i + 1,
-        lng: c.lng,
-        lat: c.lat,
-        score: Math.round(c.score),
-        stored,
-        cellIndex: c.index,
-        factors: c.factors,
-        strengths: lists.strengths,
-        weaknesses: lists.weaknesses,
-      };
-    });
-  }, [preview, cells.data, current, results.sites]);
-
-  const stats: (WeightStats & { count: number }) | null = useMemo(() => {
-    if (!cells.data || !current) return null;
-    const w = current as unknown as Weights;
-    const scores: number[] = [];
-    for (const row of cells.data.cells) {
-      const s = combineExact(cellFactors(row), w);
-      if (s !== null && Number.isFinite(s)) scores.push(s);
-    }
-    if (scores.length === 0) return null;
-    scores.sort((a, b) => a - b);
-    const mid = scores.length >> 1;
-    const median = scores.length % 2 ? scores[mid]! : (scores[mid - 1]! + scores[mid]!) / 2;
-    return {
-      scored: run.summary.cells?.scored ?? scores.length,
-      best: scores[scores.length - 1]!,
-      median,
-      count: scores.length,
-    };
-  }, [cells.data, current, run.summary.cells?.scored]);
-
-  const active = items.find((i) => i.key === selected) ?? items[0] ?? null;
+  const active = items.find((i) => i.analysisId === selected) ?? items[0] ?? null;
   useEffect(() => {
-    if (active && active.key !== selected) setSelected(active.key);
+    if (active && active.analysisId !== selected) setSelected(active.analysisId);
   }, [active, selected]);
 
-  const analysis = useAnalysis(active?.stored?.analysisId);
+  const analysis = useAnalysis(active?.analysisId);
   const nearby: MapNearby[] = useMemo(
     () => [
       ...(analysis.data?.context.competitors ?? []).map((p) => ({
@@ -283,11 +204,11 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
     [analysis.data],
   );
   const mapSites: MapSite[] = items.map((i) => ({
-    key: i.key,
+    key: i.analysisId,
     rank: i.rank,
     lng: i.lng,
     lat: i.lat,
-    active: i.key === active?.key,
+    active: i.analysisId === active?.analysisId,
     tone: scoreTier(i.score),
   }));
 
@@ -320,21 +241,6 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
     setFocus({ key: focusKey.current, point: { lng: place.lng, lat: place.lat }, zoom: 17 });
   }
 
-  async function openDetails(item: Item) {
-    setOpenFailed(false);
-    if (item.stored) {
-      router.push(`/analyses/${run.id}/sites/${item.stored.analysisId}`);
-      return;
-    }
-    if (item.cellIndex === null) return;
-    try {
-      const { analysisId } = await open.mutateAsync(item.cellIndex);
-      router.push(`/analyses/${run.id}/sites/${analysisId}`);
-    } catch {
-      setOpenFailed(true);
-    }
-  }
-
   function pickFromMap(key: string) {
     setSelected(key);
     window.requestAnimationFrame(() => document.getElementById(`site-${key}`)?.scrollIntoView({ block: 'nearest' }));
@@ -353,34 +259,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
     />
   );
 
-  function moveChip(item: Item) {
-    if (!preview) return null;
-    if (!item.stored) {
-      return (
-        <span
-          title={t('movedNewLabel')}
-          className="rounded bg-brand-soft px-1.5 text-[11px] font-bold leading-5 text-brand-dark"
-        >
-          {t('movedNew')}
-          <span className="sr-only"> {t('movedNewLabel')}</span>
-        </span>
-      );
-    }
-    const up = item.stored.rank - item.rank;
-    if (up === 0) return null;
-    const label = up > 0 ? t('movedUp', { n: up, from: item.stored.rank }) : t('movedDown', { n: -up, from: item.stored.rank });
-    return (
-      <span title={label} className={`text-[11px] font-bold tabular-nums ${up > 0 ? 'text-teal' : 'text-amber'}`}>
-        <span aria-hidden>
-          {up > 0 ? '▲' : '▼'}
-          {Math.abs(up)}
-        </span>
-        <span className="sr-only">{label}</span>
-      </span>
-    );
-  }
-
-  function sideNote(item: Item) {
+  function sideNote(item: (typeof items)[number]) {
     if (existingScore !== null && item.score !== null) {
       const delta = item.score - existingScore;
       return (
@@ -389,25 +268,14 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
         </span>
       );
     }
-    if (preview && item.stored && item.score !== null && item.stored.score !== null) {
-      const delta = item.score - item.stored.score;
-      if (delta === 0) return null;
-      return (
-        <span className="text-[11px] tabular-nums text-muted">
-          {t('pointsChange', { delta: `${delta > 0 ? '+' : ''}${delta}` })}
-        </span>
-      );
-    }
     return null;
   }
-
-  const resetWeights = () => original && setWeights({ ...original });
 
   const needle = query.trim().toLowerCase();
   const visible = needle
     ? items.filter(
         (i) =>
-          (i.stored?.khan ?? t('unknownArea')).toLowerCase().includes(needle) ||
+          (i.khan ?? t('unknownArea')).toLowerCase().includes(needle) ||
           String(i.rank) === needle.replace(/^#/, ''),
       )
     : items;
@@ -428,16 +296,16 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
       'datasets',
       'exported_on',
     ];
-    const weightsText = FACTOR_ORDER.map((k) => `${k}=${current?.[k] ?? ''}`).join(' ');
+    const weightsText = FACTOR_ORDER.map((k) => `${k}=${weights?.[k] ?? ''}`).join(' ');
     const rows = items.map((i) => [
       i.rank,
-      i.stored?.khan ?? '',
+      i.khan ?? '',
       i.lat.toFixed(6),
       i.lng.toFixed(6),
       i.score,
-      i.stored?.confidence ?? '',
+      i.confidence ?? '',
       ...FACTOR_ORDER.map((k) => (typeof i.factors[k] === 'number' ? Math.round(i.factors[k]!) : '')),
-      preview ? 'preview (not saved)' : 'saved',
+      'saved',
       scoringRadiusM,
       weightsText,
       run.name,
@@ -457,41 +325,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 xl:grid-cols-[16rem_minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
-        {preview && (
-          <div
-            role="status"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber/40 bg-amber-soft px-3 py-2 text-sm lg:col-span-2 xl:col-span-3"
-          >
-            <p className="min-w-0">
-              <strong className="text-amber">{t('previewBar')}</strong>{' '}
-              <span className="text-ink-soft">{t('previewBanner')}</span>
-            </p>
-            <button
-              type="button"
-              onClick={resetWeights}
-              className="shrink-0 rounded-md border border-amber/50 bg-surface px-2.5 py-1 font-semibold hover:bg-brand-soft"
-            >
-              {t('previewReset')}
-            </button>
-          </div>
-        )}
-
-        <div className="lg:col-span-2 xl:col-span-1 xl:sticky xl:top-4 xl:self-start">
-          {cells.isPending && <Spinner label={t('loadingCells')} />}
-          {cells.isError && <ErrorBox message={t('cellsFailed')} onRetry={() => void cells.refetch()} />}
-          {cells.data && current && original && (
-            <WeightSliders
-              weights={current}
-              original={original}
-              changed={preview}
-              onChange={setWeights}
-              stats={stats}
-              statsCount={stats?.count ?? 0}
-            />
-          )}
-        </div>
-
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
         <div
           role="group"
           aria-label={t('viewSwitch')}
@@ -539,21 +373,20 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
               className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
             />
           </label>
-          {openFailed && <ErrorBox message={t('openFailed')} />}
           <ol aria-label={t('listLabel')} className="grid gap-2">
             {visible.map((item) => {
-              const isActive = item.key === active?.key;
+              const isActive = item.analysisId === active?.analysisId;
               return (
                 <li
-                  key={item.key}
-                  id={`site-${item.key}`}
+                  key={item.analysisId}
+                  id={`site-${item.analysisId}`}
                   className={`scroll-mt-4 rounded-xl border bg-surface transition-colors ${
                     isActive ? 'border-brand shadow-sm ring-1 ring-brand/30' : 'border-line hover:border-brand/40'
                   }`}
                 >
                   <button
                     type="button"
-                    onClick={() => setSelected(item.key)}
+                    onClick={() => setSelected(item.analysisId)}
                     aria-pressed={isActive}
                     className="block w-full rounded-t-xl p-3 text-left"
                   >
@@ -563,8 +396,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-x-2">
-                          <span className="truncate font-semibold">{item.stored?.khan ?? t('unknownArea')}</span>
-                          {moveChip(item)}
+                          <span className="truncate font-semibold">{item.khan ?? t('unknownArea')}</span>
                         </span>
                         <span className="block text-xs tabular-nums text-muted">
                           {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
@@ -599,42 +431,26 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                     )}
                   </button>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-3 py-2">
-                    {item.stored ? (
-                      <Link
-                        href={`/analyses/${run.id}/sites/${item.stored.analysisId}`}
-                        className="text-sm font-semibold text-brand"
-                      >
-                        {t('details')}
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={open.isPending}
-                        onClick={() => void openDetails(item)}
-                        className="text-sm font-semibold text-brand disabled:opacity-60"
-                      >
-                        {open.isPending ? t('opening') : t('loadDetails')}
-                      </button>
-                    )}
-                    {item.stored?.confidence ? (
-                      <Badge tone={CONFIDENCE_TONE[item.stored.confidence as Confidence]}>
-                        {conf(item.stored.confidence)}
+                    <Link href={`/analyses/${run.id}/sites/${item.analysisId}`} className="text-sm font-semibold text-brand">
+                      {t('details')}
+                    </Link>
+                    {item.confidence ? (
+                      <Badge tone={CONFIDENCE_TONE[item.confidence as Confidence]}>
+                        {conf(item.confidence)}
                       </Badge>
                     ) : (
                       <Badge tone="neutral">{t('noConfidence')}</Badge>
                     )}
-                    {item.stored && (
-                      <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={compare.has(item.stored.analysisId)}
-                          disabled={!compare.has(item.stored.analysisId) && compare.full}
-                          onChange={() => compare.toggle(item.stored!.analysisId)}
-                          className="h-4 w-4 accent-teal"
-                        />
-                        {t('addToCompare', { rank: item.rank })}
-                      </label>
-                    )}
+                    <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={compare.has(item.analysisId)}
+                        disabled={!compare.has(item.analysisId) && compare.full}
+                        onChange={() => compare.toggle(item.analysisId)}
+                        className="h-4 w-4 accent-teal"
+                      />
+                      {t('addToCompare', { rank: item.rank })}
+                    </label>
                   </div>
                 </li>
               );
@@ -687,7 +503,7 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
                 nearby={nearby}
                 onPick={pickFromMap}
                 label={t('mapLabel')}
-                fitKey={items.map((i) => i.key).join('|')}
+                fitKey={items.map((i) => i.analysisId).join('|')}
                 scoringRadiusM={scoringRadiusM}
                 show500={show500}
                 show1k={show1k}
@@ -786,20 +602,18 @@ export default function ResultsExplorer({ run, results }: { run: RunView; result
               <p className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-canvas px-3 py-2 text-sm lg:hidden">
                 <span className="min-w-0 truncate">
                   <span className="sr-only">{t('selectedSite')}: </span>
-                  <strong className="tabular-nums">#{active.rank}</strong> {active.stored?.khan ?? t('unknownArea')}
+                  <strong className="tabular-nums">#{active.rank}</strong> {active.khan ?? t('unknownArea')}
                 </span>
                 <span className="shrink-0 font-bold tabular-nums">{active.score ?? '–'}/100</span>
               </p>
             )}
           </div>
 
-          {active?.stored && (
+          {active && (
             <AdvisorPanel
-              collapsible
-              defaultOpen={advisorOpen}
               runId={run.id}
-              analysisIds={[active.stored.analysisId]}
-              names={[active.stored.khan ? `#${active.rank} ${active.stored.khan}` : `#${active.rank}`]}
+              analysisIds={[active.analysisId]}
+              names={[active.khan ? `#${active.rank} ${active.khan}` : `#${active.rank}`]}
             />
           )}
         </div>

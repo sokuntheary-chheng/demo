@@ -8,7 +8,11 @@ const base: WizardForm = {
   minText: '',
   maxText: '',
   currency: 'USD',
-  districtId: '',
+  businessTypeId: 'specialty-cafe',
+  primary: '',
+  areaMode: 'city',
+  districtIds: [],
+  sangkats: [],
   radiusM: 1000,
   note: '',
   wishes: [],
@@ -43,14 +47,29 @@ describe('toInputs', () => {
   });
 
   it('always names the city and trims the note', () => {
-    const inputs = toInputs({ ...base, districtId: 'd1', note: '  near a school ' });
-    expect(inputs.area).toEqual({ city: 'phnom-penh', districtId: 'd1' });
+    const inputs = toInputs({ ...base, areaMode: 'khans', districtIds: ['d1', 'd2'], note: '  near a school ' });
+    expect(inputs.area).toEqual({ city: 'phnom-penh', districtIds: ['d1', 'd2'] });
     expect(inputs.preferences).toEqual({ radiusM: 1000, note: 'near a school' });
   });
 
   it('saves the ticks only when there are some, so an untouched draft keeps the usual weights', () => {
     expect(toInputs(base).preferences).toEqual({ radiusM: 1000 });
     expect(toInputs({ ...base, wishes: ['roads', 'busy'] }).preferences).toEqual({ radiusM: 1000, wishes: ['roads', 'busy'] });
+  });
+});
+
+describe('area and primary customer', () => {
+  it('reads an older one-district draft and requires a district in district mode', () => {
+    const run = { name: 'Cafe', businessTypeId: 'specialty-cafe', inputs: { area: { city: 'phnom-penh', districtId: 'd9' } } } as unknown as RunView;
+    expect(formFromRun(run)).toMatchObject({ areaMode: 'khans', districtIds: ['d9'] });
+    expect(validateStep('area', { ...base, areaMode: 'khans' }).area).toBe('khans_required');
+  });
+
+  it('drops sangkats and districts for the whole city, and a primary group that is not selected', () => {
+    const inputs = toInputs({ ...base, primary: 'tourists', districtIds: ['d1'], sangkats: ['s1'] });
+    expect(inputs.area).toEqual({ city: 'phnom-penh' });
+    expect(inputs.primaryCustomer).toBeNull();
+    expect(toInputs({ ...base, primary: 'students' }).primaryCustomer).toBe('students');
   });
 });
 

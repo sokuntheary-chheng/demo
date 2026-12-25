@@ -129,7 +129,7 @@ describe('coverage, candidate grid and waitlist', () => {
     const current = await app.get(DatasetRepository).current();
     const cells = await app.get(CandidatesRepository).cells({
       cellM: 500, accessM: 300, roadsVersion: current.get(DATASET.roads)!.id, waterVersion: current.get(DATASET.water)!.id,
-      districtId: districts.find((d) => d.name === 'Daun Penh')?.id,
+      selection: { districtIds: [districts.find((d) => d.name === 'Daun Penh')!.id], sangkatPcodes: [] },
     });
     expect(cells.length).toBeGreaterThan(5);
     for (const c of cells) {

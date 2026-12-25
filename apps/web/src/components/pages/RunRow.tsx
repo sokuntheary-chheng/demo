@@ -1,5 +1,6 @@
 'use client';
 
+import { areaSelection } from '@where2open/contracts';
 import { WIZARD_STEPS, type RunView } from '@where2open/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -58,7 +59,8 @@ export default function RunRow({ run }: { run: RunView }) {
   const [error, setError] = useState<RunActionError | null>(null);
   const draft = run.status === 'draft';
 
-  const district = areas.data?.districts.find((d) => d.id === run.inputs.area?.districtId)?.name;
+  const chosen = areaSelection(run.inputs.area).districtIds;
+  const district = areas.data?.districts.filter((d) => chosen.includes(d.id)).map((d) => d.name).join(', ');
   const place = [district, areas.data?.city.name].filter(Boolean).join(', ');
   const factors = run.status === 'done' && run.summary.weights ? Object.keys(run.summary.weights).length : 0;
   const updated = new Date(run.updatedAt).toLocaleDateString(locale, { dateStyle: 'medium' });

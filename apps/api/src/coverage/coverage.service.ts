@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { CoverageView } from '@where2open/contracts';
+import { areaSelection, type CoverageView } from '@where2open/contracts';
 import { ApiError } from '../common/api-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { DATASET } from '../spatial/datasets.js';
 import { DatasetRepository } from '../spatial/dataset.repository.js';
+import { checkSelection } from './area-selection.js';
 import { CoverageRepository } from './coverage.repository.js';
 import { classify, type CoverageMeta } from './coverage.rules.js';
 
@@ -22,13 +23,13 @@ export class CoverageService {
     private readonly prisma: PrismaService,
   ) {}
 
-  async coverage(query: { districtId?: string; businessTypeId?: string }, now = new Date()): Promise<CoverageView> {
-    let areaName = 'Phnom Penh';
-    if (query.districtId) {
-      const name = await this.repo.districtName(query.districtId);
-      if (!name) throw new ApiError(404, 'area_not_found', 'This district was not found.');
-      areaName = name;
-    }
+  async coverage(
+    query: { districtId?: string; districtIds?: string[]; sangkatPcodes?: string[]; businessTypeId?: string },
+    now = new Date(),
+  ): Promise<CoverageView> {
+    const selection = areaSelection(query);
+    const names = await checkSelection(this.prisma, selection);
+    const areaName = names.length ? names.join(', ') : 'Phnom Penh';
 
     let competitorCategories: string[] | null = null;
     if (query.businessTypeId) {
@@ -47,7 +48,7 @@ export class CoverageService {
       population: current.get(DATASET.population)?.id ?? null,
       water: current.get(DATASET.water)?.id ?? null,
     };
-    const counts = await this.repo.counts(versions, competitorCategories, query.districtId);
+    const counts = await this.repo.counts(versions, competitorCategories, selection);
 
     const meta: CoverageMeta = {};
     for (const key of Object.keys(KEY_TO_DATASET) as Array<keyof typeof KEY_TO_DATASET>) {
@@ -68,7 +69,7 @@ export class CoverageService {
       now,
     );
     return {
-      area: { id: query.districtId ?? null, name: areaName, areaKm2: Math.round(counts.areaKm2 * 10) / 10 },
+      area: { id: selection.districtIds.length === 1 ? selection.districtIds[0] : null, name: areaName, areaKm2: Math.round(counts.areaKm2 * 10) / 10 },
       ...result,
     };
   }
