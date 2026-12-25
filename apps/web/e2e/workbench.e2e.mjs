@@ -331,6 +331,7 @@ await step('results: ranked map with circles, details and a saved note', async (
   await page.getByRole('heading', { name: 'Analysis finished' }).waitFor();
 
   await page.getByLabel('Sort by').selectOption('residents');
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByLabel('Lowest score').fill('101');
   await page.getByText('No sites to show.').waitFor();
   await page.getByRole('button', { name: 'Clear filters' }).click();

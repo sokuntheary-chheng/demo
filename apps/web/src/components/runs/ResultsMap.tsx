@@ -187,7 +187,7 @@ export default function ResultsMap({
     if (!squares?.length) return;
     const renderer = L.canvas({ pane: 'scores' });
     for (const s of squares) {
-      L.rectangle(squareBounds(s), { renderer, pane: 'scores', stroke: false, fillColor: SQUARE_COLOR[s.tone], fillOpacity: 0.45 })
+      L.rectangle(squareBounds(s), { renderer, pane: 'scores', stroke: false, fillColor: SQUARE_COLOR[s.tone], fillOpacity: 0.25 })
         .on('click', () => latestSquare.current?.(s.key))
         .addTo(layer);
     }

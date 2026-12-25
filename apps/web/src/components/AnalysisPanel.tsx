@@ -113,10 +113,7 @@ export default function AnalysisPanel({ site, selected, canSelectMore, onToggleS
       >
         <p className="text-muted">
           {r.khan ? t('Analysis.khanName', { name: r.khan.name }) : t('Analysis.outsideKhans')} · {r.businessType.name}{' '}
-          · {r.radiusM} m ·{' '}
-          <span className="tabular-nums">
-            {r.location.lat.toFixed(4)}, {r.location.lng.toFixed(4)}
-          </span>
+          · {r.radiusM} m
         </p>
         {r.label && (
           <p className="mt-2">

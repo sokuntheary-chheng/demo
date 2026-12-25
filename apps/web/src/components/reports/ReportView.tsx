@@ -29,7 +29,7 @@ function SiteBlock({ site }: { site: ReportSite }) {
         </span>
       </summary>
       <p className="mt-2 text-sm text-muted">
-        {site.lat.toFixed(5)}, {site.lng.toFixed(5)} · {site.confidenceReason}
+        {site.confidenceReason}
       </p>
       <ul className="mt-3 grid gap-3">
         {site.factors.map((f) => (

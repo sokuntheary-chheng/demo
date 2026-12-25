@@ -239,10 +239,7 @@ export default function SiteDetails({ runId, analysisId }: { runId: string; anal
         }
       >
         <p className="text-muted">
-          {r.khan ? r.khan.name : t('Analysis.outsideKhans')} · {r.businessType.name} · {r.radiusM} m ·{' '}
-          <span className="tabular-nums">
-            {r.location.lat.toFixed(4)}, {r.location.lng.toFixed(4)}
-          </span>
+          {r.khan ? r.khan.name : t('Analysis.outsideKhans')} · {r.businessType.name} · {r.radiusM} m
         </p>
         <div className="mt-3 flex items-end gap-3">
           <p

@@ -129,7 +129,7 @@ describe('the description the owner wrote', () => {
     const r = build(false, text);
     expect(r.business.description).toBe(text);
     const lines = reportCsv(r).replace(/^\uFEFF/, '').trim().split('\r\n');
-    expect(lines[0].split(',')[29]).toBe('business_description_by_you');
+    expect(lines[0].split(',')[27]).toBe('business_description_by_you');
     expect(lines[1]).toContain(text);
   });
 
@@ -153,7 +153,7 @@ describe('reportCsv', () => {
   it('writes a header and one row per site, your own location first', () => {
     const lines = reportCsv(build(true)).replace(/^\uFEFF/, '').trim().split('\r\n');
     expect(lines).toHaveLength(1 + 3);
-    expect(lines[0].split(',')).toHaveLength(34);
+    expect(lines[0].split(',')).toHaveLength(32);
     expect(lines[1]).toContain(',0,Your location,');
     expect(lines[2]).toContain(',1,Site #1,');
   });

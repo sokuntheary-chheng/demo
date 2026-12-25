@@ -19,6 +19,14 @@ const areas = toAreas(
 );
 
 describe('areas', () => {
+  it('works out the score itself when an older API sends only the factors', () => {
+    const old = [0, 104.9, 11.5, 80, 60, null, 40, 20] as unknown as RunCellsView['cells'][number];
+    const weights = { population: 25, target: 25, competition: 20, accessibility: 15, facilities: 15 };
+    const [area] = toAreas({ radiusM: 1000, weights, cells: [old] } as unknown as RunCellsView);
+    expect(area?.score).toBeCloseTo(55, 2);
+    expect(area).toMatchObject({ khanCode: null, sangkatPcode: null });
+  });
+
   it('leaves out cells without a total score', () => {
     expect(areas.map((a) => a.index)).toEqual([0, 1, 2, 3]);
   });
