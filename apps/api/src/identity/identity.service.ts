@@ -221,6 +221,7 @@ export class IdentityService {
     }
     await this.prisma.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
     const { token, hash } = issueToken();
+    await this.prisma.session.deleteMany({ where: { userId: user.id, expiresAt: { lt: new Date() } } });
     await this.prisma.session.create({
       data: {
         userId: user.id,

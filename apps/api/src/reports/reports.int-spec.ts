@@ -149,7 +149,7 @@ describe('versioned reports, downloads and share links', () => {
     expect(text.charCodeAt(0)).toBe(0xfeff);
     const lines = text.slice(1).trim().split('\r\n');
     expect(lines).toHaveLength(1 + report.sites.length);
-    expect(lines[0].split(',')).toHaveLength(34);
+    expect(lines[0].split(',')).toHaveLength(32);
     expect(lines[0]).toContain('sangkat_population_model_estimate');
 
     const pdf = await api().get(`/reports/${first}/pdf`).set('Cookie', cookies.a).buffer(true).parse(binary).expect(200);
