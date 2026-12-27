@@ -289,7 +289,7 @@ function DoneView({ run }: { run: RunView }) {
         )}
         {actionError && (
           <p role="alert" className="mt-2 text-danger">
-            {actionError === 'quota' ? td('quotaUsed') : td('actionFailed')}
+            {actionError === 'quota' ? td('quotaUsed') : actionError === 'saved' ? td('savedLimit') : td('actionFailed')}
           </p>
         )}
       </header>

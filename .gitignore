@@ -36,3 +36,4 @@ project-notes/
 # Prisma generated client
 apps/api/src/generated/
 .pytest_cache/
+backups/

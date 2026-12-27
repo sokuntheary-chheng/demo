@@ -6,6 +6,7 @@ import {
   MAX_ACTIVE_RUNS,
   MAX_DRAFTS,
   MAX_QUEUED_RUNS,
+  MAX_SAVED_ANALYSES,
   type AreasView,
   type BusinessView,
   type DraftInputs,
@@ -22,6 +23,7 @@ import {
 import type { AnalysisResult } from '../analysis/analysis.types.js';
 import { FACTOR_KEYS } from '@where2open/scoring';
 import { factorLists } from './existing.js';
+import { eraseRun } from './erase-run.js';
 import { EntitlementService } from '../billing/entitlement.service.js';
 import { AreaRepository } from '../spatial/area.repository.js';
 import { DatasetRepository } from '../spatial/dataset.repository.js';
@@ -244,15 +246,17 @@ export class RunsService {
     return this.get(userId, id);
   }
 
-  /** Gone for the owner for good. The row stays in the database. */
+  /** Gone for good: the run and everything made from it leave the database. */
   async purge(userId: string, id: string): Promise<void> {
-    const row = await this.prisma.analysisRun.findFirst({ where: { id, userId, purgedAt: null }, select: { status: true, deletedAt: true } });
-    if (!row) throw notFound();
-    if (row.status === 'running' || row.status === 'queued') {
-      throw new ApiError(409, 'run_active', 'Wait for the analysis to finish before deleting it.');
-    }
-    const now = new Date();
-    await this.prisma.analysisRun.update({ where: { id }, data: { deletedAt: row.deletedAt ?? now, purgedAt: now } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+      const row = await tx.analysisRun.findFirst({ where: { id, userId, purgedAt: null }, select: { status: true, discoverySearchId: true } });
+      if (!row) throw notFound();
+      if (row.status === 'running' || row.status === 'queued') {
+        throw new ApiError(409, 'run_active', 'Wait for the analysis to finish before deleting it.');
+      }
+      await eraseRun(tx, id, row.discoverySearchId);
+    });
   }
 
   private async assertDraftRoom(tx: Prisma.TransactionClient, userId: string): Promise<void> {
@@ -290,6 +294,17 @@ export class RunsService {
         data: { status: 'queued', step: 6, stage: null, progress: 0, cancelRequested: false, errorMessage: null },
       });
       if (moved.count !== 1) throw new ApiError(409, 'run_not_draft', 'Only a draft can be run.');
+      // The run just queued is in this count. Failed and cancelled runs keep no results, so they take no place.
+      const kept = await tx.analysisRun.count({
+        where: { userId, purgedAt: null, status: { in: ['queued', 'running', 'done', 'archived'] } },
+      });
+      if (kept > MAX_SAVED_ANALYSES) {
+        throw new ApiError(
+          403,
+          'saved_limit',
+          `You can keep up to ${MAX_SAVED_ANALYSES} analyses, the Trash included. Delete one permanently to make room.`,
+        );
+      }
       if (active >= MAX_ACTIVE_RUNS) {
         throw new ApiError(429, 'active_run_limit', `Up to ${MAX_ACTIVE_RUNS} analyses can run at a time. Wait for one to finish.`);
       }

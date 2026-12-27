@@ -33,7 +33,7 @@ function Wizard({ run, initialStep }: { run: RunView; initialStep: number }) {
   const update = useUpdateRun(run.id);
   const remove = useDeleteRun();
   const generate = useGenerateRun();
-  const [generateError, setGenerateError] = useState<'quota' | 'failed' | null>(null);
+  const [generateError, setGenerateError] = useState<'quota' | 'saved' | 'failed' | null>(null);
   const [form, setForm] = useState<WizardForm>(() => formFromRun(run));
   const [step, setStep] = useState(initialStep);
   const [reached, setReached] = useState(Math.max(initialStep, run.step));
@@ -96,7 +96,7 @@ function Wizard({ run, initialStep }: { run: RunView; initialStep: number }) {
       await generate.mutateAsync(run.id);
       router.push(`/analyses/${run.id}`);
     } catch (e) {
-      setGenerateError(e instanceof ApiRequestError && e.code === 'quota_exceeded' ? 'quota' : 'failed');
+      setGenerateError(e instanceof ApiRequestError && e.code === 'quota_exceeded' ? 'quota' : e instanceof ApiRequestError && e.code === 'saved_limit' ? 'saved' : 'failed');
     }
   }
 

@@ -432,6 +432,8 @@ export const MAX_DRAFTS = 50;
 export const MAX_ACTIVE_RUNS = 5;
 export const MAX_QUEUED_RUNS = 40;
 export const MAX_SAVED_COMPARISONS = 50;
+/** Analyses one account can keep, the Trash included. A permanent delete makes room. */
+export const MAX_SAVED_ANALYSES = 10;
 
 export const targetCustomersSchema = z.array(z.string().trim().min(1).max(60)).max(8);
 

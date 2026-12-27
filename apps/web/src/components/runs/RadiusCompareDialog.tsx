@@ -46,7 +46,7 @@ export default function RadiusCompareDialog({ run, open, onOpenChange }: Props) 
       onOpenChange(false);
       router.push(`/analyses/compare?a=${run.id}&b=${started.id}`);
     } catch (e) {
-      setError(e instanceof ApiRequestError && e.code === 'quota_exceeded' ? t('quota') : t('failed'));
+      setError(e instanceof ApiRequestError && e.code === 'quota_exceeded' ? t('quota') : e instanceof ApiRequestError && e.code === 'saved_limit' ? t('savedLimit') : t('failed'));
     } finally {
       setBusy(false);
     }
