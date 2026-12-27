@@ -34,7 +34,7 @@ export default function EvaluateForm() {
   const [businessId, setBusinessId] = useState('');
   const [radiusM, setRadiusM] = useState(1000);
   const [districtId, setDistrictId] = useState('');
-  const [error, setError] = useState<'quota' | 'outside' | 'failed' | null>(null);
+  const [error, setError] = useState<'quota' | 'saved' | 'outside' | 'failed' | null>(null);
   const {
     register,
     handleSubmit,
@@ -62,7 +62,7 @@ export default function EvaluateForm() {
       router.push(`/analyses/${run.id}`);
     } catch (e) {
       const code = e instanceof ApiRequestError ? e.code : '';
-      setError(code === 'quota_exceeded' ? 'quota' : code === 'outside_service_area' ? 'outside' : 'failed');
+      setError(code === 'quota_exceeded' ? 'quota' : code === 'saved_limit' ? 'saved' : code === 'outside_service_area' ? 'outside' : 'failed');
     }
   });
 
@@ -216,6 +216,12 @@ export default function EvaluateForm() {
           <Link href="/subscription" className="mt-1 inline-block font-semibold text-brand">
             {t('Wizard.review.upgrade')}
           </Link>
+        </div>
+      )}
+      {error === 'saved' && (
+        <div role="alert" className="rounded-lg border border-amber/40 bg-amber-soft p-3">
+          <p className="font-semibold">{t('Wizard.review.savedTitle')}</p>
+          <p>{t('Wizard.review.savedBody')}</p>
         </div>
       )}
       {error === 'outside' && <ErrorBox message={t('Evaluate.outside')} />}

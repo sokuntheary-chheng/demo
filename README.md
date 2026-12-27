@@ -309,7 +309,7 @@ curl https://where2open.vercel.app/api/datasets
 |---|---|
 | `pnpm lint`, `pnpm typecheck` | Lint and types for the whole repository |
 | `pnpm test` | Unit tests for scoring, contracts, API and web |
-| `pnpm test:db` | API integration tests against a **local** database |
+| `pnpm test:db:prepare`, then `pnpm test:db` | API integration tests on a local copy of the database (`where2open_test`) |
 | `pnpm e2e:all` | Browser journeys, including accessibility (axe) and Content Security Policy checks |
 | `.venv/bin/python -m pytest` (in `data/pipeline`) | Data transform tests |
 

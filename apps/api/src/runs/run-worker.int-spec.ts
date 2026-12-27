@@ -146,7 +146,7 @@ describe('analysis runs: queue, worker, quota and notifications', () => {
     await api().get(`/analyses/${id}`).expect(404);
     await api().get(`/analyses/${id}`).set('Cookie', cookies.b).expect(404);
     await api().get(`/analysis-runs/${doneRun}/results`).set('Cookie', cookies.b).expect(404);
-    await api().post('/comparisons').send({ analysisIds: [id, results.sites[1].analysisId] }).expect((res) => expect([404, 422]).toContain(res.status));
+    await api().post('/comparisons').set('Cookie', cookies.a).send({ analysisIds: [id, results.sites[1].analysisId] }).expect((res) => expect([404, 422]).toContain(res.status));
   });
 
   it('notifies when a run is done, once, and only the owner can read or clear it', async () => {

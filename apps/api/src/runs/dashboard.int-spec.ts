@@ -219,7 +219,7 @@ describe('dashboard actions and evaluating an existing location', () => {
     expect(Math.abs(results.existing.lat - BKK1.lat)).toBeLessThan(0.0001);
   }, 120_000);
 
-  it('moves an analysis to the Trash, restores it, and deletes it permanently without removing the row', async () => {
+  it('moves an analysis to the Trash, restores it, and deletes it permanently', async () => {
     const id = await makeRun('a', 'Trash me', { status: 'done' });
     const trash = async (user: string) =>
       (await api().get('/analysis-runs/trash').set('Cookie', cookies[user]).expect(200)).body.items as Array<{ id: string }>;
@@ -237,8 +237,6 @@ describe('dashboard actions and evaluating an existing location', () => {
     await api().delete(`/analysis-runs/${id}/permanent`).set('Cookie', cookies.a).expect(204);
     expect((await trash('a')).map((r) => r.id)).not.toContain(id);
     await api().post(`/analysis-runs/${id}/untrash`).set('Cookie', cookies.a).expect(404);
-    const row = await prisma.analysisRun.findUnique({ where: { id } });
-    expect(row?.deletedAt).not.toBeNull();
-    expect(row?.purgedAt).not.toBeNull();
+    expect(await prisma.analysisRun.findUnique({ where: { id } })).toBeNull();
   });
 });

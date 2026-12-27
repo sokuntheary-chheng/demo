@@ -9,6 +9,7 @@ import { mkdirSync } from 'node:fs';
 const WEB_URL = process.env.WEB_URL ?? 'http://localhost:3000';
 const SHOTS = process.env.SHOTS ?? '/tmp/w2o-shots';
 const DB_CONTAINER = process.env.E2E_DB_CONTAINER ?? 'demo-db-1';
+const DB_NAME = process.env.E2E_DB_NAME ?? 'where2open_test';
 const PASSWORD = 'visual-password-123';
 const stamp = Date.now();
 const people = {
@@ -18,7 +19,7 @@ const people = {
 mkdirSync(SHOTS, { recursive: true });
 
 const sql = (statement) =>
-  execFileSync('docker', ['exec', '-i', DB_CONTAINER, 'psql', '-U', 'where2open', '-d', 'where2open', '-v', 'ON_ERROR_STOP=1', '-c', statement], { stdio: 'pipe' });
+  execFileSync('docker', ['exec', '-i', DB_CONTAINER, 'psql', '-U', 'where2open', '-d', DB_NAME, '-v', 'ON_ERROR_STOP=1', '-c', statement], { stdio: 'pipe' });
 
 const post = (path, body, cookie) =>
   fetch(`${WEB_URL}/api${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });

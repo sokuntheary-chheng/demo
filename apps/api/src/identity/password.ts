@@ -1,4 +1,6 @@
 import { randomBytes, scrypt, timingSafeEqual, type ScryptOptions } from 'node:crypto';
+import { ApiError } from '../common/api-error.js';
+import { Gate } from '../common/gate.js';
 
 const N = 2 ** 16;
 const R = 8;
@@ -6,7 +8,14 @@ const P = 1;
 const KEY_LENGTH = 32;
 const MAX_MEMORY = 256 * 1024 * 1024;
 
+/** Each hash takes about 64 MB, so only a few run at once and the queue behind them is short. */
+const gate = new Gate(2, 20, () => new ApiError(503, 'server_busy', 'The server is busy. Try again in a moment.'));
+
 function derive(password: string, salt: Buffer, n: number, r: number, p: number): Promise<Buffer> {
+  return gate.run(() => hash(password, salt, n, r, p));
+}
+
+function hash(password: string, salt: Buffer, n: number, r: number, p: number): Promise<Buffer> {
   const options: ScryptOptions = { N: n, r, p, maxmem: MAX_MEMORY };
   return new Promise((resolve, reject) => {
     scrypt(password.normalize('NFKC'), salt, KEY_LENGTH, options, (error, key) =>
@@ -34,6 +43,9 @@ let dummy: Promise<string> | undefined;
 
 /** Spends the same time as a real check, so an unknown email is not distinguishable by timing. */
 export async function burnPasswordCheck(password: string): Promise<void> {
-  dummy ??= hashPassword('where2open-timing-guard');
+  dummy ??= hashPassword('where2open-timing-guard').catch((error: unknown) => {
+    dummy = undefined;
+    throw error;
+  });
   await verifyPassword(password, await dummy);
 }

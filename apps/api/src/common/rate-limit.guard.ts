@@ -5,16 +5,19 @@ import type { Request, Response } from 'express';
 import { ApiError } from './api-error.js';
 import { RateLimiter } from './rate-limiter.js';
 
-export type RateBucket = 'analyses' | 'ai' | 'auth' | 'feedback';
+export type RateBucket = 'analyses' | 'ai' | 'auth' | 'feedback' | 'comparisons' | 'layers' | 'search';
 
 const KEY = 'rate-limit-bucket';
 
-const DEFAULTS: Record<RateBucket, number> = { analyses: 30, ai: 10, auth: 20, feedback: 5 };
+const DEFAULTS: Record<RateBucket, number> = { analyses: 30, ai: 10, auth: 20, feedback: 5, comparisons: 10, layers: 120, search: 60 };
 const ENV: Record<RateBucket, string> = {
   analyses: 'RATE_LIMIT_ANALYSES',
   ai: 'RATE_LIMIT_AI',
   auth: 'RATE_LIMIT_AUTH',
   feedback: 'RATE_LIMIT_FEEDBACK',
+  comparisons: 'RATE_LIMIT_COMPARISONS',
+  layers: 'RATE_LIMIT_LAYERS',
+  search: 'RATE_LIMIT_SEARCH',
 };
 
 function positiveInt(value: string | undefined, fallback: number): number {

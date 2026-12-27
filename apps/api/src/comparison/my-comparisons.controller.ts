@@ -1,4 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
+import { RateLimit } from '../common/rate-limit.guard.js';
+import { NeedsStorage } from '../common/storage.guard.js';
 import type { AuthContext } from '../identity/identity.service.js';
 import { Auth, Authenticated } from '../identity/session.guard.js';
 import { ComparisonsService } from './comparisons.service.js';
@@ -22,6 +24,8 @@ export class MyComparisonsController {
   }
 
   @Post()
+  @RateLimit('comparisons')
+  @NeedsStorage()
   @Authenticated()
   @HttpCode(201)
   create(@Auth() auth: AuthContext, @Body() body: unknown) {

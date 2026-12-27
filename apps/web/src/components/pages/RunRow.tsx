@@ -124,7 +124,7 @@ export default function RunRow({ run }: { run: RunView }) {
       </div>
       {error && (
         <p role="alert" className="mt-2 text-danger">
-          {error === 'quota' ? t('quotaUsed') : error === 'reportLimit' ? t('reportLimit') : t('actionFailed')}{' '}
+          {error === 'quota' ? t('quotaUsed') : error === 'saved' ? t('savedLimit') : error === 'reportLimit' ? t('reportLimit') : t('actionFailed')}{' '}
           {error === 'quota' && (
             <Link href="/subscription" className="font-semibold text-brand">
               {t('managePlan')}

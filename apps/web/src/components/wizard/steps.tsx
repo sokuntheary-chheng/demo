@@ -281,7 +281,7 @@ export function ReviewStep({
   areas: AreasView | undefined;
   type: BusinessType | undefined;
   onGo: (step: number) => void;
-  generateError: 'quota' | 'failed' | null;
+  generateError: 'quota' | 'saved' | 'failed' | null;
 }) {
   const t = useTranslations('Wizard');
   const segments = useTranslations('Wizard.segments');
@@ -371,6 +371,12 @@ export function ReviewStep({
           <Link href="/subscription" className="mt-1 inline-block font-semibold text-brand">
             {t('review.upgrade')}
           </Link>
+        </div>
+      )}
+      {generateError === 'saved' && (
+        <div role="alert" className="rounded-lg border border-amber/40 bg-amber-soft p-3">
+          <p className="font-semibold">{t('review.savedTitle')}</p>
+          <p>{t('review.savedBody')}</p>
         </div>
       )}
       {generateError === 'failed' && (

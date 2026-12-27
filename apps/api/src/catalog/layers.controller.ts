@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { z } from 'zod';
+import { RateLimit } from '../common/rate-limit.guard.js';
 import { ApiError } from '../common/api-error.js';
 import { parseOrThrow } from '../common/zod.js';
 import { DatasetRepository } from '../spatial/dataset.repository.js';
@@ -45,6 +46,7 @@ export class LayersController {
   ) {}
 
   @Get(':name')
+  @RateLimit('layers')
   async get(@Param('name') name: string, @Query() rawQuery: Record<string, unknown>) {
     if (!(LAYERS as readonly string[]).includes(name)) {
       throw new ApiError(404, 'layer_not_found', `Unknown layer "${name}". Available: ${LAYERS.join(', ')}.`);

@@ -6,6 +6,7 @@ import request from 'supertest';
 import { AppModule } from '../app.module.js';
 import { ApiExceptionFilter } from '../common/api-exception.filter.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { signIn, type TestSession } from '../testing/session.js';
 
 // Needs the Docker database with migrations, seed and data/pipeline/load_bundles.py applied.
 process.env.WARMUP = 'false';
@@ -19,6 +20,7 @@ const sites = Object.fromEntries(
 describe('comparisons and the analyst against PostGIS', () => {
   let app: INestApplication;
   let prisma: PrismaService;
+  let session: TestSession;
   const analysisIds: string[] = [];
   const comparisonIds: string[] = [];
   const ids: Record<string, string> = {};
@@ -29,9 +31,11 @@ describe('comparisons and the analyst against PostGIS', () => {
     app.useGlobalFilters(new ApiExceptionFilter());
     await app.init();
     prisma = app.get(PrismaService);
+    session = await signIn(prisma);
     for (const id of ['bkk1-st282', 'sensok-st1003', 'ttp-st155']) {
       const res = await request(app.getHttpServer())
         .post('/analyses')
+        .set('Cookie', session.cookie)
         .send({ lng: sites[id].lng, lat: sites[id].lat, radiusM: 1000, businessTypeId: 'specialty-cafe' })
         .expect(201);
       ids[id] = res.body.id;
@@ -44,10 +48,11 @@ describe('comparisons and the analyst against PostGIS', () => {
     await prisma.locationComparison.deleteMany({ where: { id: { in: comparisonIds } } });
     await prisma.locationAnalysis.deleteMany({ where: { id: { in: analysisIds } } });
     await prisma.candidateLocation.deleteMany({ where: { id: { in: rows.map((r) => r.candidateLocationId) } } });
+    await session.remove();
     await app.close();
   });
 
-  const post = (path: string, body: unknown) => request(app.getHttpServer()).post(path).send(body as object);
+  const post = (path: string, body: unknown) => request(app.getHttpServer()).post(path).set('Cookie', session.cookie).send(body as object);
 
   it('ranks stored analyses, stores the comparison and returns it by id', async () => {
     const res = await post('/comparisons', { analysisIds: [ids['sensok-st1003'], ids['bkk1-st282'], ids['ttp-st155']], name: 'Test shortlist' }).expect(201);

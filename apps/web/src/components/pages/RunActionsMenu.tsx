@@ -23,7 +23,7 @@ import DeleteRunDialog from './DeleteRunDialog';
 export const MENU_ITEM =
   'cursor-pointer rounded-md px-3 py-1.5 outline-none data-[highlighted]:bg-brand-soft data-[disabled]:opacity-60';
 
-export type RunActionError = 'quota' | 'reportLimit' | 'failed';
+export type RunActionError = 'quota' | 'saved' | 'reportLimit' | 'failed';
 
 interface Props {
   run: RunView;
@@ -59,7 +59,7 @@ export default function RunActionsMenu({ run, inList, onError, onArchived, onDel
       const next = await rerun.mutateAsync(run.id);
       router.push(`/analyses/${next.id}`);
     } catch (e) {
-      onError(e instanceof ApiRequestError && e.code === 'quota_exceeded' ? 'quota' : 'failed');
+      onError(e instanceof ApiRequestError && e.code === 'quota_exceeded' ? 'quota' : e instanceof ApiRequestError && e.code === 'saved_limit' ? 'saved' : 'failed');
     }
   }
 

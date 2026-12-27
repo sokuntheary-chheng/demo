@@ -382,7 +382,10 @@ await step('results: ranked map with circles, details and a saved note', async (
   for (const name of ['How the score adds up', 'Roads and area']) await page.getByRole('heading', { name }).waitFor({ timeout: 30000 });
   await page.getByRole('row', { name: /^Total/ }).waitFor();
   await page.getByText('The sangkat around this site').waitFor({ timeout: 30000 });
-  await page.getByText(/OCHA COD-AB Cambodia \(CC BY-IGO\)/).waitFor();
+  const references = await browser.newPage({ storageState: await page.context().storageState() });
+  await references.goto(new URL('/references', page.url()).href);
+  await references.getByText(/OCHA COD-AB Cambodia \(CC BY-IGO\)/).waitFor({ timeout: 30000 });
+  await references.close();
   await page.getByText('Context only, not scored').waitFor();
 
   await page.getByLabel('Your note (private)').fill('E2E note: near the school');
@@ -509,6 +512,7 @@ await step('reports: create versions, preview, download PDF and CSV, see the pai
   for (let i = 0; i < 2; i++) {
     await page.getByRole('button', { name: 'Delete', exact: true }).first().click();
     await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
   }
   await page.getByText('No reports created yet').waitFor();
 });

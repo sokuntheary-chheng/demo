@@ -1,0 +1,16 @@
+name: Uptime
+
+# GitHub emails the owner when this fails. It runs rarely on purpose: every visit wakes the free database.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ready:
+    name: The live site can reach its database
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --fail --silent --show-error --max-time 90 --retry 3 --retry-delay 30 --retry-all-errors https://where2open.vercel.app/api/ready

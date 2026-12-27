@@ -25,6 +25,7 @@ export interface LifecycleResult {
 export class SubscriptionLifecycleService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly log = new Logger(SubscriptionLifecycleService.name);
   private timer: NodeJS.Timeout | null = null;
+  private firstRun: NodeJS.Timeout | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -38,11 +39,13 @@ export class SubscriptionLifecycleService implements OnApplicationBootstrap, OnM
     if (this.config.get<string>('RUN_WORKER_ENABLED') === 'false') return;
     this.timer = setInterval(() => void this.runOnce().catch((e) => this.log.error(String(e))), INTERVAL_MS);
     this.timer.unref();
-    setTimeout(() => void this.runOnce().catch((e) => this.log.error(String(e))), 30_000).unref();
+    this.firstRun = setTimeout(() => void this.runOnce().catch((e) => this.log.error(String(e))), 30_000);
+    this.firstRun.unref();
   }
 
   onModuleDestroy(): void {
     if (this.timer) clearInterval(this.timer);
+    if (this.firstRun) clearTimeout(this.firstRun);
   }
 
   private async notify(userId: string, type: NotificationType, key: string, data: Record<string, unknown>) {

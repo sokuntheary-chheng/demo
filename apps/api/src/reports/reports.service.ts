@@ -20,6 +20,7 @@ import { AreasService } from '../areas/areas.service.js';
 import type { AnalysisResult } from '../analysis/analysis.types.js';
 import { EntitlementService } from '../billing/entitlement.service.js';
 import { ApiError } from '../common/api-error.js';
+import { KeyedLock } from '../common/gate.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { hashToken, issueToken } from '../identity/tokens.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -204,7 +205,13 @@ export class ReportsService {
   }
 
   /** Sharing is a paid-plan feature (D-35). The link needs a signed-in viewer; the token is shown once and only its hash is kept. */
-  async createShare(userId: string, reportId: string): Promise<CreatedShare> {
+  private readonly sharing = new KeyedLock();
+
+  createShare(userId: string, reportId: string): Promise<CreatedShare> {
+    return this.sharing.run(reportId, () => this.share(userId, reportId));
+  }
+
+  private async share(userId: string, reportId: string): Promise<CreatedShare> {
     await this.owned(userId, reportId);
     const entitlement = await this.entitlements.entitlementFor(userId);
     if (entitlement.plan.code === 'free') {

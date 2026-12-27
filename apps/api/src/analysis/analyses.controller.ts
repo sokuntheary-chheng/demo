@@ -1,6 +1,8 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Req } from '@nestjs/common';
 import { saveSiteSchema } from '@where2open/contracts';
 import type { Request } from 'express';
+import { DailyLimit } from '../common/daily-limit.guard.js';
+import { NeedsStorage } from '../common/storage.guard.js';
 import { RateLimit } from '../common/rate-limit.guard.js';
 import { parseOrThrow } from '../common/zod.js';
 import { IdentityService, type AuthContext } from '../identity/identity.service.js';
@@ -19,6 +21,9 @@ export class AnalysesController {
   ) {}
 
   @Post()
+  @DailyLimit('analyses')
+  @NeedsStorage()
+  @Authenticated()
   @RateLimit('analyses')
   @HttpCode(201)
   create(@Body() body: unknown) {

@@ -44,8 +44,6 @@ const PUBLIC_ROUTES = [
   '0 /places/search',
   '0 /plans',
   '0 /ready',
-  '1 /ai/explain',
-  '1 /analyses',
   '1 /auth/confirm-email-change',
   '1 /auth/demo',
   '1 /auth/forgot-password',
@@ -54,7 +52,6 @@ const PUBLIC_ROUTES = [
   '1 /auth/resend-verification',
   '1 /auth/reset-password',
   '1 /auth/verify-email',
-  '1 /comparisons',
   '1 /feedback',
 ];
 

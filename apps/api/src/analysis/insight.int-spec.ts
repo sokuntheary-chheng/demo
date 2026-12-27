@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { AppModule } from '../app.module.js';
 import { ApiExceptionFilter } from '../common/api-exception.filter.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { signIn, type TestSession } from '../testing/session.js';
 
 process.env.WARMUP = 'false';
 process.env.RATE_LIMIT_ENABLED = 'false';
@@ -25,11 +26,12 @@ describe('site insight: roads, competitors on roads and the sangkat, against Pos
   let prisma: PrismaService;
   let cookie = '';
   let userId = '';
+  let guest: TestSession;
   const created: string[] = [];
   const api = () => request(app.getHttpServer());
 
   async function analyse(id: string, radiusM = 1000) {
-    const res = await api().post('/analyses').send({ lng: sites[id].lng, lat: sites[id].lat, radiusM, businessTypeId: 'specialty-cafe' }).expect(201);
+    const res = await api().post('/analyses').set('Cookie', guest.cookie).send({ lng: sites[id].lng, lat: sites[id].lat, radiusM, businessTypeId: 'specialty-cafe' }).expect(201);
     created.push(res.body.id);
     return res.body;
   }
@@ -40,6 +42,7 @@ describe('site insight: roads, competitors on roads and the sangkat, against Pos
     app.useGlobalFilters(new ApiExceptionFilter());
     await app.init();
     prisma = app.get(PrismaService);
+    guest = await signIn(prisma);
     await api().post('/auth/register').send({ fullName: 'Insight Tester', email: address, password: PASSWORD, acceptTerms: true }).expect(202);
     const inbox = await api().get('/dev/inbox').query({ email: address }).expect(200);
     await api().post('/auth/verify-email').send({ token: new URL(inbox.body.items[0].link).searchParams.get('token') }).expect(200);
@@ -55,6 +58,7 @@ describe('site insight: roads, competitors on roads and the sangkat, against Pos
     await prisma.subscriptionEvent.deleteMany({ where: { userId } });
     await prisma.user.deleteMany({ where: { email: address } });
     await prisma.devMail.deleteMany({ where: { toEmail: address } });
+    await guest.remove();
     await app.close();
   });
 
