@@ -118,8 +118,8 @@ describe('comparing sites, saved sites and the advisor for a signed-in user', ()
 
   it('keeps saved comparisons and run analyses out of the public guest routes', async () => {
     await api().get(`/comparisons/${saved}`).expect(404);
-    await api().post('/comparisons').send({ analysisIds: sites.slice(0, 2) }).expect(404);
-    await api().post('/ai/explain').send({ analysisIds: [sites[0]], question: 'Why?' }).expect(404);
+    await api().post('/comparisons').set('Cookie', cookies.a).send({ analysisIds: sites.slice(0, 2) }).expect(404);
+    await api().post('/ai/explain').set('Cookie', cookies.a).send({ analysisIds: [sites[0]], question: 'Why?' }).expect(404);
   });
 
   it('removes a comparison once, for its owner only', async () => {

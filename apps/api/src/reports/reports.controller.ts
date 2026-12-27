@@ -1,6 +1,7 @@
 import { Controller, Delete, Get, HttpCode, Param, Post, Res, StreamableFile } from '@nestjs/common';
 import { analysisIdSchema } from '@where2open/contracts';
 import type { Response } from 'express';
+import { NeedsStorage } from '../common/storage.guard.js';
 import { RateLimit } from '../common/rate-limit.guard.js';
 import { parseOrThrow } from '../common/zod.js';
 import type { AuthContext } from '../identity/identity.service.js';
@@ -23,6 +24,7 @@ export class ReportsController {
   constructor(private readonly reports: ReportsService) {}
 
   @Post('analysis-runs/:id/reports')
+  @NeedsStorage()
   @Authenticated()
   @RateLimit('analyses')
   @HttpCode(201)

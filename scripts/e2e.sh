@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: scripts/e2e.sh [ui|journeys|all]   (run through WSL, see AGENTS.md rule 12)
-# Builds the API and web app, starts them on 4100 / 3100 against the LOCAL Docker database, runs the browser suites, then stops them.
+# Builds the API and web app, starts them on 4100 / 3100 against the LOCAL where2open_test database (pnpm test:db:prepare), runs the browser suites,
+# then stops them.
 set -u
 mode="${1:-all}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -8,7 +9,9 @@ cd "$root"
 
 case "$mode" in ui | journeys | visual | all) ;; *) echo "mode must be ui, journeys, visual or all"; exit 2 ;; esac
 
-export DATABASE_URL='postgresql://where2open:where2open_dev@127.0.0.1:5433/where2open'
+export E2E_DB_NAME="${E2E_DB_NAME:-where2open_test}"
+case "$E2E_DB_NAME" in *_test) ;; *) echo "E2E_DB_NAME must end in _test"; exit 2 ;; esac
+export DATABASE_URL="postgresql://where2open:where2open_dev@127.0.0.1:5433/$E2E_DB_NAME"
 api_port=4100
 web_port=3100
 status=0
@@ -24,7 +27,8 @@ cleanup() {
 trap cleanup EXIT
 
 stop_servers
-docker exec -i "${E2E_DB_CONTAINER:-demo-db-1}" psql -U where2open -d where2open -v ON_ERROR_STOP=1 -q < scripts/e2e-cleanup.sql > /dev/null 2>&1 || echo "note: could not clean old e2e users (is the local database up?)"
+docker exec -i "${E2E_DB_CONTAINER:-demo-db-1}" psql -U where2open -d "$E2E_DB_NAME" -v ON_ERROR_STOP=1 -q < scripts/e2e-cleanup.sql > /dev/null 2>&1 ||
+  { echo "cannot use $E2E_DB_NAME: start the database and run pnpm test:db:prepare"; exit 1; }
 (cd apps/api && pnpm exec tsc -p tsconfig.json --outDir dist-e2e --noEmit false --incremental false) || exit 1
 (cd apps/api && API_PORT=$api_port RATE_LIMIT_ENABLED=false node dist-e2e/main.js > /tmp/e2e-api.log 2>&1 &)
 (cd apps/web && API_URL="http://localhost:$api_port" pnpm build > /tmp/e2e-web-build.log 2>&1) || { tail -30 /tmp/e2e-web-build.log; exit 1; }

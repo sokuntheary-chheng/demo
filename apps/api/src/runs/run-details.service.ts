@@ -5,6 +5,7 @@ import { AnalysisService } from '../analysis/analysis.service.js';
 import { GuestWorkspaceService } from '../analysis/guest-workspace.service.js';
 import { BusinessTypesService } from '../catalog/business-types.service.js';
 import { ApiError } from '../common/api-error.js';
+import { KeyedLock } from '../common/gate.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { DatasetRepository } from '../spatial/dataset.repository.js';
 import { DATASET } from '../spatial/datasets.js';
@@ -31,7 +32,13 @@ export class RunDetailsService {
     private readonly workspace: GuestWorkspaceService,
   ) {}
 
-  async ensure(userId: string, runId: string, cellIndex: number): Promise<{ analysisId: string }> {
+  private readonly opening = new KeyedLock();
+
+  ensure(userId: string, runId: string, cellIndex: number): Promise<{ analysisId: string }> {
+    return this.opening.run(runId, () => this.build(userId, runId, cellIndex));
+  }
+
+  private async build(userId: string, runId: string, cellIndex: number): Promise<{ analysisId: string }> {
     const run = await this.prisma.analysisRun.findFirst({
       where: { id: runId, userId, deletedAt: null },
       include: { business: { include: { category: { select: { slug: true } } } } },

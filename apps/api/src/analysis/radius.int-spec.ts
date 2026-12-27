@@ -7,6 +7,7 @@ import request from 'supertest';
 import { AppModule } from '../app.module.js';
 import { ApiExceptionFilter } from '../common/api-exception.filter.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { signIn, type TestSession } from '../testing/session.js';
 
 // Needs the Docker database with migrations, the seed, data/pipeline/load_bundles.py and `pnpm --filter @where2open/api references:build`.
 process.env.WARMUP = 'false';
@@ -19,6 +20,7 @@ const BKK1 = sites.find((s) => s.id === 'bkk1-st282')!;
 describe('every supported radius against PostGIS (D-29)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
+  let session: TestSession;
   const created: string[] = [];
 
   beforeAll(async () => {
@@ -27,16 +29,18 @@ describe('every supported radius against PostGIS (D-29)', () => {
     app.useGlobalFilters(new ApiExceptionFilter());
     await app.init();
     prisma = app.get(PrismaService);
+    session = await signIn(prisma);
   }, 60_000);
 
   afterAll(async () => {
     const rows = await prisma.locationAnalysis.findMany({ where: { id: { in: created } }, select: { candidateLocationId: true } });
     await prisma.locationAnalysis.deleteMany({ where: { id: { in: created } } });
     await prisma.candidateLocation.deleteMany({ where: { id: { in: rows.map((r) => r.candidateLocationId) } } });
+    await session.remove();
     await app.close();
   });
 
-  const analyse = (body: object) => request(app.getHttpServer()).post('/analyses').send(body);
+  const analyse = (body: object) => request(app.getHttpServer()).post('/analyses').set('Cookie', session.cookie).send(body);
 
   it('has a stored reference set for every radius, with its own values', async () => {
     const refs = await prisma.cityReference.findMany({ where: { modelVersion: MODEL_VERSION } });
@@ -79,7 +83,7 @@ describe('every supported radius against PostGIS (D-29)', () => {
     const a = await analyse({ lng: BKK1.lng, lat: BKK1.lat, radiusM: 1000, businessTypeId: 'specialty-cafe' }).expect(201);
     const b = await analyse({ lng: BKK1.lng, lat: BKK1.lat, radiusM: 3000, businessTypeId: 'specialty-cafe' }).expect(201);
     created.push(a.body.id, b.body.id);
-    const cmp = await request(app.getHttpServer()).post('/comparisons').send({ analysisIds: [a.body.id, b.body.id] }).expect(201);
+    const cmp = await request(app.getHttpServer()).post('/comparisons').set('Cookie', session.cookie).send({ analysisIds: [a.body.id, b.body.id] }).expect(201);
     expect(cmp.body.notes.map((n: { code: string }) => n.code)).toContain('mixed_radius');
     await prisma.locationComparison.delete({ where: { id: cmp.body.id } });
   }, 60_000);

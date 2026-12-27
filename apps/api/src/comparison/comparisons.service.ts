@@ -7,10 +7,12 @@ import {
   previewComparisonSchema,
   updateMyComparisonSchema,
   type MyComparisonSummary,
+  MAX_SAVED_COMPARISONS,
 } from '@where2open/contracts';
 import { EntitlementService } from '../billing/entitlement.service.js';
 import { GuestWorkspaceService } from '../analysis/guest-workspace.service.js';
 import { ApiError } from '../common/api-error.js';
+import { KeyedLock } from '../common/gate.js';
 import { parseOrThrow } from '../common/zod.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -103,7 +105,19 @@ export class ComparisonsService {
     return { id: '', createdAt: new Date().toISOString(), name: null, preferredAnalysisId: null, ...compared };
   }
 
-  async createForUser(userId: string, body: unknown): Promise<ComparisonResult> {
+  private readonly saving = new KeyedLock();
+
+  createForUser(userId: string, body: unknown): Promise<ComparisonResult> {
+    return this.saving.run(userId, () => this.saveForUser(userId, body));
+  }
+
+  private async saveForUser(userId: string, body: unknown): Promise<ComparisonResult> {
+    const saved = await this.prisma.locationComparison.count({
+      where: { userId, items: { none: { analysis: { run: { deletedAt: { not: null } } } } } },
+    });
+    if (saved >= MAX_SAVED_COMPARISONS) {
+      throw new ApiError(403, 'comparison_limit', `You can keep up to ${MAX_SAVED_COMPARISONS} comparisons. Delete one first.`);
+    }
     const req = parseOrThrow(createMyComparisonSchema, body);
     const { ordered, body: compared } = await this.loadOwned(userId, req.analysisIds);
     const result: ComparisonResult = {

@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { analysisIdSchema, createRunSchema, evaluateRunSchema, runDetailsSchema, RUN_STATUSES, updateRunSchema } from '@where2open/contracts';
 import { z } from 'zod';
+import { NeedsStorage } from '../common/storage.guard.js';
 import { RateLimit } from '../common/rate-limit.guard.js';
 import { parseOrThrow } from '../common/zod.js';
 import type { AuthContext } from '../identity/identity.service.js';
@@ -59,6 +60,7 @@ export class RunsController {
   }
 
   @Post('analysis-runs/evaluate')
+  @NeedsStorage()
   @Authenticated()
   @RateLimit('analyses')
   @HttpCode(202)
@@ -79,6 +81,7 @@ export class RunsController {
   }
 
   @Post('analysis-runs/:id/generate')
+  @NeedsStorage()
   @Authenticated()
   @RateLimit('analyses')
   @HttpCode(202)
@@ -122,6 +125,7 @@ export class RunsController {
   }
 
   @Post('analysis-runs/:id/details')
+  @NeedsStorage()
   @Authenticated()
   @RateLimit('analyses')
   @HttpCode(200)

@@ -176,23 +176,42 @@ export class IdentityService {
     await this.prisma.user.update({ where: { id: row.userId }, data: { emailVerifiedAt: new Date() } });
   }
 
+  /**
+   * Counts the attempt before the password is checked, in one statement, so parallel guesses cannot all pass the lock
+   * check. A correct password resets the count.
+   */
+  private async claimLoginAttempt(userId: string): Promise<void> {
+    const open = { OR: [{ lockedUntil: null }, { lockedUntil: { lte: new Date() } }] };
+    const claimed = await this.prisma.user.updateMany({
+      where: { id: userId, failedLogins: { lt: MAX_FAILED_LOGINS }, ...open },
+      data: { failedLogins: { increment: 1 } },
+    });
+    if (claimed.count === 1) return;
+    await this.prisma.user.updateMany({
+      where: { id: userId, failedLogins: { gte: MAX_FAILED_LOGINS }, ...open },
+      data: { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MS) },
+    });
+    throw new ApiError(429, 'account_locked', 'Too many failed sign-ins. Try again in a few minutes.');
+  }
+
   async login(email: string, password: string, client: ClientInfo): Promise<{ token: string; user: SessionUser }> {
     const user = await this.prisma.user.findUnique({ where: { email }, include: { preferences: true } });
     if (!user?.passwordHash || !user.isActive || user.isDemo) {
       await burnPasswordCheck(password);
       throw invalidCredentials();
     }
-    if (user.lockedUntil && user.lockedUntil > new Date()) {
-      throw new ApiError(429, 'account_locked', 'Too many failed sign-ins. Try again in a few minutes.');
+    await this.claimLoginAttempt(user.id);
+    let matches: boolean;
+    try {
+      matches = await verifyPassword(password, user.passwordHash);
+    } catch (error) {
+      await this.prisma.user.updateMany({ where: { id: user.id, failedLogins: { gt: 0 } }, data: { failedLogins: { decrement: 1 } } });
+      throw error;
     }
-    if (!(await verifyPassword(password, user.passwordHash))) {
-      const failed = user.failedLogins + 1;
-      await this.prisma.user.update({
-        where: { id: user.id },
-        data:
-          failed >= MAX_FAILED_LOGINS
-            ? { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MS) }
-            : { failedLogins: failed },
+    if (!matches) {
+      await this.prisma.user.updateMany({
+        where: { id: user.id, failedLogins: { gte: MAX_FAILED_LOGINS } },
+        data: { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MS) },
       });
       await this.recordSecurityEvent(user.id, 'login_failed', client.ip);
       throw invalidCredentials();
@@ -200,9 +219,7 @@ export class IdentityService {
     if (!user.emailVerifiedAt) {
       throw new ApiError(403, 'email_not_verified', 'Verify your email before signing in.');
     }
-    if (user.failedLogins > 0 || user.lockedUntil) {
-      await this.prisma.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
-    }
+    await this.prisma.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
     const { token, hash } = issueToken();
     await this.prisma.session.create({
       data: {

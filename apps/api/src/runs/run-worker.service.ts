@@ -369,10 +369,11 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
   private async finishFailed(runId: string, code: string): Promise<void> {
     const run = await this.prisma.analysisRun.findUnique({ where: { id: runId }, select: { userId: true, name: true, usageRecordId: true, status: true } });
     if (!run || run.status === 'done') return;
-    await this.prisma.analysisRun.updateMany({
+    const moved = await this.prisma.analysisRun.updateMany({
       where: { id: runId, status: { in: ['running', 'queued'] } },
       data: { status: 'failed', stage: null, errorMessage: code, completedAt: new Date() },
     });
+    if (moved.count === 1) await this.discardOutputs(runId);
     if (run.usageRecordId) await this.entitlements.release(run.usageRecordId);
     await this.notifications.create(run.userId, 'run_failed', { name: run.name, code }, { runId });
   }
@@ -380,12 +381,20 @@ export class RunWorker implements OnApplicationBootstrap, OnModuleDestroy {
   private async finishCancelled(runId: string): Promise<void> {
     const run = await this.prisma.analysisRun.findUnique({ where: { id: runId }, select: { userId: true, name: true, usageRecordId: true } });
     if (!run) return;
-    await this.prisma.analysisRun.updateMany({
+    const moved = await this.prisma.analysisRun.updateMany({
       where: { id: runId, status: { in: ['running', 'queued'] } },
       data: { status: 'cancelled', stage: null, completedAt: new Date() },
     });
+    if (moved.count === 1) await this.discardOutputs(runId);
     if (run.usageRecordId) await this.entitlements.release(run.usageRecordId);
     await this.notifications.create(run.userId, 'run_cancelled', { name: run.name }, { runId });
+  }
+
+  /** A run that did not finish returns its quota unit, so it keeps no scored cells or site analyses either. */
+  private async discardOutputs(runId: string): Promise<void> {
+    const run = await this.prisma.analysisRun.findUnique({ where: { id: runId }, select: { discoverySearchId: true } });
+    await this.prisma.runCell.deleteMany({ where: { runId } });
+    await this.workspace.deleteRunOutputs(runId, run?.discoverySearchId ?? null);
   }
 
   /** One notice each at 70%, 90% and 100% of the monthly quota, each only once per usage period. */

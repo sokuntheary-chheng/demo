@@ -7,6 +7,7 @@ import { AppModule } from '../app.module.js';
 import { ApiExceptionFilter } from '../common/api-exception.filter.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AnalysisService } from './analysis.service.js';
+import { signIn, type TestSession } from '../testing/session.js';
 
 // Needs the Docker database with migrations, seed and data/pipeline/load_bundles.py applied (see README).
 process.env.WARMUP = 'false';
@@ -24,6 +25,7 @@ const TOTAL_TOLERANCE = 1;
 const FACTOR_TOLERANCE = 6;
 
 describe('POST /analyses against PostGIS', () => {
+  let session: TestSession;
   let app: INestApplication;
   let prisma: PrismaService;
   const created: string[] = [];
@@ -34,6 +36,7 @@ describe('POST /analyses against PostGIS', () => {
     app.useGlobalFilters(new ApiExceptionFilter());
     await app.init();
     prisma = app.get(PrismaService);
+    session = await signIn(prisma);
     await app.get(AnalysisService).warmUp();
   }, 60_000);
 
@@ -41,10 +44,11 @@ describe('POST /analyses against PostGIS', () => {
     const rows = await prisma.locationAnalysis.findMany({ where: { id: { in: created } }, select: { candidateLocationId: true } });
     await prisma.locationAnalysis.deleteMany({ where: { id: { in: created } } });
     await prisma.candidateLocation.deleteMany({ where: { id: { in: rows.map((r) => r.candidateLocationId) } } });
+    await session.remove();
     await app.close();
   });
 
-  const analyse = (body: unknown) => request(app.getHttpServer()).post('/analyses').send(body as object);
+  const analyse = (body: unknown) => request(app.getHttpServer()).post('/analyses').set('Cookie', session.cookie).send(body as object);
 
   it.each(['bkk1-st282', 'ttp-st155', 'sensok-st1003'])(
     'scores %s like 0proto (total +-%i, factors +-%i)'.replace('%i', String(TOTAL_TOLERANCE)).replace('%i', String(FACTOR_TOLERANCE)),

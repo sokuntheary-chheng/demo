@@ -8,6 +8,7 @@ import type {
 } from '@where2open/contracts';
 import { AuditService, type AuditActor } from '../audit/audit.service.js';
 import { ApiError } from '../common/api-error.js';
+import { KeyedLock } from '../common/gate.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -38,7 +39,13 @@ export class SupportService {
     private readonly audit: AuditService,
   ) {}
 
-  async create(userId: string, input: CreateSupportMessage): Promise<SupportMessageView> {
+  private readonly sending = new KeyedLock();
+
+  create(userId: string, input: CreateSupportMessage): Promise<SupportMessageView> {
+    return this.sending.run(userId, () => this.send(userId, input));
+  }
+
+  private async send(userId: string, input: CreateSupportMessage): Promise<SupportMessageView> {
     const sent = await this.prisma.supportMessage.count({
       where: { userId, createdAt: { gte: new Date(Date.now() - DAY_MS) } },
     });

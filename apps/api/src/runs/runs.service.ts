@@ -3,7 +3,9 @@ import { checkSelection } from '../coverage/area-selection.js';
 import { Injectable } from '@nestjs/common';
 import {
   COMING_SOON_CITIES,
+  MAX_ACTIVE_RUNS,
   MAX_DRAFTS,
+  MAX_QUEUED_RUNS,
   type AreasView,
   type BusinessView,
   type DraftInputs,
@@ -271,16 +273,32 @@ export class RunsService {
     if (run.kind === 'search' && !inputs.targetCustomers?.length) missing.push('customers');
     if (missing.length) throw new ApiError(422, 'run_incomplete', 'Finish the draft before running it.', { missing });
 
-    const usageId = await this.entitlements.reserve(userId, run.id);
-    const moved = await this.prisma.analysisRun.updateMany({
-      where: { id, userId, status: 'draft' },
-      data: { status: 'queued', step: 6, stage: null, progress: 0, usageRecordId: usageId, cancelRequested: false, errorMessage: null },
-    });
-    if (moved.count !== 1) {
-      await this.entitlements.release(usageId);
-      throw new ApiError(409, 'run_not_draft', 'Only a draft can be run.');
-    }
+    await this.queue(userId, id);
     return this.get(userId, id);
+  }
+
+  /**
+   * Moves the draft to the queue and takes the quota unit in one transaction, so of two parallel requests only one
+   * gets past the draft check and a refused request leaves the draft as it was.
+   */
+  private async queue(userId: string, id: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+      const active = await tx.analysisRun.count({ where: { userId, status: { in: ['queued', 'running'] } } });
+      const moved = await tx.analysisRun.updateMany({
+        where: { id, userId, status: 'draft', deletedAt: null },
+        data: { status: 'queued', step: 6, stage: null, progress: 0, cancelRequested: false, errorMessage: null },
+      });
+      if (moved.count !== 1) throw new ApiError(409, 'run_not_draft', 'Only a draft can be run.');
+      if (active >= MAX_ACTIVE_RUNS) {
+        throw new ApiError(429, 'active_run_limit', `Up to ${MAX_ACTIVE_RUNS} analyses can run at a time. Wait for one to finish.`);
+      }
+      if ((await tx.analysisRun.count({ where: { status: 'queued' } })) > MAX_QUEUED_RUNS) {
+        throw new ApiError(503, 'queue_full', 'The service is busy. Try again in a few minutes.');
+      }
+      const usageRecordId = await this.entitlements.reserve(userId, id, tx);
+      await tx.analysisRun.update({ where: { id }, data: { usageRecordId } });
+    });
   }
 
   /** A queued run stops at once; a running one stops at its next checkpoint. Either way the quota unit comes back. */
@@ -292,7 +310,10 @@ export class RunsService {
         where: { id, status: 'queued' },
         data: { status: 'cancelled', completedAt: new Date(), cancelRequested: true },
       });
-      if (moved.count === 1 && run.usageRecordId) await this.entitlements.release(run.usageRecordId);
+      if (moved.count === 1) {
+        await this.prisma.runCell.deleteMany({ where: { runId: id } });
+        if (run.usageRecordId) await this.entitlements.release(run.usageRecordId);
+      }
     } else if (run.status === 'running') {
       await this.prisma.analysisRun.updateMany({ where: { id, status: 'running' }, data: { cancelRequested: true } });
     } else {

@@ -12,6 +12,8 @@ export const DEMO_SAMPLES = [
  * business type or district is not loaded in this database is skipped.
  */
 export async function seedDemoSamples(tx: Prisma.TransactionClient, userId: string): Promise<void> {
+  // Samples are a convenience: a busy queue keeps its room for real visitors' runs.
+  if ((await tx.analysisRun.count({ where: { status: 'queued' } })) >= 10) return;
   for (const sample of DEMO_SAMPLES) {
     const category = await tx.businessCategory.findFirst({ where: { slug: sample.type, isActive: true }, select: { id: true } });
     const district = await tx.geographicArea.findFirst({

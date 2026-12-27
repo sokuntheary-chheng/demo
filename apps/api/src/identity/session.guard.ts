@@ -21,9 +21,18 @@ export type AuthedRequest = Request & { auth?: AuthContext };
 export function readCookie(header: string | undefined, name: string): string | undefined {
   for (const part of (header ?? '').split(';')) {
     const index = part.indexOf('=');
-    if (index > 0 && part.slice(0, index).trim() === name) return decodeURIComponent(part.slice(index + 1).trim());
+    if (index > 0 && part.slice(0, index).trim() === name) return decodeValue(part.slice(index + 1).trim());
   }
   return undefined;
+}
+
+/** A value that is not valid percent-encoding is no session at all, not a server error. */
+function decodeValue(value: string): string | undefined {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return undefined;
+  }
 }
 
 @Injectable()

@@ -127,8 +127,8 @@ export class EntitlementService {
   }
 
   /** Locks the user row so two parallel requests cannot both take the last unit. */
-  async reserve(userId: string, refId?: string): Promise<string> {
-    return this.prisma.$transaction(async (tx) => {
+  async reserve(userId: string, refId?: string, within?: Prisma.TransactionClient): Promise<string> {
+    const take = async (tx: Prisma.TransactionClient): Promise<string> => {
       await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
       if (refId) {
         const existing = await tx.usageRecord.findFirst({
@@ -154,7 +154,8 @@ export class EntitlementService {
         select: { id: true },
       });
       return record.id;
-    });
+    };
+    return within ? take(within) : this.prisma.$transaction(take);
   }
 
   async commit(usageId: string): Promise<boolean> {

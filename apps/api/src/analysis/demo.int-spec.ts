@@ -5,6 +5,7 @@ import request from 'supertest';
 import { AppModule } from '../app.module.js';
 import { ApiExceptionFilter } from '../common/api-exception.filter.js';
 import { DemoService } from './demo.service.js';
+import { signIn, type TestSession } from '../testing/session.js';
 
 // Needs the Docker database with the seed and the loaded data. It removes the demo candidates at the end.
 process.env.WARMUP = 'false';
@@ -14,6 +15,7 @@ describe('demo candidates against PostGIS', () => {
   let app: INestApplication;
   let demo: DemoService;
   let hadDemo = false;
+  let session: TestSession;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -21,6 +23,8 @@ describe('demo candidates against PostGIS', () => {
     app.useGlobalFilters(new ApiExceptionFilter());
     await app.init();
     demo = app.get(DemoService);
+    const { PrismaService } = await import('../prisma/prisma.service.js');
+    session = await signIn(app.get(PrismaService));
     hadDemo = (await demo.list()).length > 0;
     await demo.reset();
   }, 60_000);
@@ -28,6 +32,7 @@ describe('demo candidates against PostGIS', () => {
   afterAll(async () => {
     await demo.reset();
     if (hadDemo) await demo.seed();
+    await session.remove();
     await app.close();
   }, 60_000);
 
@@ -55,9 +60,10 @@ describe('demo candidates against PostGIS', () => {
     const items = (await request(app.getHttpServer()).get('/demo/sites').expect(200)).body.items as Array<{ id: string }>;
     const other = await request(app.getHttpServer())
       .post('/analyses')
+      .set('Cookie', session.cookie)
       .send({ lng: 104.9255, lat: 11.5528, radiusM: 1000, businessTypeId: 'specialty-cafe' })
       .expect(201);
-    await request(app.getHttpServer()).post('/comparisons').send({ analysisIds: items.map((i) => i.id) }).expect(201);
+    await request(app.getHttpServer()).post('/comparisons').set('Cookie', session.cookie).send({ analysisIds: items.map((i) => i.id) }).expect(201);
 
     const removed = await demo.reset();
     expect(removed).toEqual({ analyses: 3, comparisons: 1 });

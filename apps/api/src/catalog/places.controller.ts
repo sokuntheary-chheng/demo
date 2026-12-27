@@ -1,5 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { z } from 'zod';
+import { RateLimit } from '../common/rate-limit.guard.js';
 import { ApiError } from '../common/api-error.js';
 import { parseOrThrow } from '../common/zod.js';
 import { DatasetRepository } from '../spatial/dataset.repository.js';
@@ -20,6 +21,7 @@ export class PlacesController {
   ) {}
 
   @Get('search')
+  @RateLimit('search')
   async search(@Query() rawQuery: Record<string, unknown>) {
     const query = parseOrThrow(querySchema, rawQuery);
     const info = (await this.datasets.current()).get(DATASET.places);

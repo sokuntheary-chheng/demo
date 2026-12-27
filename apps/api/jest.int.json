@@ -23,5 +23,6 @@
     ]
   },
   "testEnvironment": "node",
+  "setupFiles": ["<rootDir>/../test-db.setup.mjs"],
   "testTimeout": 30000
 }
